@@ -2995,6 +2995,178 @@
    ],
    "candidates": []
   },
+  "cabinplans": {
+   "name": "Cabin floor plans",
+   "blurb": "Every cabin's inside: side A and side B (each with its own door), a bathroom on each side, bunks and cubbies along the walls. Square cabins get a short centre wall so beds can line it. These are first guesses: pin and comment to fix them (Henry, Nov 28).",
+   "parts": [
+    {
+     "kind": "Floor plans",
+     "entries": [
+      {
+       "id": "plan-cabin1",
+       "type": "model",
+       "label": "Cabin 1",
+       "model": "img/plans/cabin1.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin1.png"
+      },
+      {
+       "id": "plan-cabin4",
+       "type": "model",
+       "label": "Cabin 4",
+       "model": "img/plans/cabin4.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin4.png"
+      },
+      {
+       "id": "plan-cabin6",
+       "type": "model",
+       "label": "Cabin 6",
+       "model": "img/plans/cabin6.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin6.png"
+      },
+      {
+       "id": "plan-cabin7",
+       "type": "model",
+       "label": "Cabin 7",
+       "model": "img/plans/cabin7.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin7.png"
+      },
+      {
+       "id": "plan-cabin9",
+       "type": "model",
+       "label": "Cabin 9",
+       "model": "img/plans/cabin9.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin9.png"
+      },
+      {
+       "id": "plan-cabin10",
+       "type": "model",
+       "label": "Cabin 10",
+       "model": "img/plans/cabin10.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin10.png"
+      },
+      {
+       "id": "plan-cabin11",
+       "type": "model",
+       "label": "Cabin 11",
+       "model": "img/plans/cabin11.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin11.png"
+      },
+      {
+       "id": "plan-cabin12",
+       "type": "model",
+       "label": "Cabin 12",
+       "model": "img/plans/cabin12.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin12.png"
+      },
+      {
+       "id": "plan-cabin13",
+       "type": "model",
+       "label": "Cabin 13",
+       "model": "img/plans/cabin13.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin13.png"
+      },
+      {
+       "id": "plan-cabin14",
+       "type": "model",
+       "label": "Cabin 14",
+       "model": "img/plans/cabin14.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin14.png"
+      },
+      {
+       "id": "plan-cabin15",
+       "type": "model",
+       "label": "Cabin 15",
+       "model": "img/plans/cabin15.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin15.png"
+      },
+      {
+       "id": "plan-cabin16",
+       "type": "model",
+       "label": "Cabin 16",
+       "model": "img/plans/cabin16.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin16.png"
+      },
+      {
+       "id": "plan-cabin17",
+       "type": "model",
+       "label": "Cabin 17",
+       "model": "img/plans/cabin17.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin17.png"
+      },
+      {
+       "id": "plan-cabin18",
+       "type": "model",
+       "label": "Cabin 18",
+       "model": "img/plans/cabin18.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin18.png"
+      },
+      {
+       "id": "plan-cabin19",
+       "type": "model",
+       "label": "Cabin 19",
+       "model": "img/plans/cabin19.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin19.png"
+      },
+      {
+       "id": "plan-cabin20",
+       "type": "model",
+       "label": "Cabin 20",
+       "model": "img/plans/cabin20.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin20.png"
+      },
+      {
+       "id": "plan-cabin21",
+       "type": "model",
+       "label": "Cabin 21",
+       "model": "img/plans/cabin21.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin21.png"
+      },
+      {
+       "id": "plan-cabin22",
+       "type": "model",
+       "label": "Cabin 22",
+       "model": "img/plans/cabin22.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin22.png"
+      },
+      {
+       "id": "plan-cabin23",
+       "type": "model",
+       "label": "Cabin 23",
+       "model": "img/plans/cabin23.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin23.png"
+      },
+      {
+       "id": "plan-cabin24",
+       "type": "model",
+       "label": "Cabin 24",
+       "model": "img/plans/cabin24.png",
+       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
+       "modelPhoto": "img/plans/cabin24.png"
+      }
+     ]
+    }
+   ],
+   "candidates": []
+  },
   "roadtour": {
    "name": "Road tour",
    "blurb": "Walk every road in the model, one 360\u00b0 stop about every 40 m. At each stop, say whether the ground is paved, dirt or gravel, and pin anything missing: sidewalks, stairs, bridges (Henry, Nov 25). Round 2 (Nov 25 evening): every stop re-rendered after Henry's first pass and drawing: hill road moved onto the real paved band, sidewalks, Infirmary lot, creek + culvert + footbridge, cabin-row and barn roads, Rec Hall dirt plaza, trees off the roads. Stops 29, 35, 72, 74 and 75 sat on roads that are now removed.",
@@ -6130,6 +6302,14 @@
      "items": [
       {
        "ref": "cabins-photos"
+      }
+     ]
+    },
+    {
+     "name": "Floor plans",
+     "items": [
+      {
+       "ref": "cabinplans"
       }
      ]
     }
