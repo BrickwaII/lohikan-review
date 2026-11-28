@@ -21,10 +21,31 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
         for (const zq of [-HW / 2, HW / 2]) { mem(x, zq, EH, zq, top(zq) - 0.1, 0.08); mem(x, zq, EH, 0, (EH + top(0)) / 2, 0.08); } } }
     if (e.endDoor) { const dw = e.endDoor.w || 3.6, dh = e.endDoor.h || 3.8, dz = e.endDoor.z || 0;   // Henry: the big door in the end wall into the stall barn
       /* v8 (Henry): the door stands open (daylight down the stall-barn aisle) and the end wall runs right down to the ground */
-      const op = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), new THREE.MeshStandardMaterial({ color: 0xe6eef2, emissive: 0xcfdde6, emissiveIntensity: 0.9, side: THREE.DoubleSide })); op.rotation.y = Math.PI / 2; op.position.set(x1 - 0.16, dh / 2, dz); g.add(op);
-      for (const [za, zb] of [[-HW, dz - dw / 2 - 0.2], [dz + dw / 2 + 0.2, HW]]) { const sk = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, zb - za), M(0x2b2520)); sk.position.set(x1 - 0.1, 1.1, (za + zb) / 2); g.add(sk); }
-      for (const sz of [-1, 1]) { const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.2, dh + 0.2, 0.2), M(0xcfc6b4)); jamb.position.set(x1 - 0.12, (dh + 0.2) / 2, dz + sz * (dw / 2 + 0.1)); g.add(jamb); }
-      const hd2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, dw + 0.4), M(0xcfc6b4)); hd2.position.set(x1 - 0.12, dh + 0.1, dz); g.add(hd2); }
+      /* Henry (v8 redo, T005): "the door opening should be dead center. the inside wall should be brown like the rafter color, we should be able to see through the door".
+         So: (1) the ring-side face of the end wall is rafter-brown boards from the ground up to the roof, with a real gap for the door (replaces the dark 2.2 m skirt);
+         (2) the painted pale "daylight" panel is gone; instead you look through the opening down a stall-barn aisle (e.endDoor.aisle m long) to daylight at its far end.
+         The stall barn (_generated gen_b002) has a solid end wall that can't be cut here, so a hidden "depth punch" (drawn before it, colour off) keeps that wall
+         from painting over the aisle inside the door opening only. */
+      const wallC = document.createElement('canvas'); wallC.width = wallC.height = 256; const w2 = wallC.getContext('2d'); w2.fillStyle = '#d9a868'; w2.fillRect(0, 0, 256, 256);
+      w2.fillStyle = 'rgba(90,55,25,.45)'; for (let i = 0; i < 256; i += 32) w2.fillRect(i, 0, 3, 256);   // vertical boards ~25 cm
+      const wtx = new THREE.CanvasTexture(wallC); wtx.colorSpace = THREE.SRGBColorSpace; wtx.wrapS = wtx.wrapT = THREE.RepeatWrapping; wtx.repeat.set(0.5, 0.5);
+      const rafterWall = new THREE.MeshStandardMaterial({ map: wtx, roughness: 0.85, emissive: 0x6a4420, emissiveIntensity: 0.35, side: THREE.DoubleSide });   // same colour as the trusses (tw above)
+      { const da = dz - dw / 2, db = dz + dw / 2, yb = -0.1, sh = new THREE.Shape();   // shape x = local z, shape y = height; door is a notch from the ground up
+        sh.moveTo(-HW, yb); sh.lineTo(da, yb); sh.lineTo(da, dh); sh.lineTo(db, dh); sh.lineTo(db, yb); sh.lineTo(HW, yb); sh.lineTo(HW, EH); sh.lineTo(0, EH + RISE); sh.lineTo(-HW, EH); sh.lineTo(-HW, yb);
+        const ew = new THREE.Mesh(new THREE.ShapeGeometry(sh), rafterWall); ew.rotation.y = -Math.PI / 2; ew.position.x = x1 - 0.25; g.add(ew); }
+      if (e.endDoor.aisle) { const LA = e.endDoor.aisle, HA = dh + 0.6, Y0 = 0.16, xa = x1 - 0.24, xb = x1 + LA - 0.15, AX = (xa + xb) / 2;   // the barn aisle seen through the door
+        const am = (c, ei) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, emissive: c, emissiveIntensity: ei, side: THREE.DoubleSide });
+        const add = m => { m.renderOrder = -2; g.add(m); return m; };
+        add(new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.05, dw), am(0x7a6250, 0.15))).position.set(AX, Y0, dz);   // aisle floor (Y0: kept just above the barn's floor so nothing peeks under its walls from outside)
+        add(new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.05, dw), am(0x4a3624, 0.2))).position.set(AX, HA, dz);    // loft floor over the aisle
+        for (const sz of [-1, 1]) { const sw = add(new THREE.Mesh(new THREE.PlaneGeometry(xb - xa, HA - Y0), am(0x8a5a2e, 0.3))); sw.position.set(AX, (HA + Y0) / 2, dz + sz * dw / 2);   // stall fronts
+          for (let x = xa + 1.5; x < xb - 0.5; x += 3.0) add(new THREE.Mesh(new THREE.BoxGeometry(0.18, HA - Y0, 0.12), am(0x4a3624, 0.2))).position.set(x, (HA + Y0) / 2, dz + sz * (dw / 2 - 0.06)); }   // stall posts every ~3 m
+        { const day = add(new THREE.Mesh(new THREE.PlaneGeometry(dw, dh - Y0), am(0xe6eef2, 0.9))); day.rotation.y = Math.PI / 2; day.position.set(xb, (dh + Y0) / 2, dz); }   // daylight through the open far-end door (guess, see NOTES OPEN)
+        { const lin = add(new THREE.Mesh(new THREE.PlaneGeometry(dw, HA - dh), am(0x8a5a2e, 0.3))); lin.rotation.y = Math.PI / 2; lin.position.set(xb, (dh + HA) / 2, dz); }   // wall above the far door
+        const punch = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }));
+        punch.rotation.y = Math.PI / 2; punch.position.set(xa, dh / 2, dz); punch.renderOrder = -1; g.add(punch); }
+      for (const sz of [-1, 1]) { const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.3, dh + 0.2, 0.2), M(0xcfc6b4)); jamb.position.set(x1 - 0.3, (dh + 0.2) / 2, dz + sz * (dw / 2 + 0.1)); g.add(jamb); }
+      const hd2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, dw + 0.4), M(0xcfc6b4)); hd2.position.set(x1 - 0.3, dh + 0.1, dz); g.add(hd2); }
     for (const sz of [-1, 1]) { const sl = Math.hypot(HW, RISE); const pl = new THREE.Mesh(new THREE.PlaneGeometry(L, sl + 0.4), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: 0.8, emissive: 0x7a4c24, emissiveIntensity: 0.7 }));
       pl.rotation.x = -Math.PI / 2 + sz * Math.atan2(RISE, HW); pl.position.set(CX, EH + RISE / 2 + 0.05, sz * HW / 2); g.add(pl); }   // gable roof planes
     for (const jx of [CX - 8, CX + 6]) for (const sz of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.5, 0.6), M(0xf2f2f2)); st.position.set(jx, 0.75, sz * 1.8); g.add(st); }

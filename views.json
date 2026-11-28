@@ -9132,6 +9132,45 @@
      ]
     }
    ]
+  },
+  {
+   "version": "auto-2026-11-28",
+   "date": "Nov 28, 2026",
+   "items": [
+    {
+     "place": "Horses: indoor ring end door",
+     "title": "Redo of the end door. Henry: \"the door opening should be dead center. the inside wall should be brown like the rafter color, we should be able to see through the door\" (and s11 pin: \"the door is missing, and the wall should go all the way to the ground\"). The door is now dead center, the end wall seen from the ring is rafter-brown boards from the ground up to the roof, and the door is a real opening: you look down the stall-barn aisle to daylight at the far end (the aisle and far door are a guess).",
+     "before": "img/changes/auto-2026-11-28_069_before.jpg",
+     "after": "img/changes/auto-2026-11-28_070_after.jpg",
+     "notes": [],
+     "task": "T005",
+     "replaces": [
+      "v8-2"
+     ]
+    },
+    {
+     "place": "Bungee storage closet",
+     "title": "Storage closet moved onto the basketball courts' fence: its back now touches the west fence and is exactly parallel to it, door facing the gazebo, right at the gazebo's edge (Henry, v8 redo: \"the closet should be touching the fence/wall of the basketball courts, the back of it should be perfectly parallel with the fence.\"). Left: from above; right: looking south along the fence.",
+     "before": "img/changes/auto-2026-11-28_071_before.jpg",
+     "after": "img/changes/auto-2026-11-28_072_after.jpg",
+     "notes": [],
+     "task": "T007",
+     "replaces": [
+      "v8-6"
+     ]
+    },
+    {
+     "place": "Pool",
+     "title": "Redo of the pool benches (your notes: \"the benches on the south end of the pool model are facing the wrong way and there should be 4 of them\" / \"the benches still face away from the pool\"). The south end is the deck on the 360 camera's side (the pool house is north). The 2 red benches there had their backs to the water; now there are 4 red-slat benches with pale concrete ends along the outer edge of that deck, backs to the lawn, facing north to the pool, spaced as measured in the real 360 (2 west of the camera, 2 east). Looking west along the south deck.",
+     "before": "img/changes/auto-2026-11-28_073_before.jpg",
+     "after": "img/changes/auto-2026-11-28_074_after.jpg",
+     "notes": [],
+     "task": "T006",
+     "replaces": [
+      "v8-4"
+     ]
+    }
+   ]
   }
  ],
  "minimap": {

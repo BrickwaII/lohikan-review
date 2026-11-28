@@ -28,8 +28,19 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
         for (const t of [-0.6, 0.6]) { const pp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.65, 0.05), wht); pp.position.set(rw > rd ? t : rx, 2.22, rw > rd ? rz : t); g2.add(pp); } }
       const ch2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), M(0xf4f4f0)); ch2.position.set(0.1, 2.2, 0); g2.add(ch2);
       for (let k = 1; k <= 5; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.9), wht); st.position.set(0.95 - k * 0.04, k * 0.34, 0); g2.add(st); } }
-    for (const [bx, bz, ry] of [[-W / 2 + 1.5, -3, Math.PI / 2], [-W / 2 + 1.5, 3, Math.PI / 2], [W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2], [PX - 6, D / 2 - 1.2, 0], [PX + 6, D / 2 - 1.2, 0]]) { const bn = new THREE.Group(); bn.position.set(bx, 0, bz); bn.rotation.y = ry;
+    for (const [bx, bz, ry] of [[-W / 2 + 1.5, -3, Math.PI / 2], [-W / 2 + 1.5, 3, Math.PI / 2], [W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2]]) {   /* the two south-deck benches that were here faced away from the pool: replaced by the 4 below (T006) */ const bn = new THREE.Group(); bn.position.set(bx, 0, bz); bn.rotation.y = ry;
       const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.06, 0.45), red); seat.position.y = 0.45; bn.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 0.06), red); back.position.set(0, 0.75, -0.22); bn.add(back); P0.add(bn); }
+    /* Henry (T006, Nov 28): "the benches on the south end of the pool model are facing the wrong way and there should be 4 of them" / "the benches still face away from the pool".
+       The south end is the deck on the 360 camera's side (s22 stands on the south deck; the pool house is north). The real 360 shows 4 red-slat benches with pale
+       concrete ends in a row along the outer (south) edge of that deck, backs to the lawn, seats facing north across the deck to the water. Measured from the 360
+       (bearing + dip, camera 1.6 m): all ~2 m south of the camera, at about 7.7 m west, 0.9 m west, 5.3 m east and 12.1 m east of it along the pool.
+       Each bench's back-rest is on its +z (south) side, so the sitter faces -z (north), toward the pool. */
+    { const rs = M(PALETTE.paint.red), ce = M(0xe8e2d4);
+      for (const bx of [-8.4, -1.6, 4.5, 11.4]) { const bn = new THREE.Group(); bn.position.set(bx, 0, D / 2 - 0.75); P0.add(bn);
+        for (const sz of [-0.13, 0.0, 0.13]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 0.11), rs); sl.position.set(0, 0.45, sz); bn.add(sl); }
+        for (const by of [0.62, 0.76, 0.9]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.04), rs); sl.position.set(0, by, 0.24 + (by - 0.62) * 0.15); bn.add(sl); }
+        for (const ex of [-0.82, 0.82]) { const en = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.5), ce); en.position.set(ex, 0.21, 0.02); bn.add(en);
+          const up = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.1), ce); up.position.set(ex, 0.7, 0.27); bn.add(up); } } }
     const fence = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
     for (const [fx, fz, fw, rot] of [[0, -D / 2, W, 0], [0, D / 2, W, 0], [-W / 2, 0, D, Math.PI / 2], [W / 2, 0, D, Math.PI / 2]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(fw, 1.8), fence); f.position.set(fx, 0.95, fz); f.rotation.y = rot; P0.add(f); }
       /* v8 (Henry, pool 360): the 4 benches stand on the far (east) end deck past the end of the pool, in a row, facing back along the lanes toward the pool */

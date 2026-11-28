@@ -90,6 +90,28 @@
    "place": "Senior Dining Hall",
    "area": "sr-dining",
    "q": "Inside the Senior Dining Hall: how was it set up (tables, serving area, anything special on the walls or ceiling)?"
+  },
+  {
+   "id": "pool-end-benches",
+   "place": "Swimming pool",
+   "area": "pool",
+   "task": "T006",
+   "q": "Pool benches: we've now put 4 red benches along the south deck (your side of the pool in this 360), with their backs to the lawn, facing the water. The model also still has benches at the two ENDS of the pool: 4 brown benches plus 2 red ones on the east end deck where the yellow pin is (near the lifeguard chair; 2 of the red ones face away from the pool), and 2 red benches on the west end deck. In this 360 I can't see any benches on the east end deck. Should the end benches go? Are there any benches at the west end, and along the north side by the pool house (this 360 shows about 3 there, facing the pool)?",
+   "why": "The v8 change put 4 benches on the east end deck and our notes locked that, but you sent v8 back for a redo, so we won't remove them without your OK.",
+   "view": {
+    "pano": "pano/s22_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.46,
+      -0.0872,
+      -0.8836
+     ],
+     "t": "East end benches?"
+    }
+   ],
+   "preview": "img/q/pool_end_benches.jpg"
   }
  ]
 }
