@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { PALETTE, sidingTexture, roofTexture, STANDARD_SIDING, trackClone } from './materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { placeFurniture } from './furniture.js';
 
 export function canvasTex(renderer, w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -187,6 +188,8 @@ export function buildCampBuilding(cfg, renderer) {
         for (let i = 1; i < PROF.length; i++) { const z0 = Math.max(PROF[i - 1][0], zA), z1 = Math.min(PROF[i][0], zB); if (z1 <= z0) continue; const h0 = roofY(z0) - 0.45, h1 = roofY(z1) - 0.45;
           const r = box(0.3, 0.45, Math.hypot(z1 - z0, h1 - h0), fm, x, (h0 + h1) / 2, (z0 + z1) / 2); r.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } } }
     for (const [x0, x1, z0, z1] of BODY) box(x1 - x0 - 0.1, 0.06, z1 - z0 - 0.1, cmat(I.floor || '#8a7a66'), (x0 + x1) / 2, F + 0.03, (z0 + z1) / 2);
+    /* Henry Nov 28: cabin interior assets (bunks, cubbies, lights) from core/furniture.js: interior.furniture = [{type, x, z, rot, ...}] */
+    if (I.furniture) placeFurniture(root, F, I.furniture, (cfg.id || '').length + 1);
     const bannerMat = (bg, k) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const c2 = cv.getContext('2d'); const pal = ['#d23b2f', '#2f6fd6', '#f2c12e', '#2e9e57', '#8b3fbf', '#e8742a', '#f4f1e6', '#111111'];
       c2.fillStyle = bg; c2.fillRect(0, 0, 256, 160); c2.strokeStyle = '#f4f1e6'; c2.lineWidth = 6; c2.strokeRect(4, 4, 248, 152);
       for (let i = 0; i < 4; i++) { c2.fillStyle = pal[(k * 3 + i * 5) % pal.length]; if ((k + i) % 2) { c2.beginPath(); c2.arc(40 + ((k * 37 + i * 61) % 180), 70 + ((k * 13 + i * 29) % 60), 14 + ((k + i) % 4) * 6, 0, 7); c2.fill(); } else c2.fillRect(20 + ((k * 29 + i * 47) % 170), 60 + ((k * 17 + i * 23) % 60), 30 + (i * 9) % 30, 18); }
