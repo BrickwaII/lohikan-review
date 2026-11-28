@@ -95,7 +95,22 @@ export function fluorescentLight(o = {}) {
   return g;
 }
 
-export const FURNITURE = { bunk: bunkBed, single: singleBed, cubby, lowCubby, light: fluorescentLight };
+// ---- bathroom fixtures (placeholders until Henry describes/photos the cabin bathrooms) ----
+/** Toilet. Origin floor; back against -z. */
+export function toilet(o = {}) { const g = new THREE.Group(); g.name = 'toilet'; const w = mat('#f4f4f0', { roughness: 0.3 });
+  box(g, 0.38, 0.4, 0.5, w, 0, 0.2, 0.05); box(g, 0.42, 0.04, 0.5, mat('#e9e9e4', { roughness: 0.3 }), 0, 0.42, 0.06); box(g, 0.45, 0.38, 0.18, w, 0, 0.62, -0.2); return g; }
+/** Wall sink with a mirror above. Origin floor; back against -z. */
+export function sink(o = {}) { const g = new THREE.Group(); g.name = 'sink'; const w = mat('#f4f4f0', { roughness: 0.3 });
+  box(g, 0.5, 0.15, 0.42, w, 0, 0.8, 0.0); box(g, 0.06, 0.72, 0.06, mat('#c9c9c9', { metalness: 0.6, roughness: 0.3 }), 0, 0.36, -0.05);
+  box(g, 0.45, 0.6, 0.02, mat('#cfe0ea', { metalness: 0.4, roughness: 0.05 }), 0, 1.45, -0.2); return g; }
+/** Toilet / shower stall partitions: three-sided cubicle, open (curtain or door) at +z. opts {w 0.9, d 1.5, h 1.8, curtain} */
+export function stall(o = {}) { const g = new THREE.Group(); g.name = o.curtain ? 'shower' : 'stall'; const W = o.w ?? 0.9, D = o.d ?? 1.5, H = o.h ?? 1.8, pm = mat(o.color || '#c9c3b3', { roughness: 0.5 });
+  for (const sx of [-1, 1]) box(g, 0.03, H, D, pm, sx * W / 2, 0.15 + H / 2, 0);
+  if (o.curtain) { box(g, W, H - 0.2, 0.02, mat('#e8eef2', { roughness: 0.9 }), 0, 0.3 + (H - 0.2) / 2, D / 2 - 0.02); box(g, W - 0.1, 0.05, D - 0.1, mat('#d9d9d6'), 0, 0.025, 0); }
+  else { box(g, W * 0.65, H - 0.1, 0.03, pm, -W * 0.17, 0.2 + (H - 0.1) / 2, D / 2); const t = toilet(); t.position.z = -D / 2 + 0.3; g.add(t); }
+  return g; }
+
+export const FURNITURE = { bunk: bunkBed, single: singleBed, cubby, lowCubby, light: fluorescentLight, toilet, sink, stall };
 
 /** Place a list of items into a building: items = [{type:'bunk'|'single'|'cubby'|'lowCubby'|'light', x, z, rot (deg), y?, ...opts}]
  *  x/z in the building's local frame (metres from its centre), floor height F. Lights default to y = ceiling height opts.ceil. */
