@@ -110,7 +110,15 @@ export function stall(o = {}) { const g = new THREE.Group(); g.name = o.curtain 
   else { box(g, W * 0.65, H - 0.1, 0.03, pm, -W * 0.17, 0.2 + (H - 0.1) / 2, D / 2); const t = toilet(); t.position.z = -D / 2 + 0.3; g.add(t); }
   return g; }
 
-export const FURNITURE = { bunk: bunkBed, single: singleBed, cubby, lowCubby, light: fluorescentLight, toilet, sink, stall };
+/** Double-acting (swing both ways) door panel, hinged at local x = -w/2, opened o.open degrees. Henry Nov 29: senior-cabin
+ *  bathroom doors were double-hinge style, dark brown like the cabin outsides. */
+export function swingDoor(o = {}) { const g = new THREE.Group(); g.name = 'swingDoor'; const W = o.w ?? 0.85, H = o.h ?? 2.0, m = mat(o.color || '#2a221c', { roughness: 0.8 });
+  const leaf = new THREE.Group(); leaf.position.x = -W / 2; leaf.rotation.y = THREE.MathUtils.degToRad(o.open ?? 12); g.add(leaf);
+  box(leaf, W - 0.02, H - 0.05, 0.04, m, W / 2, 0.05 + (H - 0.05) / 2, 0);
+  for (const s of [-1, 1]) box(leaf, 0.12, 0.3, 0.01, mat('#b9b4a8', { metalness: 0.5, roughness: 0.4 }), W - 0.2, 1.1, s * 0.025);   // push plates
+  return g; }
+
+export const FURNITURE = { swingDoor, bunk: bunkBed, single: singleBed, cubby, lowCubby, light: fluorescentLight, toilet, sink, stall };
 
 /** Place a list of items into a building: items = [{type:'bunk'|'single'|'cubby'|'lowCubby'|'light', x, z, rot (deg), y?, ...opts}]
  *  x/z in the building's local frame (metres from its centre), floor height F. Lights default to y = ceiling height opts.ceil. */

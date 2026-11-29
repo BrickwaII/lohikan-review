@@ -2997,7 +2997,7 @@
   },
   "cabinplans": {
    "name": "Cabin floor plans",
-   "blurb": "Every cabin's inside: side A and side B (each with its own door), a bathroom on each side, bunks and cubbies along the walls. Square cabins get a short centre wall so beds can line it. These are first guesses: pin and comment to fix them (Henry, Nov 28).",
+   "blurb": "Every cabin's inside: side A and side B (each with its own door), a bathroom on each side, bunks and cubbies along the walls. Cabins 4, 10 and 11 are left out for now (Henry, Nov 29). These are guesses: pin and comment to fix them (Henry, Nov 28).",
    "parts": [
     {
      "kind": "Floor plans",
@@ -3009,14 +3009,6 @@
        "model": "img/plans/cabin1.png",
        "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
        "modelPhoto": "img/plans/cabin1.png"
-      },
-      {
-       "id": "plan-cabin4",
-       "type": "model",
-       "label": "Cabin 4",
-       "model": "img/plans/cabin4.png",
-       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
-       "modelPhoto": "img/plans/cabin4.png"
       },
       {
        "id": "plan-cabin6",
@@ -3041,22 +3033,6 @@
        "model": "img/plans/cabin9.png",
        "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
        "modelPhoto": "img/plans/cabin9.png"
-      },
-      {
-       "id": "plan-cabin10",
-       "type": "model",
-       "label": "Cabin 10",
-       "model": "img/plans/cabin10.png",
-       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
-       "modelPhoto": "img/plans/cabin10.png"
-      },
-      {
-       "id": "plan-cabin11",
-       "type": "model",
-       "label": "Cabin 11",
-       "model": "img/plans/cabin11.png",
-       "cap": "Floor plan, my first guess. Back wall at the top, porch/front at the bottom. Green = bunk, light green = counselor bed, brown = cubby, grey = bathroom stalls, blue = sinks, thick brown lines = walls. Pin anything to move, add or remove (e.g. 'bathroom is here', 'wall here', '8 bunks on this wall') and add a note.",
-       "modelPhoto": "img/plans/cabin11.png"
       },
       {
        "id": "plan-cabin12",
@@ -9199,6 +9175,20 @@
      "after": "img/changes/auto-2026-11-28_080_after.jpg",
      "notes": [],
      "task": "T008"
+    }
+   ]
+  },
+  {
+   "version": "manual-2026-11-29",
+   "date": "Nov 29, 2026",
+   "items": [
+    {
+     "place": "Cabin floor plans",
+     "title": "Cabin interiors round 4 (Henry Nov 29): beds packed tight against their cubbies (one cubby set per bed), counselor single nearest each door, 19/23/24 mostly singles, senior girls' singles get tall cubbies, nothing blocks bathroom doors, stalls share walls, senior bathrooms get dark-brown swing doors + stall walls, more windows. Cabins 4/10/11 left out for now.",
+     "before": "img/changes/manual-2026-11-29_069_before.jpg",
+     "after": "img/changes/manual-2026-11-29_070_after.jpg",
+     "notes": [],
+     "task": "T016"
     }
    ]
   }
