@@ -9191,6 +9191,44 @@
      "task": "T016"
     }
    ]
+  },
+  {
+   "version": "auto-2026-11-29",
+   "date": "Nov 29, 2026",
+   "items": [
+    {
+     "place": "Amphitheater",
+     "title": "Lower Office lawn steps: stonework as in the 17 Amphitheater 360: a flagstone landing at the top, then a narrower flight going down to the road between two stone side walls with flat flagstone caps. Same spot and direction as before.",
+     "before": "img/changes/auto-2026-11-29_083_before.jpg",
+     "after": "img/changes/auto-2026-11-29_084_after.jpg",
+     "notes": [],
+     "task": "T009"
+    },
+    {
+     "place": "Amphitheater",
+     "title": "Red benches by the Lower Office steps: the 17 Amphitheater 360 shows 3 red benches in a row on the Lower Office lawn, along the hedge just south of the steps, backs to the hedge, facing the lawn. They were 4 benches out at the road edge facing the stage. The benches around the amphitheater bowl itself are still a question for you.",
+     "before": "img/changes/auto-2026-11-29_085_before.jpg",
+     "after": "img/changes/auto-2026-11-29_086_after.jpg",
+     "notes": [],
+     "task": "T009"
+    },
+    {
+     "place": "Rec Hall",
+     "title": "Stage end wall: the cream proscenium wall now runs from long wall to long wall right up to the ceiling (before it stopped at eave height and the black box showed above it), with two tall dark wood-framed windows high up either side of the curtain. From the 2008 'Indoor Theater' photo (277e840ea7) and the Rec Hall 360 (s18). Right of the stage only the part above ~3 m was closed, because the 360 shows a closed wall where you placed the tech desk: see question rec-stage-right. Window height is an estimate.",
+     "before": "img/changes/auto-2026-11-29_087_before.jpg",
+     "after": "img/changes/auto-2026-11-29_088_after.jpg",
+     "notes": [],
+     "task": "T022"
+    },
+    {
+     "place": "Rec Hall",
+     "title": "Two wood-framed doorways in the stage end wall left of the stage (facing it): one right next to the stage with a RESTROOMS sign over it, one near the corner with a small sign. Seen in the Rec Hall 360 (s18) and the 2008 'Indoor Theater' photo (277e840ea7). Positions are approximate. Note the 360's RESTROOMS sign is on this (stage) end; the T008 bathroom doors are on the far end wall: tell us if those should move.",
+     "before": "img/changes/auto-2026-11-29_089_before.jpg",
+     "after": "img/changes/auto-2026-11-29_090_after.jpg",
+     "notes": [],
+     "task": "T022"
+    }
+   ]
   }
  ],
  "minimap": {

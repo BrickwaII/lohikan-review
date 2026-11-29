@@ -202,7 +202,10 @@ export function buildCampBuilding(cfg, renderer) {
       c2.fillStyle = bg === '#f4f1e6' || bg === '#f2c12e' ? '#111' : '#fff'; c2.font = 'bold 30px sans-serif'; c2.textAlign = 'center'; c2.fillText(words[k % words.length], 128, 42); c2.font = 'bold 22px sans-serif'; c2.fillText(String(2001 + (k * 7) % 15), 128, 148);
       const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.3, side: THREE.DoubleSide }); };
     let bk = 0; for (const b of I.blocks || []) { if (b.banner) { const bm = bannerMat(b.color, bk++); bm.side = THREE.FrontSide; for (const ry of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(b.x1 - b.x0, b.y1 - b.y0), bm); pl.rotation.y = ry; pl.position.set((b.x0 + b.x1) / 2, F + (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2 + (ry ? -0.01 : 0.01)); root.add(pl); } continue; }
-      box(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0, b.glass ? mat({ color: 0xcfe2ee, transparent: true, opacity: 0.18, depthWrite: false }) : cmat(b.color), (b.x0 + b.x1) / 2, F + (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); }
+      /* T022 (Photo 277e840ea7): toCeiling: true = the block's top meets the ceiling (0.165 m under the roof at its lower end). The viewer can raise F
+         above the terrain, so a fixed y1 cannot know where the roof is. */
+      const by1 = b.toCeiling ? Math.min(roofY(b.z0), roofY(b.z1)) - F - 0.165 : b.y1;
+      box(b.x1 - b.x0, by1 - b.y0, b.z1 - b.z0, b.glass ? mat({ color: 0xcfe2ee, transparent: true, opacity: 0.18, depthWrite: false }) : cmat(b.color), (b.x0 + b.x1) / 2, F + (b.y0 + by1) / 2, (b.z0 + b.z1) / 2); }
 
     /* Henry Nov 16: these halls have triangular trusses (horizontal bottom chord, angled top chords up to the ridge, web members), no arches */
     if (I.trusses) { const T = I.trusses, tm = cmat(T.color || '#7a5530'), zA = BODY[0][2] + 0.2, zB = BODY[0][3] - 0.2, yb = Math.min(roofY(zA), roofY(zB)) - (T.drop || 0.35);

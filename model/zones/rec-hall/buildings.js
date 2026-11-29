@@ -61,7 +61,25 @@ export const BUILDINGS = [
                 { x0: 10.07, x1: 10.3, z0: 8.2, z1: 9.6, y0: 3.90, y1: 4.20, color: '#6b5a48' },
                 { x0: 13.0, x1: 19.2, z0: -3.0, z1: 3.0, y0: 0, y1: 0.03, color: '#b98a6a' },        // music room carpet (placeholder layout)
                 { x0: 13.0, x1: 19.2, z0: -3.0, z1: 3.0, y0: 2.7, y1: 2.76, color: '#a07a50' },      // acoustic ceiling
-                { x0: 13.06, x1: 13.12, z0: -0.7, z1: 0.7, y0: 1.2, y1: 2.0, color: '#d9c49a' } ],   // window into the sound booth
+                { x0: 13.06, x1: 13.12, z0: -0.7, z1: 0.7, y0: 1.2, y1: 2.0, color: '#d9c49a' },     // window into the sound booth
+                /* Photo 277e840ea7 (2008) + s18 360 (~2023): the cream proscenium wall runs from long wall to long wall and right up to the ceiling
+                   (it was only eave-high at the sides and 5 m over the opening, so the black box showed above it). Filled to the ceiling in ~0.12 m pieces
+                   that follow the gable. Right of the stage only the part above 2.9 m is filled: the 360 shows a closed wall there with a doorway near
+                   the corner, but Henry placed the tech desk there (LOCKED line), so the lower part stays open until he answers (question rec-stage-right). */
+                ...[[-11.1, -5.2, 48, 3.5], [-5.2, 5.2, 84, 4.5], [5.2, 5.6, 4, 3.5], [5.6, 11.1, 44, 2.9]].flatMap(([za, zb, n, y0]) => Array.from({ length: n }, (_, i) => {
+                  const z0 = za + (zb - za) * i / n, z1 = za + (zb - za) * (i + 1) / n;
+                  return { x0: 7.325, x1: 7.475, z0, z1, y0, y1: y0 + 1, toCeiling: true, color: '#ebe6d6' }; })),   // ~0.12 m pieces; toCeiling: the kit sets the top just under the roof
+                /* Photo 277e840ea7 (2008) + s18 360 (~2023): two tall narrow dark-framed windows high on the proscenium wall, one either side of the
+                   curtain, ~0.7 m outside the opening. Height ~3.0-4.7 m read off the 360 (estimate). */
+                ...[-5.75, 5.75].flatMap(z => [
+                  { x0: 7.29, x1: 7.33, z0: z - 0.33, z1: z + 0.33, y0: 3.0, y1: 4.7, color: '#8a5a32' },      // wood frame
+                  { x0: 7.28, x1: 7.33, z0: z - 0.25, z1: z + 0.25, y0: 3.08, y1: 4.62, color: '#23272b' } ]),  // dark glass
+                /* Photo 277e840ea7 (2008) + s18 360 (~2023): left of the stage (seen from the hall) the proscenium wall has two wood-framed doorways:
+                   one next to the stage with a RESTROOMS sign over it and one near the corner with a small sign. Positions from the 360 angles (approx.). */
+                ...[-6.15, -9.4].flatMap(z => [
+                  { x0: 7.29, x1: 7.33, z0: z - 0.5, z1: z + 0.5, y0: 0, y1: 2.2, color: '#8a5a32' },          // wood door frame
+                  { x0: 7.28, x1: 7.33, z0: z - 0.42, z1: z + 0.42, y0: 0, y1: 2.12, color: '#4a443c' },        // open doorway (dark)
+                  { x0: 7.28, x1: 7.33, z0: z - 0.25, z1: z + 0.25, y0: 2.3, y1: 2.45, color: '#f2f2ee' } ]) ], // small sign above
       walls: [ { x0: 7.4, z0: -11.1, x1: 7.4, z1: -5.2, color: '#ebe6d6' }, { x0: 7.4, z0: 5.2, x1: 7.4, z1: 5.6, color: '#ebe6d6' },   // proscenium wall
                { x0: 7.4, z0: -5.2, x1: 7.4, z1: 5.2, h: 5.0, color: '#ebe6d6' },
                { x0: 10.3, z0: -11.1, x1: 10.3, z1: 8.0, h: 4.2, color: '#1c1c1c' },   // back of the stage

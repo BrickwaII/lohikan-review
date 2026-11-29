@@ -58,13 +58,45 @@
    "id": "amph-benches",
    "place": "Amphitheater",
    "area": "amphitheater",
-   "q": "Where do the red benches sit on the amphitheater hill: one row along the top, several rows, following the curve? About how many?"
+   "q": "Red benches: in the 17 Amphitheater 360 there are 3 red benches on the Lower Office lawn by the steps (now in the model, facing the lawn), and more red benches down in the amphitheater bowl behind the split-rail fence (the pin). Photos from 2016-17 also show several long red benches in rows in front of the stage; photos from 2006-14 show people on the grass. Which are the red benches 'on top of the hill circling the amphitheater' you meant: the 3 on the Lower Office lawn, the rows in the bowl, or another set? For the bowl benches: in your years, how many rows, about how many benches, and did they curve around the stage or run straight across?",
+   "task": "T009",
+   "why": "T009: the 360 clearly shows the 3 benches by the steps, so we moved those. The bowl benches are only seen far away (360) or in 2016-17 photos, and we don't know whether they were there in your time.",
+   "view": {
+    "pano": "pano/s17_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.8914,
+      -0.1657,
+      0.4218
+     ],
+     "t": "red benches?"
+    }
+   ],
+   "preview": "img/q/amph_bowl_benches.jpg"
   },
   {
    "id": "amph-fence",
    "place": "Amphitheater",
    "area": "amphitheater",
-   "q": "Where does the amphitheater's split-rail fence run (along the road, around the seating, up the hill)?"
+   "q": "Fence: the 17 Amphitheater 360 shows a 2-rail split-rail fence along the amphitheater side of the road, across from the Lower Office steps, running toward the stage (the pin), and another short one on the Lower Office side next to the steps. Is the first one the 'wooden fence on the other side of the wall' you meant? Did it look like this in your years, and where did it end: at the stage, or did it go around the seating? We'll keep the fence out of the model until you say.",
+   "task": "T009",
+   "why": "v7 #5: 'remove this fence, it is all wrong'. The fence stays removed until you give guidance; this 360 view may be the other angle you wanted.",
+   "view": {
+    "pano": "pano/s17_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.9793,
+      -0.1524,
+      0.1334
+     ],
+     "t": "fence?"
+    }
+   ],
+   "preview": "img/q/amph_road_fence.jpg"
   },
   {
    "id": "rec-dj",
@@ -243,6 +275,59 @@
     }
    ],
    "preview": "img/q/sc_dj_booth.jpg"
+  },
+  {
+   "id": "rec-stage-right",
+   "place": "Rec Hall",
+   "area": "rec-hall",
+   "task": "T022",
+   "q": "Facing the stage, the model has an open tech area just right of the stage (a low wall with the light/sound desk behind it, and the stairs up to the black box visible from the hall), as you described. In this 360 the wall right of the stage is closed all the way up, with one narrow doorway near the corner (pin). Is the tech desk behind that doorway, or did it stand out on the hall floor in front of that wall? Was the wall there open in your years? We filled in only the part above about 3 m so far.",
+   "why": "Henry (LOCKED): tech desk just right of the stage, stairs up to the black box behind it. The ~2023 360 shows a closed cream wall there. We did not close the lower part without asking you.",
+   "view": {
+    "pano": "pano/s18_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.4548,
+      -0.116,
+      -0.883
+     ],
+     "t": "doorway: tech area?"
+    }
+   ],
+   "preview": "img/q/rec_stage_right.jpg"
+  },
+  {
+   "id": "rec-wall-colour",
+   "place": "Rec Hall",
+   "area": "rec-hall",
+   "task": "T022",
+   "q": "Old circus photos from the Rec Hall (2001 to 2007) show lavender / pink walls with painted banners high up. In this newer 360 the lower walls are cream and the upper band is slate blue. In your years, what colour were the Rec Hall walls (lower part and upper band)? Were they repainted at some point, and roughly when?",
+   "why": "Photo review T001b: archive circus photos (up to 2007) look lavender; the model follows the newer 360 (cream lower walls, dark upper band).",
+   "view": {
+    "pano": "pano/s18_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.037,
+      0.0675,
+      0.997
+     ],
+     "t": "wall colour"
+    }
+   ],
+   "preview": "img/q/rec_wall_colour.jpg"
+  },
+  {
+   "id": "rec-end-double-door",
+   "place": "Rec Hall",
+   "area": "rec-hall",
+   "task": "T022",
+   "q": "An old photo from the camp website (2001) shows a room with pinkish walls and a grey steel double door in the middle of an end wall, with small high windows. Was that the Rec Hall (for example the east end wall in this picture, where the model now has the two restroom doors and the fountain), or a different building such as the old gym?",
+   "why": "Photo review T001b, photo e7006f6220 (2001; not posted because campers are in it). The 360 shows no double door on the Rec Hall east end today.",
+   "preview": "img/q/rec_end_double_door.jpg"
   }
  ]
 }
