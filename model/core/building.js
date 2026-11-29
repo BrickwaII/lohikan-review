@@ -18,6 +18,11 @@ export function canvasTex(renderer, w, h, draw) {
 
 export function buildCampBuilding(cfg, renderer) {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // window positions along a wall; cfg.windows.sym = centred on the wall (Henry Nov 29: cabins are perfectly symmetric)
+  const winXs = (xa, xb, sp) => { const o = [];
+    if ((cfg.windows || {}).sym) { const n = Math.max(1, Math.floor((xb - xa - 2.6) / sp) + 1), c = (xa + xb) / 2; for (let i = 0; i < n; i++) o.push(c + (i - (n - 1) / 2) * sp); }
+    else for (let x = xa + 1.6; x < xb - 1.0; x += sp) o.push(x);
+    return o; };
   const OPEN_IN = [];   /* windows/doors on the outer walls, echoed on the inner wall finish so they show from inside */
   const mat = o => new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0, side: THREE.DoubleSide, ...o });
   const T = (w, h, d) => canvasTex(renderer, w, h, d);
@@ -55,7 +60,7 @@ export function buildCampBuilding(cfg, renderer) {
     for (const [z, out] of [[z0, -1], [z1, +1]]) { let a = null;
       const flush = (xa, xb) => { if (xb - xa < 0.05) return; for (const op of cfg.openLong || []) if (op.side === out && op.x0 < xb && op.x1 > xa) { flush(xa, Math.max(xa, op.x0)); flush(Math.min(xb, op.x1), xb); return; } const cuts = [xa, ...PARTS.map(q => q.x0).filter(v => v > xa + 0.05 && v < xb - 0.05), xb];
         const wOn = ((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z'), wc0 = cfg.windows || { h: 1.2, sill: 1, spacing: 3 }, WX = [];
-        if (wOn) for (let x = xa + 1.6; x < xb - 1.0; x += wc0.spacing || 3) if (!(cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) WX.push(x);
+        if (wOn) for (const x of winXs(xa, xb, wc0.spacing || 3)) if (!(cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) WX.push(x);
         for (let k = 1; k < cuts.length; k++) { const ca = cuts[k - 1], cb = cuts[k], tp = roofYx((ca + cb) / 2, z), here = WX.filter(x => x - 0.56 > ca + 0.02 && x + 0.56 < cb - 0.02);
           if (!here.length) { quad([[ca, F, z], [cb, F, z], [cb, tp, z], [ca, tp, z]], M.siding((cb - ca) / 3, (tp - F) / 3)); continue; }
           const sh = new THREE.Shape(); sh.moveTo(ca, F); sh.lineTo(cb, F); sh.lineTo(cb, tp); sh.lineTo(ca, tp); sh.lineTo(ca, F);   // wall piece with real window holes
@@ -66,7 +71,7 @@ export function buildCampBuilding(cfg, renderer) {
         const top = roofYx((xa + xb) / 2, z);
         if (!cfg.stilts) quad([[xa, -1.5, z], [xb, -1.5, z], [xb, F, z], [xa, F, z]], cfg.skirt === 'siding' ? M.siding((xb - xa) / 3, (F + 1.5) / 3) : M.skirt); else quad([[xa, F - 0.25, z], [xb, F - 0.25, z], [xb, F, z], [xa, F, z]], M.post);
         if (!((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z')) return;
-        for (let x = xa + 1.6; x < xb - 1.0; x += (cfg.windows || { spacing: 3 }).spacing) { if ((cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) continue;
+        for (const x of winXs(xa, xb, (cfg.windows || { spacing: 3 }).spacing)) { if ((cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) continue;
           const wc = cfg.windows || { h: 1.2, sill: 1 }; const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, wc.h), M.win); w.position.set(x, F + wc.sill + wc.h / 2, z + out * 0.04); root.add(w); OPEN_IN.push({ x, y: F + wc.sill + wc.h / 2, z, w: 1.1, h: wc.h, nx: 0, nz: out });
           box(1.3, 0.09, 0.06, M.winFrame, x, F + wc.sill, z + out * 0.06); box(1.3, 0.09, 0.06, M.winFrame, x, F + wc.sill + wc.h, z + out * 0.06);
           if ((cfg.storeys || 1) > 1 && F + 2.7 + wc.sill + wc.h < roofYx(x, z) - 0.2) { const w2 = w.clone(); w2.position.y += 2.7; root.add(w2); box(1.3, 0.09, 0.06, M.winFrame, x, F + 2.7 + wc.sill, z + out * 0.06); } } };

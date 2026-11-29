@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lohikan cabin interior</title>
+<style>html,body{margin:0;height:100%;background:#1b1b1b;color:#eee;font:14px system-ui}#c{width:100%;height:100%;display:block}
+#info{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:8px;max-width:330px}select{font-size:15px}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" }}</script>
+</head><body><canvas id="c"></canvas>
+<div id="info"><b>Cabin interior</b> (roof cut away) <select id="sel"></select><br>Back wall at the top, porch at the bottom. Drag to turn, pinch to zoom.</div>
+<script type="module">
+// Henry Nov 29: one cabin at a time with the roof cut off, to check the generated interiors (tools/gen_cabins.py).
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { buildCampBuilding } from './core/building.js';
+import { BUILDINGS } from './zones/cabins/cabins.generated.js';
+const q = new URLSearchParams(location.search || location.hash.slice(1)), id = q.get('id') || 'cabin17';
+const sel = document.getElementById('sel'); for (const b of BUILDINGS) sel.add(new Option(b.name, b.id, false, b.id === id));
+sel.onchange = () => { location.search = '?id=' + sel.value; };
+const cfg = BUILDINGS.find(b => b.id === id), cv = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color('#2a2a2a');
+s.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 1.2); d.position.set(5, 20, 8); s.add(d);
+const c = { ...cfg, stilts: false }, g = buildCampBuilding(c, r); s.add(g);
+const F = cfg.floor; r.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), F + (+q.get('cut') || 2.3))];   // cut everything above ~2.3 m over the floor
+const [[bx0, bx1, bz0, bz1]] = cfg.body, cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2, span = Math.max(bx1 - bx0, bz1 - bz0);
+const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+const cp = (q.get('cam') || '').split(',').map(Number);
+if (cp.length === 3 && !cp.some(isNaN)) cam.position.set(...cp); else cam.position.set(cx, F + span * 1.25, cz + span * 0.45);
+const oc = new OrbitControls(cam, cv); const tp = (q.get('t') || '').split(',').map(Number); oc.target.set(...(tp.length === 3 && !tp.some(isNaN) ? tp : [cx, F, cz])); oc.update();
+function size() { const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+(function loop() { r.render(s, cam); requestAnimationFrame(loop); })(); window.__ready = true;
+</script></body></html>
