@@ -112,6 +112,137 @@
     }
    ],
    "preview": "img/q/pool_end_benches.jpg"
+  },
+  {
+   "id": "circus-nw-bay",
+   "place": "Circus",
+   "area": "circus",
+   "task": "T003",
+   "q": "Circus north wall, the bay right next to the Sports Center (where the yellow pin is): in this 360 it looks like star panels all the way down to the floor, but the model (and our v8 notes) have that bay open to the north aisle. Is it closed (star panels to the floor) or open?",
+   "why": "Our notes list 'north: west bay open' as decided in v8, but you sent v8 back for a redo and the 360 seems to show it closed, so we won't change it without your OK.",
+   "view": {
+    "pano": "pano/s07_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.9595,
+      0.1129,
+      0.258
+     ],
+     "t": "West bay: open or closed?"
+    }
+   ],
+   "preview": "img/q/circus_nw_bay.jpg"
+  },
+  {
+   "id": "circus-dance-east-end",
+   "place": "Circus",
+   "area": "circus",
+   "task": "T003",
+   "q": "Through the open bays of the circus north wall (yellow pin) this 360 shows the north aisle and grass outside. In the model the dance studio sits in the north aisle from about the middle of the circus to just past this point, so its cream wall shows in this opening. Where does the dance studio end on the east side: west of this opening (so the aisle here is open), or here?",
+   "why": "The dance studio's length (11 m) and position were an estimate from the dance-studio 360; the new open north aisle (T003) now runs into it.",
+   "view": {
+    "pano": "pano/s07_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.3382,
+      -0.0565,
+      0.9394
+     ],
+     "t": "Dance studio ends where?"
+    }
+   ],
+   "preview": "img/q/circus_dance_end.jpg"
+  },
+  {
+   "id": "circus-north-bays",
+   "place": "Circus",
+   "area": "circus",
+   "task": "T003",
+   "q": "Circus north wall posts: re-fitting this 360 (s07) suggests the north wall has 12 even bays (~2.8 m) with yellow posts at BOTH corners, and that the open bays run from the 7th post (~27 m east) to the NE corner (6 open bays). The model (v8) has 13 bays and 5 open bays, so its NE corner post is red. Which is right: 12 or 13 bays? Is the NE corner post (yellow pin) yellow? How many bays are open at the NE corner?",
+   "why": "Our notes lock v8's ~13 bays, and you asked for 'more' columns and 'at least one more column in the section', but 12 bays is fewer posts overall, so we kept 13 until you answer.",
+   "view": {
+    "pano": "pano/s07_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.3443,
+      0.1253,
+      0.9305
+     ],
+     "t": "NE corner post: 12 or 13 bays?"
+    }
+   ],
+   "preview": "img/q/circus_north_bays.jpg"
+  },
+  {
+   "id": "pottery-length-kiln-door",
+   "place": "Pottery",
+   "area": "pottery",
+   "task": "T004",
+   "q": "In this pottery 360, the room runs about 10 m from the camera to the far wall with the long tables and the murals, and the door at the pin looks like it is in the side of a small room at that far end. In the model, pottery is only about 11 m long (east wall to the Arts & Crafts wall), so the far wall is much closer and the two back rooms sit right beside the camera. Is the door at the pin the kiln-room door? Is pottery longer than the model (roughly 15 m), and if so is the woodshop/Arts & Crafts side shorter by the same amount?",
+   "why": "You said the real and model 360s look rotated. The windows and the outside door line up to within a few degrees, so the turn itself is right; what is off is the room length and where the back rooms sit. We changed only the doors and the ceiling gap until you confirm the size.",
+   "view": {
+    "pano": "pano/s30_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.6482,
+      -0.0314,
+      0.7608
+     ],
+     "t": "kiln room door?"
+    }
+   ],
+   "preview": "img/q/pottery_kiln_door.jpg"
+  },
+  {
+   "id": "pottery-back-window",
+   "place": "Pottery",
+   "area": "pottery",
+   "task": "T004",
+   "q": "On the v8 change you wrote 'there is no window on this end'. Which window should go: the one on the back (north) wall between the two small rooms, or the second window on the east end wall? And is the window at the pin (next to the sink) on the east end wall or on the back wall?",
+   "why": "Our notes lock 'back wall: window in the right-hand corner; east wall: one either side', so we did not remove either window until you tell us which one is wrong.",
+   "view": {
+    "pano": "pano/s30_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.5596,
+      0.0941,
+      0.8234
+     ],
+     "t": "which wall?"
+    }
+   ],
+   "preview": "img/q/pottery_windows.jpg"
+  },
+  {
+   "id": "sc-dj-booth",
+   "place": "Sports Center",
+   "area": "sc",
+   "q": "You said the DJ booth is the wrong size. I could not find any archive photo of it. The model now has a 2.6 x 2.6 m low wooden platform (about knee high) with a black desk and two speakers, in the middle of the canteen space, facing west. About how big was the real booth (width x depth, and how tall), was it a raised platform, a desk/table, or a walled-in booth, and where exactly did it stand? A photo of your own would help a lot (attach it here).",
+   "why": "Henry (DJ booth 360): \"The DJ Booth is just entirely the wrong size, look for pictures on what it should look like.\" No photo of it in the archive catalogue.",
+   "view": {
+    "pano": "pano/mp_sc_dj.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.174,
+      -0.368,
+      -0.913
+     ],
+     "t": "DJ booth (model)"
+    }
+   ],
+   "preview": "img/q/sc_dj_booth.jpg"
   }
  ]
 }

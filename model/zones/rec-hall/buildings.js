@@ -28,9 +28,20 @@ export const BUILDINGS = [
                 { x0: 5.35, x1: 10.3, z0: -5.15, z1: 5.15, y0: 0.8, y1: 0.83, color: '#161616' },     // black stage deck
                 { x0: 7.4, x1: 19.0, z0: -11.1, z1: 11.1, y0: 4.2, y1: 4.4, color: '#2a2a2a' },      // black box theater floor (above stage + back area)
                 { x0: 7.2, x1: 7.5, z0: -5.0, z1: 5.0, y0: 0.83, y1: 4.2, color: '#0d0d0d' },       // black curtain
-                { x0: -18.6, x1: -15.4, z0: -7, z1: 7, y0: 0, y1: 0.45, color: '#9ea3a6' },          // bleachers (3 rows)
-                { x0: -18.6, x1: -16.5, z0: -7, z1: 7, y0: 0.45, y1: 0.9, color: '#9ea3a6' },
-                { x0: -18.6, x1: -17.6, z0: -7, z1: 7, y0: 0.9, y1: 1.35, color: '#9ea3a6' },
+                /* Henry (v9 auto): s18 pin: "There should be two doors to bathrooms on the wall and a water fountain between them". In the s18 360 the
+                   east end wall (behind the camera) has two single doors with EXIT signs, ~3.4 m either side of the centre (under the big fan), and the
+                   bleachers stand between them, a little off the wall. So the bleachers are narrowed to fit between the doors (were 14 m wide, covering them). */
+                { x0: -17.7, x1: -14.5, z0: -2.4, z1: 2.4, y0: 0, y1: 0.45, color: '#9ea3a6' },      // bleachers (3 rows), between the bathroom doors
+                { x0: -17.7, x1: -15.6, z0: -2.4, z1: 2.4, y0: 0.45, y1: 0.9, color: '#9ea3a6' },
+                { x0: -17.7, x1: -16.7, z0: -2.4, z1: 2.4, y0: 0.9, y1: 1.35, color: '#9ea3a6' },
+                ...[-3.4, 3.4].flatMap(z => [                                                         // two bathroom doors on the east end wall (Henry, s18)
+                  { x0: -19.02, x1: -18.97, z0: z - 0.55, z1: z + 0.55, y0: 0, y1: 2.25, color: '#55595e' },   // dark door frame
+                  { x0: -19.0, x1: -18.94, z0: z - 0.45, z1: z + 0.45, y0: 0, y1: 2.1, color: '#e4e1d6' },     // door
+                  { x0: -18.94, x1: -18.88, z0: z + 0.3, z1: z + 0.38, y0: 0.95, y1: 1.1, color: '#8c9094' },   // handle
+                  { x0: -19.02, x1: -18.9, z0: z - 0.2, z1: z + 0.2, y0: 2.4, y1: 2.6, color: '#c8352d' } ]),   // EXIT sign
+                { x0: -19.02, x1: -18.98, z0: -0.25, z1: 0.25, y0: 0.4, y1: 1.1, color: '#b9bdc0' },   // water fountain between the doors (Henry, s18): back plate
+                { x0: -19.0, x1: -18.62, z0: -0.25, z1: 0.25, y0: 0.8, y1: 1.0, color: '#b9bdc0' },     //   basin
+                { x0: -19.0, x1: -18.8, z0: -0.14, z1: 0.14, y0: 0.4, y1: 0.8, color: '#a3a7aa' },      //   skirt
                 { x0: 5.7, x1: 5.9, z0: -5.5, z1: 5.5, y0: 4.6, y1: 4.75, color: '#222222' },       // lighting truss
                 { x0: 7.6, x1: 9.4, z0: 6.0, z1: 7.2, y0: 0, y1: 1.0, color: '#2e2e2e' },          // light/sound tech desk, right of the stage
                 { x0: 7.4, x1: 7.5, z0: 5.6, z1: 7.8, y0: 0, y1: 1.1, color: '#d8d2c2' },          // tech area low wall

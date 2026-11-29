@@ -4,14 +4,15 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildCircusAisles(k) {
-  const { S, mat, floorTex, woodBoards, tex, quad, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X } = k;
+  const { S, mat, floorTex, woodBoards, tex, quad, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X } = k;
     // floor
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(L, 2 * H), mat({ map: tex(floorTex, L / 8, 2 * H / 8), roughness: 0.7 })); fl.rotation.x = -Math.PI / 2; fl.position.set(CX, 0.01, 0); inn.add(fl);
     // aisle ceilings (underside of the lean-to roofs) in warm wood
     for (const s of [-1, 1]) inn.add(quad([cx0, S.aisleEave - 0.05, s * (H - 0.05)], [cx1, S.aisleEave - 0.05, s * (H - 0.05)], [cx1, S.aisleTop - 0.05, s * NH], [cx0, S.aisleTop - 0.05, s * NH], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
     // aisle outer walls inside: wood with bright door openings
-    for (const s of [-1, 1]) inn.add(quad([s > 0 ? SOUTH_OPEN_X : cx0, 0, s * (H - 0.06)], [s > 0 ? cx1 : cx1 - 4.9, 0, s * (H - 0.06)], [s > 0 ? cx1 : cx1 - 4.9, S.aisleEave, s * (H - 0.06)], [s > 0 ? SOUTH_OPEN_X : cx0, S.aisleEave, s * (H - 0.06)], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
-    for (const dx of [-11, 3]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.6), mat({ color: 0x8a9a78, emissive: 0x3a4a2a, emissiveIntensity: 0.3 })); d.position.set(CX + dx, 1.3, -(H - 0.1)); inn.add(d); }
+    for (const s of [-1, 1]) inn.add(quad([s > 0 ? SOUTH_OPEN_X : cx0, 0, s * (H - 0.06)], [s > 0 ? cx1 : NORTH_OPEN_X, 0, s * (H - 0.06)], [s > 0 ? cx1 : NORTH_OPEN_X, S.aisleEave, s * (H - 0.06)], [s > 0 ? SOUTH_OPEN_X : cx0, S.aisleEave, s * (H - 0.06)], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
+    /* Henry (v9 auto): north aisle wall open from NORTH_OPEN_X to the NE corner ("totally open, no wall"), so the door at CX + 3 is gone */
+    for (const dx of [-11]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.6), mat({ color: 0x8a9a78, emissive: 0x3a4a2a, emissiveIntensity: 0.3 })); d.position.set(CX + dx, 1.3, -(H - 0.1)); inn.add(d); }
     { const d = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.7), mat({ color: 0x8a9a78, emissive: 0x3a4a2a, emissiveIntensity: 0.3 })); d.rotation.y = Math.PI; d.position.set(cx0 + 3.2, 1.35, H - 0.1); inn.add(d); }
     // weight-lifting room in the south aisle, east end (behind the doors): walls, rubber floor, benches and racks
     { const wx0 = cx1 - 11, wx1 = cx1 - 4.6, z0 = NH + 0.3, z1 = H - 0.3, wall = mat({ color: 0xe9e4d4 });

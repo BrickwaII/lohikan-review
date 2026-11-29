@@ -9169,6 +9169,36 @@
      "replaces": [
       "v8-4"
      ]
+    },
+    {
+     "place": "Circus",
+     "title": "Redo of v8 (your notes): east wall now has 8 full-height posts between the yellow corner posts, matching the 360, so the taller middle opening is one 4.5 m bay between two yellow posts; the walls come down lower (side openings ~2.6 m, middle ~4.5 m); the low window row is raised (~5.2-6.2 m) with a plain blue band up to the high row; the north aisle wall and the north aisle end are fully open (posts only) from where the open bays start to the NE corner. The north wall post count (12 or 13?) and the NE corner post colour are kept as in v8 until you answer the question on the Questions page.",
+     "before": "img/changes/auto-2026-11-28_075_before.jpg",
+     "after": "img/changes/auto-2026-11-28_076_after.jpg",
+     "notes": [],
+     "task": "T003",
+     "replaces": [
+      "v8-0"
+     ]
+    },
+    {
+     "place": "Pottery",
+     "title": "Redo of v8 (your notes): the kiln room and closet doors now face each other across the space between the two back rooms instead of facing south. The gap above the wall to Arts & Crafts is closed: the floor here is really ~0.59 m up, so the old ceiling sat above the top of that wall (you could see the trusses through it) and poked out through the north roof and the east end. The ceiling is now level at ~2.5 m, every wall runs into it, and nothing sticks out outside. Top: looking north at the two back rooms. Bottom: looking west at the Arts & Crafts wall. Windows are unchanged until you answer the question about which end has no window. Model 360 re-rendered.",
+     "before": "img/changes/auto-2026-11-28_077_before.jpg",
+     "after": "img/changes/auto-2026-11-28_078_after.jpg",
+     "notes": [],
+     "task": "T004",
+     "replaces": [
+      "v8-1"
+     ]
+    },
+    {
+     "place": "Rec Hall",
+     "title": "Two bathroom doors (with EXIT signs) on the back (east) end wall and a water fountain between them, from your s18 pin and the s18 360, which shows the two doors either side of the big fan. The bleachers were 14 m wide and covered that wall, so I narrowed them to fit between the doors like in the 360 (the fountain sits behind them).",
+     "before": "img/changes/auto-2026-11-28_079_before.jpg",
+     "after": "img/changes/auto-2026-11-28_080_after.jpg",
+     "notes": [],
+     "task": "T008"
     }
    ]
   }

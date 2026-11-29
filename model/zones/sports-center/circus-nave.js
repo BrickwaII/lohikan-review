@@ -8,6 +8,11 @@ export function buildCircusNave(k) {
     // nave walls: lower star panels (some bays open to the aisle), upper star band, clerestory window band
     const NB = { '-1': 13, '1': 10 };   /* v8: posts measured in the circus 360: north wall ~2.6 m apart (13 bays), south ~3.4 m (10 bays) */
     const openBays = { '-1': [0, 8, 9, 10, 11, 12], '1': [0] }, openH = { '1': { 0: 2.7 } }, BR = { '1': [[4, 1], [6, -1]], '-1': [[2, -1], [6, 1], [8, -1]] };   /* v8 north: from the post at ~31 m east to the NE corner the lower bays are open (5 bays), blue diagonals in bays 2, 6 and 8 */   /* north: west bay + the east half open to the NE corner; south: only the west bay, a low opening; single blue diagonals where the 360 shows them */   /* Henry (07 Circus pins): south: west bay open, next one closed, backstage + shed bays closed with double doors; north: west bay and the NE corner bay open, middle bays star panels */
+    /* Henry (v9 auto): v8 redo: "the very corner column is yellow" and "at least one more column in the section". Re-measured in s07 with the camera fixed by the east-wall posts
+       (the real camera stands ~4 m west of the s07 pin): the north wall posts come out evenly every ~2.83 m from the NW corner to the NE corner = 12 bays, posts 0 and 12 yellow;
+       the lower bays are open from post 6 (~27 m east) to the NE corner = 6 open bays; blue diagonals in bays 4 (rising east), 6 (falling east) and 11 (rising east) */
+    /* Held back (orchestrator, run r20261128-1636): the 12-bay north wall contradicts the v8 LOCKED line and Henry asked for MORE columns; the model keeps v8's 13 bays until Henry answers question circus-north-bays.
+       The re-fit values were: NB['-1'] = 12; openBays['-1'] = [0, 6, 7, 8, 9, 10, 11]; BR['-1'] = [[4, 1], [6, -1], [11, 1]] */
     for (const s of [-1, 1]) {
       const nb = NB[s], bay = L / nb;
       for (let i = 0; i < nb; i++) {

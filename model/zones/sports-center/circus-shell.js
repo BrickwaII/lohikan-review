@@ -5,12 +5,13 @@ import { SIDING_TILE } from '../../core/materials.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildCircusShell(k) {
-  const { S, root, mat, T, siding, greyRoof, starWall, clere, woodBoards, tex, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, WIN_ROWS } = k;
+  const { S, root, mat, T, siding, greyRoof, starWall, clere, woodBoards, tex, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS } = k;
     for (const s of [-1, 1]) {
       // exterior: aisle lean-to roof, clerestory wall with windows, nave gable roof
       ext.add(quad([cx0, S.aisleEave, s * H], [cx1, S.aisleEave, s * H], [cx1, S.aisleTop, s * NH], [cx0, S.aisleTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
-      { const xw = s > 0 ? SOUTH_OPEN_X : cx0, xe = s > 0 ? cx1 : cx1 - 4.9; ext.add(quad([xw, 0, s * H], [xe, 0, s * H], [xe, S.aisleEave, s * H], [xw, S.aisleEave, s * H], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]));
-        if (s < 0) for (const px of [cx1 - 4.9, cx1 - 2.45, cx1 - 0.2]) { const pp = new THREE.Mesh(new THREE.BoxGeometry(0.25, S.aisleEave, 0.25), mat({ color: 0x3a2c1e })); pp.position.set(px, S.aisleEave / 2, s * H); ext.add(pp); } }   /* Henry: the north-east corner panels are open */
+      { const xw = s > 0 ? SOUTH_OPEN_X : cx0, xe = s > 0 ? cx1 : NORTH_OPEN_X;   /* Henry (v9 auto): north aisle wall open (posts only) from NORTH_OPEN_X to the NE corner (was cx1 - 4.9) */ ext.add(quad([xw, 0, s * H], [xe, 0, s * H], [xe, S.aisleEave, s * H], [xw, S.aisleEave, s * H], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]));
+        if (s < 0) for (let kk = 0; kk <= 5; kk++) { const px = NORTH_OPEN_X + kk * (cx1 - 0.2 - NORTH_OPEN_X) / 5; const pp = new THREE.Mesh(new THREE.BoxGeometry(0.25, S.aisleEave, 0.25), mat({ color: 0x3a2c1e })); pp.position.set(px, S.aisleEave / 2, s * H); ext.add(pp); }   /* Henry: the north-east corner panels are open */   /* Henry (v9 auto): posts every ~2.9 m along the open stretch (was 3 posts in the last 4.9 m) */
+        if (s < 0) { const hd = new THREE.Mesh(new THREE.BoxGeometry(cx1 - NORTH_OPEN_X, 0.3, 0.3), mat({ color: 0x3a2c1e })); hd.position.set((NORTH_OPEN_X + cx1) / 2, S.aisleEave - 0.15, s * H); ext.add(hd); } }
       ext.add(quad([cx0, S.ridge, 0], [cx1, S.ridge, 0], [cx1, S.clereTop, s * NH], [cx0, S.clereTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
       const cw = quad([cx0, S.aisleTop, s * (NH + 0.05)], [cx1, S.aisleTop, s * (NH + 0.05)], [cx1, S.clereTop - 3.0, s * (NH + 0.05)], [cx0, S.clereTop - 3.0, s * (NH + 0.05)], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]);   // double-sided: the inner star wall must never show outside
       if (s < 0) cw.geometry.scale(1, 1, 1);
@@ -19,7 +20,7 @@ export function buildCircusShell(k) {
       const cwin = quad([cx0, S.clereTop - 3.0, s * (NH + 0.06)], [cx1, S.clereTop - 3.0, s * (NH + 0.06)], [cx1, S.clereTop - 1.0, s * (NH + 0.06)], [cx0, S.clereTop - 1.0, s * (NH + 0.06)], mat({ map: tex(clere, L / 3.4, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }), [L, 2.0]);   /* see-through from outside too */
       ext.add(cwin);
       // big doors in the aisle outer walls (light comes in at ground level in the 360° photo)
-      if (s < 0) for (const dx of [-11, 3]) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 0.15), mat({ color: 0x3a2c1e })); d.position.set(CX + dx, 1.3, s * (H + 0.08)); ext.add(d); }
+      if (s < 0) for (const dx of [-11]) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 0.15), mat({ color: 0x3a2c1e })); d.position.set(CX + dx, 1.3, s * (H + 0.08)); ext.add(d); }
       else { // Henry: south wall closed except an entrance near the Sports Center and doors into the weight-lifting area toward the east end
         /* Henry Nov 16: the south aisle wall is open from the Sports Center to the backstage (posts only) */ for (let x = cx0 + 0.2; x < SOUTH_OPEN_X; x += 3.2) { const pp = new THREE.Mesh(new THREE.BoxGeometry(0.25, S.aisleEave, 0.25), mat({ color: 0x3a2c1e })); pp.position.set(x, S.aisleEave / 2, H - 0.12); ext.add(pp); }
         for (const dz of [-0.62, 0.62]) { const d = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.12), mat({ color: 0x5a4430 })); d.position.set(cx1 - 6 + dz, 1.1, H + 0.09); ext.add(d); }
@@ -34,14 +35,21 @@ export function buildCircusShell(k) {
     {
       /* Henry: the east wall doesn't reach the floor: open along the bottom across the nave and the north-east corner */
       /* v8 (Henry): open along the bottom ~2.8 m, a raised section in the middle, two rows of windows cut right through the wall */
-      const sh = endProfile(); const hole = new THREE.Path(); const hx0 = -(NH - 0.3), hx1 = H - 0.3, hh = 2.8, hm = 3.6, mz = 4.0;
-      hole.moveTo(hx0, 0.01); hole.lineTo(hx1, 0.01); hole.lineTo(hx1, hh); hole.lineTo(mz, hh); hole.lineTo(mz, hm); hole.lineTo(-mz, hm); hole.lineTo(-mz, hh); hole.lineTo(hx0, hh); hole.lineTo(hx0, 0.01); sh.holes.push(hole);
+      /* Henry (v9 auto): v8 redo: "the walls should probably go a bit lower" and "the middle section with the taller opening is the wrong size": in s07 the side bays open to ~2.6 m,
+         the middle bay (between the two yellow posts at z = +-2.25, 4.5 m wide) opens to ~4.5 m, just under the low window row; the north aisle end is open right up to its roof (no wall) */
+      const sh = endProfile(); const hole = new THREE.Path(); const hx0 = -(NH - 0.3), hx1 = H - 0.3, hh = 2.6, hm = 4.5, mz = 2.25;
+      hole.moveTo(hx0, 0.01); hole.lineTo(hx1, 0.01); hole.lineTo(hx1, S.aisleEave - 0.08); hole.lineTo(NH + 0.05, S.aisleTop - 0.12); hole.lineTo(NH + 0.05, hh); hole.lineTo(mz, hh); hole.lineTo(mz, hm); hole.lineTo(-mz, hm); hole.lineTo(-mz, hh); hole.lineTo(hx0, hh); hole.lineTo(hx0, 0.01); sh.holes.push(hole);
       for (const [y0, y1] of WIN_ROWS) { const w = new THREE.Path(); w.moveTo(-NH + 0.4, y0); w.lineTo(NH - 0.4, y0); w.lineTo(NH - 0.4, y1); w.lineTo(-NH + 0.4, y1); w.lineTo(-NH + 0.4, y0); sh.holes.push(w); }
       const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 4, p.getY(i) / 4);
       const wOut = new THREE.Mesh(g, mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE), side: THREE.FrontSide })); wOut.rotation.y = Math.PI / 2; wOut.position.x = cx1 + 0.02; ext.add(wOut);
       const wIn = new THREE.Mesh(g.clone(), mat({ map: tex(starWall, 0.12, 0.12), side: THREE.BackSide })); wIn.rotation.y = Math.PI / 2; wIn.position.x = cx1 - 0.02; inn.add(wIn);
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, hx1 - hx0), mat({ color: 0x2e241a })); lintel.position.set(cx1, hh, -(hx0 + hx1) / 2); ext.add(lintel);
-      for (const zz of [-H + 0.3, -15.6, -NH + 0.2, -8.6, -4.0, 0, 4.0, 8.6, NH - 0.5]) { const ph = Math.abs(zz) < 4.1 ? hm : hh; const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, ph, 0.35), mat({ color: Math.round(Math.abs(zz)) % 2 ? 0xd8262b : 0xf2d21f })); p.position.set(cx1 - 0.2, ph / 2, zz); inn.add(p); }
+      for (const [za, zb, y] of [[-NH, -mz, hh], [mz, NH - 0.3, hh], [-mz, mz, hm]]) { const lt = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, zb - za), mat({ color: 0x2e241a })); lt.position.set(cx1, y, (za + zb) / 2); ext.add(lt); }
+      /* Henry (v9 auto): "the columns are in the wrong places still (we need more of them)": s07 shows 8 full-height posts between the yellow nave corner posts (10 bays), symmetric about the middle:
+         z = +-2.25 yellow (the taller middle bay between them), +-4.25 red, +-7.05 yellow, +-9.9 red (corner posts are the long walls' end posts); two short posts stay at the open north aisle end */
+      for (const [zz, col] of [[-9.9, 0xd8262b], [-7.05, 0xf2d21f], [-4.25, 0xd8262b], [-2.25, 0xf2d21f], [2.25, 0xf2d21f], [4.25, 0xd8262b], [7.05, 0xf2d21f], [9.9, 0xd8262b]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, S.clereTop, 0.4), mat({ color: col, roughness: 0.6 })); p.position.set(cx1 - 0.25, S.clereTop / 2, zz); inn.add(p); }
+      for (const zz of [-H + 0.3, -15.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, S.aisleEave, 0.3), mat({ color: 0x3a2c1e })); p.position.set(cx1 - 0.2, S.aisleEave / 2, zz); inn.add(p); }
+      /* Henry (v9 auto): plain blue boards between the two window rows on the east wall (s07), not stars */
+      { const bb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, WIN_ROWS[1][0] - WIN_ROWS[0][1]), mat({ color: 0x1f3f8c })); bb.rotation.y = -Math.PI / 2; bb.position.set(cx1 - 0.045, (WIN_ROWS[0][1] + WIN_ROWS[1][0]) / 2, 0); inn.add(bb); }
     }
     /* Henry: both end walls have the two rows of clerestory windows and a plain band below the rafters; the star pattern does not continue into the gable */
     /* Henry: both end walls have the two rows of windows (real openings, glass you can see through) and a plain band below the rafters */
