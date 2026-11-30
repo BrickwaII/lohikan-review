@@ -1,5 +1,6 @@
 // Outdoor object kind 'tenniscourts' (used by EXTRAS entries with type: 'tenniscourts').
 import * as THREE from 'three';
+import { PALETTE } from '../core/materials.js';
 
 export function tenniscourts(e, g) {   // tennis complex: green surround, blue courts with white lines and nets, outer chain-link fence + a divider, corner light poles
     const W = e.w, D = e.d, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
@@ -17,8 +18,16 @@ export function tenniscourts(e, g) {   // tennis complex: green surround, blue c
       g.add(cg); }
     const fence = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
     const runs = [[0, -D / 2, W, 0], [0, D / 2, W, 0], [-W / 2, 0, D, Math.PI / 2], [W / 2, 0, D, Math.PI / 2]]; if (e.divider !== undefined) runs.push([0, e.divider, W, 0]);
+    /* Photo 2f86d4647a (2015) / 1f091d12d7 (2001) / 23 Tennis 360: full-height chain-link fences also run between individual courts. e.cross = [[x, z0, z1], ...] (local metres) */
+    for (const [cx, z0, z1] of e.cross || []) runs.push([cx, (z0 + z1) / 2, Math.abs(z1 - z0), Math.PI / 2]);
     for (const [fx, fz, fw, rot] of runs) { const f = new THREE.Mesh(new THREE.PlaneGeometry(fw, 3.0), fence); f.position.set(fx, 1.6, fz); f.rotation.y = rot; g.add(f);
       const n = Math.round(fw / 3); for (let k = 0; k <= n; k++) { const t = -fw / 2 + fw * k / n, fp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.1, 6), M(0x4a5054)); fp.position.set(rot ? fx : fx + t, 1.55, rot ? fz + t : fz); g.add(fp); } }
-    for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2]]) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 9, 8), M(0x8c949a)); lp.position.set(lx, 4.5, lz); g.add(lp);
+    if (!e.lights) for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2]]) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 9, 8), M(0x8c949a)); lp.position.set(lx, 4.5, lz); g.add(lp);
       const hd = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.3), M(0xd8dadb)); hd.position.set(lx, 9.0, lz); g.add(hd); }
+    /* Photos 3d93f9ef53 (2012), 2f86d4647a (2015), f7ad9ef805 (2014) / 23 Tennis 360: the light poles stand along the fences and inside the complex
+       (not at the corners), each with a crossbar carrying TWO lamp heads aimed into the courts. e.lights = [[x, z], ...] (local metres). */
+    for (const [lx, lz] of e.lights || []) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 10, 8), M(PALETTE.steel)); lp.position.set(lx, 5.45, lz); g.add(lp);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.08), M(PALETTE.steel)); bar.position.set(lx, 10.3, lz); g.add(bar);
+      const aim = lz > 0 ? -1 : 1;   // lamps face the middle of the complex
+      for (const sx of [-0.8, 0.8]) { const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.2, 0.4, 10), M(PALETTE.concrete)); hd.position.set(lx + sx, 10.35, lz + aim * 0.12); hd.rotation.x = aim * 1.1; g.add(hd); } }
   }

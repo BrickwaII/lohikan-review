@@ -9227,6 +9227,46 @@
      "after": "img/changes/auto-2026-11-29_090_after.jpg",
      "notes": [],
      "task": "T022"
+    },
+    {
+     "place": "Equestrian center (stall barn, SW gable)",
+     "title": "Open door added on the outside of the EQUESTRIAN CENTER gable, centred under the sign (~3.5 m wide x 3.3 m high), board wall to the ground; through it you look down the barn toward the ring. The sign is also bigger and lower, as in camp photos from 2015 and 2019 (your note: the SW end door is open). Model views only.",
+     "before": "img/changes/auto-2026-11-29_091_before.jpg",
+     "after": "img/changes/auto-2026-11-29_092_after.jpg",
+     "notes": [],
+     "task": "T025"
+    },
+    {
+     "place": "Tennis courts",
+     "title": "Light poles: the 4 single-lamp corner poles are replaced by 7 poles with two lamp heads each, placed from the 23 Tennis 360 (which shows no corner poles): 4 along the south fence, 2 along the north fence and 1 inside the complex by the middle fence. Photos 3d93f9ef53 (2012), 2f86d4647a (2015) and f7ad9ef805 (2014) also show twin-lamp poles inside the complex. Positions are good to a few metres; see question tennis-light-poles.",
+     "before": "img/changes/auto-2026-11-29_093_before.jpg",
+     "after": "img/changes/auto-2026-11-29_094_after.jpg",
+     "notes": [],
+     "task": "T027"
+    },
+    {
+     "place": "Tennis courts",
+     "title": "Fences between the 3 back (north) courts: each back court is now fenced off from its neighbour, with chain-link fences running from the middle fence to the north fence in the gaps between courts, as in the 23 Tennis 360 and photos 2f86d4647a (2015) and 1f091d12d7 (2001). The 8 front courts stay open to each other, as in the 360.",
+     "before": "img/changes/auto-2026-11-29_095_before.jpg",
+     "after": "img/changes/auto-2026-11-29_096_after.jpg",
+     "notes": [],
+     "task": "T027"
+    },
+    {
+     "place": "Swimming pool",
+     "title": "Pool house added: a small dark-brown shed with white trim, a white door and a grey shingle gable roof with the gable end facing the pool, at the north-east corner of the deck (it was a plain grey LiDAR block before). Shape and doors from the 22 Pool Program 360 and archive photos (2012-2014); size and position from the LiDAR. Question pool-house-sheds asks whether there was a second shed.",
+     "before": "img/changes/auto-2026-11-29_097_before.jpg",
+     "after": "img/changes/auto-2026-11-29_098_after.jpg",
+     "notes": [],
+     "task": "T026"
+    },
+    {
+     "place": "Swimming pool",
+     "title": "The 4 red benches on the end decks now match the real pool benches (red slats, pale concrete ends, slatted backrest, as in the 360 and 2015-2016 photos); they stay where they were until you answer pool-end-benches. Also a dark-blue tile band round the water inside the brick coping, as in the 360.",
+     "before": "img/changes/auto-2026-11-29_099_before.jpg",
+     "after": "img/changes/auto-2026-11-29_100_after.jpg",
+     "notes": [],
+     "task": "T026"
     }
    ]
   }

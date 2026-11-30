@@ -328,6 +328,221 @@
    "q": "An old photo from the camp website (2001) shows a room with pinkish walls and a grey steel double door in the middle of an end wall, with small high windows. Was that the Rec Hall (for example the east end wall in this picture, where the model now has the two restroom doors and the fountain), or a different building such as the old gym?",
    "why": "Photo review T001b, photo e7006f6220 (2001; not posted because campers are in it). The 360 shows no double door on the Rec Hall east end today.",
    "preview": "img/q/rec_end_double_door.jpg"
+  },
+  {
+   "area": "horses",
+   "id": "barn-sw-door-through",
+   "place": "Equestrian center (stall barn, SW end)",
+   "preview": "img/q/barn_sw_door.jpg",
+   "task": "T025",
+   "q": "The model now has the big open door under the EQUESTRIAN CENTER sign (this picture is the model). Inside, the model guesses a closed aisle between stalls with a hay-loft floor over it, running about 18 m to the indoor ring. Old photos looking in through that door show the underside of a sloping roof, posts with diagonal braces, a metal pipe gate and trees, more like an open shed or the ring itself. What did you see through that door: a stall aisle, or the ring (or an open area) almost straight away? Were the stalls along the long sides instead?",
+   "why": "Photo review T001e: photos 1297045581 (2015) and 7801cc6a01 (2019) show the open door (not posted: campers in them); T005 aisle is a guess."
+  },
+  {
+   "id": "tennis-light-poles",
+   "place": "Tennis courts",
+   "area": "tennis",
+   "task": "T027",
+   "q": "The model now has 7 light poles with two lamp heads each, placed from this 360: 4 along the south fence (the side by the pool), 2 along the north fence (the bank side) and 1 inside the complex just north of the middle fence (the yellow pin). The old model had 4 single-lamp poles at the corners, but the 360 shows none at the corners. How many poles were there, and is this layout right? Pin or draw any the model misses on the 360.",
+   "why": "T027: positions come from 360 bearings and are only good to a few metres. Photos 3d93f9ef53 (2012), 2f86d4647a (2015) and f7ad9ef805 (2014) also show twin-lamp poles inside the complex.",
+   "view": {
+    "pano": "pano/s23_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.999,
+      0.037,
+      0.031
+     ],
+     "t": "Light pole"
+    }
+   ],
+   "preview": "img/q/tennis_light_poles.jpg"
+  },
+  {
+   "id": "tennis-gates",
+   "place": "Tennis courts",
+   "area": "tennis",
+   "task": "T027",
+   "q": "The yellow pin marks what looks like a gate in the fence between the two rows of courts. Did each of the 3 back courts have its own gate from the walkway? Where were the gates in the outside fence, the ones you came in through? Pin them on the 360 if you can.",
+   "why": "T027: the model has no gates yet. Photos 1f091d12d7 (2001) and a01b4eef9c only glimpse them.",
+   "view": {
+    "pano": "pano/s23_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.961,
+      -0.274,
+      0.034
+     ],
+     "t": "Gate?"
+    }
+   ],
+   "preview": "img/q/tennis_gates.jpg"
+  },
+  {
+   "id": "tennis-windscreens",
+   "place": "Tennis courts",
+   "area": "tennis",
+   "task": "T027",
+   "q": "This 360 shows no green windscreens on the fences, but photo 16e15441d7 (2006) and some 2015-2018 photos do. Were the windscreens put up every summer and taken down after (seasonal), or left up all year? Which fences had them: the outside fence, the middle fence, or the fences between courts?",
+   "why": "T027: the model leaves windscreens out because they may be seasonal. If they stayed up, they can be added on the right fence runs.",
+   "view": {
+    "pano": "pano/s23_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.978,
+      -0.101,
+      0.182
+     ],
+     "t": "Windscreen?"
+    }
+   ],
+   "preview": "img/q/tennis_windscreens.jpg"
+  },
+  {
+   "id": "tennis-benches",
+   "place": "Tennis courts",
+   "area": "tennis",
+   "task": "T027",
+   "q": "Photo 3d93f9ef53 (2012) shows wooden benches on the grass bank above the courts, and 2014-2018 photos show red benches along the fences. Were these fixed in place (permanent) or moved around? About where were they: along which fence, and how many?",
+   "why": "T027: the model has no benches at the tennis courts. Only permanent ones get modelled.",
+   "view": {
+    "pano": "pano/s23_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.986,
+      -0.055,
+      -0.156
+     ],
+     "t": "Benches?"
+    }
+   ],
+   "preview": "img/q/tennis_benches.jpg"
+  },
+  {
+   "id": "tennis-resurface-year",
+   "place": "Tennis courts",
+   "area": "tennis",
+   "task": "T027",
+   "q": "The courts were red with green playing areas until about 2012-2014, and blue on green after that (this 360, about 2013, is already blue). Do you remember which summer they were resurfaced blue?",
+   "why": "T027 / T001f: the 2014 website banner still shows red, but it may be an older photo. The model shows the blue look.",
+   "view": {
+    "pano": "pano/s23_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.082,
+      -0.667,
+      -0.741
+     ],
+     "t": "Court surface"
+    }
+   ],
+   "preview": "img/q/tennis_resurface.jpg"
+  },
+  {
+   "id": "pool-house-sheds",
+   "place": "Swimming pool",
+   "area": "pool",
+   "task": "T026",
+   "q": "The model now has the pool house (yellow pin) as a small dark-brown shed with white trim and a white door, its gable end facing the pool, at the north-east corner of the deck where the 2019 LiDAR shows one building. A 2012 photo shows TWO small dark sheds like this by the pool, with more buildings behind. Was there a second shed? If so, where (pin or draw it on the 360), and what was each one used for?",
+   "why": "T026: shape and colours come from this 360 and photos 1e545d3ebf (2012), aeab70154d (2014) and 63664d36ac (2012); size and position from the LiDAR. The second shed is only in the 2012 photo.",
+   "view": {
+    "pano": "pano/s22_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.8269,
+      0.022,
+      -0.5619
+     ],
+     "t": "Pool house"
+    }
+   ],
+   "preview": "img/q/pool_house_sheds.jpg"
+  },
+  {
+   "id": "pool-slide-era",
+   "place": "Swimming pool",
+   "area": "pool",
+   "task": "T026",
+   "q": "The slide (yellow pin): photos show a smooth white slide from 2001 to about 2012 and a grey plastic \"Xstream\" slide with a ladder platform from about 2014 to 2018. The model has a plain straight white chute in the spot this 360 shows. Which slide should the model show, and was it always in this spot by the north deck?",
+   "why": "T026: the slide changed around 2012-2014 (photos 0ffc1d0e92 2001, 1e545d3ebf 2012, 0446ee14fc 2014, 50dd38caf7 2016). Our notes say slide position and size follow this 360, so we only change its look once you pick the era.",
+   "view": {
+    "pano": "pano/s22_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.9667,
+      -0.0251,
+      0.2547
+     ],
+     "t": "Slide"
+    }
+   ],
+   "preview": "img/q/pool_slide_era.jpg"
+  },
+  {
+   "id": "pool-blue-structure",
+   "place": "Swimming pool",
+   "area": "pool",
+   "task": "T026",
+   "q": "East of the pool house (yellow pin) this 360 shows a long low white open structure with blue covers or tarps on it, and at the far left a white tent on the lawn by the picnic tables. What is the white structure (pool cover storage, bleachers, a shade shelter)? Was it there every summer, and was the white tent? Neither is in the model yet.",
+   "why": "T026: photos 0387883b27 and 492200a82a (2014-2017) show the same blue-covered structure. We only add permanent structures, so we need to know what it is first.",
+   "view": {
+    "pano": "pano/s22_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.1873,
+      -0.0314,
+      -0.9818
+     ],
+     "t": "White structure, blue covers"
+    },
+    {
+     "d": [
+      -0.3531,
+      0.0471,
+      0.9344
+     ],
+     "t": "White tent"
+    }
+   ],
+   "preview": "img/q/pool_blue_structure.jpg"
+  },
+  {
+   "id": "pool-south-fence",
+   "place": "Swimming pool",
+   "area": "pool",
+   "task": "T026",
+   "q": "South fence (yellow pin): in the model the chain-link fence runs right along the outer edge of the south deck, just behind the red benches. This 360 and several photos show a strip of lawn, a few metres wide, between the deck edge and the chain-link fence. About how far out from the deck was the fence? Did it also enclose lawn at the ends of the pool?",
+   "why": "T026 / T018: photos 60b343ca6d, cc7a3fc154, 50e0957f51 and 50087cbcb1 (2015-2018) show lawn between the benches and the fence. We won't move the fence until you say.",
+   "view": {
+    "pano": "pano/s22_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.8883,
+      -0.0785,
+      0.4526
+     ],
+     "t": "South fence"
+    }
+   ],
+   "preview": "img/q/pool_south_fence.jpg"
   }
  ]
 }

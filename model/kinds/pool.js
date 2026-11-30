@@ -9,6 +9,8 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
     const basin = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.2, PD), M(0x3fa9c2)); basin.position.set(PX, -1.6, 0); P0.add(basin);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), new THREE.MeshStandardMaterial({ color: 0x5fd0dc, emissive: 0x2a9fb0, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.1 })); water.rotation.x = -Math.PI / 2; water.position.set(PX, -0.05, 0); P0.add(water);
     const brick = M(0xa8402e); for (const [bx, bz, bw, bd] of [[PX, -PD / 2 - 0.3, PW + 1.2, 0.6], [PX, PD / 2 + 0.3, PW + 1.2, 0.6], [PX - PW / 2 - 0.3, 0, 0.6, PD], [PX + PW / 2 + 0.3, 0, 0.6, PD]]) { const b2 = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.08, bd), brick); b2.position.set(bx, 0.06, bz); P0.add(b2); }
+    /* Photos 60b343ca6d (2016), 28247cc68c + the s22 360 (T026): a dark-blue tile band runs round the water just inside the red-brick coping */
+    { const tb = M(PALETTE.paint.blue); for (const [bx, bz, bw, bd] of [[PX, -PD / 2 + 0.09, PW, 0.18], [PX, PD / 2 - 0.09, PW, 0.18], [x0 + 0.09, 0, 0.18, PD - 0.36], [x1 - 0.09, 0, 0.18, PD - 0.36]]) { const t2 = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.02, bd), tb); t2.position.set(bx, -0.035, bz); P0.add(t2); } }
     for (const lz of [-PD / 6, PD / 6]) { const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, PW, 8), new THREE.MeshStandardMaterial({ color: 0x2f5fc4 })); rope.rotation.z = Math.PI / 2; rope.position.set(PX, 0.0, lz); P0.add(rope); }
     const wht = M(0xf2f2f2), red = M(0xb3342a);
     /* slide, center stand and lifeguard tower placed from the 22 Pool Program 360 (bearing + dip from camera at map 1612.7,1605.1) */
@@ -29,7 +31,14 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
       const ch2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), M(0xf4f4f0)); ch2.position.set(0.1, 2.2, 0); g2.add(ch2);
       for (let k = 1; k <= 5; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.9), wht); st.position.set(0.95 - k * 0.04, k * 0.34, 0); g2.add(st); } }
     for (const [bx, bz, ry] of [[-W / 2 + 1.5, -3, Math.PI / 2], [-W / 2 + 1.5, 3, Math.PI / 2], [W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2]]) {   /* the two south-deck benches that were here faced away from the pool: replaced by the 4 below (T006) */ const bn = new THREE.Group(); bn.position.set(bx, 0, bz); bn.rotation.y = ry;
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.06, 0.45), red); seat.position.y = 0.45; bn.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 0.06), red); back.position.set(0, 0.75, -0.22); bn.add(back); P0.add(bn); }
+      /* Photos 60b343ca6d, 50e0957f51, afe2069a23 (2015-2016) + the s22 360 (T026): every red pool bench is the same type, red slats with pale concrete
+         end pedestals and a slatted backrest. Same place and facing as before (back on local -z); whether these end benches stay is question pool-end-benches. */
+      const rs = M(PALETTE.paint.red), ce = M(0xe8e2d4);
+      for (const sz of [-0.13, 0.0, 0.13]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 0.11), rs); sl.position.set(0, 0.45, sz); bn.add(sl); }
+      for (const by of [0.62, 0.76, 0.9]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.04), rs); sl.position.set(0, by, -0.24 - (by - 0.62) * 0.15); bn.add(sl); }
+      for (const ex of [-0.82, 0.82]) { const en = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.5), ce); en.position.set(ex, 0.21, -0.02); bn.add(en);
+        const up = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.1), ce); up.position.set(ex, 0.7, -0.27); bn.add(up); }
+      P0.add(bn); }
     /* Henry (T006, Nov 28): "the benches on the south end of the pool model are facing the wrong way and there should be 4 of them" / "the benches still face away from the pool".
        The south end is the deck on the 360 camera's side (s22 stands on the south deck; the pool house is north). The real 360 shows 4 red-slat benches with pale
        concrete ends in a row along the outer (south) edge of that deck, backs to the lawn, seats facing north across the deck to the water. Measured from the 360
