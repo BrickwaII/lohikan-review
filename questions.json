@@ -714,6 +714,183 @@
    "q": "Beach fence and benches: the model now has a grey 2-rail split-rail fence along the top of the sand (with an opening opposite the dock) and three grey plank benches on the lawn above it (this picture). Is that where the fence ran, and where were the gaps to walk onto the beach? A photo also shows a low log rail ON the sand with a CAUTION NO DIVING sign: where was that? And do the white swim docks have a railing anywhere, or just the white posts?",
    "why": "T032: photos 4f0921918b (your label, 2014), 0436daf862 (2016), 83df5276d3 (2015), d742483865 (2015), 3768af08f7 (2018). Picture: model render from above the swim area.",
    "img": "img/q/beach_fence.jpg"
+  },
+  {
+   "id": "atv-track-layout",
+   "place": "ATVs & quads",
+   "area": "atv",
+   "task": "T001l",
+   "q": "Track layout: this 360 above the ATV track shows long dirt lanes edged with stacked tires, a gravel pad in the middle by the shed, and a grass bank on the right with a row of planted spruces along the top (yellow pins). The model only has a flat dirt pad with one spiral loop. Is the 360 how the track is laid out? Has it looked like this since about 2004, or did the lanes change?",
+   "why": "T001l: the same tire walls and spruce row are in photos from 2004 to 2025: b58af8d73b (2004), 65c578e2c1 (2007), 973a9c1486 (2016), 22a24f4521 (2016), c9e48ea08e and 07fdac3baf (2019), f6a65d9ce2 (2025); the last four are your labels on the Photos page.",
+   "view": {
+    "pano": "pano/s08_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.5379,
+      -0.4442,
+      -0.7165
+     ],
+     "t": "Upper lane"
+    },
+    {
+     "d": [
+      -0.6014,
+      -0.0706,
+      -0.7958
+     ],
+     "t": "Spruce bank"
+    },
+    {
+     "d": [
+      0.1803,
+      -0.82,
+      0.5433
+     ],
+     "t": "Small loop"
+    }
+   ],
+   "preview": "img/q/atv_track.jpg"
+  },
+  {
+   "id": "atv-shed",
+   "place": "ATVs & quads",
+   "area": "atv",
+   "task": "T001l",
+   "q": "ATV shed: is this open-front shed with the grey roof (yellow pin) the ATV garage? A 2006 photo shows a dark brown board shed with a white-framed window and a door behind a tire wall: is that the same building seen from the back, or a second shed that is gone now? The model has one small dark shed at a corner of the pad.",
+   "why": "T001l: photos 8d36783f42 (2006, board shed with window) and c94872f55c (2007, open-front shed with tires stacked beside it).",
+   "view": {
+    "pano": "pano/s08_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.9564,
+      -0.2444,
+      0.1601
+     ],
+     "t": "Shed"
+    }
+   ],
+   "preview": "img/q/atv_shed.jpg"
+  },
+  {
+   "id": "atv-rules-sign",
+   "place": "ATVs & quads",
+   "area": "atv",
+   "task": "T001l",
+   "q": "\"QUAD RIDING RULES\" sign: older photos show a white board on two wooden posts beside a gravel pad. Where did it stand? Is it the white board on the front of the shed, or the sign hanging from a crossbar by the road (yellow pins), or somewhere else?",
+   "why": "T001l: photos 5b41f6ab3d (2001), f73444810d, 803a714dfc and cab49748cb (2006-07). The model has no sign here.",
+   "view": {
+    "pano": "pano/s08_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.9617,
+      -0.2533,
+      0.1049
+     ],
+     "t": "Board on the shed"
+    },
+    {
+     "d": [
+      -0.0769,
+      -0.1997,
+      0.9768
+     ],
+     "t": "Sign by the road"
+    }
+   ],
+   "preview": "img/q/atv_sign.jpg"
+  },
+  {
+   "id": "atv-trail-road",
+   "place": "ATVs & quads",
+   "area": "atv",
+   "task": "T001l",
+   "q": "Trail rides: your pin on a trail-ride photo puts the quads on a wide gravel road with a stacked-stone wall beside it, about 400 m north of the track. Is that right? Do the trail rides leave along this gravel road behind the spruces (yellow pin)? Where is the stone wall?",
+   "why": "T001l: photo 1cdd963901 (2013, your map pin, on the Photos page); also 35884b9c8e and bce15e9c83 (2007). The model only has a narrow dirt trail through the woods at your pin.",
+   "view": {
+    "pano": "pano/s08_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.3999,
+      -0.162,
+      -0.9021
+     ],
+     "t": "Gravel road"
+    }
+   ],
+   "preview": "img/q/atv_trail_road.jpg"
+  },
+  {
+   "id": "atv-dirtbikes",
+   "place": "Dirtbikes",
+   "area": "dirtbikes",
+   "task": "T001l",
+   "q": "Dirt bikes: did they ride this same tire-walled quad track (yellow pin), or only their own dirt bike loop down the hill (the one in the model near golf)?",
+   "why": "T001l: photo 66b1031cb0 (2016) shows a dirt bike on a tire-edged track; the website said dirt bikes were new in 2010 and 2012 (725996bd30, 3dd561f463).",
+   "view": {
+    "pano": "pano/s08_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.5379,
+      -0.4442,
+      -0.7165
+     ],
+     "t": "Quad track"
+    }
+   ],
+   "preview": "img/q/atv_track.jpg"
+  },
+  {
+   "id": "volleyball-benches",
+   "place": "Volleyball",
+   "area": "volleyball",
+   "task": "T001k",
+   "q": "Volleyball benches: past the basketball fence in this 360 there is a wooden bench at the edge of the sand and red benches on the grass on the far side (yellow pin). Are those the volleyball benches? Were there any on other sides of the court? The model has no benches there.",
+   "why": "T001k: photos 194609aaec and 093a02f17a (2007) show a wooden bench on a grass bank past a path at the side of the sand.",
+   "view": {
+    "pano": "pano/s14_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.993,
+      -0.0346,
+      0.1128
+     ],
+     "t": "Benches"
+    }
+   ]
+  },
+  {
+   "id": "volleyball-gazebo-roof",
+   "place": "Bungee trampoline",
+   "area": "bungee",
+   "task": "T001k",
+   "q": "Gazebo roof: this 360 shows the bungee gazebo with a brown shingle roof and a white cupola (yellow pin), and the model matches it. A 2016 photo from the volleyball sand shows an octagonal gazebo whose roof looks much darker. Is that the same gazebo, and was its roof replaced at some point? (Only if you remember: the model stays brown unless you say otherwise.)",
+   "why": "T001k: photo ae2cfc1aed (2016, small picture, so the dark colour may just be shade).",
+   "view": {
+    "pano": "pano/s29_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.3068,
+      0.1191,
+      -0.9443
+     ],
+     "t": "Gazebo roof"
+    }
+   ],
+   "preview": "img/q/volleyball_gazebo_roof.jpg"
   }
  ]
 }
