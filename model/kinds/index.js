@@ -37,7 +37,8 @@ import * as K_soccergoal from './soccergoal.js';
 import * as K_footbridge from './footbridge.js';
 import * as K_woodstairs from './woodstairs.js';
 import * as K_culvert from './culvert.js';
-const K = { ...K_steps, ...K_benches, ...K_flagpole, ...K_bandshell, ...K_tetherball, ...K_courts, ...K_sandcourt, ...K_bungee, ...K_pavilion, ...K_gaga, ...K_closet, ...K_entrance, ...K_gateway, ...K_arena, ...K_lamellaroof, ...K_signboard, ...K_fence, ...K_tenniscourts, ...K_pool, ...K_archery, ...K_ballfield, ...K_dirttrack, ...K_riflery, ...K_dock, ...K_iceberg, ...K_buoyline, ...K_watertramp, ...K_tent, ...K_skilift, ...K_chimney, ...K_ropeswing, ...K_waterslide, ...K_ropescourse, ...K_soccergoal, ...K_footbridge, ...K_woodstairs, ...K_culvert };
+import * as K_boathouse from './boathouse.js';
+const K = { ...K_steps, ...K_benches, ...K_flagpole, ...K_bandshell, ...K_tetherball, ...K_courts, ...K_sandcourt, ...K_bungee, ...K_pavilion, ...K_gaga, ...K_closet, ...K_entrance, ...K_gateway, ...K_arena, ...K_lamellaroof, ...K_signboard, ...K_fence, ...K_tenniscourts, ...K_pool, ...K_archery, ...K_ballfield, ...K_dirttrack, ...K_riflery, ...K_dock, ...K_iceberg, ...K_buoyline, ...K_watertramp, ...K_tent, ...K_skilift, ...K_chimney, ...K_ropeswing, ...K_waterslide, ...K_ropescourse, ...K_soccergoal, ...K_footbridge, ...K_woodstairs, ...K_culvert, ...K_boathouse };
 
 export function buildExtra(e) {
   if (e.type === 'steps') { const r = K.steps(e); if (r !== undefined) return r; }
@@ -76,6 +77,7 @@ export function buildExtra(e) {
   if (e.type === 'skilift') { const r = K.skilift(e, g); if (r !== undefined) return r; }
   if (e.type === 'chimney') { const r = K.chimney(e, g); if (r !== undefined) return r; }
   if (e.type === 'ropeswing') { const r = K.ropeswing(e, g); if (r !== undefined) return r; }
+  if (e.type === 'boathouse') { const r = K.boathouse(e, g); if (r !== undefined) return r; }
   if (e.type === 'waterslide') { const r = K.waterslide(e, g); if (r !== undefined) return r; }
   if (e.type === 'ropescourse') { const r = K.ropescourse(e, g); if (r !== undefined) return r; }
   if (e.type === 'soccergoal') { const r = K.soccergoal(e, g); if (r !== undefined) return r; }

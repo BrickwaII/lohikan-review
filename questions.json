@@ -543,6 +543,150 @@
     }
    ],
    "preview": "img/q/pool_south_fence.jpg"
+  },
+  {
+   "id": "boathouse-deck",
+   "place": "Waterfront",
+   "area": "waterfront",
+   "task": "T030",
+   "q": "Boathouse deck: in the model the plank deck runs along the lake side only, with the railing turning back to the wall at the far end (left, seen from the lake) and the beach end left open. Is that right? Does the deck wrap round either end of the boathouse, and how do you get onto it from the beach (steps, a ramp, level ground)?",
+   "why": "T030: photos 657b5e3bf8 (2025), 83041367b7 (2023) and 301d4c12d3 (2016) only show the lake side well. Picture: model render from above the lake.",
+   "img": "img/q/boathouse_deck.jpg"
+  },
+  {
+   "id": "boathouse-doors",
+   "place": "Waterfront",
+   "area": "waterfront",
+   "task": "T030",
+   "q": "Boathouse doors and windows: the model now has no windows on the lake wall (the letters wall). The door and two windows on the land side (this picture) are still just a guess. Where are the real doors (a big boat door on an end? a door onto the deck?) and are there any windows?",
+   "why": "T030: none of the photos show the land side or the ends clearly. Picture: model render from the land side.",
+   "img": "img/q/boathouse_doors.jpg"
+  },
+  {
+   "id": "ropes-climbing-tower",
+   "place": "Ropes & rock climbing",
+   "area": "ropes",
+   "task": "T001g",
+   "q": "Climbing tower: the photos show two different climbing structures. One is a tall square dark-red tower with a roofed top (photos from 2001 to 2019). The other is a shorter rock-shaped wall with many angled faces (the newer 360 tour). The model only has the rock-shaped one (picture). Were both up at the same time, in the same clearing? Is the square tower still standing, and if not, what year did it come down?",
+   "why": "T001g: square tower in photos ed7e8d30a1 (2019, on the Photos page), 112de2a50d (2001), d7c8c94d23 (2010); rock-shaped wall in the 360 tour photo \"16 Rock Climbing\" (96402991d1). In the other tour 360 (\"15 Outdoor Adventure\", dde8207ee6) the square tower is still there. Picture: model render.",
+   "img": "img/q/ropes_climbing.jpg"
+  },
+  {
+   "id": "ropes-junior-wall",
+   "place": "Ropes & rock climbing",
+   "area": "ropes",
+   "task": "T001g",
+   "q": "Light-coloured climbing wall: a couple of photos show a lighter, grey climbing wall. Is that just the grey bottom panel of the big square tower, or was there a separate smaller wall for younger campers? If separate, where was it?",
+   "why": "T001g: photos 9aec28b303 (\"JrRock\", 2010) and db9c7022b6 (2007). Picture: the climbing pillar in the model today.",
+   "img": "img/q/ropes_climbing.jpg"
+  },
+  {
+   "id": "ropes-zipline",
+   "place": "Ropes & rock climbing",
+   "area": "ropes",
+   "task": "T001g",
+   "q": "Zip line: it runs down a long straight lane cut through the woods. Where does it start (top of the tower, or its own platform) and which way does it go? Where does it end? A rough answer is fine, e.g. \"starts at the tower, runs downhill toward Cabin 19\".",
+   "why": "T001g: photos 6bf5742c57 (2013, on the Photos page), 2d0e232f02 (2001) and c5791cf242 (2006) show the lane but not its direction. The zip line is not in the model yet. Picture: model from above, north up.",
+   "img": "img/q/ropes_area.jpg"
+  },
+  {
+   "id": "ropes-adventure-sign",
+   "place": "Ropes & rock climbing",
+   "area": "ropes",
+   "task": "T001g",
+   "q": "\"ADVENTURE\" sign: a painted board hanging from a log crossbar on a post at the edge of the woods. Is it at the start of the trail to the ropes course, by the north-west side of Cabin 19?",
+   "why": "T001g: photo a1175ae7d4 (Instagram 2022). You told us the ropes course is at the end of a winding trail from the NW side of Cabin 19. Picture: model from above, north up.",
+   "img": "img/q/ropes_area.jpg"
+  },
+  {
+   "id": "ropes-natural-rock",
+   "place": "Ropes & rock climbing",
+   "area": "ropes",
+   "task": "T001g",
+   "q": "Natural rock: we set aside the photos of tall grey cliffs as off-camp climbing trips. But some photos show layered rock ledges in the woods, and one shows a big boulder. Are those on camp land? If so, roughly where?",
+   "why": "T001g: \"NaturalRock\" photos (e.g. 65a35006c0) and \"boulder_2012\" (9fcb82c216, 2012, on the Photos page). Picture: the woods round the ropes course, from above.",
+   "img": "img/q/ropes_area.jpg"
+  },
+  {
+   "id": "baseball-outfield-fence",
+   "place": "Baseball & softball",
+   "area": "baseball",
+   "task": "T001h",
+   "q": "Outfield fence: this 360 shows no fence round the outfield (yellow pin), just grass up to the hill. Older photos show a fence there: a low dark board fence with braces (2007) and a green-topped fence (2007-2013). Did a fence go all the way round the outfield? Where did it run, and when was it taken down?",
+   "why": "T001h: photo e0bf15a6ec (2007, your label, on the Photos page) and other 2007-2013 photos. The model has no outfield fence.",
+   "view": {
+    "pano": "pano/s27_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.809,
+      0.0094,
+      -0.5878
+     ],
+     "t": "Outfield edge"
+    }
+   ],
+   "preview": "img/q/baseball_outfield.jpg"
+  },
+  {
+   "id": "baseball-batting-cages",
+   "place": "Baseball & softball",
+   "area": "baseball",
+   "task": "T001h",
+   "q": "Batting cages: older photos show two tall netted batting cages with a pitching machine next to the field. Are these white pipe frames by the bleachers (yellow pin) what is left of them? If not, where were the cages, and are they still there?",
+   "why": "T001h: photos e01869e717 (2010, on the Photos page) and 7a569883cb (2007). The model has no batting cages.",
+   "view": {
+    "pano": "pano/s27_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      -0.2116,
+      0.0628,
+      -0.9753
+     ],
+     "t": "White frames"
+    }
+   ]
+  },
+  {
+   "id": "baseball-dugouts",
+   "place": "Baseball & softball",
+   "area": "baseball",
+   "task": "T001h",
+   "q": "Dugouts and home plate: this 360 shows a bench behind chain-link fence on each side of home plate (yellow pins). Are those the two dugouts? Did they have red wooden benches and padded yellow posts? And the model puts home plate at the end nearest the tennis courts: is that right?",
+   "why": "T001h: photo 93e6007233 (2017) shows red benches behind chain link with yellow padded posts; 695b98a80a (2013) and 51cbeb0e15 (2006) show the tennis courts just past home plate. The model has the backstop but no dugouts.",
+   "view": {
+    "pano": "pano/s27_real.jpg"
+   },
+   "pins": [
+    {
+     "d": [
+      0.7839,
+      -0.0785,
+      -0.616
+     ],
+     "t": "Bench (dugout?)"
+    },
+    {
+     "d": [
+      0.7468,
+      -0.0941,
+      0.6584
+     ],
+     "t": "Bench (dugout?)"
+    },
+    {
+     "d": [
+      0.9967,
+      0.0314,
+      -0.0753
+     ],
+     "t": "Home plate"
+    }
+   ],
+   "preview": "img/q/baseball_dugouts.jpg"
   }
  ]
 }
