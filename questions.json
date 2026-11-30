@@ -687,6 +687,33 @@
     }
    ],
    "preview": "img/q/baseball_dugouts.jpg"
+  },
+  {
+   "id": "beach-lifeguard-chairs",
+   "place": "Waterfront",
+   "area": "waterfront",
+   "task": "T032",
+   "q": "Lifeguard chairs: the model now has one tall white lifeguard chair on the sand near the root of the swim dock (this picture). How many chairs were there, and where? Your winter photo shows a tall chair and a smaller one on the beach; summer photos also show a white X-braced chair standing ON the swim dock. Was that one always on the dock, and on which side (the far side out in the lake, or the side nearest the beach)?",
+   "why": "T032: photos 4f0921918b (your label, 2014), bc0fd7a8c8 (2018), ba27de3374 (2016). The chair spot in the model is read off the photos. Picture: model render from the swim dock.",
+   "img": "img/q/beach_chairs.jpg"
+  },
+  {
+   "id": "beach-gazebo",
+   "place": "Waterfront",
+   "area": "waterfront",
+   "task": "T032",
+   "q": "Gazebo: a 2018 photo taken from the swim dock shows a small open gazebo up the lawn above the beach, to the left of the beach seen from the dock (roughly behind the boathouse end in this picture). Another photo shows an open wooden gazebo with a plank floor. Where exactly did the gazebo stand, about how big was it, and was it six- or eight-sided or square? Is it still there?",
+   "why": "T032: photos bc0fd7a8c8 (2018) and 70950e6bd8 (2016). Its spot isn't clear enough to add it. Picture: model render from the swim dock (no gazebo yet).",
+   "img": "img/q/beach_gazebo.jpg"
+  },
+  {
+   "id": "beach-fence",
+   "place": "Waterfront",
+   "area": "waterfront",
+   "task": "T032",
+   "q": "Beach fence and benches: the model now has a grey 2-rail split-rail fence along the top of the sand (with an opening opposite the dock) and three grey plank benches on the lawn above it (this picture). Is that where the fence ran, and where were the gaps to walk onto the beach? A photo also shows a low log rail ON the sand with a CAUTION NO DIVING sign: where was that? And do the white swim docks have a railing anywhere, or just the white posts?",
+   "why": "T032: photos 4f0921918b (your label, 2014), 0436daf862 (2016), 83df5276d3 (2015), d742483865 (2015), 3768af08f7 (2018). Picture: model render from above the swim area.",
+   "img": "img/q/beach_fence.jpg"
   }
  ]
 }

@@ -9277,6 +9277,52 @@
      "task": "T030"
     }
    ]
+  },
+  {
+   "version": "auto-2026-11-30",
+   "date": "Nov 30, 2026",
+   "items": [
+    {
+     "place": "Waterfront",
+     "title": "Swim docks are now white and floating: white-painted plank sections sitting on the water (no brown piles), with tall white posts along the lake side, like the 2015-2018 photos (3768af08f7, bc0fd7a8c8, 83df5276d3) and the 2004 website photo. Post spacing is approximate; the railing seen in places is not added yet.",
+     "before": "img/changes/auto-2026-11-30_103_before.jpg",
+     "after": "img/changes/auto-2026-11-30_104_after.jpg",
+     "notes": [],
+     "task": "T032"
+    },
+    {
+     "place": "Jet ski dock",
+     "title": "Jet ski dock drawn white and floating, as Henry described it (two white floating sections). The model used to draw every dock brown on posts. Same look as the swim docks in the 2018 photos.",
+     "before": "img/changes/auto-2026-11-30_105_before.jpg",
+     "after": "img/changes/auto-2026-11-30_106_after.jpg",
+     "notes": [],
+     "task": "T032"
+    },
+    {
+     "place": "Waterfront",
+     "title": "Added a tall white lifeguard chair on the sand near the root of the swim dock, looking out over the swim crib (photos 012ae51c77, 5b8ae30625, 83df5276d3, a3b1e2a44e). Henry's labelled winter photo 4f0921918b shows it standing on the beach in the snow, so it stays out all year. Spot is approximate; the second chair and the chair on the dock are a question.",
+     "before": "img/changes/auto-2026-11-30_107_before.jpg",
+     "after": "img/changes/auto-2026-11-30_108_after.jpg",
+     "notes": [],
+     "task": "T032"
+    },
+    {
+     "place": "Waterfront",
+     "title": "Added the grey 2-rail split-rail fence along the top of the beach where the lawn starts, from near the boathouse to the shore walkway (Henry's labelled photo 4f0921918b, plus 0436daf862, bc0fd7a8c8, 012ae51c77). The opening opposite the dock is a guess.",
+     "before": "img/changes/auto-2026-11-30_109_before.jpg",
+     "after": "img/changes/auto-2026-11-30_110_after.jpg",
+     "notes": [],
+     "task": "T032"
+    },
+    {
+     "place": "Waterfront",
+     "title": "Added three grey plank benches with backs on the lawn above the beach, facing the swim dock (photo 83df5276d3, 2015). How many and exactly where is read off that one photo.",
+     "before": "img/changes/auto-2026-11-30_111_before.jpg",
+     "after": "img/changes/auto-2026-11-30_112_after.jpg",
+     "notes": [],
+     "task": "T032"
+    }
+   ]
   }
  ],
  "minimap": {
