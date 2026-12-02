@@ -53,6 +53,7 @@
     <button id="treesBtn" type="button" class="on">Trees</button>
     <button id="pinsBtn" type="button" class="on">360° spots</button>
     <button id="namesBtn" type="button" class="on">Names</button>
+    <button id="realBtn" type="button" title="Paint the real 2013 360 photos onto the rooms that have them">📷 Real photos</button>
     <button id="photoBtn" type="button" hidden>Drone scans: off</button>
     <button id="fadeBtn" type="button" hidden>Drone fade: off</button>
     <button id="peopleBtn" type="button" hidden>People: off</button>
@@ -552,6 +553,29 @@ renderer.setAnimationLoop(()=>{
   if (window.__fixedCam) {} else if (mode==='walk') walkStep(dt); else { flyStep(dt); orbit.update(); }
   renderer.render(scene, camera); labels.render(scene, camera);
 });
+
+/* Henry (Dec 2 2026): 'Real photos' paints the real 360s (people removed) onto the spots that work well: Rec Hall, dance studio,
+   gymnastics, indoor riding ring, staff building, circus. Assets: realism/ (built by tools/realism/build_site.py). */
+{ let rh = null, busy = false; const rb = document.getElementById('realBtn');
+  rb.onclick = async () => {
+    if (busy) return;
+    if (rh) { rh.restore(); rh = null; rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
+    busy = true; rb.textContent = '📷 Loading…';
+    try {
+      const m = await import('./realism/pano_project.js');
+      const S = await (await fetch('./realism/spots.json')).json();
+      const V = a => new THREE.Vector3(...a);
+      const t = window.__treeInst; if (t) for (const o of [t.trunks, t.crowns]) if (o) { o.userData.noPanoDepth = true; o.userData.noPanoPaint = true; }
+      const list = S.spots.map(s => ({ url: './realism/' + s.url, skipUrl: s.skipUrl ? './realism/' + s.skipUrl : null,
+        center: window.__mapToWorld(s.x, s.y, s.z_abs ?? (window.__groundZ(s.x, s.y) + s.h)), shift: s.shift, pitch: s.pitch || 0, roll: s.roll || 0, range: s.range,
+        floor: s.floor ? { ...s.floor, url: './realism/' + s.floor.url, o: V(s.floor.o), ax: V(s.floor.ax), az: V(s.floor.az) } : null }));
+      rh = await m.projectPanos(THREE, window.__scene, window.__renderer, list,
+        { onProgress: (k, n) => { rb.textContent = `📷 Loading ${Math.round(100 * k / n)}%`; } });
+      rb.classList.add('on'); rb.textContent = '📷 Real photos';
+    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; }
+    busy = false;
+  };
+}
 </script>
 </body>
 </html>
