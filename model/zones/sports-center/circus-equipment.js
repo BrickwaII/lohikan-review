@@ -9,10 +9,14 @@ export function buildCircusEquipment(k) {
     const blue = mat({ color: 0x2a5ac8 }), red = mat({ color: 0xd2302c }), yel = mat({ color: 0xf2c51f });
     const box = (w, h, d, m, x, z, ry = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, h / 2, z); b.rotation.y = ry; inn.add(b); };
     /* layout from the circus 360 (07 Circus): the camera spot near CX+2.5, z 0.7 is bare concrete; mats sit on the south half */
-    box(10, 0.06, 2.6, blue, CX + 7, 4.8, 0.35); box(2.6, 0.35, 1.6, red, CX + 5, 4.2, 0.35); box(2.6, 0.35, 1.6, red, CX + 9, 5.6, 0.2);
-    box(7, 0.06, 3, blue, CX - 3, 5.5, -0.3); box(2.4, 0.4, 1.6, red, CX - 2, 5.2, -0.3);
-    box(3, 0.06, 4, yel, CX - 12, 6.5, 0); box(2.6, 0.5, 3.2, red, CX - 12, 6.5, 0);
-    box(2.2, 0.3, 1.4, red, CX + 12, 2.5, 0.1); box(4, 0.06, 2.2, blue, CX + 12, 2.5, 0.1);
+    /* Henry (Dec 2 2026): with 'Real photos' on, the real mats were smeared across bare floor because the model's mats were elsewhere.
+       Re-placed from a top-down floor image made from the calibrated 07 Circus 360 (tools/realism, T038; raised blocks corrected for their height).
+       Local coords: x = map x - 1762.1, z = 1610.6 - map y. bx(x0, x1, z0, z1, h, mat) places a block by its edges. */
+    const pink = mat({ color: 0xdc6f86 }), navy = mat({ color: 0x2346a8 });
+    const bx = (x0, x1, z0, z1, h, m) => box(x1 - x0, h, z1 - z0, m, (x0 + x1) / 2, (z0 + z1) / 2);
+    bx(12.1, 27.2, 1.2, 5.3, 0.06, blue);   bx(17.4, 25.0, -0.35, 1.5, 0.4, red);   bx(23.9, 26.1, 2.3, 5.6, 0.6, red);     // west group
+    bx(31.5, 43.8, 1.7, 6.9, 0.06, blue);   bx(31.4, 35.4, 0.15, 1.75, 0.4, pink);  bx(31.7, 33.7, 2.1, 5.3, 0.6, red);     // east group
+    bx(36.8, 39.5, 2.3, 5.0, 0.6, red);     bx(29.3, 35.2, 5.6, 7.9, 0.4, navy);
 
     // aerial apparatus hanging from the vault: silks, lyra hoops, static trapezes
     const lineM = new THREE.LineBasicMaterial({ color: 0xdddddd });
