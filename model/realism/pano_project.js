@@ -17,7 +17,8 @@
 // userData.noPanoDepth: object ignored when working out what a 360 sees; userData.noPanoPaint: never painted.
 
 export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
-  const CUBE = opts.cube || 512, BIAS = opts.bias ?? 0.04, REL = opts.relBias ?? 0.012;
+  const CUBE = opts.cube || 1024,   // Henry (Dec 2): 512 gave stair-stepped edges where walls hide each other
+   BIAS = opts.bias ?? 0.04, REL = opts.relBias ?? 0.012;
   const loader = new THREE.TextureLoader(); const prog = opts.onProgress || (() => {});
   const aniso = renderer.capabilities.getMaxAnisotropy();
   const loadTex = async (url, mip) => { const t = await loader.loadAsync(url); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping;
@@ -78,7 +79,8 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
         vec3 col = textureGrad(uPano${i}, uv, gx, gy).rgb;
         float sk = ${p.skip ? `textureGrad(uSkip${i}, uv, gx, gy).r` : '0.0'};
         float dep = textureCube(uDep${i}, dn).r; float facing = abs(dot(fN, dn));
-        if (L < uR${i} && L < dep + ${BIAS.toFixed(3)} + ${REL.toFixed(4)} * L && facing > 0.08 && L < best && sk < 0.5) {
+        bool sameSide = dot(fN, cameraPosition - vPW) * dot(fN, uC${i} - vPW) > 0.0;   // never paint the far side of a wall (Henry, Dec 2: room photos on outside walls)
+        if (sameSide && L < uR${i} && L < dep + ${BIAS.toFixed(3)} + ${REL.toFixed(4)} * L && facing > 0.08 && L < best && sk < 0.5) {
           best = L; pc = col; pw = (abs(fN.y) > 0.9 && vPW.y < uC${i}.y - 0.5) ? smoothstep(${fade[0].toFixed(3)}, ${fade[1].toFixed(3)}, facing) : smoothstep(0.08, 0.2, facing); } }\n`;
     }
     const frag = `{ vec3 fN = normalize(cross(dFdx(vPW), dFdy(vPW))); float best = 1e9; vec3 pc = vec3(0.); float pw = 0.;\n${floors}${body}
@@ -86,8 +88,9 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
     return (code[key] = { decl, frag, key });
   };
   const ok = m => m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshBasicMaterial || m.isMeshPhysicalMaterial);
-  const patch = (m, c) => { const x = m.clone();
-    x.onBeforeCompile = sh => { Object.assign(sh.uniforms, uniforms);
+  const patch = (m, c) => { const x = m.clone(); const prev = m.onBeforeCompile;
+    x.onBeforeCompile = (sh, r) => { if (prev && prev !== THREE.Material.prototype.onBeforeCompile) prev.call(x, sh, r);   // keep e.g. the ground detail shader
+      Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = 'varying vec3 vPW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 q = vec4(transformed, 1.0);
           #ifdef USE_BATCHING
@@ -106,8 +109,16 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
     if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); sphere.copy(o.boundingSphere); }
     else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sphere.copy(o.geometry.boundingSphere); }
     sphere.applyMatrix4(o.matrixWorld);
-    const ids = P.map((p, i) => i).filter(i => sphere.center.distanceTo(P[i].c) - sphere.radius < P[i].range);
+    // Henry (Dec 2): the terrain reached every 360 and ran out of texture units on phones (ground vanished): skip
+    // huge meshes, and give each mesh only its nearest 360s, as many as the GPU's texture units allow
+    if (sphere.radius > (opts.maxRadius || 120)) return;
+    let ids = P.map((p, i) => i).filter(i => sphere.center.distanceTo(P[i].c) - sphere.radius < P[i].range);
     if (!ids.length) return;
+    const units = p => 2 + (P[p].skip ? 1 : 0) + (P[p].floor ? 1 : 0);
+    ids.sort((a, b) => sphere.center.distanceTo(P[a].c) - sphere.center.distanceTo(P[b].c));
+    let budget = Math.min(16, renderer.capabilities.maxTextures) - 6, keep = [];
+    for (const i of ids) { if (budget - units(i) < 0 || keep.length >= 3) break; budget -= units(i); keep.push(i); }
+    ids = keep.sort((a, b) => a - b); if (!ids.length) return;
     const c = build(ids);
     if (Array.isArray(o.material)) { if (!o.material.some(ok)) return; saved.push([o, o.material]); o.material = o.material.map(m => ok(m) ? patch(m, c) : m); n++; }
     else if (ok(o.material)) { saved.push([o, o.material]); o.material = patch(o.material, c); n++; }
