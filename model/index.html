@@ -13,6 +13,10 @@
   .seg{display:flex;gap:4px;flex-wrap:wrap}
   .seg button{font:inherit;font-size:13px;background:#21362a;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:6px 10px;cursor:pointer}
   .seg button.on{background:#3f7d55;border-color:#9fd3af}
+  /* Henry (Dec 2 2026): on a phone the panels cover most of the view: one button hides them all (remembered) */
+  #uiToggle{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:8;width:44px;height:44px;border-radius:12px;background:#0f1d14e0;color:#eef3ec;border:1px solid #ffffff2a;font-size:20px;line-height:1;cursor:pointer}
+  body.ui-hidden #ui, body.ui-hidden #help{display:none}
+  #ui{padding-right:52px}
   #help{position:fixed;bottom:10px;left:10px;font-size:12px;max-width:380px;z-index:3}
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;background:#0f1d14;z-index:9;text-align:center;padding:20px}
   .pinlbl{background:#000b;color:#fff;font-size:12px;padding:2px 7px;border-radius:999px;white-space:nowrap;cursor:pointer;border:1px dashed #ffb44d;text-decoration:none}
@@ -43,6 +47,7 @@
 </head>
 <body>
 <div id="loading">Loading Camp Lohikan…</div>
+<button id="uiToggle" type="button" aria-label="Hide the menus" title="Hide the menus">✕</button>
 <div id="ui">
   <div class="card"><h1>Camp Lohikan · 3D</h1><div class="sub"><a href="../" style="color:#ffd27a">← Back to the review site</a></div><div class="sub" id="splatStat" hidden></div><div class="sub" id="ver">whole camp v2.0 · photo-real drone areas · 61 LiDAR buildings · real terrain</div></div>
   <div class="card seg" id="years"></div>
@@ -575,6 +580,14 @@ renderer.setAnimationLoop(()=>{
     } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; }
     busy = false;
   };
+}
+
+/* Henry (Dec 2 2026): hide/show all menus (mostly for phones); the choice is remembered on this device */
+{ const t = document.getElementById('uiToggle');
+  const set = h => { document.body.classList.toggle('ui-hidden', h); t.textContent = h ? '☰' : '✕'; t.setAttribute('aria-label', h ? 'Show the menus' : 'Hide the menus'); t.title = t.getAttribute('aria-label'); };
+  let h = false; try { h = localStorage.getItem('lkUiHidden') === '1'; } catch (e) {}
+  set(h);
+  t.onclick = () => { h = !h; set(h); try { localStorage.setItem('lkUiHidden', h ? '1' : '0'); } catch (e) {} };
 }
 </script>
 </body>
