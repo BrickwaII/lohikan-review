@@ -17,6 +17,11 @@
   #uiToggle{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:8;width:44px;height:44px;border-radius:12px;background:#0f1d14e0;color:#eef3ec;border:1px solid #ffffff2a;font-size:20px;line-height:1;cursor:pointer}
   body.ui-hidden #ui, body.ui-hidden #help{display:none}
   #ui{padding-right:52px}
+  /* Henry (Dec 2 2026): Street View-style walk start: drag the walker onto the map (or tap a spot) */
+  #pegman{position:fixed;z-index:9;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffd27a;border:3px solid #1c2a20;box-shadow:0 3px 10px #0007;display:none;touch-action:none;cursor:grab;align-items:center;justify-content:center}
+  #pegman svg{width:26px;height:26px}
+  body.dropping #help{display:block !important;background:#1c2a20f0;color:#ffd27a}
+  body.dropping canvas{cursor:crosshair}
   #help{position:fixed;bottom:10px;left:10px;font-size:12px;max-width:380px;z-index:3}
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;background:#0f1d14;z-index:9;text-align:center;padding:20px}
   .pinlbl{background:#000b;color:#fff;font-size:12px;padding:2px 7px;border-radius:999px;white-space:nowrap;cursor:pointer;border:1px dashed #ffb44d;text-decoration:none}
@@ -55,6 +60,7 @@
     <button id="walkBtn" type="button">🚶 Walk</button>
     <button id="flyBtn" type="button" class="on">🛩 Overview</button>
     <button id="speedBtn" type="button">Speed: walk</button>
+    <button id="wallsBtn" type="button" title="Walk through walls (on) or bump into them (off)">Walls: walk through</button>
     <button id="treesBtn" type="button" class="on">Trees</button>
     <button id="pinsBtn" type="button" class="on">360° spots</button>
     <button id="namesBtn" type="button" class="on">Names</button>
@@ -77,6 +83,7 @@
   <textarea id="noteText" rows="4" maxlength="1000" placeholder="e.g. The canteen windows were bigger, about 4 ft wide"></textarea>
   <div class="row"><button id="noteSave">Save note</button><button id="noteCancel">Cancel</button></div><div class="sub" id="noteMsg"></div></div>
 <div id="cross"></div>
+<div id="pegman" role="button" aria-label="Drag onto the map to start walking"><svg viewBox="0 0 24 24" fill="#1c2a20"><circle cx="12" cy="4.2" r="2.8"/><path d="M8.6 8.4h6.8l1.4 7h-2.2l-.8 7.4h-4.4l-.8-7.4H6.4z"/></svg></div>
 <div id="stick"><div id="knob"></div></div>
 <div id="help" class="card"></div>
 <div id="adj" class="card">
@@ -448,14 +455,14 @@ function walkStep(dt){
     const from = mapToWorld(walkPos.x, walkPos.y, groundZ(walkPos.x,walkPos.y)+1.0);
     dirV.set(dx,0,-dy); const len = dirV.length(); dirV.normalize();
     ray.set(from, dirV); ray.far = len+0.4;
-    if (!colliders.length || ray.intersectObjects(colliders,false).length===0){ walkPos.x += dx; walkPos.y += dy; }
+    if (!window.__wallsSolid || !colliders.length || ray.intersectObjects(colliders,false).length===0){ walkPos.x += dx; walkPos.y += dy; }   /* Henry (Dec 2): walls can be walked through (doors don't open) */
   }
   const p = mapToWorld(walkPos.x, walkPos.y, groundZ(walkPos.x,walkPos.y)+EYE);
   camera.position.copy(p);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
 }
 
-document.getElementById('walkBtn').onclick = ()=> mode==='walk' ? null : startWalk();
+/* Walk button: see the pegman block at the end */
 document.getElementById('flyBtn').onclick = ()=> mode==='fly' ? overviewHome() : startFly();
 document.getElementById('speedBtn').onclick = e=>{ speedIdx=(speedIdx+1)%SPEEDS.length; e.target.textContent='Speed: '+SPEEDS[speedIdx][0]; };
 document.getElementById('treesBtn').onclick = e=>{ treeGroup.visible=!treeGroup.visible; e.target.classList.toggle('on',treeGroup.visible); };
@@ -588,6 +595,38 @@ renderer.setAnimationLoop(()=>{
   let h = false; try { h = localStorage.getItem('lkUiHidden') === '1'; } catch (e) {}
   set(h);
   t.onclick = () => { h = !h; set(h); try { localStorage.setItem('lkUiHidden', h ? '1' : '0'); } catch (e) {} };
+}
+
+/* Henry (Dec 2 2026): Walk works like Google Maps Street View: tap Walk, then drag the walker onto the map (or tap a spot).
+   Dropping on a roof starts you inside that building. Tap Walk again while walking to go back to the overview. Walls: walk through by default. */
+{ const peg = document.getElementById('pegman'), wb = document.getElementById('walkBtn'), help = document.getElementById('help');
+  let dropping = false, dragId = null, downAt = null; const rc = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  window.__wallsSolid = false;
+  const wallsBtn = document.getElementById('wallsBtn');
+  wallsBtn.onclick = () => { window.__wallsSolid = !window.__wallsSolid; wallsBtn.textContent = window.__wallsSolid ? 'Walls: solid' : 'Walls: walk through'; wallsBtn.classList.toggle('on', window.__wallsSolid); };
+  const placePeg = (x, y) => { peg.style.left = x + 'px'; peg.style.top = y + 'px'; };
+  const begin = () => { if (mode === 'walk') startFly(); dropping = true; document.body.classList.add('dropping'); wb.classList.add('on');
+    const r = wb.getBoundingClientRect(), u = document.getElementById('ui').getBoundingClientRect(); placePeg(r.left + r.width / 2, Math.min(innerHeight - 80, u.bottom + 34)); peg.style.display = 'flex';
+    help.textContent = (isTouch ? 'Drag the walker onto the map, or tap where you want to start.' : 'Drag the walker onto the map, or click where you want to start. Esc cancels.'); };
+  const end = () => { dropping = false; dragId = null; document.body.classList.remove('dropping'); peg.style.display = 'none'; setButtons(); setHelp(); };
+  const dropAt = (cx, cy) => {
+    const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    rc.setFromCamera(ndc, camera);
+    const hit = rc.intersectObjects(scene.children, true).find(h => h.object.visible && h.object.isMesh && !(h.object.material && h.object.material.transparent && h.object.material.opacity < .3));
+    if (!hit) return false;
+    const [mx, my] = worldToMap(hit.point), [cmx, cmy] = worldToMap(camera.position);
+    let dx = mx - cmx, dy = my - cmy; const n = Math.hypot(dx, dy) || 1;
+    end(); goWalkTo([mx, my], [mx + dx / n, my + dy / n]); return true; };
+  wb.onclick = () => dropping ? end() : begin();
+  peg.addEventListener('pointerdown', e => { dragId = e.pointerId; peg.setPointerCapture(dragId); peg.style.cursor = 'grabbing'; e.preventDefault(); e.stopPropagation(); });
+  peg.addEventListener('pointermove', e => { if (e.pointerId === dragId) placePeg(e.clientX, e.clientY); });
+  peg.addEventListener('pointerup', e => { if (e.pointerId !== dragId) return; peg.style.cursor = 'grab'; dragId = null;
+    const under = document.elementsFromPoint(e.clientX, e.clientY).find(el => el !== peg && !peg.contains(el));
+    if (under === renderer.domElement && dropAt(e.clientX, e.clientY)) return;
+    const r = wb.getBoundingClientRect(), u = document.getElementById('ui').getBoundingClientRect(); placePeg(r.left + r.width / 2, Math.min(innerHeight - 80, u.bottom + 34)); });
+  renderer.domElement.addEventListener('pointerdown', e => { if (dropping) downAt = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => { if (!dropping || !downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved < 8) dropAt(e.clientX, e.clientY); });
+  addEventListener('keydown', e => { if (dropping && e.key === 'Escape') end(); });
 }
 </script>
 </body>
