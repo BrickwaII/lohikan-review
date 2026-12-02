@@ -26,8 +26,10 @@ export const BUILDINGS = [
          sound-booth room with a window). The black box and music-area layouts are NOT known: the music rooms here are placeholders. */
       /* Henry (Dec 2 2026): "the depth of the stage is entirely missing". Measured from the calibrated s18 360 (T038): the stage front edge is at
          local x ~0.95 (6.5 m out from the proscenium, all along its width), about 1.0-1.15 m high, from z ~-5.6 to +6.3. Was x 5.3, 0.8 m high, 10.4 m wide. */
-      blocks: [ { x0: 0.95, x1: 10.3, z0: -5.6, z1: 6.3, y0: 0, y1: 1.0, color: '#b98b55' },          // stage (wood front)
-                { x0: 1.0, x1: 10.3, z0: -5.55, z1: 6.25, y0: 1.0, y1: 1.03, color: '#161616' },     // black stage deck
+      /* Henry (Dec 2, later): "it only sticks out like 6 feet" (the 0.95 measurement came from a mis-placed s18 camera). Photo 277e840ea7
+         ('Indoor Theater', 2010) and the '26 Fencing' 360 agree: wide and shallow. Front edge now 1.83 m in front of the proscenium (x 7.4). */
+      blocks: [ { x0: 5.57, x1: 10.3, z0: -5.6, z1: 6.3, y0: 0, y1: 1.0, color: '#b98b55' },          // stage (wood front)
+                { x0: 5.62, x1: 10.3, z0: -5.55, z1: 6.25, y0: 1.0, y1: 1.03, color: '#161616' },     // black stage deck
                 { x0: 7.4, x1: 19.0, z0: -11.1, z1: 11.1, y0: 4.2, y1: 4.4, color: '#2a2a2a' },      // black box theater floor (above stage + back area)
                 { x0: 7.2, x1: 7.5, z0: -5.0, z1: 5.0, y0: 0.83, y1: 4.2, color: '#0d0d0d' },       // black curtain
                 /* Henry (v9 auto): s18 pin: "There should be two doors to bathrooms on the wall and a water fountain between them". In the s18 360 the

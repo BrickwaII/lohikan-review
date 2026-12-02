@@ -3,8 +3,8 @@
   {
    "id": "s18",
    "name": "Rec Hall",
-   "x": 1486.244,
-   "y": 1647.442,
+   "x": 1481.65,
+   "y": 1648.07,
    "z_abs": 462.461,
    "shift": 82.3,
    "pitch": 0.954,
@@ -42,6 +42,7 @@
     ],
     "url": "tex/s18_floor.jpg"
    },
+   "note": "Dec 2: moved 4.63 m along the hall toward the stage so the stage front lands on the 6 ft stage (the line fit cannot see sliding along the hall)",
    "url": "tex/s18.jpg",
    "skipUrl": "tex/s18_skip.png"
   },
