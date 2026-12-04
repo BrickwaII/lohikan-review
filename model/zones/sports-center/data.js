@@ -10,7 +10,10 @@ export const SC = {
   halfW: 20.5,                  // outer walls at N 4633294.5 / 4633335.5
   westEave: 2.8, westRidge: 11.0,
   aisleEave: 3.0, aisleTop: 5.5, // circus side aisles (lean-to roofs)
-  naveHalf: 12.5,               // clerestory walls at N 4633302.5 / 4633327.5
+  naveHalf: 10.75,              // clerestory walls at N 4633304.25 / 4633325.75
+  /* Henry (Dec 4 2026): "Do the circus building size". Was 12.5 (LiDAR roof step); three photo checks of the circus 360
+     put the inner long walls closer: top-down floor image ~10.75 m from the centre line, wall-top angles ~21-23 m wide,
+     depth map ~19.5 m. 10.75 = the most direct (floor image) measurement. Outer walls (halfW) unchanged; aisles widen. */
   clereTop: 11.0, ridge: 15.7, vaultRise: 2.3,
 };
 
