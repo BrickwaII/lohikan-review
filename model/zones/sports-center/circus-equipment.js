@@ -45,7 +45,8 @@ export function buildCircusEquipment(k) {
       // perimeter cables and net posts (one measured, the rest placed symmetrically around the net)
       const cab = (a, b) => line(new THREE.Vector3(...a), new THREE.Vector3(...b));
       cab([nx0, netH, nz0], [nx1, netH, nz0]); cab([nx0, netH, nz1], [nx1, netH, nz1]); cab([nx0, netH, nz0], [nx0, netH, nz1]);
-      for (const [x, z] of [[nx0 - 0.4, nz1 + 2.0], [25.85 + (cx0 - 10), -0.02], [nx1 - 0.4, nz1 + 2.0], [nx0 - 0.4, nz0 - 2.0], [25.85 + (cx0 - 10), nz0 - 2.0], [nx1 - 0.4, nz0 - 2.0]]) {
+      /* Henry (Dec 5 2026, "Yes"): only the one net post the 360 shows; the five guessed posts are gone. */
+      for (const [x, z] of [[25.85 + (cx0 - 10), -0.02]]) {
         const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, netH + 0.1, 10), steel); p.position.set(x, (netH + 0.1) / 2, z); inn.add(p);
         const base = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.45), mat({ color: 0x8a5a3a })); base.position.set(x, 0.03, z); inn.add(base);
         cab([x, netH + 0.1, z], [Math.min(Math.max(x, nx0), nx1), netH, z > zc ? nz1 : nz0]);
@@ -64,11 +65,12 @@ export function buildCircusEquipment(k) {
         for (let y = 0.3; y < L; y += 0.3) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.04), ladM); st.position.set(0, y, 0); lad.add(st); }
         lad.position.copy(foot); const dir = topP.clone().sub(foot); lad.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); inn.add(lad); }
       // rig pipes under the trusses and the two bars
-      for (const [x, w] of [[xFly, 2.4], [xCatch, 3.0]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, w, 10), steel); p.rotation.x = Math.PI / 2; p.position.set(x, pivH, zc); inn.add(p);
+      /* Henry (Dec 5 2026): indoor rig, so the fly bar hangs straight from the trusses; only the catch side keeps its pipe (seen in the 360). */
+      for (const [x, w] of [[xCatch, 3.0]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, w, 10), steel); p.rotation.x = Math.PI / 2; p.position.set(x, pivH, zc); inn.add(p);
         for (const dz of [-w / 2 + 0.1, w / 2 - 0.1]) cab([x, pivH, zc + dz], [x, top(x, zc + dz), zc + dz]); }
-      const bar = (x, y, w) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, w, 10), steel); m.rotation.x = Math.PI / 2; m.position.set(x, y, zc); inn.add(m);
-        for (const dz of [-w / 2, w / 2]) cab([x, y, zc + dz], [x, pivH, zc + dz * 1.15]); };
-      bar(xFly, pivH - flyL, 0.9);        // fly bar hanging at rest
+      const bar = (x, y, w, hang = pivH) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, w, 10), steel); m.rotation.x = Math.PI / 2; m.position.set(x, y, zc); inn.add(m);
+        for (const dz of [-w / 2, w / 2]) cab([x, y, zc + dz], [x, hang, zc + dz * 1.15]); };
+      bar(xFly, pivH - flyL, 0.9, S.clereTop - 0.12);        // fly bar hanging at rest
       bar(xCatch, pivH - catchL, 1.1);    // catch trap
       // catcher's rope ladder from the net up to the catch trap (seen in the 360 at x ~31)
       { const a = new THREE.Vector3(xCatch - 0.4, netH, nz0 + 0.3), b2 = new THREE.Vector3(xCatch - 0.2, pivH - 0.3, zc - 1.2);
