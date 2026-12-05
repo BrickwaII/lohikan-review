@@ -50,8 +50,7 @@ export function buildCircusEquipment(k) {
         const base = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.45), mat({ color: 0x8a5a3a })); base.position.set(x, 0.03, z); inn.add(base);
         cab([x, netH + 0.1, z], [Math.min(Math.max(x, nx0), nx1), netH, z > zc ? nz1 : nz0]);
       }
-      { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.6, 10), pad); const a = new THREE.Vector3(25.85 + (cx0 - 10), netH + 0.1, -0.02), b2 = new THREE.Vector3(bx1 + 1.5, netH + 0.4, nz1);
-        m.scale.y = a.distanceTo(b2) / 2.6; m.position.copy(a).add(b2).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b2.clone().sub(a).normalize()); inn.add(m); }   // grey padded net cable by the post (360)
+      /* Henry (Dec 5 2026): the thick grey padded cable added this morning showed up as a giant metal bar: removed. */
       // the board: plywood deck on a steel frame, pipe rail, legs to the floor
       const deck = new THREE.Mesh(new THREE.BoxGeometry(bx1 - bx0, 0.08, 1.8), mat({ color: 0x9a7a4a })); deck.position.set((bx0 + bx1) / 2, boardH - 0.04, zc); inn.add(deck);
       for (const dz of [-0.85, 0.85]) for (const xx of [bx0 + 0.05, bx1 - 0.05]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, boardH, 8), steel); leg.position.set(xx, boardH / 2, zc + dz); inn.add(leg); }
