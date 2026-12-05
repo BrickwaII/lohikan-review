@@ -29,7 +29,7 @@ export function buildCircusEquipment(k) {
       const z0 = -NH + 4.0, xB = cx0 + 4.5, xC = xB + 19, netH = 2.4, boardH = 7.0, barH = 9.2;
       const netTex = T(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#111'; g.lineWidth = 4; for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 26, 6);
       const net = new THREE.Mesh(new THREE.PlaneGeometry(xC - xB + 6, 7), new THREE.MeshStandardMaterial({ map: netTex, transparent: true, side: THREE.DoubleSide, roughness: 1 }));
-      net.rotateX(-Math.PI / 2); net.position.set((xB + xC) / 2, netH, z0); inn.add(net);
+      net.rotateX(-Math.PI / 2); net.position.set((xB + xC) / 2, netH, z0); net.userData.noPanoPaint = true; inn.add(net);   /* Henry (Dec 5): the real photo smeared across the see-through net as you walk under it */
       for (const x of [xB - 3, xC + 3]) for (const dz of [-3.5, 3.5]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, netH + 0.6, 8), steel); p.position.set(x, (netH + 0.6) / 2, z0 + dz); inn.add(p); }
       const board = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 1.6), mat({ color: 0x9a7a4a })); board.position.set(xB - 1.2, boardH, z0); inn.add(board);
       for (const dz of [-0.7, 0.7]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, boardH, 8), steel); leg.position.set(xB - 1.8, boardH / 2, z0 + dz); inn.add(leg); }

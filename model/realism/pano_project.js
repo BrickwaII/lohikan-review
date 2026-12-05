@@ -18,7 +18,10 @@
 
 export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
   const CUBE = opts.cube || 1024,   // Henry (Dec 2): 512 gave stair-stepped edges where walls hide each other
-   BIAS = opts.bias ?? 0.04, REL = opts.relBias ?? 0.012;
+   BIAS = opts.bias ?? 0.04, REL = opts.relBias ?? 0.012,
+   EDGE = opts.edge ?? 0.006,              // occluder-edge margin (radians, ~0.35 deg)
+   GRAZE = opts.graze || [0.15, 0.35],     // walls seen nearly edge-on from the 360 fade back to the model (was 0.08-0.2)
+   THIN = opts.thin ?? 1.0;                // Henry (Dec 5): posts, beams, ropes, rods (second-largest size < 1 m) keep their model colours
   const loader = new THREE.TextureLoader(); const prog = opts.onProgress || (() => {});
   const aniso = renderer.capabilities.getMaxAnisotropy();
   const loadTex = async (url, mip) => { const t = await loader.loadAsync(url); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping;
@@ -78,10 +81,15 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
         vec2 gx = dFdx(uv), gy = dFdy(uv); gx.x -= floor(gx.x + 0.5); gy.x -= floor(gy.x + 0.5);   // mip derivatives, seam-safe
         vec3 col = textureGrad(uPano${i}, uv, gx, gy).rgb;
         float sk = ${p.skip ? `textureGrad(uSkip${i}, uv, gx, gy).r` : '0.0'};
+        vec3 t1 = normalize(cross(dn, abs(dn.y) < 0.9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.))), t2 = cross(dn, t1);
         float dep = textureCube(uDep${i}, dn).r; float facing = abs(dot(fN, dn));
+        // Henry (Dec 5): walking around the circus, slivers of posts/people/rigging were smeared onto the walls and floor
+        // right next to things that block the 360's view. Treat a point as hidden when anything nearer is within ~0.35 deg.
+        float dmin = dep; for (int k = 0; k < 4; k++) { float a = float(k) * 1.5707963; vec3 o = (cos(a) * t1 + sin(a) * t2) * ${EDGE.toFixed(4)};
+          dmin = min(dmin, textureCube(uDep${i}, normalize(dn + o)).r); }
         bool sameSide = dot(fN, cameraPosition - vPW) * dot(fN, uC${i} - vPW) > 0.0;   // never paint the far side of a wall (Henry, Dec 2: room photos on outside walls)
-        if (sameSide && L < uR${i} && L < dep + ${BIAS.toFixed(3)} + ${REL.toFixed(4)} * L && facing > 0.08 && L < best && sk < 0.5) {
-          best = L; pc = col; pw = (abs(fN.y) > 0.9 && vPW.y < uC${i}.y - 0.5) ? smoothstep(${fade[0].toFixed(3)}, ${fade[1].toFixed(3)}, facing) : smoothstep(0.08, 0.2, facing); } }\n`;
+        if (sameSide && L < uR${i} && L < dmin + ${BIAS.toFixed(3)} + ${REL.toFixed(4)} * L && facing > ${GRAZE[0].toFixed(3)} && L < best && sk < 0.5) {
+          best = L; pc = col; pw = (abs(fN.y) > 0.9 && vPW.y < uC${i}.y - 0.5) ? smoothstep(${fade[0].toFixed(3)}, ${fade[1].toFixed(3)}, facing) : smoothstep(${GRAZE[0].toFixed(3)}, ${GRAZE[1].toFixed(3)}, facing); } }\n`;
     }
     const frag = `{ vec3 fN = normalize(cross(dFdx(vPW), dFdy(vPW))); float best = 1e9; vec3 pc = vec3(0.); float pw = 0.;\n${floors}${body}
       if (best < 1e8) gl_FragColor.rgb = mix(gl_FragColor.rgb, pc, pw); }\n`;
@@ -106,6 +114,12 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
   const sphere = new THREE.Sphere(); const saved = []; let n = 0; scene.updateMatrixWorld(true);
   scene.traverse(o => {
     if (!o.isMesh || !o.geometry || o.userData.noPanoPaint) return;   // e.g. the viewer's stand-in trees
+    if (!o.isInstancedMesh && THIN > 0) {   // world-axis size of the mesh
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), v = bb.getSize(new THREE.Vector3()), sz = v.toArray().sort((a, b) => a - b);
+      if (sz[2] < 1.2) return;                       // small props
+      if (sz[1] < THIN && v.y >= sz[2] - 1e-6) return;   // upright posts / poles / ropes (rafters and beams overhead still take the photo)
+    }
     if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); sphere.copy(o.boundingSphere); }
     else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sphere.copy(o.geometry.boundingSphere); }
     sphere.applyMatrix4(o.matrixWorld);
