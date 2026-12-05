@@ -14,9 +14,8 @@ export function buildCircusEquipment(k) {
        Local coords: x = map x - 1762.1, z = 1610.6 - map y. bx(x0, x1, z0, z1, h, mat) places a block by its edges. */
     const pink = mat({ color: 0xdc6f86 }), navy = mat({ color: 0x2346a8 });
     const bx = (x0, x1, z0, z1, h, m) => box(x1 - x0, h, z1 - z0, m, (x0 + x1) / 2, (z0 + z1) / 2);
-    bx(12.1, 27.2, 1.2, 5.3, 0.06, blue);   bx(17.4, 25.0, -0.35, 1.5, 0.4, red);   bx(23.9, 26.1, 2.3, 5.6, 0.6, red);     // west group
-    bx(31.5, 43.8, 1.7, 6.9, 0.06, blue);   bx(31.4, 35.4, 0.15, 1.75, 0.4, pink);  bx(31.7, 33.7, 2.1, 5.3, 0.6, red);     // east group
-    bx(36.8, 39.5, 2.3, 5.0, 0.6, red);     bx(29.3, 35.2, 5.6, 7.9, 0.4, navy);
+    /* Henry (Dec 5 2026): "I also want all the extra mats to be removed from the model" (LOCKED: permanent structure only, no mats).
+       The mat blocks above are gone; the floor is bare concrete. */
 
     // aerial apparatus hanging from the vault: silks, lyra hoops, static trapezes
     const lineM = new THREE.LineBasicMaterial({ color: 0xdddddd });

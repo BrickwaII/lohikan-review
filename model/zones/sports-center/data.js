@@ -10,11 +10,24 @@ export const SC = {
   halfW: 20.5,                  // outer walls at N 4633294.5 / 4633335.5
   westEave: 2.8, westRidge: 11.0,
   aisleEave: 3.0, aisleTop: 5.5, // circus side aisles (lean-to roofs)
-  naveHalf: 10.75,              // clerestory walls at N 4633304.25 / 4633325.75
+  naveHalf: 11.1,               // clerestory walls at N 4633303.9 / 4633326.1
+  /* Henry (Dec 5 2026): 10.75 -> 11.1 from the corner fit of the post survey (CIRCUS_POSTS below). */
   /* Henry (Dec 4 2026): "Do the circus building size". Was 12.5 (LiDAR roof step); three photo checks of the circus 360
      put the inner long walls closer: top-down floor image ~10.75 m from the centre line, wall-top angles ~21-23 m wide,
      depth map ~19.5 m. 10.75 = the most direct (floor image) measurement. Outer walls (halfW) unchanged; aisles widen. */
   clereTop: 11.0, ridge: 15.7, vaultRise: 2.3,
+};
+/* Henry (Dec 5 2026): "I don't want the doubled posts, I want the correct numbers everywhere and the real spacing needs to be
+   replicated." Measured in the circus 360 (s07): every red/yellow post's compass bearing, the four inside corners, and a camera
+   pose solved from the corners (inside length 33.7 m from the LiDAR -> inside width 22.2 m, so naveHalf 11.1).
+   Positions are along each wall, west->east (long walls) or north->south (end walls), as a share of the wall (0 = first corner, 1 = last).
+   North: 14 even bays (15 posts, both corner posts yellow). South: 13 bays, the west bay wider (14 posts, SW corner red, SE yellow).
+   East: 8 posts between the corners, symmetric, a wide middle bay between two yellow posts. West: 5 bays (corners yellow N, red S). */
+export const CIRCUS_POSTS = {
+  north: { at: Array.from({ length: 15 }, (_, i) => i / 14), first: 'Y' },
+  south: { at: [0, 0.1066, 0.1913, 0.2617, 0.3385, 0.4158, 0.4922, 0.5689, 0.6462, 0.7206, 0.7988, 0.8702, 0.9484, 1], first: 'R' },
+  east: { z: [-8.61, -6.14, -3.69, -1.92, 1.92, 3.69, 6.14, 8.61], colors: 'RYRYYRYR' },
+  west: { at: [0, 0.2097, 0.4087, 0.5935, 0.8065, 1], first: 'Y' },
 };
 
 export const ASSUMPTIONS = [

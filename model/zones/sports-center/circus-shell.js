@@ -5,7 +5,7 @@ import { SIDING_TILE } from '../../core/materials.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildCircusShell(k) {
-  const { S, root, mat, T, siding, greyRoof, starWall, clere, woodBoards, tex, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS } = k;
+  const { S, root, mat, T, siding, greyRoof, starWall, clere, woodBoards, tex, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, POSTS } = k;
     for (const s of [-1, 1]) {
       // exterior: aisle lean-to roof, clerestory wall with windows, nave gable roof
       ext.add(quad([cx0, S.aisleEave, s * H], [cx1, S.aisleEave, s * H], [cx1, S.aisleTop, s * NH], [cx0, S.aisleTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
@@ -37,7 +37,7 @@ export function buildCircusShell(k) {
       /* v8 (Henry): open along the bottom ~2.8 m, a raised section in the middle, two rows of windows cut right through the wall */
       /* Henry (v9 auto): v8 redo: "the walls should probably go a bit lower" and "the middle section with the taller opening is the wrong size": in s07 the side bays open to ~2.6 m,
          the middle bay (between the two yellow posts at z = +-2.25, 4.5 m wide) opens to ~4.5 m, just under the low window row; the north aisle end is open right up to its roof (no wall) */
-      const sh = endProfile(); const hole = new THREE.Path(); const hx0 = -(NH - 0.3), hx1 = H - 0.3, hh = 2.6, hm = 4.5, mz = 2.25;
+      const sh = endProfile(); const hole = new THREE.Path(); const hx0 = -(NH - 0.3), hx1 = H - 0.3, hh = 2.6, hm = 4.5, mz = POSTS.east.z[4];   /* Henry (Dec 5): the tall middle bay is between the two measured yellow posts (+-1.92 m) */
       hole.moveTo(hx0, 0.01); hole.lineTo(hx1, 0.01); hole.lineTo(hx1, S.aisleEave - 0.08); hole.lineTo(NH + 0.05, S.aisleTop - 0.12); hole.lineTo(NH + 0.05, hh); hole.lineTo(mz, hh); hole.lineTo(mz, hm); hole.lineTo(-mz, hm); hole.lineTo(-mz, hh); hole.lineTo(hx0, hh); hole.lineTo(hx0, 0.01); sh.holes.push(hole);
       for (const [y0, y1] of WIN_ROWS) { const w = new THREE.Path(); w.moveTo(-NH + 0.4, y0); w.lineTo(NH - 0.4, y0); w.lineTo(NH - 0.4, y1); w.lineTo(-NH + 0.4, y1); w.lineTo(-NH + 0.4, y0); sh.holes.push(w); }
       const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 4, p.getY(i) / 4);
@@ -46,7 +46,8 @@ export function buildCircusShell(k) {
       for (const [za, zb, y] of [[-NH, -mz, hh], [mz, NH - 0.3, hh], [-mz, mz, hm]]) { const lt = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, zb - za), mat({ color: 0x2e241a })); lt.position.set(cx1, y, (za + zb) / 2); ext.add(lt); }
       /* Henry (v9 auto): "the columns are in the wrong places still (we need more of them)": s07 shows 8 full-height posts between the yellow nave corner posts (10 bays), symmetric about the middle:
          z = +-2.25 yellow (the taller middle bay between them), +-4.25 red, +-7.05 yellow, +-9.9 red (corner posts are the long walls' end posts); two short posts stay at the open north aisle end */
-      for (const [zz, col] of [[-9.9, 0xd8262b], [-7.05, 0xf2d21f], [-4.25, 0xd8262b], [-2.25, 0xf2d21f], [2.25, 0xf2d21f], [4.25, 0xd8262b], [7.05, 0xf2d21f], [9.9, 0xd8262b]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, S.clereTop, 0.4), mat({ color: col, roughness: 0.6 })); p.position.set(cx1 - 0.25, S.clereTop / 2, zz); inn.add(p); }
+      /* Henry (Dec 5 2026): east-wall posts at the positions measured in the circus 360 (data.js CIRCUS_POSTS.east) */
+      for (const [zz, col] of POSTS.east.z.map((z, i) => [z, POSTS.east.colors[i] === 'R' ? 0xd8262b : 0xf2d21f])) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, S.clereTop, 0.4), mat({ color: col, roughness: 0.6 })); p.position.set(cx1 - 0.25, S.clereTop / 2, zz); inn.add(p); }
       for (const zz of [-H + 0.3, -15.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, S.aisleEave, 0.3), mat({ color: 0x3a2c1e })); p.position.set(cx1 - 0.2, S.aisleEave / 2, zz); inn.add(p); }
       /* Henry (v9 auto): plain blue boards between the two window rows on the east wall (s07), not stars */
       { const bb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, WIN_ROWS[1][0] - WIN_ROWS[0][1]), mat({ color: 0x1f3f8c })); bb.rotation.y = -Math.PI / 2; bb.position.set(cx1 - 0.045, (WIN_ROWS[0][1] + WIN_ROWS[1][0]) / 2, 0); inn.add(bb); }
@@ -71,12 +72,13 @@ export function buildCircusShell(k) {
       const wOut = new THREE.Mesh(g.clone(), mat({ map: tex(woodBoards, 1, 1) })); wOut.rotation.y = Math.PI / 2; wOut.position.x = cx0 - 0.04; root.add(wOut);
       const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, BAND_TOP - OPEN_TOP, 2 * NH - 0.6), mat({ color: 0x1f3f8c })); band.position.set(cx0 + 0.08, (OPEN_TOP + BAND_TOP) / 2, 0); inn.add(band);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 2 * NH), mat({ color: 0x7f5326 })); head.position.set(cx0, OPEN_TOP, 0); root.add(head);
-      const nOpen = 6, bw = (2 * NH - 0.6) / nOpen;
+      /* Henry (Dec 5 2026): 5 bays at the measured post positions (data.js CIRCUS_POSTS.west), NW corner post yellow, SW red; posts run up to the windows like the photo */
+      const WZ = POSTS.west.at.map(a => -NH + 0.3 + a * (2 * NH - 0.6)), nOpen = WZ.length - 1;
       for (let k = 0; k <= nOpen; k++) {
-        const z = -NH + 0.3 + k * bw;
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, OPEN_TOP, 0.3), mat({ color: k % 2 ? 0xd8262b : 0xf2d21f })); post.position.set(cx0, OPEN_TOP / 2, z); root.add(post);
+        const z = WZ[k], bw = k < nOpen ? WZ[k + 1] - z : 0;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, S.clereTop - 3.0, 0.3), mat({ color: k % 2 ? 0xd8262b : 0xf2d21f })); post.position.set(cx0 + 0.12, (S.clereTop - 3.0) / 2, z); root.add(post);
         if (k < nOpen) {
-          if (k !== 3) {   // knee wall + bench in every bay except one walk-through
+          if (k !== 2) {   // knee wall + bench in every bay except one walk-through (the middle bay)
             const knee = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.05, bw - 0.3), mat({ map: tex(woodBoards, 1, 1) })); knee.position.set(cx0, 0.52, z + bw / 2); root.add(knee);
             const bench = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, bw - 0.4), mat({ color: 0xd9b25a })); bench.position.set(cx0 + 0.35, 0.45, z + bw / 2); inn.add(bench);
           }

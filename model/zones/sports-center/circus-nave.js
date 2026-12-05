@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildCircusNave(k) {
-  const { S, mat, starWall, clere, woodBoards, tex, quad, inn, cx0, cx1, L, CX, H, NH } = k;
+  const { S, mat, starWall, clere, woodBoards, tex, quad, inn, cx0, cx1, L, CX, H, NH, POSTS } = k;
     // nave walls: lower star panels (some bays open to the aisle), upper star band, clerestory window band
     const NB = { '-1': 13, '1': 10 };   /* v8: posts measured in the circus 360: north wall ~2.6 m apart (13 bays), south ~3.4 m (10 bays) */
     const openBays = { '-1': [0, 8, 9, 10, 11, 12], '1': [0] }, openH = { '1': { 0: 2.7 } }, BR = { '1': [[4, 1], [6, -1]], '-1': [[2, -1], [6, 1], [8, -1]] };   /* v8 north: from the post at ~31 m east to the NE corner the lower bays are open (5 bays), blue diagonals in bays 2, 6 and 8 */   /* north: west bay + the east half open to the NE corner; south: only the west bay, a low opening; single blue diagonals where the 360 shows them */   /* Henry (07 Circus pins): south: west bay open, next one closed, backstage + shed bays closed with double doors; north: west bay and the NE corner bay open, middle bays star panels */
@@ -13,10 +13,15 @@ export function buildCircusNave(k) {
        the lower bays are open from post 6 (~27 m east) to the NE corner = 6 open bays; blue diagonals in bays 4 (rising east), 6 (falling east) and 11 (rising east) */
     /* Held back (orchestrator, run r20261128-1636): the 12-bay north wall contradicts the v8 LOCKED line and Henry asked for MORE columns; the model keeps v8's 13 bays until Henry answers question circus-north-bays.
        The re-fit values were: NB['-1'] = 12; openBays['-1'] = [0, 6, 7, 8, 9, 10, 11]; BR['-1'] = [[4, 1], [6, -1], [11, 1]] */
+    /* Henry (Dec 5 2026): posts at the measured positions (POSTS from data.js CIRCUS_POSTS), not evenly split; bays are the gaps between posts.
+       North 14 bays: west bay + bays 8-13 (from the post ~29.4 m east to the NE corner) open at the bottom; blue diagonals in bays 6 (rising east), 8 (falling) and 13 (rising).
+       South 13 bays: the wide west bay is the low opening; diagonals in bays 5 (rising east) and 7 (falling east). Supersedes the v8 13/10-bay line (Henry: correct numbers everywhere). */
+    NB['-1'] = POSTS[-1].length - 1; NB['1'] = POSTS[1].length - 1;
+    openBays['-1'] = [0, 8, 9, 10, 11, 12, 13]; openBays['1'] = [0]; BR['-1'] = [[6, 1], [8, -1], [13, 1]]; BR['1'] = [[5, 1], [7, -1]];
     for (const s of [-1, 1]) {
-      const nb = NB[s], bay = L / nb;
+      const nb = NB[s], PX = POSTS[s];
       for (let i = 0; i < nb; i++) {
-        const xa = cx0 + i * bay;
+        const xa = i === 0 ? cx0 : PX[i], bay = (i === nb - 1 ? cx1 : PX[i + 1]) - xa;
         const y0 = openBays[s].includes(i) ? ((openH[s] || {})[i] ?? null) : 0; if (y0 !== null) inn.add(quad([xa, y0, s * NH], [xa + bay, y0, s * NH], [xa + bay, S.aisleTop, s * NH], [xa, S.aisleTop, s * NH], mat({ map: tex(starWall, 1, 1) }), [5, 5]));
         for (const [bi, dir] of BR[s] || []) if (bi === i) { const len = Math.hypot(bay, S.aisleTop - 0.4); const b = new THREE.Mesh(new THREE.BoxGeometry(len, 0.22, 0.14), mat({ color: 0x2d56b8 })); b.position.set(xa + bay / 2, (S.aisleTop - 0.4) / 2, s * (NH - 0.18)); b.rotation.z = dir * Math.atan2(S.aisleTop - 0.4, bay); inn.add(b); }
       }
@@ -26,11 +31,12 @@ export function buildCircusNave(k) {
         mat({ map: tex(clere, nb, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }), [L, 2.0]));
       // posts (alternating red / yellow) and top beam
       for (let i = 0; i <= nb; i++) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.42, S.clereTop, 0.42), mat({ color: i % 2 ? 0xd8262b : 0xf2d21f, roughness: 0.6 }));
-        post.position.set(Math.min(cx1 - 0.35, Math.max(cx0 + 0.35, cx0 + i * bay)), S.clereTop / 2, s * (NH - 0.25)); inn.add(post);
-        const rx = cx0 + i * bay, inDance = s < 0 && rx > CX - 8.6 && rx < CX + 2.6;   /* rafters hidden above the dance-studio ceiling */
+        const red = (i + (POSTS.firstRed[s] ? 1 : 0)) % 2 === 1;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.42, S.clereTop, 0.42), mat({ color: red ? 0xd8262b : 0xf2d21f, roughness: 0.6 }));
+        post.position.set(PX[i], S.clereTop / 2, s * (NH - 0.25)); inn.add(post);
+        const rx = PX[i], inDance = s < 0 && rx > CX - 8.6 && rx < CX + 2.6;   /* rafters hidden above the dance-studio ceiling */
         const raf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, H - NH), mat({ color: 0x7f5326 })); raf.visible = !inDance;
-        raf.position.set(cx0 + i * bay, (S.aisleTop + S.aisleEave) / 2 - 0.25, s * (NH + (H - NH) / 2)); raf.rotation.x = s * Math.atan2(S.aisleTop - S.aisleEave, H - NH); inn.add(raf);
+        raf.position.set(PX[i], (S.aisleTop + S.aisleEave) / 2 - 0.25, s * (NH + (H - NH) / 2)); raf.rotation.x = s * Math.atan2(S.aisleTop - S.aisleEave, H - NH); inn.add(raf);
       }
       const beam = new THREE.Mesh(new THREE.BoxGeometry(L, 0.5, 0.5), mat({ color: 0x8e5f30 })); beam.position.set(CX, S.clereTop, s * (NH - 0.25)); inn.add(beam);
     }
