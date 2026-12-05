@@ -56,9 +56,10 @@ export function buildCircusShell(k) {
     /* Henry: both end walls have the two rows of windows (real openings, glass you can see through) and a plain band below the rafters */
     for (const [xw, dir, rows] of [[cx1 - 0.06, -1, WIN_ROWS], [cx0 + 0.12, 1, WIN_ROWS.slice(1)]]) for (const [y0, y1] of rows) {
       const wb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, y1 - y0), mat({ map: tex(clere, 7, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide })); wb.rotation.y = dir * Math.PI / 2; wb.position.set(xw, (y0 + y1) / 2, 0); inn.add(wb); }
-    for (const [xw, dir] of [[cx1 - 0.05, -1], [cx0 + 0.07, 1]]) {   /* plain navy boards in the gable (no stars up in the rafters), flush with the wall */
+    /* Henry (Dec 5 2026): "the blue doesn't continue into the rafters": the gable above the top wall beam is bare wood like the roof boards (was plain navy). */
+    for (const [xw, dir] of [[cx1 - 0.05, -1], [cx0 + 0.07, 1]]) {   /* no stars in the gable: wood boards, flush with the wall (was plain navy boards in the gable) */
       const tri = new THREE.Shape(); tri.moveTo(-NH, S.clereTop); tri.lineTo(NH, S.clereTop); tri.lineTo(0, S.ridge); tri.lineTo(-NH, S.clereTop);
-      const tg = new THREE.Mesh(new THREE.ShapeGeometry(tri), mat({ color: 0x1f3f8c, side: dir < 0 ? THREE.BackSide : THREE.FrontSide })); tg.rotation.y = Math.PI / 2; tg.position.x = xw; inn.add(tg); }
+      const tg = new THREE.Mesh(new THREE.ShapeGeometry(tri), mat({ map: tex(woodBoards, 0.25, 0.25), emissive: 0x2a1a0c, emissiveIntensity: 0.5, side: dir < 0 ? THREE.BackSide : THREE.FrontSide })); tg.rotation.y = Math.PI / 2; tg.position.x = xw; inn.add(tg); }
     // shared wall with the Sports Center (x = cx0), from the circus 360° looking west: the lower ~4.6 m between the nave posts is
     // OPEN framing (posts, diagonal braces, low wooden knee walls / benches, one full-height walk-through), so you can see straight
     // into the Sports Center (its hanging flags are visible). Above that: a band of blue boards, then star panels up to the vault.
