@@ -87,6 +87,7 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
         // right next to things that block the 360's view. Treat a point as hidden when anything nearer is within ~0.35 deg.
         float dmin = dep; for (int k = 0; k < 4; k++) { float a = float(k) * 1.5707963; vec3 o = (cos(a) * t1 + sin(a) * t2) * ${EDGE.toFixed(4)};
           dmin = min(dmin, textureCube(uDep${i}, normalize(dn + o)).r); }
+        if (facing < 0.45 || abs(fN.y) > 0.9) dmin = dep;   // floors/ceilings and walls seen at a slant: the taps only add speckle there (Rec Hall check)
         bool sameSide = dot(fN, cameraPosition - vPW) * dot(fN, uC${i} - vPW) > 0.0;   // never paint the far side of a wall (Henry, Dec 2: room photos on outside walls)
         if (sameSide && L < uR${i} && L < dmin + ${BIAS.toFixed(3)} + ${REL.toFixed(4)} * L && facing > ${GRAZE[0].toFixed(3)} && L < best && sk < 0.5) {
           best = L; pc = col; pw = (abs(fN.y) > 0.9 && vPW.y < uC${i}.y - 0.5) ? smoothstep(${fade[0].toFixed(3)}, ${fade[1].toFixed(3)}, facing) : smoothstep(${GRAZE[0].toFixed(3)}, ${GRAZE[1].toFixed(3)}, facing); } }\n`;
