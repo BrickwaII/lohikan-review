@@ -41,6 +41,11 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
       #endif
       vec4 w = modelMatrix * q; vPW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 uC; varying vec3 vPW; void main(){ gl_FragColor = vec4(length(vPW - uC), 0., 0., 1.); }` });
+  // Henry (Dec 5): roof trusses streaked as you walk (the thin members never line up with the photo's). Parts of the model
+  // tagged userData.realHide are hidden while real photos are on, and stand-ins tagged userData.realOnly (e.g. a smooth
+  // surface where the circus trusses are) are shown instead and take the photo.
+  const swapped = []; scene.traverse(o => { if (o.userData.realHide && o.visible) { swapped.push([o, true]); } else if (o.userData.realOnly && !o.visible) { swapped.push([o, false]); } });
+  swapped.forEach(([o, wasVis]) => { o.visible = !wasVis; });
   const P = [];
   for (const { p, tex, skip, floor } of loaded) {
     const pr = THREE.MathUtils.degToRad(p.pitch || 0), rr = THREE.MathUtils.degToRad(p.roll || 0);
@@ -139,6 +144,6 @@ export async function projectPanos(THREE, scene, renderer, panos, opts = {}) {
     else if (ok(o.material)) { saved.push([o, o.material]); o.material = patch(o.material, c); n++; }
   });
   return { patched: n, panos: P.length,
-    restore() { for (const [o, m] of saved) { const cur = o.material; o.material = m; (Array.isArray(cur) ? cur : [cur]).forEach(x => x !== m && x.dispose && x.dispose()); }
+    restore() { swapped.forEach(([o, wasVis]) => { o.visible = wasVis; }); swapped.length = 0; for (const [o, m] of saved) { const cur = o.material; o.material = m; (Array.isArray(cur) ? cur : [cur]).forEach(x => x !== m && x.dispose && x.dispose()); }
       P.forEach(p => { p.depth.dispose(); p.tex.dispose(); p.skip && p.skip.dispose(); p.floor && p.floor.tex.dispose(); }); saved.length = 0; } };
 }

@@ -42,10 +42,15 @@ export function buildCircusNave(k) {
     }
     /* Henry Nov 16: no vault — triangular trusses (horizontal bottom chord at the clerestory top, angled top chords to the ridge, webs) under the gable roof */
     { const tmC = mat({ color: 0x7f5326, emissive: 0x2a1a0c, emissiveIntensity: 0.5 }), yb = S.clereTop - 0.1, top = z => S.clereTop + (S.ridge - S.clereTop) * (1 - Math.abs(z) / NH) - 0.35;
-      const cs = (x, za, ya, zb, yb2, t = 0.18) => { const m = new THREE.Mesh(new THREE.BoxGeometry(t, t, Math.hypot(zb - za, yb2 - ya)), tmC); m.position.set(x, (ya + yb2) / 2, (za + zb) / 2); m.rotation.x = -Math.atan2(yb2 - ya, zb - za); inn.add(m); };
+      const cs = (x, za, ya, zb, yb2, t = 0.18) => { const m = new THREE.Mesh(new THREE.BoxGeometry(t, t, Math.hypot(zb - za, yb2 - ya)), tmC); m.position.set(x, (ya + yb2) / 2, (za + zb) / 2); m.rotation.x = -Math.atan2(yb2 - ya, zb - za); m.userData.realHide = true; inn.add(m); };   /* Henry (Dec 5): hidden while Real photos are on (the proxy below takes the photo) */
       for (let x = cx0 + 0.6; x < cx1 - 0.3; x += 0.61) { const zA = -NH + 0.3, zB = NH - 0.3;   /* Henry: more rafters, thinner (~2 ft apart) */
         cs(x, zA, yb, zB, yb, 0.13); cs(x, zA, yb, 0, top(0), 0.12); cs(x, 0, top(0), zB, yb, 0.12); cs(x, 0, yb, 0, top(0), 0.09);
         for (const zq of [zA / 2, zB / 2]) { cs(x, zq, yb, zq, top(zq), 0.08); cs(x, zq, yb, 0, (yb + top(0)) / 2, 0.08); } }
+      /* Henry (Dec 5 2026): "Try to fix the over head roof trusses": with Real photos on, the thin truss members never lined up with the photo's trusses and
+         streaked as you walked. While real photos are on they are hidden and this smooth stand-in (a shallow gable from the bottom chords at the walls to ~12 m
+         in the middle, roughly where most of the lattice is) takes the photo of the ceiling instead. Normal mode is unchanged. */
+      for (const sg of [-1, 1]) { const proxy = quad([cx0 + 0.05, yb - 0.05, sg * (NH - 0.3)], [cx1 - 0.05, yb - 0.05, sg * (NH - 0.3)], [cx1 - 0.05, 12.0, 0], [cx0 + 0.05, 12.0, 0], mat({ color: 0x7f5326, side: THREE.DoubleSide }), [4, 4]);
+        proxy.visible = false; proxy.userData.realOnly = true; inn.add(proxy); }
       for (const sg of [-1, 1]) { const zz = sg * (NH - 0.2); inn.add(quad([cx0, top(zz) + 0.3, zz], [cx1, top(zz) + 0.3, zz], [cx1, top(0) + 0.3, 0], [cx0, top(0) + 0.3, 0], mat({ map: tex(woodBoards, 1, 1), emissive: 0x2a1a0c, emissiveIntensity: 0.5, side: THREE.DoubleSide }), [4, 4])); } }
   return { NB, openBays, openH, BR };
 }
