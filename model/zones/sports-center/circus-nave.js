@@ -41,16 +41,32 @@ export function buildCircusNave(k) {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(L, 0.5, 0.5), mat({ color: 0x8e5f30 })); beam.position.set(CX, S.clereTop, s * (NH - 0.25)); inn.add(beam);
     }
     /* Henry Nov 16: no vault — triangular trusses (horizontal bottom chord at the clerestory top, angled top chords to the ridge, webs) under the gable roof */
-    { const tmC = mat({ color: 0x7f5326, emissive: 0x2a1a0c, emissiveIntensity: 0.5 }), yb = S.clereTop - 0.1, top = z => S.clereTop + (S.ridge - S.clereTop) * (1 - Math.abs(z) / NH) - 0.35;
-      const cs = (x, za, ya, zb, yb2, t = 0.18) => { const m = new THREE.Mesh(new THREE.BoxGeometry(t, t, Math.hypot(zb - za, yb2 - ya)), tmC); m.position.set(x, (ya + yb2) / 2, (za + zb) / 2); m.rotation.x = -Math.atan2(yb2 - ya, zb - za); m.userData.realHide = true; inn.add(m); };   /* Henry (Dec 5): hidden while Real photos are on (the proxy below takes the photo) */
-      for (let x = cx0 + 0.6; x < cx1 - 0.3; x += 0.61) { const zA = -NH + 0.3, zB = NH - 0.3;   /* Henry: more rafters, thinner (~2 ft apart) */
-        cs(x, zA, yb, zB, yb, 0.13); cs(x, zA, yb, 0, top(0), 0.12); cs(x, 0, top(0), zB, yb, 0.12); cs(x, 0, yb, 0, top(0), 0.09);
-        for (const zq of [zA / 2, zB / 2]) { cs(x, zq, yb, zq, top(zq), 0.08); cs(x, zq, yb, 0, (yb + top(0)) / 2, 0.08); } }
+    { const tmC = mat({ color: 0xb7793c, emissive: 0x2a1a0c, emissiveIntensity: 0.45 }), yb = S.clereTop - 0.1, top = z => S.clereTop + (S.ridge - S.clereTop) * (1 - Math.abs(z) / NH) - 0.35;
+      /* Henry (Dec 5 2026): "I don't want the ceiling to feel flat ... the view from the trapeze board (up high) [must] be accurate, including the roof/trusses".
+         Real 3D trusses measured in the circus 360 (s07, straight-up view): 55 trusses ~0.605 m (2 ft) apart, the one over the camera at x ~27.5 m, bottom
+         chords ~10.9 m up (the camera height check agrees). Each truss is a Fink ("W") truss of 2x6 chords and 2x4 webs: bottom chord wall to wall, top chords
+         to the ridge, webs from the bottom-chord third points up to the top-chord midpoints and to the peak. Light 2x4 runners join the bottom chords along the
+         building where the straight-up view shows them (~z -6.3, -4.2, 4.6, 6.0; positions OPEN). Supersedes the flat stand-in tried earlier the same morning. */
+      const geo = {}, mem = (key, x, za, ya, zb, yb2, w, d) => { const len = Math.hypot(zb - za, yb2 - ya); const g = geo[key] || (geo[key] = new THREE.BoxGeometry(w, d, len));
+        const m = new THREE.Mesh(g, tmC); m.position.set(x, (ya + yb2) / 2, (za + zb) / 2); m.rotation.x = -Math.atan2(yb2 - ya, zb - za); inn.add(m); };
+      /* Henry: more rafters, thinner (~2 ft apart) */
       /* Henry (Dec 5 2026): "Try to fix the over head roof trusses": with Real photos on, the thin truss members never lined up with the photo's trusses and
          streaked as you walked. While real photos are on they are hidden and this smooth stand-in (a shallow gable from the bottom chords at the walls to ~12 m
          in the middle, roughly where most of the lattice is) takes the photo of the ceiling instead. Normal mode is unchanged. */
-      for (const sg of [-1, 1]) { const proxy = quad([cx0 + 0.05, yb - 0.05, sg * (NH - 0.3)], [cx1 - 0.05, yb - 0.05, sg * (NH - 0.3)], [cx1 - 0.05, 12.0, 0], [cx0 + 0.05, 12.0, 0], mat({ color: 0x7f5326, side: THREE.DoubleSide }), [4, 4]);
-        proxy.visible = false; proxy.userData.realOnly = true; inn.add(proxy); }
+      /* Henry (Dec 5): hidden while Real photos are on (the proxy below takes the photo) */
+      /* (replaced the same morning by the measured 3D trusses: Henry didn't want the ceiling to feel flat) */
+      const zA = -NH + 0.3, zB = NH - 0.3, a = zB, b3 = a / 3, h2 = a / 2;
+      const TRUSS_X0 = 10.53 + (cx0 - 10), TRUSS_DX = 0.605;
+      for (let x = TRUSS_X0; x < cx1 - 0.25; x += TRUSS_DX) {
+        mem('bc', x, zA, yb, zB, yb, 0.05, 0.14);                                   // bottom chord
+        mem('tc', x, zA, yb, 0, top(0), 0.05, 0.14); mem('tc2', x, 0, top(0), zB, yb, 0.05, 0.14);   // top chords
+        for (const sg of [-1, 1]) {
+          mem('w1' + sg, x, sg * b3, yb, sg * h2, top(sg * h2) - 0.07, 0.04, 0.09);   // third point -> top-chord midpoint
+          mem('w2' + sg, x, sg * b3, yb, 0, top(0) - 0.07, 0.04, 0.09);              // third point -> peak
+        }
+      }
+      for (const zz of [-6.3, -4.2, 4.6, 6.0]) { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, 0.09, 0.04), tmC); r.position.set(CX, yb - 0.11, zz); inn.add(r); }
+      { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, 0.14, 0.05), tmC); r.position.set(CX, top(0) - 0.05, 0); inn.add(r); }   // ridge board
       for (const sg of [-1, 1]) { const zz = sg * (NH - 0.2); inn.add(quad([cx0, top(zz) + 0.3, zz], [cx1, top(zz) + 0.3, zz], [cx1, top(0) + 0.3, 0], [cx0, top(0) + 0.3, 0], mat({ map: tex(woodBoards, 1, 1), emissive: 0x2a1a0c, emissiveIntensity: 0.5, side: THREE.DoubleSide }), [4, 4])); } }
   return { NB, openBays, openH, BR };
 }
