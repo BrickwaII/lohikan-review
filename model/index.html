@@ -102,7 +102,9 @@ addEventListener('error',e=>{const el=document.getElementById('splatStat'); if(e
 addEventListener('unhandledrejection',e=>{const el=document.getElementById('splatStat'); if(el) el.textContent='Error: '+(e.reason&&e.reason.message||e.reason);});
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { SplatMesh, SplatFileType, SparkRenderer } from '@sparkjsdev/spark';
+/* Henry (Dec 5, T042e): the drone-scan splat library (Spark, 3 MB) is no longer loaded at start: it is fetched the first time drone scans are
+   switched on (the public page has none, so it never downloads it there). Nothing else changes. */
+let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
 import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra } from './campbuildings.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
@@ -182,7 +184,15 @@ const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg,
    matches what is around (under the woods mostly its own colour, since the aerial there shows the canopy; this also removes the blue-grey look of tree shadows in the aerial); from ~40 m it fades back to the plain
    aerial (gone by ~240 m), so nothing shimmers in the distance. Cost: mask + strength + noise + 4 photo reads per ground pixel near the camera;
    the 4 photos are one 1024 px texture array. Roads/paths (T040b) still draw on top unchanged. */
-{ const GT={ files:['grass_lawn','grass_field','grass_worn','forest_floor'], tile:3.3, near:40, far:240, hue:[0.4,0.4,0.7,0.92] }, S=1024;   /* hue = how much of the photo's own colour is kept near the camera, per class (under trees the aerial shows the canopy, not the floor) */
+/* Henry (Dec 6, T043): "Under trees is usually grass." + "Correct grass near buildings cabins is usually mowed short, or fields, or the hill below the
+   lower office to the lake. The rest will get taller." The masks are regenerated with those rules (landcover_mask.py): lawn = mown, field = taller rough
+   grass, forest floor only in the real woods away from camp. landcover_*_str.png is RGB now: R = photo strength (as before), G = grass under camp trees,
+   where the photo keeps ~90% of its own colour (the aerial shows the canopy there, autumn yellow/brown). */
+/* Henry (Dec 6, T046): "The rest will get taller." The unmown open grass (field class of the mask) gets its own taller rough-grass photo,
+   ground/grass_rough.jpg (s20, an unmown camp field: long laid-over blades, clover, dry tan bits; recipe in tools/textures/ground_recipes.json),
+   instead of the s38 sports-field grass, keeps more of its own olive colour near the camera (hue 0.65 instead of 0.4) and gets a soft
+   ~5-20 m patchiness (mac: denser dark clumps / drier light patches, from the noise already read), so it reads clearly different from the mown lawn. */
+{ const GT={ files:['grass_lawn','grass_rough','grass_worn','forest_floor'], tile:3.3, near:40, far:240, hue:[0.4,0.65,0.7,0.92], mac:[0,0.4,0,0] }, S=1024;   /* hue = how much of the photo's own colour is kept near the camera, per class (under trees the aerial shows the canopy, not the floor) */
   const noise=(()=>{ const N=256, G=8, d=new Uint8Array(N*N*4); let sd=9; const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;   // same kind of noise as the paths block (T040b)
     const grid=n=>Array.from({length:n*n},rr), f=t=>t*t*(3-2*t);
     const val=(gr,n,x,y)=>{ const gx=x*n/N, gy=y*n/N, x0=Math.floor(gx), y0=Math.floor(gy), tx=f(gx-x0), ty=f(gy-y0), g=(i,j)=>gr[((j%n+n)%n)*n+((i%n+n)%n)];
@@ -203,9 +213,9 @@ const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg,
     ready.value=1; }).catch(e=>console.warn('ground photos failed', e));
   const maskTex=f=>{ const t=tl.load('core/textures/ground/'+f); t.colorSpace=THREE.NoColorSpace; return t; };
   const addGround=(m,mask,str)=>{ m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{gMask:{value:mask}, gStr:{value:str}, gNoise:{value:noise}, gArr:{value:arr}, gMeans:means, gReady:ready,
-        gTile:{value:GT.tile}, gNear:{value:GT.near}, gFar:{value:GT.far}, gHue:{value:GT.hue}});
+        gTile:{value:GT.tile}, gNear:{value:GT.near}, gFar:{value:GT.far}, gHue:{value:GT.hue}, gMac:{value:GT.mac}});
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
-      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D gMask, gStr, gNoise; uniform highp sampler2DArray gArr; uniform vec3 gMeans[4]; uniform float gReady, gTile, gNear, gFar, gHue[4]; varying vec3 vWPos;\n'
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D gMask, gStr, gNoise; uniform highp sampler2DArray gArr; uniform vec3 gMeans[4]; uniform float gReady, gTile, gNear, gFar, gHue[4], gMac[4]; varying vec3 vWPos;\n'
         +'vec3 gPhoto(int L, vec2 a, vec2 b, vec2 dax, vec2 day, vec2 dbx, vec2 dby, float wB){ vec3 m=gMeans[L]; vec3 A=textureGrad(gArr,vec3(a,float(L)),dax,day).rgb, B=textureGrad(gArr,vec3(b,float(L)),dbx,dby).rgb;\n'
         +'  return max(((A-m)*(1.0-wB)+(B-m)*wB)/sqrt((1.0-wB)*(1.0-wB)+wB*wB)+m, vec3(0.0)); }\n'
         +'int gTop(vec4 w){ int i=0; float v=w.x; if(w.y>v){i=1;v=w.y;} if(w.z>v){i=2;v=w.z;} if(w.w>v){i=3;} return i; }')
@@ -215,20 +225,67 @@ const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg,
   vec2 ua=vWPos.xz/gTile; mat2 R=mat2(0.788,0.616,-0.616,0.788); vec2 ub=R*ua*0.83+vec2(0.37,0.71);
   vec2 dax=dFdx(ua), day=dFdy(ua), dbx=R*dax*0.83, dby=R*day*0.83;
   if (k>0.0){
-    vec3 c3=texture2D(gMask,vMapUv).rgb; vec4 w=vec4(c3,max(1.0-c3.r-c3.g-c3.b,0.0)); float tot=texture2D(gStr,vMapUv).r;
+    vec3 c3=texture2D(gMask,vMapUv).rgb; vec4 w=vec4(c3,max(1.0-c3.r-c3.g-c3.b,0.0)); vec2 st2=texture2D(gStr,vMapUv).rg; float tot=st2.r;
     vec4 n=texture2D(gNoise,vWPos.xz/53.0); float wB=smoothstep(0.36,0.64,n.r);
     int i1=gTop(w); vec4 oh1=vec4(equal(ivec4(0,1,2,3),ivec4(i1))); int i2=gTop(w*(1.0-oh1)-oh1);
     int lo=min(i1,i2), hi=max(i1,i2); float wl=dot(w,vec4(equal(ivec4(0,1,2,3),ivec4(lo)))), wh=dot(w,vec4(equal(ivec4(0,1,2,3),ivec4(hi))));
     float t=clamp((wh/max(wl+wh,1e-4)-0.5)*3.0+0.5+(n.b-0.5)*0.9,0.0,1.0);
     vec3 p=mix(gPhoto(lo,ua,ub,dax,day,dbx,dby,wB), gPhoto(hi,ua,ub,dax,day,dbx,dby,wB), t), pm=mix(gMeans[lo],gMeans[hi],t);
+    p*=1.0+mix(gMac[lo],gMac[hi],t)*(n.g-0.5);   // Henry (Dec 6, T046): rough grass patchiness (denser clumps / drier patches)
     vec3 aer=diffuseColor.rgb; const vec3 LW=vec3(0.2126,0.7152,0.0722);
     float br=clamp(dot(aer,LW)/max(dot(pm,LW),1e-3),0.55,1.6);
-    vec3 nearC=p*mix(clamp(aer/max(pm,vec3(1e-3)),0.0,3.0), vec3(br), mix(gHue[lo],gHue[hi],t)*(1.0-smoothstep(gNear*0.5,gFar,dd)));
+    float hu=max(mix(gHue[lo],gHue[hi],t), st2.g*0.9);   // Henry (Dec 6, T043): grass under camp trees (str G) keeps its own green: the aerial there shows the canopy
+    vec3 nearC=p*mix(clamp(aer/max(pm,vec3(1e-3)),0.0,3.0), vec3(br), hu*(1.0-smoothstep(gNear*0.5,gFar,dd)));
     diffuseColor.rgb=mix(aer, nearC, k*clamp(tot*1.25,0.0,1.0)); } }
 #endif`); };
     m.customProgramCacheKey=()=>'groundT040c'; m.needsUpdate=true; };
   addGround(coreMat, maskTex('landcover_core.png'), maskTex('landcover_core_str.png')); addGround(outerMat, maskTex('landcover_outer.png'), maskTex('landcover_outer_str.png')); }
 core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
+/* Henry (Dec 6, T046): "The rest will get taller." Near the walker, the unmown rough grass (field class of the land-cover mask, outside the
+   roads and paths) gets real height: thin tapered grass blades (10 per tuft, single triangles, no transparent textures, one draw call) in tufts on a
+   world-anchored jittered 0.45 m grid within ~14 m of the camera, rebuilt on the CPU when the camera moves 1.5 m. Blade height ~0.2-0.9 m in
+   taller and shorter patches (~6 m noise), scaled by how much of the ground there is rough grass (ragged edge), so they fade out at the mown lawn
+   edge and between 6 and 14 m (a denser 16-blade, 16 m version cost +15% phone frame time). Only when the camera is
+   within ~12 m of the ground (walking / low flying). */
+(()=>{ const R=14, SP=0.45, MAXN=Math.ceil(Math.PI*R*R/(SP*SP)*1.05), NB=10;
+  // one tuft: NB blades, each one triangle leaning out from the centre; colour dark olive at the root -> dry yellow-green at the tip
+  const pos=[], col=[], nor=[]; let sd=3; const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const root=new THREE.Color(0x667a34), tipA=new THREE.Color(0xa6b062), tipB=new THREE.Color(0x92ac54);   // sRGB = the colour on screen (unlit material): summer green, a little drier at the tips (rendered rough ground ~142,155,78)
+  for (let b=0;b<NB;b++){ const a=rr()*Math.PI*2, r0=rr()*0.12, h=0.55+rr()*0.45, lean=0.12+rr()*0.3, w=0.015+rr()*0.015, ta=a+(rr()-0.5)*0.8;
+    const bx=Math.cos(a)*r0, bz=Math.sin(a)*r0, px=-Math.sin(ta)*w, pz=Math.cos(ta)*w, tx=bx+Math.cos(a)*lean*h, tz=bz+Math.sin(a)*lean*h;
+    pos.push(bx-px,0,bz-pz, bx+px,0,bz+pz, tx,h,tz); const tc=rr()<0.5?tipA:tipB;
+    for (const c of [root,root,tc]) col.push(c.r,c.g,c.b); for (let k=0;k<3;k++) nor.push(0,1,0); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  const mat=new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide});   // unlit: colours are set to match the lit ground (a lit double-sided blade turns black on its back face)
+  const mesh=new THREE.InstancedMesh(g,mat,MAXN); mesh.count=0; mesh.frustumCulled=false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXN*3),3); scene.add(mesh);
+  // rough-grass share on a 1 m grid over the core: mask G (field) x str R (photo strength), roads/paths/parking (paths.json, not grass) cut out
+  let rough=null, GW=0, GH=0; const load=im=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=im; });
+  Promise.all([load('core/textures/ground/landcover_core.png'), load('core/textures/ground/landcover_core_str.png'), fetch('paths.json').then(r=>r.json())]).then(([m,s,P])=>{
+    GW=Math.ceil(CE1-CE0); GH=Math.ceil(CN1-CN0); const c=document.createElement('canvas'); c.width=GW; c.height=GH; const x=c.getContext('2d',{willReadFrequently:true});
+    x.imageSmoothingEnabled=true; x.drawImage(m,0,0,GW,GH); const md=x.getImageData(0,0,GW,GH).data; x.drawImage(s,0,0,GW,GH); const sdat=x.getImageData(0,0,GW,GH).data;
+    x.fillStyle='#000'; x.fillRect(0,0,GW,GH); x.fillStyle=x.strokeStyle='#fff'; x.lineWidth=2.5; x.lineJoin='round';
+    for (const p of P){ if (p.t==='grass') continue; x.beginPath(); for (const ring of [p.o, ...(p.h||[])]){ ring.forEach(([mx,my],k)=>x[k?'lineTo':'moveTo'](mx-CE0, CN1-my)); x.closePath(); } x.fill('evenodd'); x.stroke(); }   // holes (e.g. the dirt-bike loop's infield) stay grass
+    const rd=x.getImageData(0,0,GW,GH).data; rough=new Uint8Array(GW*GH);
+    for (let i=0;i<GW*GH;i++){ const f=md[i*4+1]*sdat[i*4]/255; rough[i]=rd[i*4]>40 ? 0 : Math.round(Math.max(0, f-(md[i*4]+md[i*4+2])*0.5)); }   // minus lawn / worn
+  }).catch(e=>console.warn('grass blades off', e));
+  const share=(mx,my)=>{ const i=Math.floor(mx-CE0), j=Math.floor(CN1-my); return (i<0||j<0||i>=GW||j>=GH) ? 0 : rough[j*GW+i]/255; };
+  const hash=(i,j,k)=>{ let h=(i*374761393 + j*668265263 + k*2147483647)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; };
+  const vn=(x,y)=>{ const X=Math.floor(x), Y=Math.floor(y), fx=x-X, fy=y-Y, sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);   // smooth value noise: taller / shorter patches
+    return (hash(X,Y,9)*(1-sx)+hash(X+1,Y,9)*sx)*(1-sy)+(hash(X,Y+1,9)*(1-sx)+hash(X+1,Y+1,9)*sx)*sy; };
+  const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), T=new THREE.Vector3(), UP=new THREE.Vector3(0,1,0), C=new THREE.Color();
+  let lx=1e9, lz=1e9;
+  mesh.onBeforeRender=()=>{ if (!rough) return; const cp=camera.position, [cx,cy]=worldToMap(cp);
+    if (cp.y+Z_BASE-groundZ(cx,cy) > 12){ mesh.count=0; lx=1e9; return; }
+    if (Math.hypot(cx-lx, cy-lz) < 1.5) return; lx=cx; lz=cy; let n=0;
+    const i0=Math.floor((cx-R)/SP), i1=Math.ceil((cx+R)/SP), j0=Math.floor((cy-R)/SP), j1=Math.ceil((cy+R)/SP);
+    for (let i=i0;i<=i1;i++) for (let j=j0;j<=j1;j++){ const mx=(i+hash(i,j,1))*SP, my=(j+hash(i,j,2))*SP, d=Math.hypot(mx-cx,my-cy); if (d>R) continue;
+      const w=share(mx,my), e=0.15+0.35*hash(i,j,8); if (w<e) continue;   // ragged edge towards the lawn / paths
+      const k=Math.min(1,(w-e)/0.3)*Math.min(1,(R-d)/8), hs=(0.3+0.3*hash(i,j,3))*(0.55+0.7*vn(mx/6,my/6))*k; if (hs<0.06 || n>=MAXN) continue;
+      T.copy(mapToWorld(mx,my,groundZ(mx,my))); T.y-=0.03; Q.setFromAxisAngle(UP, hash(i,j,4)*6.283); const sw=(0.8+0.5*hash(i,j,5))*(1+d/8); S.set(sw, hs, sw);   // wider with distance, so far blades do not break up into single pixels
+      mesh.setMatrixAt(n, M.compose(T,Q,S)); const v=0.85+0.25*hash(i,j,6), y=0.9+0.2*vn(mx/9+50,my/9); mesh.setColorAt(n, C.setRGB(v*y, v, v*(2-y)*0.9)); n++; }   // brightness per tuft, greener / drier patches
+    mesh.count=n; mesh.instanceMatrix.needsUpdate=true; mesh.instanceColor.needsUpdate=true; };
+  window.__grassBlades=mesh; })();
 
 const outerTex = {}, coreTex = {};
 async function setYear(y){
@@ -236,15 +293,17 @@ async function setYear(y){
   [outerTex[oy], coreTex[y]] = await Promise.all([outerTex[oy]||loadTex(`aerial_${oy}.jpg`), coreTex[y]||loadTex(`core_${y}.jpg`)]);
   outerMat.map = outerTex[oy]; outerMat.needsUpdate = true; coreMat.map = coreTex[y]; coreMat.needsUpdate = true;
   document.querySelectorAll('#years button').forEach(b=>b.classList.toggle('on', b.dataset.y===y));
+  /* Henry (Dec 6, T043): "Tennis use the new colors, but we can have a setting to show an older version maybe": the year buttons also tell the model
+     the year (kinds/tenniscourts.js: 2010 = the older red/green tennis surface, 2015/2019 = blue/green, the default) */
+  window.__campYear=y; window.dispatchEvent(new CustomEvent('campyear',{detail:y}));
 }
 for (const y of YEARS){ const b=document.createElement('button'); b.type='button'; b.textContent=y; b.dataset.y=y; b.onclick=()=>setYear(y); document.getElementById('years').appendChild(b); }
 
 // ---------- photo-real drone scenes (Gaussian splats, pre-placed in camp coordinates) ----------
 const SPLATS = []; // photo scans not published yet
-const spark = new SparkRenderer({ renderer }); scene.add(spark);
 const splatGroup = new THREE.Group(); splatGroup.position.y = 0.35; scene.add(splatGroup);
 let photoOn = location.hash==='#scans', splatsStarted=false; splatGroup.visible = photoOn;
-async function loadSplats(){ if (splatsStarted) return; splatsStarted=true; for (const sp of SPLATS){ try{
+async function loadSplats(){ if (splatsStarted) return; splatsStarted=true; if (!SPLATS.length) return; const { SplatMesh, SplatFileType } = await loadSpark(); for (const sp of SPLATS){ try{
   const loadBytes = async list => { const bufs = await Promise.all(list.map(u=>fetch(u).then(r=>r.json()).then(j=>Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)))));
     const n = bufs.reduce((a,b)=>a+b.length,0), all = new Uint8Array(n); let o=0; for (const b of bufs){ all.set(b,o); o+=b.length; } return all; };
   const all = await loadBytes(sp.parts);
@@ -419,12 +478,37 @@ try {
     for (const h of P.h) sh.holes.push(new THREE.Path(h.map(([x,y])=>new THREE.Vector2(x-W/2, y-H/2))));
     let geo=new THREE.ShapeGeometry(sh); try{ geo=tess.modify(geo); }catch(e){}
     /* Henry (Dec 5, T040b): grass shapes named "... lawn" (Zeiger Plaza, Flagpole Quad) get the mowed-lawn photo, the fields the field grass */
-    const T=(P.t==='grass' && /lawn/i.test(P.name||'')) ? 'lawn' : (GROUND[P.t] ? P.t : 'dirt');
+    /* Henry (Dec 6, T043): "Correct grass near buildings cabins is usually mowed short, or fields, or the hill below the lower office to the lake.
+       The rest will get taller." Every named grass shape is a mown lawn or a sports/play field (Upper, Ball, Middle, Lower Field), so all get the mown-lawn photo;
+       the taller rough grass (grass_field) stays on the open terrain via the land-cover mask (tools/textures/landcover_mask.py) */
+    /* Henry (Dec 6, T046): that rough grass on the open terrain now uses its own photo, ground/grass_rough.jpg (terrain block); the grass shapes here keep the lawn */
+    const T=(P.t==='grass') ? 'lawn' : (GROUND[P.t] ? P.t : 'dirt');
     const pos=geo.attributes.position, uv=new Float32Array(pos.count*2), edge=new Float32Array(pos.count);
     const rings=[P.o, ...P.h];
+    /* Henry (Dec 5, T042e): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown":
+       the soft-edge distance (T040b) used to test every vertex against every outline edge (~12 s of the load). The outline edges now sit in a
+       grid of cells and each vertex only tests the cells around it, ring by ring, until no unvisited cell can hold a closer edge. Same formula
+       per edge and the closest edge is always among those tested, so aEdge is bit-for-bit the same as before (checked by dumping it), only faster. */
+    const SG=[]; let gx0=1e9, gy0=1e9, gx1=-1e9, gy1=-1e9;
+    for (const r of rings) for (let k=0,n=r.length;k<n;k++){ const [ax,ay]=r[k], [bx,by]=r[(k+1)%n]; SG.push(ax,ay,bx,by);
+      gx0=Math.min(gx0,ax); gy0=Math.min(gy0,ay); gx1=Math.max(gx1,ax); gy1=Math.max(gy1,ay); }
+    const gc=Math.max(2, Math.sqrt((gx1-gx0)*(gy1-gy0)/Math.max(1,SG.length/4))/2), gnx=Math.max(1,Math.ceil((gx1-gx0)/gc)), gny=Math.max(1,Math.ceil((gy1-gy0)/gc));
+    const gci=(v,o,n)=>Math.min(n-1,Math.max(0,Math.floor((v-o)/gc))), cells=Array.from({length:gnx*gny},()=>[]);
+    for (let j=0;j<SG.length;j+=4){ const i0=gci(Math.min(SG[j],SG[j+2]),gx0,gnx), i1=gci(Math.max(SG[j],SG[j+2]),gx0,gnx), j0=gci(Math.min(SG[j+1],SG[j+3]),gy0,gny), j1=gci(Math.max(SG[j+1],SG[j+3]),gy0,gny);
+      for (let cy=j0;cy<=j1;cy++) for (let cx=i0;cx<=i1;cx++) cells[cy*gnx+cx].push(j); }
+    const seen=new Int32Array(SG.length/4).fill(-1);
     for (let i=0;i<pos.count;i++){ const mx=pos.getX(i)+W/2, my=pos.getY(i)+H/2; pos.setXYZ(i, mx-W/2, groundZ(mx,my)-Z_BASE+0.12, -(my-H/2)); uv[2*i]=mx/TSCALE[T]; uv[2*i+1]=my/TSCALE[T];
-      let dm=1e9; for (const r of rings) for (let k=0,n=r.length;k<n;k++){ const [ax,ay]=r[k], [bx,by]=r[(k+1)%n], ex=bx-ax, ey=by-ay, l2=ex*ex+ey*ey;
-        const s=l2>0?Math.min(1,Math.max(0,((mx-ax)*ex+(my-ay)*ey)/l2)):0, qx=mx-ax-s*ex, qy=my-ay-s*ey, d2=qx*qx+qy*qy; if (d2<dm) dm=d2; }
+      let dm=1e9; const cx=Math.floor((mx-gx0)/gc), cy=Math.floor((my-gy0)/gc);
+      for (let R=0;;R++){
+        for (let yy=cy-R;yy<=cy+R;yy++){ if (yy<0||yy>=gny) continue; const ring=(yy===cy-R||yy===cy+R);
+          for (let xx=cx-R;xx<=cx+R;xx+=(ring||R===0)?1:2*R){ if (xx<0||xx>=gnx) continue;
+            for (const j of cells[yy*gnx+xx]){ if (seen[j>>2]===i) continue; seen[j>>2]=i;
+              const ax=SG[j], ay=SG[j+1], bx=SG[j+2], by=SG[j+3], ex=bx-ax, ey=by-ay, l2=ex*ex+ey*ey;
+              const s=l2>0?Math.min(1,Math.max(0,((mx-ax)*ex+(my-ay)*ey)/l2)):0, qx=mx-ax-s*ex, qy=my-ay-s*ey, d2=qx*qx+qy*qy; if (d2<dm) dm=d2; } } }
+        // every edge not yet tested lies wholly outside the searched box: stop once the best is closer than the box's nearest open side
+        let bd=1e18; if (cx-R>0) bd=Math.min(bd, mx-(gx0+(cx-R)*gc)); if (cx+R<gnx-1) bd=Math.min(bd, gx0+(cx+R+1)*gc-mx);
+        if (cy-R>0) bd=Math.min(bd, my-(gy0+(cy-R)*gc)); if (cy+R<gny-1) bd=Math.min(bd, gy0+(cy+R+1)*gc-my);
+        if (bd>=1e18 || (bd>1e-3 && dm<(bd-1e-3)*(bd-1e-3))) break; }
       edge[i]=Math.sqrt(dm); }
     geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); geo.setAttribute('aEdge', new THREE.BufferAttribute(edge,1)); geo.deleteAttribute('normal'); geo.computeVertexNormals(); byType[T].push(geo.index?geo.toNonIndexed():geo); }
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');

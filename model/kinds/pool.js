@@ -13,9 +13,16 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
       g.fillStyle = 'rgba(58,44,30,0.6)'; g.fillRect(0, 0, 6, h); g.fillStyle = 'rgba(255,245,230,0.10)'; g.fillRect(6, 0, 2, h); }) : null;
     if (jtex) jtex.wrapS = jtex.wrapT = THREE.RepeatWrapping;
     const jmat = jtex ? new THREE.MeshStandardMaterial({ map: jtex, roughness: 0.9 }) : null;
+    /* Henry (Dec 6, T043): "I believe so" (joints across the end decks too): the two end decks get the same 2 cm saw-cuts, same 3.6 m spacing,
+       running across the deck (from the coping out to the edge, along local x) at local z = 3.6 k (one on the pool's centre line; no 360 shows
+       where they really are, so the positions are a guess, OPEN in zones/pool/NOTES.md). Same painted concrete, line turned 90 degrees. */
+    const jtexE = e.photo ? paintedTexture('pooldeck_end', 1024, 1024, ['concrete'], (g, w, h, paint) => { g.fillStyle = paint('concrete', w / JT); g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(58,44,30,0.6)'; g.fillRect(0, 0, w, 6); g.fillStyle = 'rgba(255,245,230,0.10)'; g.fillRect(0, 6, w, 2); }) : null;
+    if (jtexE) jtexE.wrapS = jtexE.wrapT = THREE.RepeatWrapping;
+    const jmatE = jtexE ? new THREE.MeshStandardMaterial({ map: jtexE, roughness: 0.9 }) : null;
     let di = 0; for (const [cx, cz, w, d] of [[(-W / 2 + x0) / 2, 0, x0 + W / 2, D], [(x1 + W / 2) / 2, 0, W / 2 - x1, D], [PX, (-D / 2 - PD / 2) / 2, PW, D / 2 - PD / 2], [PX, (D / 2 + PD / 2) / 2, PW, D / 2 - PD / 2]]) { const long = di++ >= 2;
-      const geo = new THREE.BoxGeometry(w, 0.6, d); if (e.photo) long ? scaleUV(geo, w / JT, d / JT, (cx - w / 2 - 0.6) / JT, 0) : scaleUV(geo, w / 3.3, d / 3.3, (cx - w / 2) / 3.3, 0);
-      const dk = new THREE.Mesh(geo, e.photo ? (long ? jmat : groundMaterial('concrete')) : dm); dk.position.set(cx, -0.25, cz); P0.add(dk); }
+      const geo = new THREE.BoxGeometry(w, 0.6, d); if (e.photo) long ? scaleUV(geo, w / JT, d / JT, (cx - w / 2 - 0.6) / JT, 0) : scaleUV(geo, w / JT, d / JT, (cx - w / 2) / JT, -(d / 2) / JT);   // T043: end decks in joint units too, v = -z / JT, so a joint at z = 3.6 k
+      const dk = new THREE.Mesh(geo, e.photo ? (long ? jmat : jmatE) : dm); dk.position.set(cx, -0.25, cz); P0.add(dk); }
     const basin = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.2, PD), M(0x3fa9c2)); basin.position.set(PX, -1.6, 0); P0.add(basin);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), new THREE.MeshStandardMaterial({ color: 0x5fd0dc, emissive: 0x2a9fb0, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.1 })); water.rotation.x = -Math.PI / 2; water.position.set(PX, -0.05, 0); P0.add(water);
     const brick = M(0xa8402e); for (const [bx, bz, bw, bd] of [[PX, -PD / 2 - 0.3, PW + 1.2, 0.6], [PX, PD / 2 + 0.3, PW + 1.2, 0.6], [PX - PW / 2 - 0.3, 0, 0.6, PD], [PX + PW / 2 + 0.3, 0, 0.6, PD]]) { const b2 = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.08, bd), brick); b2.position.set(bx, 0.06, bz); P0.add(b2); }

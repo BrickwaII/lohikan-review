@@ -130,7 +130,9 @@ export const GROUND_TEX = {
   court_green: { src: 'textures/ground/court_green.jpg', tile: 3.6, color: '#94926b' },     // 360 s14 (basketball), 3.55 mm/px from the 6 ft centre circle
   court_red: { src: 'textures/ground/court_red.jpg', tile: 1.8, color: '#d1826a' },         // 360 s14, inside the centre circle
   sand_infield: { src: 'textures/ground/sand_infield.jpg', tile: 2.9, color: '#dabb7b' },   // 360 s27 (baseball infield), T040a
-  sand_volley: { src: 'textures/ground/sand_volley.jpg', tile: 2.9, color: '#e2d2b0' },     // s27 grain, approved volleyball colour (no 360 of the volleyball sand)
+  sand_volley: { src: 'textures/ground/sand_volley.jpg', tile: 3.3, color: '#e5d7b6' },     // T040d: s27 grain, approved volleyball colour (no 360 of the volleyball sand); T043: s11 loose sand, see below
+  /* Henry (Dec 6, T043): "Volley ball sand is closer to beach sand, lighter than the baseball field": sand_volley.jpg is now loose sand grain from the
+     indoor riding ring 360 (s11, real camp sand, ~3.3 m per tile; was the s27 infield grain at 2.9 m) toned to a light beach sand (229,215,182). Gaga pits keep their darker plain colour (LOCKED). */
   concrete: { src: 'textures/ground/concrete.jpg', tile: 3.3, color: '#b59872' },           // 360 s22 (pool deck), T040a
 };
 const GIMG = new Map();

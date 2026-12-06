@@ -18,6 +18,7 @@ the camera. Check sheet (3x3 tiling): `docs/realism/t040a_textures.jpg` (private
 | roof_shingle.jpg | 2025 Dining Hall drone frame (tools/textures/make_roof_shingle.py) | 4 | 512 | 63169 | roofs, not ground |
 | ground/grass_lawn.jpg | s17 (Lower Office lawn), 0,920,1536,1536 | 3.3 | 1024 | 349063 | mowed lawn, late-afternoon light; colour drift flattened; white specks clipped |
 | ground/grass_field.jpg | s38 (field), 4 boxes round the camera: 0,0,1536,440 / 0,1100,1536,1536 / 0,440,470,1100 / 1070,440,1536,1100 | 3.3 | 1024 | 271950 | lusher, longer field grass. A few block edges show at 1:1 where neighbouring blocks have different blur directions; fine from walk height |
+| ground/grass_rough.jpg (T046) | s20 (unmown field), 0,0,1536,440 / 1000,440,1536,1100 / 0,440,440,1000 / 0,1100,1536,1536 (lens-flare spot at x 470-530, y 480-620 and the camera patch left out) | 3.3 | 1024 | 422313 | Henry Dec 6: "The rest will get taller." Taller rough summer grass for the unmown 'field' class of the land-cover mask (replaces grass_field there): long laid-over blades, clover, dry tan bits. Toned to 110,121,47 (lawn 98,127,49), contrast 1.25, clip-sigma 2.5, `--grass-chroma 6` (new option: toning to a grass mean turned the white clover flowers lilac; bluish specks take the colour around them). Near the walker the viewer also draws grass blades on this class (terrain block, `Henry (Dec 6, T046)`). |
 | ground/grass_worn.jpg | s15 (ropes course), 600,0,1536,620 / 0,420,370,1000 / 820,880,1150,1200 | 3.3 | 1024 | 400249 | worn grass and bare dirt mix (small 0.3 m blocks so grass/dirt patches stay small) |
 | ground/gravel.jpg (+ gravel_n.jpg normal, 559922 B) | s09 (gravel road by the tennis courts), 0,330,650,900 | 3.3 | 1024 | 407383 | sunlit gravel close to the camera (sharpest part) |
 | ground/asphalt.jpg | grain: s09 gravel 0,900,1100,1536, desaturated and softened; colour: neutral grey 128,127,123 (s17's paved road reads 145,157,189 in evening shade, blue cast removed) | 3.3 | 1024 | 127663 | No 360 shows asphalt sharply (s17's road is 6-8 m away and smeared). Composite: real camp aggregate, grey set by hand. No repair patches yet (OPEN). |
@@ -41,6 +42,14 @@ the `_str` grey image = how much photo at all (0 = plain aerial: water, pavement
 only the 2 strongest classes per pixel (terrain block in index.*.html, "Henry (Dec 5, T040c)"). Rebuild:
 `python3 tools/textures/landcover_mask.py [MODEL_DIR] [OUT_DIR] --debug /tmp/dbg` (classes_core.png in the debug folder is a colour
 picture of the classes: yellow lawn, green field, brown worn, dark green forest, blue = aerial only).
+
+T043 (Dec 6 2026, Henry: "Under trees is usually grass." / "Correct grass near buildings cabins is usually mowed short, or fields, or the hill
+below the lower office to the lake. The rest will get taller."): lawn = mown (near buildings ~22 m, ~30 m round cabins with the gaps between
+cabins filled, the paths.json fields and lawns + the zones' courts / pool / ball field, the Lower Office hill polygon LO_HILL), field = the
+taller rough grass everywhere else open; LiDAR canopy within ~25 m of a building (3-10 m for a building alone in thick woods, 6 m round fields
+and the hill) is grass, forest floor only beyond ~38 m. The `_str` images are RGB now (R = strength as before, G = grass under camp trees,
+B = 0). Model positions come from model/zones (node) + paths.json. Sizes after T043: landcover_core.png 250,435 B, _str 78,074 B;
+landcover_outer.png 66,079 B, _str 10,638 B.
 
 Normal maps are OpenGL/three.js convention (+Y up), made from brightness; use a low `normalScale` (~0.5).
 The tiles have flat light and no strong gradients, so they suit two-scale blending / stochastic tiling (T040b-c).
@@ -99,6 +108,7 @@ camera was ~4 m up), basketball 3.55 mm/px from the 6 ft centre-circle radius.
 | ground/court_green.jpg | s14 (basketball), 0,0,1536,230 / 0,1310,1536,1536 / 0,240,220,740 / 1300,240,1536,740 | 3.6 | 1024 | 78467 | basketball courts (green) | colour as in the 360 (bright midday) |
 | ground/court_red.jpg | s14, 500,380,1030,610 / 500,930,1030,1160 (inside the centre circle) | 1.8 | 512 | 23442 | basketball keys, centre circle, surround | colour as in the 360; after quilting, a one-off high-pass (subtract a 24 px wrap-around blur of the colour) removed blocky colour patches |
 | ground/sand_volley.jpg | s27 grain (same area as sand_infield, the chalk line at the centre left out) | 2.9 | 1024 | 108579 | volleyball sand | toned to the approved volleyball colour 227,211,176 (no 360 or close photo shows the volleyball sand: OPEN). The gaga pits keep their darker plain colour |
+| ground/sand_volley.jpg (T043, replaces the row above) | s11 (indoor riding ring), 4 boxes round the camera: 0,0,1536,600 / 0,940,1536,1536 / 0,600,600,940 / 940,600,1536,940 (recipe in tools/textures/sports_recipes.json) | 3.3 | 1024 | 300295 | volleyball sand | Henry Dec 6: "Volley ball sand is closer to beach sand, lighter than the baseball field": loose kicked-up sand grain (real camp sand), contrast 0.45, toned to light beach sand 229,215,182. Gaga pits unchanged |
 | ground/sand_infield.jpg | (T040a) | 2.9 | | | baseball infield, home circle, mound | |
 | ground/concrete.jpg | (T040a) | 3.3 | | | pool decks; on the two long decks drawn on a 3.6 m canvas with a 2 cm saw-cut joint (grain 9% larger there) | joints from s22: across the south deck ~3.6 m apart (3.2-3.9 m depending on camera height) |
 

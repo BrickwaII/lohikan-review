@@ -9369,6 +9369,28 @@
      "task": "T040f"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-06",
+   "date": "Dec 06, 2026",
+   "items": [
+    {
+     "place": "Ground everywhere + sports surfaces",
+     "title": "Henry's Dec 6 answers: grass (not leaves) under the trees between cabins and near camp buildings; short mown lawn near buildings, round the cabins, on the fields and on the hill from the Lower Office to the lake, rougher grass elsewhere; lighter beach-like volleyball sand; joints across the pool end decks; the 2010 year button shows the older red/green tennis courts (default stays blue/green).",
+     "before": "img/changes/auto-2026-12-06_123_before.jpg",
+     "after": "img/changes/auto-2026-12-06_124_after.jpg",
+     "notes": [],
+     "task": "T043"
+    },
+    {
+     "place": "Unmown rough grass (west of the Lower Office hill, dirt-bike loop, old ski hill edges, woods edges)",
+     "title": "Henry Dec 6: 'The rest will get taller.' The open grass that is not mown now looks like taller, rougher summer grass when you walk in it: a new ground photo cut from the 360 of an unmown camp field (s20: long laid-over blades, clover, dry patches, more olive than the lawn) plus low grass blades (about 0.2-0.9 m, taller and shorter patches) drawn within ~14 m of you. Mown lawn near buildings, cabins, the fields and the Lower Office hill is unchanged. Views at walk height: west of the Lower Office hill, north of the hill, by Cabin 6 (rough strip between the paths), and looking 30 m ahead in the rough grass.",
+     "before": "img/changes/auto-2026-12-06_125_before.jpg",
+     "after": "img/changes/auto-2026-12-06_126_after.jpg",
+     "notes": [],
+     "task": "T046"
+    }
+   ]
   }
  ],
  "minimap": {
