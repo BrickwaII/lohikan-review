@@ -27,6 +27,21 @@ the camera. Check sheet (3x3 tiling): `docs/realism/t040a_textures.jpg` (private
 | ground/forest_floor.jpg (+ forest_floor_n.jpg normal, 585254 B) | s16 (ropes course in the trees), 420,260,1050,480 / 380,900,1300,1420 | 3.3 | 1024 | 436563 | soil, leaves and twigs; sun flecks flattened (some soft light patches remain) |
 
 Total of the new `ground/` files: 3,386,860 bytes (11 files incl. 2 normal maps), under the 8 MB phone budget.
+### Land-cover mask (T040c, Dec 5 2026)
+
+`ground/landcover_core.png` (1024 x 990 px RGB, ~1.46 m/px over the core drape, 253,354 B) + `ground/landcover_core_str.png`
+(512 x 495 grey, 41,122 B), and `ground/landcover_outer.png` (256 x 256 RGB, ~12.6 m/px over the outer aerial, 65,962 B) +
+`ground/landcover_outer_str.png` (128 x 128 grey, 7,284 B), made by `tools/textures/landcover_mask.py` from the draped 2019 aerial
+(core_2019.jpg / aerial_2019.jpg, so they line up with what reviewers see), the LiDAR trees (trees.json crowns -> canopy cover),
+lake.json and the LiDAR building footprints (buildings_reg_meta.json). Classes: lawn (grass_lawn: open grass within ~22 m of a
+building) / field (grass_field: open grass further away) / worn (grass_worn: tan/brown bare ground; also a little on grey ground) /
+forest floor (forest_floor: canopy cover, lumpy dark aerial texture). All images are opaque (no alpha: Safari/iOS keeps images
+premultiplied, so data under alpha 0 would be lost): RGB = share of lawn / field / worn in 1/31 steps, forest floor = 1 - (R+G+B);
+the `_str` grey image = how much photo at all (0 = plain aerial: water, pavement, roofs). The viewer filters them linearly and reads
+only the 2 strongest classes per pixel (terrain block in index.*.html, "Henry (Dec 5, T040c)"). Rebuild:
+`python3 tools/textures/landcover_mask.py [MODEL_DIR] [OUT_DIR] --debug /tmp/dbg` (classes_core.png in the debug folder is a colour
+picture of the classes: yellow lawn, green field, brown worn, dark green forest, blue = aerial only).
+
 Normal maps are OpenGL/three.js convention (+Y up), made from brightness; use a low `normalScale` (~0.5).
 The tiles have flat light and no strong gradients, so they suit two-scale blending / stochastic tiling (T040b-c).
 
@@ -51,3 +66,40 @@ Every crop was looked at: no people, feet, shadows, furniture, mats, floor stick
 | floors/band_carpet.jpg | s21 (Rec Hall rock band room), 785,190,990,470 (between the drum kit, cables and mic stand) | 1.67 | 512 | 20541 | band room (floorAreas, x 13.1..19.2, z -2.9..2.9; placeholder layout) | plain carpet; colour as in the top-down image (201,182,143), the 360 itself looks peachier |
 
 Total of the new `floors/` files: 687,914 bytes (6 files).
+
+### T040f additions (Dec 6 2026): rooms whose 360 gave no T040e floor
+
+Same tool and recipe file (`floors_recipes.json`). These floors are plain paint, so two new `make_seamless.py` options keep only the
+360's brightness detail and smooth its colour (the 360 JPEG colour blotches made a patchwork): `--flat-final-chroma` and
+`--chroma-blur 40`; `--clip-sigma` removes single paint chips. Sources are small (a few aisles / one strip), so they are used at half
+scale (512 px, ~6.5 mm/px, ~3.3 m per repeat). Crops looked at: no people, feet, beds, bags, toys, shadows or the camera patch.
+Archive photo thumbs (384 px) are too small for floor textures; they were only used to check colour (cabins).
+
+| texture | source (360 id, crop in sNN_near.jpg) | m per tile | size px | bytes | used on | notes |
+|---|---|---|---|---|---|---|
+| floors/cabin_paint.jpg | s28 (a cabin, number unknown), 600,0,810,420 / 590,1050,940,1330 / 1050,560,1400,690 (aisles between bunks) | 3.3 | 512 | 13254 | every generated cabin interior (tools/gen_cabins.py floorTex) | yellow painted floor. Mean colour 200,150,72: between the 360 (208,148,56, warm light) and photos 090f8547b3 (2010) / 30e8f9d786 (2012), which show painted boards in a paler tan (OPEN) |
+| floors/cooking_floor.jpg | s32 (Cooking), 0,340,460,520 / 1100,360,1536,490 (strip between the wall and the counter) | 3.3 | 512 | 12064 | Cooking (data/photo_overrides.json b015; shows after gen_generic.py is re-run) | olive-tan painted concrete, colour = the 360's floor average 122,102,60; soft source (the 360 is blurry there) |
+
+New bytes: 25,318 (2 files). Not done (no usable source): gymnastics (s34: mats cover the floor), dining hall (no interior in the model; s13 is a drone shot).
+
+## Sports surfaces (T040d, Dec 5 2026)
+
+Made with `tools/textures/make_seamless.py` from `tools/textures/sports_recipes.json`
+(`python3 tools/textures/make_seamless.py recipe all --recipes tools/textures/sports_recipes.json`), sources
+`/home/claude/wsdata/ground_ortho/sNN_near.jpg`. Every crop was looked at: no people, shadows, lines, nets or the camera patch.
+Wired through `GROUND_TEX` / `groundMaterial()` / `paintedTexture()` in `core/materials.js`: the courts are drawn on a canvas with the
+photo grain as the paint and the lines at their measured positions (kinds/tenniscourts.js, kinds/courts.js, entries with `photo: true`).
+Scales come from court markings in the same image (not from the camera height): tennis 8.1 mm/px from the 1.37 m doubles alley (the s23
+camera was ~4 m up), basketball 3.55 mm/px from the 6 ft centre-circle radius.
+
+| texture | source (360 id, crop in sNN_near.jpg) | m per tile | size px | bytes | used on | notes |
+|---|---|---|---|---|---|---|
+| ground/tennis_blue.jpg | s23 (tennis), 0,0,395,710 / 0,755,415,1405 (inside a front court) | 8.3 | 1024 | 85319 | tennis courts (blue play areas) | the 360's hue, toned to mean 22,78,112 (the 360 reads 15,55,78 in dim evening light; brightened ~1.45x to the model's old court brightness) |
+| ground/tennis_green.jpg | s23, 620,0,880,600 / 650,920,930,1400 (green strip between two courts) | 8.3 | 1024 | 72457 | tennis surround | toned to mean 66,85,61 (360: 45,58,42), same ~1.45x |
+| ground/court_green.jpg | s14 (basketball), 0,0,1536,230 / 0,1310,1536,1536 / 0,240,220,740 / 1300,240,1536,740 | 3.6 | 1024 | 78467 | basketball courts (green) | colour as in the 360 (bright midday) |
+| ground/court_red.jpg | s14, 500,380,1030,610 / 500,930,1030,1160 (inside the centre circle) | 1.8 | 512 | 23442 | basketball keys, centre circle, surround | colour as in the 360; after quilting, a one-off high-pass (subtract a 24 px wrap-around blur of the colour) removed blocky colour patches |
+| ground/sand_volley.jpg | s27 grain (same area as sand_infield, the chalk line at the centre left out) | 2.9 | 1024 | 108579 | volleyball sand | toned to the approved volleyball colour 227,211,176 (no 360 or close photo shows the volleyball sand: OPEN). The gaga pits keep their darker plain colour |
+| ground/sand_infield.jpg | (T040a) | 2.9 | | | baseball infield, home circle, mound | |
+| ground/concrete.jpg | (T040a) | 3.3 | | | pool decks; on the two long decks drawn on a 3.6 m canvas with a 2 cm saw-cut joint (grain 9% larger there) | joints from s22: across the south deck ~3.6 m apart (3.2-3.9 m depending on camera height) |
+
+New bytes: 368,264 (5 files). Runtime canvases: one 2048 x 945 tennis court (shared by all 11 courts), one 1024 x 1720 basketball court (shared by the 3 courts), one 1024 x 1024 pool deck.

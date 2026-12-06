@@ -9343,6 +9343,30 @@
      "after": "img/changes/auto-2026-12-05_116_after.jpg",
      "notes": [],
      "task": "T040e"
+    },
+    {
+     "place": "Whole camp: ground off the roads",
+     "title": "Ground off the roads now uses the camp's own ground photos instead of the blurry aerial: mowed lawn near buildings, field grass on open fields, worn grass/dirt where the aerial shows bare ground, brown leaves and soil under the woods. A small map from the 2019 aerial + LiDAR trees picks which goes where; fades back to the aerial in the distance (Henry Dec 5: better ground textures everywhere). 6 views: between cabins 6-9, big field west of the Waterfront road, Equestrian field, woods east of camp, old ski hill, 40 m overview.",
+     "before": "img/changes/auto-2026-12-05_117_before.jpg",
+     "after": "img/changes/auto-2026-12-05_118_after.jpg",
+     "notes": [],
+     "task": "T040c"
+    },
+    {
+     "place": "Tennis, basketball, volleyball, baseball, pool",
+     "title": "Sports surfaces now use the camp's own court and deck surfaces (Henry Dec 5: better ground textures everywhere). Tennis: real blue/green acrylic from the 23 Tennis 360; blue now ends exactly at the outer lines with green beyond, as the 360 shows; thinner lines at regulation spots. Basketball: real sage-green and terracotta from the 14 Basketball 360, with the filled terracotta centre circle and free-throw half-circles it shows; measured against the 360 the courts are 84 x 50 ft high-school courts, so the lines were redrawn and the hoops now reach out over the court to sit on them. Volleyball: real sand grain, same colour. Baseball: real infield dirt from the 27 Baseball 360. Pool: real tan deck concrete from the 22 Pool 360 with its saw-cut joints across the long decks. Views: walk height at each surface.",
+     "before": "img/changes/auto-2026-12-05_119_before.jpg",
+     "after": "img/changes/auto-2026-12-05_120_after.jpg",
+     "notes": [],
+     "task": "T040d"
+    },
+    {
+     "place": "Cabins",
+     "title": "Cabin floors now use the real yellow painted cabin floor from a cabin 360 (s28) instead of a flat tan colour (Henry Dec 5: better floor textures everywhere). One shared floor for every cabin with an interior (12-24, 1, 6, 9 etc.); the floor grain is from the 360, the colour sits between the 360 and the 2010/2012 cabin photos. Guess: which cabin s28 is and whether every cabin has this floor (older photos show painted boards). The Cooking floor from its 360 (s32) is prepared and appears after the next building regeneration.",
+     "before": "img/changes/auto-2026-12-05_121_before.jpg",
+     "after": "img/changes/auto-2026-12-05_122_after.jpg",
+     "notes": [],
+     "task": "T040f"
     }
    ]
   }

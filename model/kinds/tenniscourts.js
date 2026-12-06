@@ -1,18 +1,35 @@
 // Outdoor object kind 'tenniscourts' (used by EXTRAS entries with type: 'tenniscourts').
 import * as THREE from 'three';
-import { PALETTE } from '../core/materials.js';
+import { PALETTE, groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
 
 export function tenniscourts(e, g) {   // tennis complex: green surround, blue courts with white lines and nets, outer chain-link fence + a divider, corner light poles
     const W = e.w, D = e.d, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(W, 1.0, D), M(0x2f4a33)); base.position.y = -0.05; g.add(base);   // top at +0.45: the north row sits ~0.15 m higher (Henry: back courts looked cut off)
+    /* Henry (Dec 5, T040d): better ground textures everywhere. The green surround is the real green acrylic from the 23 Tennis 360 (ground/tennis_green.jpg, 8.3 m per tile). */
+    const base = new THREE.Mesh(scaleUV(new THREE.BoxGeometry(W, 1.0, D), W / 8.3, D / 8.3), e.photo ? groundMaterial('tennis_green', { roughness: 0.85 }) : M(0x2f4a33)); base.position.y = -0.05; g.add(base);   // top at +0.45: the north row sits ~0.15 m higher (Henry: back courts looked cut off)
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 240; const c2 = cv.getContext('2d'); c2.fillStyle = '#22406e'; c2.fillRect(0, 0, 512, 240); c2.strokeStyle = '#f4f4f0'; c2.lineWidth = 4;
     const px = 512 / 26, X0 = (26 - 23.77) / 2 * px, Y0 = (12 - 10.97) / 2 * 240 / 12, sx = 23.77 * px, sy = 10.97 * 240 / 12, sing = 1.37 * 240 / 12, svc = 6.4 * px;
     c2.strokeRect(X0, Y0, sx, sy); c2.beginPath(); c2.moveTo(X0, Y0 + sing); c2.lineTo(X0 + sx, Y0 + sing); c2.moveTo(X0, Y0 + sy - sing); c2.lineTo(X0 + sx, Y0 + sy - sing);
     c2.moveTo(256 - svc, Y0 + sing); c2.lineTo(256 - svc, Y0 + sy - sing); c2.moveTo(256 + svc, Y0 + sing); c2.lineTo(256 + svc, Y0 + sy - sing); c2.moveTo(256 - svc, 120); c2.lineTo(256 + svc, 120); c2.stroke();
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const cm = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.8 });
+    /* Henry (Dec 5, T040d): with e.photo the court is painted with the real blue acrylic grain from the 23 Tennis 360 (ground/tennis_blue.jpg).
+       The 360 (top-down view under s23) shows the blue ending at the outside edge of the lines (doubles sidelines and baselines), green beyond,
+       so the blue plane is exactly 23.77 x 10.97 m. Lines at the regulation positions the 360 matches (alley 1.37 m, service lines 6.40 m
+       from the net, centre service line, 10 cm centre marks), 5 cm wide, baselines 10 cm. Colours: the 360's hue, brightened ~1.45x
+       (it was taken in dim evening light) to the model's old court brightness. Blue/green is the ~2015+ look (T001f: red/green until ~2013-15). */
+    const CL = 23.77, CW = 10.97, PPM = 2048 / CL;
+    const ptx = e.photo ? paintedTexture('tennis', 2048, Math.round(CW * PPM), ['tennis_blue'], (g, w, h, paint) => {
+      g.fillStyle = paint('tennis_blue', PPM); g.fillRect(0, 0, w, h); g.fillStyle = '#e8eae6'; const L = (x0, y0, x1, y1) => g.fillRect(x0 * PPM, y0 * PPM, (x1 - x0) * PPM, (y1 - y0) * PPM);
+      const lw = 0.05, bw = 0.10, al = 1.37, sv = 6.40;
+      L(0, 0, bw, CW); L(CL - bw, 0, CL, CW);                       // baselines
+      L(0, 0, CL, lw); L(0, CW - lw, CL, CW);                       // doubles sidelines
+      L(0, al, CL, al + lw); L(0, CW - al - lw, CL, CW - al);       // singles sidelines
+      L(CL / 2 - sv - lw / 2, al, CL / 2 - sv + lw / 2, CW - al); L(CL / 2 + sv - lw / 2, al, CL / 2 + sv + lw / 2, CW - al);   // service lines
+      L(CL / 2 - sv, CW / 2 - lw / 2, CL / 2 + sv, CW / 2 + lw / 2);   // centre service line
+      L(bw, CW / 2 - lw / 2, bw + 0.10, CW / 2 + lw / 2); L(CL - bw - 0.10, CW / 2 - lw / 2, CL - bw, CW / 2 + lw / 2); }) : null;   // centre marks
+    const pcm = ptx ? new THREE.MeshStandardMaterial({ map: ptx, roughness: 0.8 }) : null;
     const netM = new THREE.MeshStandardMaterial({ color: 0x111111, transparent: true, opacity: 0.7, side: THREE.DoubleSide });
     for (const [x, z, rot] of e.courts || []) { const cg = new THREE.Group(); cg.position.set(x, 0.46, z); cg.rotation.y = THREE.MathUtils.degToRad(rot);
-      const c = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), cm); c.rotation.x = -Math.PI / 2; cg.add(c);
+      const c = pcm ? new THREE.Mesh(new THREE.PlaneGeometry(CL, CW), pcm) : new THREE.Mesh(new THREE.PlaneGeometry(26, 12), cm); c.rotation.x = -Math.PI / 2; cg.add(c);
       const net = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 0.95), netM); net.rotation.y = Math.PI / 2; net.position.y = 0.48; cg.add(net);
       for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.07, 6), M(0x222222)); p.position.set(0, 0.53, sz * 6.4); cg.add(p); }
       g.add(cg); }

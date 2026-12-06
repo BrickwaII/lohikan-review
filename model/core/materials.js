@@ -90,6 +90,11 @@ export const FLOOR_TEX = {
   rechall_vct: { src: 'textures/floors/rechall_vct.jpg', tile: 2.44, color: '#ddd1c1' },             // 360 s18 (Rec Hall), 8 x 8 tiles of 12 in
   dance_wood: { src: 'textures/floors/dance_wood.jpg', tile: 3.3, color: '#ae793a' },                // 360 s19 (dance studio)
   band_carpet: { src: 'textures/floors/band_carpet.jpg', tile: 1.67, color: '#c9b68f' },             // 360 s21 (Rec Hall rock band room)
+  /* Henry (Dec 5, T040f): floors for rooms whose 360 did not give a T040e floor: cabins (360 s28, yellow painted floor between the bunks,
+     shared by every generated cabin via tools/gen_cabins.py) and Cooking (360 s32, painted concrete; set in data/photo_overrides.json b015).
+     512 px at ~6.5 mm/px = ~3.3 m per repeat; brightness detail from the 360, colour smoothed (textures/README.md). */
+  cabin_paint: { src: 'textures/floors/cabin_paint.jpg', tile: 3.3, color: '#c89648' },              // 360 s28 (a cabin), colour toned toward the 2010/2012 cabin photos
+  cooking_floor: { src: 'textures/floors/cooking_floor.jpg', tile: 3.3, color: '#7a663c' },          // 360 s32 (Cooking)
 };
 const FLOOR_MATS = new Map();
 export function floorTexture(name) {
@@ -111,4 +116,50 @@ export function floorPlane(name, x0, x1, z0, z1, y, opts = {}) {
   const p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) { const x = p.getX(i), z = p.getZ(i); if (opts.rot === 90) uv.setXY(i, z * s, x * s); else uv.setXY(i, x * s, -z * s); }
   return new THREE.Mesh(g, floorMaterial(name, opts.glow || 0, opts));
+}
+
+/* Henry (Dec 5 2026, T040d): "If possible improving the textures of floors/ground/road/grass everywhere would be fantastic".
+ * Sports surfaces from the camp's own 360s (sources, crops, sizes: textures/README.md; recipes: tools/textures/sports_recipes.json):
+ * tennis acrylic (360 s23), basketball acrylic green + terracotta (360 s14), infield dirt (360 s27), pool deck concrete (360 s22),
+ * volleyball sand (s27 grain in the approved volleyball colour). tile = metres per texture repeat, color = average colour, shown
+ * until the photo has loaded. groundMaterial() = plain tiled photo (set UVs in metres with scaleUV); paintedTexture() = a court
+ * drawn on a canvas with the photo grain as the paint and lines at their measured positions (redrawn once the photos load). */
+export const GROUND_TEX = {
+  tennis_blue: { src: 'textures/ground/tennis_blue.jpg', tile: 8.3, color: '#164e6f' },     // 360 s23, inside a front court (8.1 mm/px from the 1.37 m alley)
+  tennis_green: { src: 'textures/ground/tennis_green.jpg', tile: 8.3, color: '#42543d' },   // 360 s23, the green strip between two courts
+  court_green: { src: 'textures/ground/court_green.jpg', tile: 3.6, color: '#94926b' },     // 360 s14 (basketball), 3.55 mm/px from the 6 ft centre circle
+  court_red: { src: 'textures/ground/court_red.jpg', tile: 1.8, color: '#d1826a' },         // 360 s14, inside the centre circle
+  sand_infield: { src: 'textures/ground/sand_infield.jpg', tile: 2.9, color: '#dabb7b' },   // 360 s27 (baseball infield), T040a
+  sand_volley: { src: 'textures/ground/sand_volley.jpg', tile: 2.9, color: '#e2d2b0' },     // s27 grain, approved volleyball colour (no 360 of the volleyball sand)
+  concrete: { src: 'textures/ground/concrete.jpg', tile: 3.3, color: '#b59872' },           // 360 s22 (pool deck), T040a
+};
+const GIMG = new Map();
+function groundImage(name, cb) {
+  let e = GIMG.get(name);
+  if (!e) { e = { img: null, cbs: [] }; GIMG.set(name, e);
+    if (typeof Image !== 'undefined') { const im = new Image(); im.onload = () => { e.img = im; const c = e.cbs; e.cbs = []; for (const f of c) f(); }; im.src = new URL(GROUND_TEX[name].src, import.meta.url).href; } }
+  if (e.img) cb(); else e.cbs.push(cb);
+}
+export function groundTexture(name) {
+  const F = GROUND_TEX[name];
+  return once(`ground:${name}`, () => { const t = canvasTex(4, 4, (g, w, h) => { g.fillStyle = F.color; g.fillRect(0, 0, w, h); });
+    groundImage(name, () => { t.image = GIMG.get(name).img; t.needsUpdate = true; }); return t; });
+}
+const GROUND_MATS = new Map();
+export function groundMaterial(name, opts = {}) {
+  const key = `${name}:${opts.roughness ?? 0.9}:${opts.side ?? 0}`;
+  if (!GROUND_MATS.has(key)) GROUND_MATS.set(key, new THREE.MeshStandardMaterial({ map: groundTexture(name), roughness: opts.roughness ?? 0.9, metalness: 0, ...(opts.side ? { side: opts.side } : {}) }));
+  return GROUND_MATS.get(key);
+}
+/** Scale (and shift) a geometry's UVs so a groundMaterial tile comes out at its real size: su = metres across the UV range / tile. */
+export function scaleUV(geom, su, sv, ou = 0, ov = 0) { const uv = geom.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su + ou, uv.getY(i) * sv + ov); return geom; }
+/** A court painted on a canvas: draw(g, w, h, paint) where paint(name, pxPerMetre) is a photo-grain fill (or the plain colour before load). */
+export function paintedTexture(key, w, h, names, draw) {
+  return once(`paint:${key}`, () => {
+    const paint = g => (name, ppm) => { const e = GIMG.get(name); if (!e || !e.img) return GROUND_TEX[name].color;
+      const p = g.createPattern(e.img, 'repeat'), s = ppm * GROUND_TEX[name].tile / e.img.width; p.setTransform(new DOMMatrix([s, 0, 0, s, 0, 0])); return p; };
+    const t = canvasTex(w, h, (g) => draw(g, w, h, paint(g))); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 16;
+    let left = names.length;
+    for (const n of names) groundImage(n, () => { if (--left === 0) { const g = t.image.getContext('2d'); g.clearRect(0, 0, w, h); draw(g, w, h, paint(g)); t.needsUpdate = true; } });
+    return t; });
 }

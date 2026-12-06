@@ -1,11 +1,21 @@
 // Outdoor object kind 'pool' (used by EXTRAS entries with type: 'pool').
 import * as THREE from 'three';
-import { PALETTE } from '../core/materials.js';
+import { PALETTE, groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
 
 export function pool(e, g) {   // outdoor pool: deck, recessed water with brick coping, lane rope, slide, lifeguard chair, benches, chain-link fence
     const P0 = new THREE.Group(); P0.position.y = e.lift || 0; g.add(P0); const W = e.w, D = e.d, [PW, PD] = e.water, PX = e.waterX || 0, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
     const dm = M(0xc9b79c), x0 = PX - PW / 2, x1 = PX + PW / 2;   /* deck as a frame round the water so the water shows */
-    for (const [cx, cz, w, d] of [[(-W / 2 + x0) / 2, 0, x0 + W / 2, D], [(x1 + W / 2) / 2, 0, W / 2 - x1, D], [PX, (-D / 2 - PD / 2) / 2, PW, D / 2 - PD / 2], [PX, (D / 2 + PD / 2) / 2, PW, D / 2 - PD / 2]]) { const dk = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, d), dm); dk.position.set(cx, -0.25, cz); P0.add(dk); }
+    /* Henry (Dec 5, T040d): better ground textures everywhere. e.photo: the deck is the real tan concrete under the 22 Pool 360 (ground/concrete.jpg, UVs in metres).
+       The 360 shows saw-cut joints straight across the south deck, from the coping to the lawn, about 3.6 m apart (3.2-3.9 m depending on the
+       camera height) and ~2 cm wide, one ~1.7 m west and one ~1.9 m east of the camera: drawn across both long decks at local x = 0.6 + 3.6 k. The end decks are
+       not close to any 360, so they get plain concrete (no joints guessed). */
+    const JT = 3.6, jtex = e.photo ? paintedTexture('pooldeck', 1024, 1024, ['concrete'], (g, w, h, paint) => { g.fillStyle = paint('concrete', w / JT); g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(58,44,30,0.6)'; g.fillRect(0, 0, 6, h); g.fillStyle = 'rgba(255,245,230,0.10)'; g.fillRect(6, 0, 2, h); }) : null;
+    if (jtex) jtex.wrapS = jtex.wrapT = THREE.RepeatWrapping;
+    const jmat = jtex ? new THREE.MeshStandardMaterial({ map: jtex, roughness: 0.9 }) : null;
+    let di = 0; for (const [cx, cz, w, d] of [[(-W / 2 + x0) / 2, 0, x0 + W / 2, D], [(x1 + W / 2) / 2, 0, W / 2 - x1, D], [PX, (-D / 2 - PD / 2) / 2, PW, D / 2 - PD / 2], [PX, (D / 2 + PD / 2) / 2, PW, D / 2 - PD / 2]]) { const long = di++ >= 2;
+      const geo = new THREE.BoxGeometry(w, 0.6, d); if (e.photo) long ? scaleUV(geo, w / JT, d / JT, (cx - w / 2 - 0.6) / JT, 0) : scaleUV(geo, w / 3.3, d / 3.3, (cx - w / 2) / 3.3, 0);
+      const dk = new THREE.Mesh(geo, e.photo ? (long ? jmat : groundMaterial('concrete')) : dm); dk.position.set(cx, -0.25, cz); P0.add(dk); }
     const basin = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.2, PD), M(0x3fa9c2)); basin.position.set(PX, -1.6, 0); P0.add(basin);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), new THREE.MeshStandardMaterial({ color: 0x5fd0dc, emissive: 0x2a9fb0, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.1 })); water.rotation.x = -Math.PI / 2; water.position.set(PX, -0.05, 0); P0.add(water);
     const brick = M(0xa8402e); for (const [bx, bz, bw, bd] of [[PX, -PD / 2 - 0.3, PW + 1.2, 0.6], [PX, PD / 2 + 0.3, PW + 1.2, 0.6], [PX - PW / 2 - 0.3, 0, 0.6, PD], [PX + PW / 2 + 0.3, 0, 0.6, PD]]) { const b2 = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.08, bd), brick); b2.position.set(bx, 0.06, bz); P0.add(b2); }

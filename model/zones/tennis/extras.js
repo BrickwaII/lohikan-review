@@ -6,5 +6,7 @@ export const EXTRAS = [
     cross: [[-17.2, -28.15, -8.15], [19.45, -28.15, -8.15]],
     /* 23 Tennis 360 (approx 2013; poles also in 3d93f9ef53 2012, 2f86d4647a 2015, f7ad9ef805 2014): 7 twin-head poles, none at the corners: 4 along the south fence,
        2 along the north fence, 1 inside the complex just north of the divider. Positions from 360 bearings, about +-4 m (OPEN, asked Henry). */
-    lights: [[-36, 27.9], [-12, 27.9], [12, 27.9], [36, 27.9], [-32, -27.9], [30, -27.9], [1.2, -9.4]] },   /* 23 Tennis 360 + NAIP 2019: 3 courts (E-W) in the north row, 8 courts (N-S) in the south row, blue on green, chain-link fences, light poles */
+    lights: [[-36, 27.9], [-12, 27.9], [12, 27.9], [36, 27.9], [-32, -27.9], [30, -27.9], [1.2, -9.4]],
+    /* Henry (Dec 5, T040d): better ground textures everywhere. photo: courts and surround use the real acrylic from the 23 Tennis 360 (blue play areas exactly inside the lines, green beyond), lines at regulation positions as in the 360. */
+    photo: true },   /* 23 Tennis 360 + NAIP 2019: 3 courts (E-W) in the north row, 8 courts (N-S) in the south row, blue on green, chain-link fences, light poles */
 ];
