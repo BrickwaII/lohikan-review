@@ -2,6 +2,7 @@
 // Part of the Sports Center + Circus zone; called in order by ./index.js. Read ./NOTES.md before changing.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { floorPlane } from '../../core/materials.js';
 
 export function buildDanceStudio(k) {
   const { S, mat, quad, inn, CX, H, NH } = k;
@@ -10,7 +11,8 @@ export function buildDanceStudio(k) {
     {
       const dx0 = CX - 8.5, dx1 = CX + 2.5, z0 = -H + 0.3, z1 = -NH - 0.3, zc = (z0 + z1) / 2, hw = (z1 - z0) / 2, wallH = S.aisleEave - 0.2;
       const cream = mat({ color: 0xf0ead0, emissive: 0x8a8670, emissiveIntensity: 0.45 }), trim = mat({ color: 0xc08a4c });
-      const df = new THREE.Mesh(new THREE.PlaneGeometry(dx1 - dx0, z1 - z0), mat({ color: 0xc8904e, roughness: 0.35 })); df.rotation.x = -Math.PI / 2; df.position.set((dx0 + dx1) / 2, 0.03, zc); inn.add(df);
+      /* Henry (Dec 5, T040e): floor from 360 s19: the studio's strip-plank floor, boards running toward the mirror as in the 360 (was a plain colour 0xc8904e) */
+      inn.add(floorPlane('dance_wood', dx0, dx1, z0, z1, 0.03, { roughness: 0.35 }));
       for (const z of [z0, z1]) inn.add(quad([dx0, 0, z], [dx1, 0, z], [dx1, wallH, z], [dx0, wallH, z], cream, [1, 1]));
       for (const x of [dx0, dx1]) inn.add(quad([x, 0, z0], [x, 0, z1], [x, wallH, z1], [x, wallH, z0], cream, [1, 1]));
       const roofAt = z => S.aisleEave + (S.aisleTop - S.aisleEave) * (H - Math.abs(z)) / (H - NH) - 0.2;   // under the north-aisle lean-to

@@ -1,9 +1,12 @@
 // Outdoor object kind 'arena' (used by EXTRAS entries with type: 'arena').
 import * as THREE from 'three';
+import { floorPlane } from '../core/materials.js';
 
 export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 360): posts each side, 2-rail wooden fence, dirt floor, curved wooden lamella ceiling; local x along the length
     const x0 = e.x0, x1 = e.x1, HW = e.hw, EH = e.eave || 6, RISE = e.rise || 4, L = x1 - x0, CX = (x0 + x1) / 2, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
     const dirt = new THREE.Mesh(new THREE.BoxGeometry(L, 0.6, 2 * HW), M(0x8a7064)); dirt.position.set(CX, -0.2, 0); g.add(dirt);
+    /* Henry (Dec 5 2026, T040e): e.floorTex = a photo floor from core/materials.js FLOOR_TEX (the ring's own sand from 360 s11), laid just over the dirt box */
+    if (e.floorTex) g.add(floorPlane(e.floorTex, x0, x1, -HW, HW, 0.105, { roughness: 0.9 }));
     const wood = M(0x7a5a3c), post = M(0x5e4632);
     for (let x = x0 + 0.2; x <= x1 + 0.01; x += 4.0) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.25, EH, 0.25), post); p.position.set(Math.min(x, x1 - 0.2), EH / 2, sz * (HW - 0.2)); g.add(p);
       const kb = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 0.15), post); kb.position.set(Math.min(x, x1 - 0.2), EH - 0.8, sz * (HW - 0.9)); kb.rotation.x = sz * 0.6; g.add(kb); }

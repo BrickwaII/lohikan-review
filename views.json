@@ -9323,6 +9323,28 @@
      "task": "T032"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-05",
+   "date": "Dec 05, 2026",
+   "items": [
+    {
+     "place": "Roads & paths (whole camp)",
+     "title": "Ground textures, step 1 of the floors/ground/road/grass job (Henry Dec 5: 'improving the textures of floors/ground/road/grass everywhere'). The paved roads and lot, the beach sand, the fields and the lawns now use textures cut from the camp's own 360 photos instead of computer-drawn ones. Dirt roads keep the road photo you picked. Every road, path and lawn now fades into the ground over its last half metre to two metres, so there is no hard cut line. Each texture is also mixed with a turned copy of itself in 5-10 m patches, so you don't see a repeating grid. Which roads are paved hasn't changed. The asphalt and beach sand are stand-ins (no 360 shows them up close) and look smoother than the old drawn ones. A phone photo straight down at each would fix that. Where to look: walk the paved road up from the waterfront, the Infirmary lot, any dirt road edge, Zeiger Plaza lawn and the fields (pictures 1-7).",
+     "before": "img/changes/auto-2026-12-05_113_before.jpg",
+     "after": "img/changes/auto-2026-12-05_114_after.jpg",
+     "notes": [],
+     "task": "T040b"
+    },
+    {
+     "place": "Indoor floors (6 rooms)",
+     "title": "Floors, step 2 of the floors/ground/road/grass job (Henry Dec 5: 'improving the textures of floors/ground/road/grass everywhere'). Six rooms that have a 360 now have their real floor, cut from the floor right under that 360 and made to repeat with no seam: (1) the indoor riding ring's hoof-printed sand (360 s11), (2) the Arts & Crafts concrete, also in the woodshop (s12), (3) Pottery's clay-dusted concrete (s30), (4) the Rec Hall's 12-inch floor tiles, laid from the real tiles and kept light as you described ('white floor') because the 360 is orange under the stage lights (s18), (5) the dance studio's wood strip floor, boards running toward the mirror as in the 360 (s19), (6) the rock band room's carpet (s21). Not done: Dining Hall (its 360 is a drone shot), cabins (the 360s don't say which cabin), cooking (counter over the floor) and gymnastics (mats cover the floor). Questions: the dance floor has two different wood floors either side of a seam in the 360. Which part of the room has which? And are the Rec Hall tiles white or the tan they look in the 360?",
+     "before": "img/changes/auto-2026-12-05_115_before.jpg",
+     "after": "img/changes/auto-2026-12-05_116_after.jpg",
+     "notes": [],
+     "task": "T040e"
+    }
+   ]
   }
  ],
  "minimap": {

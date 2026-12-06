@@ -76,3 +76,39 @@ export function sidingMaterial(style = STANDARD_SIDING, w = SIDING_TILE, h = SID
 }
 /** Plain coloured material from a palette value (or any hex). */
 export function paletteMaterial(color, opts = {}) { return new THREE.MeshStandardMaterial({ color, roughness: 0.88, metalness: 0, ...opts }); }
+
+/* Henry (Dec 5 2026, T040e): "If possible improving the textures of floors/ground/road/grass everywhere would be fantastic".
+ * Photo floors made from the floor under each building's 360 (sources, crops and sizes: textures/README.md; recipes:
+ * tools/textures/floors_recipes.json). tile = metres per texture repeat, color = the texture's average colour, shown until
+ * the photo has loaded. Texture direction: image x runs along a floor's local x (rot: 90 turns it to local z).
+ * One shared texture and one material per (texture, glow) for the whole camp; floorPlane() sets the UVs in metres so
+ * every floor piece lines up and no clone is needed. */
+export const FLOOR_TEX = {
+  barn_ring_sand: { src: 'textures/floors/barn_ring_sand.jpg', tile: 3.3, color: '#796662' },      // 360 s11 (indoor riding ring)
+  artcenter_concrete: { src: 'textures/floors/artcenter_concrete.jpg', tile: 3.3, color: '#8f7959' }, // 360 s12 (Arts & Crafts)
+  pottery_floor: { src: 'textures/floors/pottery_floor.jpg', tile: 3.3, color: '#94756c' },         // 360 s30 (Pottery)
+  rechall_vct: { src: 'textures/floors/rechall_vct.jpg', tile: 2.44, color: '#ddd1c1' },             // 360 s18 (Rec Hall), 8 x 8 tiles of 12 in
+  dance_wood: { src: 'textures/floors/dance_wood.jpg', tile: 3.3, color: '#ae793a' },                // 360 s19 (dance studio)
+  band_carpet: { src: 'textures/floors/band_carpet.jpg', tile: 1.67, color: '#c9b68f' },             // 360 s21 (Rec Hall rock band room)
+};
+const FLOOR_MATS = new Map();
+export function floorTexture(name) {
+  const F = FLOOR_TEX[name]; if (!F) return null;
+  return once(`floor:${name}`, () => { const t = canvasTex(4, 4, (g, w, h) => { g.fillStyle = F.color; g.fillRect(0, 0, w, h); });
+    if (typeof Image !== 'undefined') { const img = new Image(); img.onload = () => { t.image = img; t.needsUpdate = true; }; img.src = new URL(F.src, import.meta.url).href; }
+    return t; });
+}
+/** Material for a photo floor; glow = emissive share (building interiors use 0.35 so rooms read as lit). */
+export function floorMaterial(name, glow = 0, opts = {}) {
+  const key = `${name}:${glow}:${opts.roughness ?? 0.85}`;
+  if (!FLOOR_MATS.has(key)) { const map = floorTexture(name);
+    FLOOR_MATS.set(key, new THREE.MeshStandardMaterial({ map, roughness: opts.roughness ?? 0.85, metalness: 0, ...(glow ? { emissive: 0xffffff, emissiveMap: map, emissiveIntensity: glow } : {}) })); }
+  return FLOOR_MATS.get(key);
+}
+/** Flat floor piece x0..x1 / z0..z1 at height y in its parent's frame, UVs in metres of that frame (rot 90: texture x along z). */
+export function floorPlane(name, x0, x1, z0, z1, y, opts = {}) {
+  const F = FLOOR_TEX[name], s = 1 / F.tile, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const x = p.getX(i), z = p.getZ(i); if (opts.rot === 90) uv.setXY(i, z * s, x * s); else uv.setXY(i, x * s, -z * s); }
+  return new THREE.Mesh(g, floorMaterial(name, opts.glow || 0, opts));
+}

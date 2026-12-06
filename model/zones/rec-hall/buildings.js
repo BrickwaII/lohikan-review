@@ -21,6 +21,10 @@ export const BUILDINGS = [
     ],
     // local +x = west for this building. Interior from the "26 Fencing" 360° panorama + Henry.
     interior: { floor: '#ddd2c2', wallLower: '#e3e0c8', wallUpper: '#4c5258', split: 1.9, wallEnd: '#ebe6d6', ceiling: '#efe9da', frames: { spacing: 9.5, color: '#3d4148' },
+      /* Henry (Dec 5, T040e): floor from 360 s18: 12 in floor tiles (real tiles from the 360, toned to the light colour Henry described: "white floor") */
+      floorTex: 'rechall_vct',
+      /* Henry (Dec 5, T040e): rock band room floor from 360 s21 (plain carpet; the room's placement is still a placeholder) */
+      floorAreas: [{ x0: 13.08, x1: 19.15, z0: -2.92, z1: 2.92, tex: 'band_carpet' }],
       /* Henry Nov 23: ~30 ft from the back of the stage to the back (west) wall. Right of the stage (seen from the hall) is a small light/sound tech area,
          behind it (west) a stairway up to the black box theater; a stair down leads to the hallway to backstage and the music area (rock band room + a smaller
          sound-booth room with a window). The black box and music-area layouts are NOT known: the music rooms here are placeholders. */

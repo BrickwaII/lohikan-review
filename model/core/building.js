@@ -6,7 +6,7 @@
 
 // Henry: two flagpoles stand between the two Senior Dining porches (not in the middle of the quad)
 import * as THREE from 'three';
-import { PALETTE, sidingTexture, roofTexture, STANDARD_SIDING, trackClone } from './materials.js';
+import { PALETTE, sidingTexture, roofTexture, STANDARD_SIDING, trackClone, floorPlane } from './materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeFurniture } from './furniture.js';
 
@@ -193,6 +193,12 @@ export function buildCampBuilding(cfg, renderer) {
         for (let i = 1; i < PROF.length; i++) { const z0 = Math.max(PROF[i - 1][0], zA), z1 = Math.min(PROF[i][0], zB); if (z1 <= z0) continue; const h0 = roofY(z0) - 0.45, h1 = roofY(z1) - 0.45;
           const r = box(0.3, 0.45, Math.hypot(z1 - z0, h1 - h0), fm, x, (h0 + h1) / 2, (z0 + z1) / 2); r.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } } }
     for (const [x0, x1, z0, z1] of BODY) box(x1 - x0 - 0.1, 0.06, z1 - z0 - 0.1, cmat(I.floor || '#8a7a66'), (x0 + x1) / 2, F + 0.03, (z0 + z1) / 2);
+    /* Henry (Dec 5 2026, T040e): photo floors from the building's 360. interior.floorTex = 'name' | { tex, rot } covers the whole floor;
+       interior.floorAreas = [{ x0, x1, z0, z1, tex, rot }] gives one room its own floor. Thin planes 5-10 mm over the coloured floor box (kept, so
+       its edges look the same); buildings without these options are built exactly as before. Names: FLOOR_TEX in core/materials.js. */
+    if (I.floorTex) { const ft = typeof I.floorTex === 'string' ? { tex: I.floorTex } : I.floorTex;
+      for (const [x0, x1, z0, z1] of BODY) root.add(floorPlane(ft.tex, x0 + 0.05, x1 - 0.05, z0 + 0.05, z1 - 0.05, F + 0.065, { rot: ft.rot, glow: 0.35 })); }
+    for (const A of I.floorAreas || []) root.add(floorPlane(A.tex, A.x0, A.x1, A.z0, A.z1, F + 0.07, { rot: A.rot, glow: 0.35 }));
     /* Henry Nov 28: cabin interior assets (bunks, cubbies, lights) from core/furniture.js: interior.furniture = [{type, x, z, rot, ...}] */
     if (I.furniture) placeFurniture(root, F, I.furniture, (cfg.id || '').length + 1);
     const bannerMat = (bg, k) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const c2 = cv.getContext('2d'); const pal = ['#d23b2f', '#2f6fd6', '#f2c12e', '#2e9e57', '#8b3fbf', '#e8742a', '#f4f1e6', '#111111'];

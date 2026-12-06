@@ -21,6 +21,9 @@ export const BUILDINGS = [
       'Inside (Henry): Pottery is at the east end, connected but completely walled off; next to it, inside Arts & Crafts, is a woodshop room; the rest is the Arts & Crafts room. Room lengths (pottery 11 m, woodshop 8 m) are estimates.',
     ],
     interior: { floor: '#9a8a74', wallLower: '#c9dca0', wallUpper: '#c9dca0', split: 1.0, ceiling: '#c0935a',   /* 30 Pottery 360: pale green walls, plywood ceiling, concrete floor */
+      /* Henry (Dec 5, T040e): floor from 360 s12 (Arts & Crafts concrete, whole building incl. the woodshop); Pottery gets its own floor from 360 s30
+         (clay-dusted concrete, still concrete as LOCKED). ~3.3 m per repeat from the 360 camera height. */
+      floorTex: 'artcenter_concrete', floorAreas: [{ x0: 22.28, x1: 33.12, z0: -7.72, z1: 6.72, tex: 'pottery_floor' }],
       walls: [ { x0: 22.2, z0: -7.8, x1: 22.2, z1: 6.8 }, { x0: 19.2, z0: -7.8, x1: 19.2, z1: 6.8 },
                /* Henry (v5 rework): two small rooms in the back (north) corners of pottery, kiln room + closet, with the space between them running back to the end wall */
                { x0: 25.4, z0: -7.8, x1: 25.4, z1: -4.2, h: 2.6 }, { x0: 22.2, z0: -4.2, x1: 25.4, z1: -4.2, h: 2.6 },
