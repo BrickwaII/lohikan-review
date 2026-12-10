@@ -14,6 +14,9 @@ export const PALETTE = {
   wood: { post: 0x4a3826, door: 0x3d2a1c, bench: 0x6b5236, stain: 0x6a4a2c, natural: 0x9b7b52, weathered: 0x857a6c },   // weathered: grey-brown outdoor deck boards and rails (boathouse deck, photos 657b5e3bf8 / 83041367b7, T030)
   paint: { red: 0xd23b2f, yellow: 0xf2c12e, blue: 0x2f6fd6, green: 0x3fb36b, white: 0xf4f1e6 },
   concrete: 0xbfc4c8, steel: 0x5f6366, glass: 0xcfe3ef,
+  /* Henry (Dec 10 area review, T056): chain-link fences (core/chainlink.js): bare galvanized steel at the skate park (real 360 s37) and pool (s22),
+     black vinyl-coated mesh and black posts round the basketball courts (s14). */
+  fence: { galvanized: 0xb8bec1, galvanizedPost: 0x9ba2a6, vinyl: 0x263029, vinylPost: 0x151816 },
 };
 export const STANDARD_SIDING = 'darkbrown';
 // One siding texture tile covers SIDING_TILE metres of wall, so boards are the same width on every building.

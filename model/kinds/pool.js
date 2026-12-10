@@ -1,6 +1,7 @@
 // Outdoor object kind 'pool' (used by EXTRAS entries with type: 'pool').
 import * as THREE from 'three';
 import { PALETTE, groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
+import { chainLink } from '../core/chainlink.js';
 
 export function pool(e, g) {   // outdoor pool: deck, recessed water with brick coping, lane rope, slide, lifeguard chair, benches, chain-link fence
     const P0 = new THREE.Group(); P0.position.y = e.lift || 0; g.add(P0); const W = e.w, D = e.d, [PW, PD] = e.water, PX = e.waterX || 0, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
@@ -46,7 +47,9 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
       for (const [rx, rz, rw, rd] of [[0, -0.62, 1.3, 0.05], [0, 0.62, 1.3, 0.05], [0.62, 0, 0.05, 1.3]]) { const rr = new THREE.Mesh(new THREE.BoxGeometry(rw, 0.05, rd), wht); rr.position.set(rx, 2.55, rz); g2.add(rr);
         for (const t of [-0.6, 0.6]) { const pp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.65, 0.05), wht); pp.position.set(rw > rd ? t : rx, 2.22, rw > rd ? rz : t); g2.add(pp); } }
       const ch2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), M(0xf4f4f0)); ch2.position.set(0.1, 2.2, 0); g2.add(ch2);
-      for (let k = 1; k <= 5; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.9), wht); st.position.set(0.95 - k * 0.04, k * 0.34, 0); g2.add(st); } }
+      for (let k = 1; k <= 5; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.9), wht); st.position.set(0.95 - k * 0.04, k * 0.34, 0); g2.add(st); }
+      /* Henry (Dec 10, physics check): the chair's steps hung in the air; two ladder rails from the ground to the seat now carry them. */
+      for (const z of [-0.45, 0.45]) { const rl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.95, 0.06), wht); rl.position.set(0.95 - 0.12, 0.97, z); rl.rotation.z = 0.04 / 0.34 * 0.5; g2.add(rl); } }
     for (const [bx, bz, ry] of [[-W / 2 + 1.5, -3, Math.PI / 2], [-W / 2 + 1.5, 3, Math.PI / 2], [W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2]]) {   /* the two south-deck benches that were here faced away from the pool: replaced by the 4 below (T006) */ const bn = new THREE.Group(); bn.position.set(bx, 0, bz); bn.rotation.y = ry;
       /* Photos 60b343ca6d, 50e0957f51, afe2069a23 (2015-2016) + the s22 360 (T026): every red pool bench is the same type, red slats with pale concrete
          end pedestals and a slatted backrest. Same place and facing as before (back on local -z); whether these end benches stay is question pool-end-benches. */
@@ -67,8 +70,11 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
         for (const by of [0.62, 0.76, 0.9]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.04), rs); sl.position.set(0, by, 0.24 + (by - 0.62) * 0.15); bn.add(sl); }
         for (const ex of [-0.82, 0.82]) { const en = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.5), ce); en.position.set(ex, 0.21, 0.02); bn.add(en);
           const up = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.1), ce); up.position.set(ex, 0.7, 0.27); bn.add(up); } } }
-    const fence = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
-    for (const [fx, fz, fw, rot] of [[0, -D / 2, W, 0], [0, D / 2, W, 0], [-W / 2, 0, D, Math.PI / 2], [W / 2, 0, D, Math.PI / 2]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(fw, 1.8), fence); f.position.set(fx, 0.95, fz); f.rotation.y = rot; P0.add(f); }
+    /* Henry (Dec 10 area review, T056): the real 360 s22 shows a low galvanized chain-link fence (posts about every 3 m, a top rail, no middle rail)
+       whose top rail stays below the camera's eye level: about 4 ft (1.22 m). The model's fence was a 1.8 m translucent grey sheet that rose
+       above eye height. Same place as before (deck edge; the real south fence stands further out on the lawn, question pool-south-fence, not moved).
+       Posts reach down to the deck's underside, like the deck itself. Shared builder core/chainlink.js. */
+    chainLink(P0, [[-W / 2, -D / 2, W / 2, -D / 2], [-W / 2, D / 2, W / 2, D / 2], [-W / 2, -D / 2, -W / 2, D / 2], [W / 2, -D / 2, W / 2, D / 2]], { h: 1.22, y0: 0.05, base: -0.55, style: 'galvanized' });
       /* v8 (Henry, pool 360): the 4 benches stand on the far (east) end deck past the end of the pool, in a row, facing back along the lanes toward the pool */
     for (const bz of [-7.2, -2.4, 2.4, 7.2]) { const bw = M(PALETTE.wood.bench), bx = PX + PW / 2 + 3.4;
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 2.4), bw); seat.position.set(bx, 0.45, bz); P0.add(seat);

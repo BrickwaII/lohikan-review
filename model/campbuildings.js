@@ -5,3 +5,4 @@
 export { buildCampBuilding } from './core/building.js';
 export { buildExtra } from './kinds/index.js';
 export { EXTRAS, BUILDINGS } from './zones/index.js';
+export { settleToTerrain } from './core/settle.js';   // Henry (Dec 10, physics): ground parts meet the terrain (T059)

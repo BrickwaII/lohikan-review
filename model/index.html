@@ -106,7 +106,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    switched on (the public page has none, so it never downloads it there). Nothing else changes. */
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
-import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra } from './campbuildings.js';
+import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain } from './campbuildings.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
@@ -408,7 +408,10 @@ for (const b of BUILDINGS){
 for (const b of BUILDINGS){
   const g=buildCampBuilding(b, renderer); g.position.copy(mapToWorld(b.map[0], b.map[1], b.groundZ)); g.rotation.y=THREE.MathUtils.degToRad(b.angleDeg);
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; colliders.push(o); } }); scene.add(g); }
-for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); }
+/* Henry (Dec 10, physics): things must not hang in the air: after placing each object, its downhill posts, legs and slab edges get a footing
+   down to the terrain (model/core/settle.js, T059). */
+const groundY = (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE;   // terrain height in world y at world x, z
+for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); }
 
 // ---------- lake surface (flat water at the LiDAR lake level, outline from the 1 m DTM) ----------
 try { const LK = await fetch('lake.json').then(r=>r.json());

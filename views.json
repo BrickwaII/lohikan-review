@@ -9421,6 +9421,74 @@
      "task": "T052"
     }
    ]
+  },
+  {
+   "version": "manual-2026-12-10",
+   "date": "Dec 10, 2026",
+   "items": [
+    {
+     "place": "Lower Field and Lacrosse Field",
+     "title": "Soccer and lacrosse goals were upside down (Henry: 'the soccer goals on the lower field are flipped upside down'): the slanted stays now run from the top of the posts down to the ground at the back, with a sloped back net. A new automatic check fails any goal built upside down again.",
+     "before": "img/changes/manual-2026-12-10_133_before.jpg",
+     "after": "img/changes/manual-2026-12-10_134_after.jpg",
+     "notes": []
+    },
+    {
+     "place": "Pottery",
+     "title": "Pottery partition walls are now the pale green Henry locked (they were beige); matches the real 360 s30. Question: the woodshop side of the shared wall turned green too; what colour is the woodshop inside?",
+     "before": "img/changes/manual-2026-12-10_135_before.jpg",
+     "after": "img/changes/manual-2026-12-10_136_after.jpg",
+     "notes": [],
+     "task": "T055"
+    },
+    {
+     "place": "Dining halls, cabins 2/3/4/7/10/11 and 30 other buildings",
+     "title": "Buildings without a furnished interior had no floor at all (grass and joists showed inside). They now get a plain wood floor; cabins 4/10/11 stay unfurnished (Henry Nov 29). Question: should any be concrete/dirt, or the yellow painted cabin floor?",
+     "before": "img/changes/manual-2026-12-10_137_before.jpg",
+     "after": "img/changes/manual-2026-12-10_138_after.jpg",
+     "notes": [],
+     "task": "T054"
+    },
+    {
+     "place": "Pool, basketball courts, skate park",
+     "title": "Chain-link fences were near-invisible sheets (pool: a tall grey sheet). Rebuilt from one shared fence: posts every ~3 m, rails, diamond mesh, matched to the real 360s (s22 pool 4 ft galvanized, s14 basketball black vinyl, s37 skate 10 ft). Questions: pool fence 4 or 5 ft? Where are the gates?",
+     "before": "img/changes/manual-2026-12-10_139_before.jpg",
+     "after": "img/changes/manual-2026-12-10_140_after.jpg",
+     "notes": [],
+     "task": "T056"
+    },
+    {
+     "place": "Senior cabins 16-24",
+     "title": "Inside, the end-porch roof poked through the gable wall (thin black line) and the upstairs staff-room door hung on the inside wall with nothing under it. Both fixed. The staff room itself is not modelled yet: how deep is it, and is there an inside stair?",
+     "before": "img/changes/manual-2026-12-10_141_before.jpg",
+     "after": "img/changes/manual-2026-12-10_142_after.jpg",
+     "notes": [],
+     "task": "T057"
+    },
+    {
+     "place": "Waterslide (and pool chair, climbing tower, Sr Girls Hill sign)",
+     "title": "New physics checks (Henry Dec 10: 'things wouldn't just fall over or straight down'): every part must be held up and nothing may tip. They found floating parts: the waterslide stair treads now sit on stringers, the lifeguard chair steps on ladder rails, the climbing holds on the tower faces, the Sr Girls Hill board hangs from the beam.",
+     "before": "img/changes/manual-2026-12-10_143_before.jpg",
+     "after": "img/changes/manual-2026-12-10_144_after.jpg",
+     "notes": []
+    },
+    {
+     "place": "Amphitheater stage (and 18 other outdoor objects on slopes)",
+     "title": "A second physics check tests every building and object against the real terrain: 19 objects hung in the air over slopes. They now stand on footings: posts reach the ground, slabs get a concrete plinth. Question: is the stage really built up like this, or does it sit lower down the slope?",
+     "before": "img/changes/manual-2026-12-10_145_before.jpg",
+     "after": "img/changes/manual-2026-12-10_146_after.jpg",
+     "notes": [],
+     "task": "T059"
+    },
+    {
+     "place": "Archery shed",
+     "title": "Same terrain fix: the shed hung ~1.1 m over the slope; it now stands on a concrete footing. Its position is approximate: is the real shed on a footing, or on flatter ground?",
+     "before": "img/changes/manual-2026-12-10_147_before.jpg",
+     "after": "img/changes/manual-2026-12-10_148_after.jpg",
+     "notes": [],
+     "task": "T059"
+    }
+   ]
   }
  ],
  "minimap": {

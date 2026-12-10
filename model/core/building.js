@@ -102,7 +102,9 @@ export function buildCampBuilding(cfg, renderer) {
       const Y = F + y; if (o.wall === '+x') { g.position.set(ex.x1, Y, o.at); g.rotation.y = Math.PI / 2; } else if (o.wall === '-x') { g.position.set(ex.x0, Y, o.at); g.rotation.y = -Math.PI / 2; }
       else if (o.wall === '+z') g.position.set(o.at, Y, ex.z1); else { g.position.set(o.at, Y, ex.z0); g.rotation.y = Math.PI; }
       root.add(g);
-      { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + h / 2, z: g.position.z, w, h, nx, nz, door: o.kind === 'door', color: o.color }); } } }
+      /* Henry (Dec 10 area review, T057): inside: false = the opening leads into a room the model does not have yet (senior cabins' 2nd-floor
+         staff-room doors in the gable ends), so it gets no inside face: no door hanging in the air on the main room's wall. */
+      if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + h / 2, z: g.position.z, w, h, nx, nz, door: o.kind === 'door', color: o.color }); } } }
   // ---- small sheds (e.g. outdoor bathrooms): {x0,x1,z0,z1,h,y0, doors:[{wall,at}]}
   for (const S of cfg.sheds || []) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2;
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.siding(w / 3, h / 3)); b.position.set(sx, y0 + h / 2, sz); root.add(b); box(w + 0.3, 0.12, d + 0.3, M.roof, sx, y0 + h + 0.06, sz);
@@ -159,11 +161,28 @@ export function buildCampBuilding(cfg, renderer) {
         if (D > 0.5) for (const side of [-1, 1]) { const ln = Math.hypot(run * steps, D); const r = horiz ? box(0.08, 0.08, ln, P.railColor ? M.rail : M.post, s.at + side * s.width / 2, y0 + D / 2 + 0.9, a[1] + sg * run * steps / 2) : box(ln, 0.08, 0.08, P.railColor ? M.rail : M.post, a[0] + sg * run * steps / 2, y0 + D / 2 + 0.9, s.at + side * s.width / 2);
           if (horiz) r.rotation.x = sg * Math.atan2(D, run * steps); else r.rotation.z = -sg * Math.atan2(D, run * steps); } } }
     if (P.roof && !(P.level && F + 2.8 > roofY(cz) - 0.2)) { const h0 = P.roofH ?? F + 2.8, h1 = h0 - (P.roofDrop ?? 0.4); const d = P.roofDir || '+z';
-      if (d === '+z') { quad([[x0 - 0.3, h0, z0], [x1 + 0.3, h0, z0], [x1 + 0.3, h1, z1 + 0.3], [x0 - 0.3, h1, z1 + 0.3]], M.roof); box(x1 - x0 + 0.6, 0.2, 0.1, M.trim, cx, h1 - 0.08, z1 + 0.3); }
-      else if (d === '-z') { quad([[x0 - 0.3, h0, z1], [x1 + 0.3, h0, z1], [x1 + 0.3, h1, z0 - 0.3], [x0 - 0.3, h1, z0 - 0.3]], M.roof); box(x1 - x0 + 0.6, 0.2, 0.1, M.trim, cx, h1 - 0.08, z0 - 0.3); }
-      else if (d === '+x') { quad([[x0, h0, z0 - 0.3], [x0, h0, z1 + 0.3], [x1 + 0.3, h1, z1 + 0.3], [x1 + 0.3, h1, z0 - 0.3]], M.roof); box(0.1, 0.2, z1 - z0 + 0.6, M.trim, x1 + 0.3, h1 - 0.08, cz); }
-      else { quad([[x1, h0, z0 - 0.3], [x1, h0, z1 + 0.3], [x0 - 0.3, h1, z1 + 0.3], [x0 - 0.3, h1, z0 - 0.3]], M.roof); box(0.1, 0.2, z1 - z0 + 0.6, M.trim, x0 - 0.3, h1 - 0.08, cz); } }
+      /* Henry (Dec 10 area review, T057): the porch roof's 0.3 m side overhang reached through the wall into the room wherever the porch
+         side touches the body (senior cabins 16-24: the end porches' roofs crossed the main room at ~2.5 m as a thin black line, seen in
+         every in_ view). An overhang only sticks out on a side that is open air; a side against the body stops at the wall. */
+      const touch = (ax, az, bx, bz) => [0.1, 0.3, 0.5, 0.7, 0.9].some(t => inBody(ax + (bx - ax) * t, az + (bz - az) * t));
+      const oxa = touch(x0 - 0.15, z0, x0 - 0.15, z1) ? 0 : 0.3, oxb = touch(x1 + 0.15, z0, x1 + 0.15, z1) ? 0 : 0.3;
+      const oza = touch(x0, z0 - 0.15, x1, z0 - 0.15) ? 0 : 0.3, ozb = touch(x0, z1 + 0.15, x1, z1 + 0.15) ? 0 : 0.3;
+      if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + 0.3], [x0 - oxa, h1, z1 + 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + 0.3); }
+      else if (d === '-z') { quad([[x0 - oxa, h0, z1], [x1 + oxb, h0, z1], [x1 + oxb, h1, z0 - 0.3], [x0 - oxa, h1, z0 - 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z0 - 0.3); }
+      else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + 0.3, h1, z1 + ozb], [x1 + 0.3, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + 0.3, h1 - 0.08, cz + (ozb - oza) / 2); }
+      else { quad([[x1, h0, z0 - oza], [x1, h0, z1 + ozb], [x0 - 0.3, h1, z1 + ozb], [x0 - 0.3, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x0 - 0.3, h1 - 0.08, cz + (ozb - oza) / 2); } }
   }
+  /* Henry (Dec 10 area review, T054): buildings without an `interior` block had no floor at all, so through a door, a window or an
+     in_ review view you saw grass and joists. Every such building gets a plain floor slab over its BODY rooms at the floor height F,
+     built like the interior floor below (0.06 m box, soft built-in light), in a neutral grey-brown wood (PALETTE.wood.weathered).
+     No furniture: cabins 4/10/11 stay unfurnished ("Henry Nov 29: skip 4/10/11"). Every building made by this kit has walls round
+     its BODY (open sides are the separate 'arena'/'pavilion' extras), so all of them get it.
+     The slab is a dark unlit board (PALETTE.wood.post) with the pale floor as a thin top layer: on the downhill side, where the terrain
+     drops below the skirt, the underside shows from outside and must stay dark like the shadow under the building was before. */
+  if (!cfg.interior) { const fc = new THREE.Color(PALETTE.wood.weathered);
+    const fm = mat({ color: fc, emissive: fc, emissiveIntensity: 0.35 }), um = mat({ color: PALETTE.wood.post, roughness: 1 });
+    for (const [x0, x1, z0, z1] of BODY) { box(x1 - x0 - 0.1, 0.05, z1 - z0 - 0.1, um, (x0 + x1) / 2, F + 0.025, (z0 + z1) / 2);
+      box(x1 - x0 - 0.1, 0.01, z1 - z0 - 0.1, fm, (x0 + x1) / 2, F + 0.055, (z0 + z1) / 2); } }
   // ---- interior: floor, solid blocks (stages, mezzanines) and partition walls
   if (cfg.interior) { const I = cfg.interior, cm = {}; const cmat = c => cm[c] || (cm[c] = mat({ color: new THREE.Color(c), emissive: new THREE.Color(c), emissiveIntensity: 0.35 }));   // interiors get soft built-in light
     // finishes: two-tone inner walls and a ceiling under the roof planes

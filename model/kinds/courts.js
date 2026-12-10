@@ -1,6 +1,7 @@
 // Outdoor object kind 'courts' (used by EXTRAS entries with type: 'courts').
 import * as THREE from 'three';
 import { groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
+import { chainLink } from '../core/chainlink.js';
 
 export function courts(e, g) {   // outdoor basketball courts (colours from the 14 Basketball 360): terracotta surround and keys, sage-green green playing surfaces, white lines, hoops at both ends, chain-link fence
     const W = e.w, D = e.d, n = e.n || 3, pad = e.pad || 0.15, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
@@ -41,9 +42,11 @@ export function courts(e, g) {   // outdoor basketball courts (colours from the 
         const bb = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.05, 0.05), M(0xf2f2f2)); bb.position.set(cx, pad + 3.35, z - sg * (0.55 + ho)); g.add(bb);
         if (ho) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.55 + ho), M(0x2c3e50)); arm.position.set(cx, pad + 3.2, z - sg * (0.55 + ho) / 2); g.add(arm); }
         const rim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.02, 6, 16), M(0xe0601b)); rim.rotation.x = Math.PI / 2; rim.position.set(cx, pad + 3.05, z - sg * (0.85 + ho)); g.add(rim); } }
-    const fence = new THREE.MeshStandardMaterial({ color: 0x8c949a, metalness: 0.5, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
-    for (const [fx, fz, fw, rot] of [[0, -D / 2, W, 0], [0, D / 2, W, 0], [-W / 2, 0, D, Math.PI / 2], [W / 2, 0, D, Math.PI / 2]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(fw, 3.0), fence); f.position.set(fx, pad + 1.5, fz); f.rotation.y = rot; g.add(f); }
-    for (let i = 0; i <= n; i++) for (const sg of [-1, 1]) { const pz = sg * D / 2, px = -W / 2 + cw * i; const fp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.1, 6), M(0x6d7479)); fp.position.set(px, pad + 1.55, pz); g.add(fp); }
+    /* Henry (Dec 10 area review, T056): the real 360s s37 (skate park) and s14 (basketball) show a clearly visible ~3 m (10 ft) chain-link
+       fence: posts about every 3 m, a top rail and a middle rail about half way up; s14's is black vinyl-coated (black mesh and posts), s37's
+       bare galvanized steel. Was a 0.35-opacity grey sheet with posts only every court width, almost invisible at walk height.
+       Shared builder core/chainlink.js; e.fence = 'vinyl' | 'galvanized' (default). */
+    chainLink(g, [[-W / 2, -D / 2, W / 2, -D / 2], [-W / 2, D / 2, W / 2, D / 2], [-W / 2, -D / 2, -W / 2, D / 2], [W / 2, -D / 2, W / 2, D / 2]], { h: 3.05, y0: pad, base: 0, style: e.fence || 'galvanized', mid: true });
     /* light poles with twin flood heads at two fence corners (14 Basketball 360) */
     for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, D / 2]]) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 9, 8), M(0x8c949a)); lp.position.set(lx, pad + 4.5, lz); g.add(lp);
       for (const sg of [-1, 1]) { const hd = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.3), M(0xd8dadb)); hd.position.set(lx + sg * 0.35, pad + 9.0, lz); g.add(hd); } }
