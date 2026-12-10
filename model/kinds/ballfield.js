@@ -14,4 +14,15 @@ export function ballfield(e, g) {   // diamond with home plate at the origin, fi
     const mound = new THREE.Mesh(...(dirt(new THREE.CylinderGeometry(2.4, 2.8, 0.2, 24), 5.6) || [new THREE.CylinderGeometry(2.4, 2.8, 0.2, 24), M(0xb89a6c)])); mound.position.set(d, 0.1, 0); P0.add(mound);
     const fence = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
     const bk = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 4, 24, 1, true, Math.PI + 0.5, Math.PI - 1.0), fence); bk.position.set(2, 2, 0); P0.add(bk);   // Henry Nov 25 (road tour stop 55): the backstop arc was swung 90 deg off to the side; it now curves behind home plate (local -x)
+    /* Henry (Dec 9): "the baseball field ... all messed up". From above the backstop read as a loose grey arc on the grass. It is now a
+       chain-link backstop that reads as a structure: steel posts ~3 m apart and a top rail on the same arc, and the mesh runs 2 m below
+       home-plate level so it meets the bank behind home plate (the ground falls away there). Height 5 m (taller than the 4 m panel above,
+       the 27 Baseball 360 shows the backstop well above head height); exact height is a guess. */
+    if (e.backstopPosts) { const H = e.backstopH || 5, Rb = 9, a0 = Math.PI + 0.5, al = Math.PI - 1.0, steel = new THREE.MeshStandardMaterial({ color: 0x8c949a, metalness: 0.5, roughness: 0.5 });
+      bk.geometry.dispose(); bk.geometry = new THREE.CylinderGeometry(Rb, Rb, H + 2, 32, 1, true, a0, al); bk.position.set(2, (H - 2) / 2, 0);
+      const np = Math.round(Rb * al / 3); for (let k = 0; k <= np; k++) { const th = a0 + al * k / np, p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, H + 2, 8), steel);
+        p.position.set(2 + Rb * Math.sin(th), (H - 2) / 2, Rb * Math.cos(th)); P0.add(p); }
+      const ns = 24, at = k => new THREE.Vector3(2 + Rb * Math.sin(a0 + al * k / ns), H, Rb * Math.cos(a0 + al * k / ns));   // top rail: short straight tubes along the arc
+      for (let k = 0; k < ns; k++) { const A = at(k), B = at(k + 1), r = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, A.distanceTo(B), 6), steel);
+        r.position.copy(A).add(B).multiplyScalar(0.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); P0.add(r); } }
   }

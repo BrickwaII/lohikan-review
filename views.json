@@ -9391,6 +9391,36 @@
      "task": "T046"
     }
    ]
+  },
+  {
+   "version": "manual-2026-12-09",
+   "date": "Dec 09, 2026",
+   "items": [
+    {
+     "place": "Upper campus roads, ATV track, baseball (whole area)",
+     "title": "From your drawing on the model (Dec 9): one junction east of the tennis courts where the road from the Upper Office meets the lane to the Upper Field, the road east to cabins 22-24 and the road south past Cabin 21, plus a short spur to the ATV shed. The lane to the Upper Field now runs straight from that junction instead of across the baseball outfield, and the road along the Upper Field's south edge follows your line (~10 m further south). Same camera as your screenshot.",
+     "before": "img/changes/manual-2026-12-09_127_before.jpg",
+     "after": "img/changes/manual-2026-12-09_128_after.jpg",
+     "notes": [],
+     "task": "T052"
+    },
+    {
+     "place": "ATVs and Quads",
+     "title": "Quad track as your two ovals: an outer dirt lane with stacked tyre walls along both edges (2 high, open at the entrance from the shed), an inner dirt lane, grass between them and in the middle, and a gravel pad in front of the shed (layout also checked against the 08 ATV drone 360). The old flat dirt pad with the spiral is gone. Open questions: how many tyres high, tyres on the inner lane too, a cut-through between the lanes?",
+     "before": "img/changes/manual-2026-12-09_129_before.jpg",
+     "after": "img/changes/manual-2026-12-09_130_after.jpg",
+     "notes": [],
+     "task": "T052"
+    },
+    {
+     "place": "Baseball & Softball",
+     "title": "The ground rose about half a metre across the skinned infield, so grass and grey ground showed through it in blotches. The field is now level (like the 27 Baseball 360 shows), the outfield lawn runs out to the lane, and the backstop has steel posts and a top rail (5 m tall: a guess, tell me if it's taller/shorter).",
+     "before": "img/changes/manual-2026-12-09_131_before.jpg",
+     "after": "img/changes/manual-2026-12-09_132_after.jpg",
+     "notes": [],
+     "task": "T052"
+    }
+   ]
   }
  ],
  "minimap": {
