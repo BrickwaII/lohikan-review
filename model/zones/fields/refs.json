@@ -11,6 +11,13 @@
   "s27": [
    1702.1,
    1765.6
+  ],
+  "s38": [
+   1888.9,
+   1602.1
   ]
+ },
+ "spot_notes": {
+  "s38": "Henry (T079, Dec 11 2026): tour 360 '38 Soccer' (soccer ball on the field). Position = crossing of the tour's hotspot bearings from the two aerial 360s s01 and s03 (aerials resected from 9 known spots each, bearing error <= 6 deg; s03 drone height ~53 m gives 191 m vs 208 m along the ray). About +-20 m, heading not solved: needs a pose before use."
  }
 }

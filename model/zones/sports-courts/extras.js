@@ -2,7 +2,14 @@
 // map = position on the camp map; see notes in ./NOTES.md before changing anything here.
 export const EXTRAS = [
   // ---- Sports Center zone (NAIP 2019 outlines; Ghost photos IMG p00653/p00428/p00301) ----
-  { type: 'courts', name: 'Basketball courts', map: [1682.5, 1570.5], angleDeg: 0, w: 55, d: 31, n: 3, pad: 0.35, photo: true, fence: 'vinyl' },   /* Henry (Dec 10 area review, T056): real 360 s14 shows the court fence black vinyl-coated chain-link with black posts */   /* Henry (Dec 5, T040d): better ground textures everywhere. photo: green courts, terracotta keys/centre circle and surround from the 14 Basketball 360, lines measured in its top-down view (84 x 50 ft high-school court) */
+  { type: 'courts', name: 'Basketball courts', map: [1682.5, 1567.0], angleDeg: 0, w: 55, d: 30, n: 3, pad: 0.35, photo: true, fence: 'vinyl', gates: [[-27.2, -26.0], [26.0, 27.2]] },   /* Henry (Dec 10 area review, T056): real 360 s14 shows the court fence black vinyl-coated chain-link with black posts */   /* Henry (Dec 5, T040d): better ground textures everywhere. photo: green courts, terracotta keys/centre circle and surround from the 14 Basketball 360, lines measured in its top-down view (84 x 50 ft high-school court) */
+    /* Henry (Dec 10, form Q12, T074): "i think the basketball court got pushed north ... too close to volleyball and needs to be moved south a bit, look at the raw google map data".
+       The 2019 LiDAR (nDSM) shows the 3 m fence itself: north run y 1582.0, south run y 1552.0 (west x 1657.0, east x 1712.0), and the north backboards at y 1578.5;
+       NAIP 2019/2022 show the terracotta surround ending at ~1582.5, a grass strip, the dirt road ~1585-1591 and the volleyball sand from ~1593. So the fence is 30 m
+       deep (was 31) and centred at y 1567.0: moved 3.5 m south (was 1570.5; fence was 1555-1586), 10.5 m clear of the volleyball sand (was 6.5 m). The LiDAR also puts
+       the court 2 m further EAST (centre x 1684.5; mid hoops at x 1684.5 / 1702) but that would pull the west fence off the bungee closet (LOCKED: against the
+       fence, at the gazebo edge), so x is unchanged and asked. Gates (Henry "i think", s14 360 shows a gate frame with paired posts at the NW corner):
+       1.2 m openings in the north fence 0.3 m in from the far west and far east corners. */
   { type: 'sandcourt', name: 'Volleyball (sand)', map: [1688.5, 1599.5], angleDeg: 0, w: 41, d: 14, nets: [0], pad: 0.4, photo: true },   /* sand extent from the 2019 aerial: x 1668-1709, y 1592.5-1606.5 (Henry: v5 made it run too long) */   // pad above the 0.25 m slope so the sand reads as one surface (Henry)   // Henry: one net
     /* Henry (Dec 5, T040d): better ground textures everywhere. photo: real sand grain (from the 27 Baseball 360 infield; no 360 shows the volleyball sand) in the same approved colour, so the gaga pits stay a touch darker */
   { type: 'gaga', name: 'Gaga court', map: [1660.5, 1600.5], angleDeg: 0, r: 3.6, h: 0.8 },   // Henry: octagonal gaga court at the end of the volleyball area (round feature in NAIP)

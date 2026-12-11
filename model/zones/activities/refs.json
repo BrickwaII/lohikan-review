@@ -28,6 +28,13 @@
   "s08": [
    1761.0,
    1705.5
+  ],
+  "s20": [
+   1572.1,
+   1427.8
   ]
+ },
+ "spot_notes": {
+  "s20": "Henry (T079, Dec 11 2026): tour 360 '20 Dirtbikes' (field with a dirt bike). Position = point on the s05 (golf drone 360) hotspot bearing to s20 nearest the dirtbikes centre (the ray passes 0 m from it). Distance along the ray is a guess (the dirt-bike loop itself is a guess); heading not solved."
  }
 }

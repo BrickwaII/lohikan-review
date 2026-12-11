@@ -41,6 +41,13 @@
   #adj button,#adj select{font:inherit;font-size:13px;background:#21362a;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:6px 9px}
   #adj pre{white-space:pre-wrap;font-size:11px;margin:4px 0;opacity:.85}
   #knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#fffb}
+  /* Henry (Dec 11 2026, T087): "Circus setup" picker (Default / one mode per aerial kind / Show), shown in or near the circus and from Go to… > Circus setups */
+  #circusUI{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:4;display:none;max-width:min(calc(100vw - 20px),340px)}
+  #circusUI.show{display:block}   /* a class, not an inline style: render tools hide the page's panels with inline display:none */
+  #circusUI .ptitle{font-size:12.5px;font-weight:600;margin:0 0 5px}
+  #circusUI .seg button{font-size:12.5px;padding:6px 9px}
+  body.ui-hidden #circusUI{display:none !important}
+  @media (max-width:600px){ #circusUI{max-width:calc(100vw - 170px)} }   /* phones: keep clear of the walk joystick (bottom-left) */
 </style>
 <script type="importmap">
 { "imports": {
@@ -60,7 +67,7 @@
     <button id="walkBtn" type="button">🚶 Walk</button>
     <button id="flyBtn" type="button" class="on">🛩 Overview</button>
     <button id="speedBtn" type="button">Speed: walk</button>
-    <button id="wallsBtn" type="button" title="Walk through walls (on) or bump into them (off)">Walls: walk through</button>
+    <button id="wallsBtn" type="button" class="on" title="Walls and closed doors stop you (solid), or walk through them">Walls: solid</button>
     <button id="treesBtn" type="button" class="on">Trees</button>
     <button id="pinsBtn" type="button" class="on">360° spots</button>
     <button id="namesBtn" type="button" class="on">Names</button>
@@ -75,6 +82,7 @@
     <button id="listBtn" type="button">📋 All notes</button>
   </div>
 </div>
+<div id="circusUI" class="card"><div class="ptitle">Circus setup</div><div class="seg" id="circusModes"></div></div>
 <div id="goPanel" class="card panel"><div class="ptitle">Go to an area</div><div id="goList"></div><div class="row"><button id="goClose">Close</button></div></div>
 <div id="listPanel" class="card panel"><div class="ptitle">Notes from everyone</div><div id="listBody" style="max-height:55vh;overflow:auto"></div><div class="row"><button id="listClose">Close</button></div></div>
 <div id="notePanel" class="card panel"><div class="ptitle">Leave a note</div><div class="sub" id="noteWhere"></div>
@@ -106,7 +114,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    switched on (the public page has none, so it never downloads it there). Nothing else changes. */
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
-import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain } from './campbuildings.js';
+import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, makeDoors } from './campbuildings.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
@@ -192,7 +200,7 @@ const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg,
    ground/grass_rough.jpg (s20, an unmown camp field: long laid-over blades, clover, dry tan bits; recipe in tools/textures/ground_recipes.json),
    instead of the s38 sports-field grass, keeps more of its own olive colour near the camera (hue 0.65 instead of 0.4) and gets a soft
    ~5-20 m patchiness (mac: denser dark clumps / drier light patches, from the noise already read), so it reads clearly different from the mown lawn. */
-{ const GT={ files:['grass_lawn','grass_rough','grass_worn','forest_floor'], tile:3.3, near:40, far:240, hue:[0.4,0.65,0.7,0.92], mac:[0,0.4,0,0] }, S=1024;   /* hue = how much of the photo's own colour is kept near the camera, per class (under trees the aerial shows the canopy, not the floor) */
+{ const GT={ files:['grass_lawn','grass_rough','grass_worn','forest_floor'], tile:3.3, near:40, far:240, hue:[0.6,0.65,0.7,0.92], mac:[0,0.4,0,0] }, S=1024;   /* Henry (Dec 11, T078): mown lawn keeps more of its own even green (0.4 -> 0.6), like the real lawns in s31 / s17 */   /* hue = how much of the photo's own colour is kept near the camera, per class (under trees the aerial shows the canopy, not the floor) */
   const noise=(()=>{ const N=256, G=8, d=new Uint8Array(N*N*4); let sd=9; const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;   // same kind of noise as the paths block (T040b)
     const grid=n=>Array.from({length:n*n},rr), f=t=>t*t*(3-2*t);
     const val=(gr,n,x,y)=>{ const gx=x*n/N, gy=y*n/N, x0=Math.floor(gx), y0=Math.floor(gy), tx=f(gx-x0), ty=f(gy-y0), g=(i,j)=>gr[((j%n+n)%n)*n+((i%n+n)%n)];
@@ -233,10 +241,18 @@ const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg,
     vec3 p=mix(gPhoto(lo,ua,ub,dax,day,dbx,dby,wB), gPhoto(hi,ua,ub,dax,day,dbx,dby,wB), t), pm=mix(gMeans[lo],gMeans[hi],t);
     p*=1.0+mix(gMac[lo],gMac[hi],t)*(n.g-0.5);   // Henry (Dec 6, T046): rough grass patchiness (denser clumps / drier patches)
     vec3 aer=diffuseColor.rgb; const vec3 LW=vec3(0.2126,0.7152,0.0722);
-    float br=clamp(dot(aer,LW)/max(dot(pm,LW),1e-3),0.55,1.6);
+    /* Henry (Dec 11, T078): "several areas where the grass/dirt textures are pretty chaotic and messy" (+ T050 grey-mauve blotches): near the camera the
+       photo took its brightness and tint from the sharp aerial, so every crown shadow and autumn crown in the 2019 photo became a dark, purple or yellow
+       blotch at walk height. It now follows a ~8 m blurred aerial (a coarser mip level of the same drape) and a narrower brightness range, so the ground
+       still matches the area around it but reads as one even lawn / rough grass / dirt surface; the plain aerial still takes over from ~40 m out. */
+    vec3 aerS=aer; aer=texture2D(map,vMapUv,3.5).rgb;
+    float br=clamp(dot(aer,LW)/max(dot(pm,LW),1e-3),0.72,1.35);
     float hu=max(mix(gHue[lo],gHue[hi],t), st2.g*0.9);   // Henry (Dec 6, T043): grass under camp trees (str G) keeps its own green: the aerial there shows the canopy
-    vec3 nearC=p*mix(clamp(aer/max(pm,vec3(1e-3)),0.0,3.0), vec3(br), hu*(1.0-smoothstep(gNear*0.5,gFar,dd)));
-    diffuseColor.rgb=mix(aer, nearC, k*clamp(tot*1.25,0.0,1.0)); } }
+    /* Henry (Dec 11, T078): the aerial's tint is limited to +-25% per channel around its brightness: a grey-blue aerial over the yellow-tan worn photo
+       (mean 169,145,69) used to multiply its blue by ~2-3x, which is where the purple / mauve worn patches came from */
+    vec3 tint=br*clamp(aer/max(pm,vec3(1e-3))/max(dot(aer,LW)/max(dot(pm,LW),1e-3),1e-3),vec3(0.8),vec3(1.25));
+    vec3 nearC=p*mix(tint, vec3(br), hu*(1.0-smoothstep(gNear*0.5,gFar,dd)));
+    diffuseColor.rgb=mix(aerS, nearC, k*clamp(tot*1.25,0.0,1.0)); } }
 #endif`); };
     m.customProgramCacheKey=()=>'groundT040c'; m.needsUpdate=true; };
   addGround(coreMat, maskTex('landcover_core.png'), maskTex('landcover_core_str.png')); addGround(outerMat, maskTex('landcover_outer.png'), maskTex('landcover_outer_str.png')); }
@@ -387,7 +403,7 @@ try {
       o.userData.map=[bmx,bmy];
       const bE=bmx+TILE_L, bN=bmy+TILE_B;
       if (bE>475120 && bE<475225 && bN>4633285 && bN<4633345) o.visible=false;   // replaced by the detailed Sports Center + Circus model
-      else if (BUILDINGS.some(b=>Math.hypot(b.map[0]-bmx,b.map[1]-bmy)<7) || EXTRAS.some(e=>['bandshell','pavilion'].includes(e.type) && Math.hypot(e.map[0]-bmx,e.map[1]-bmy)<8)) o.visible=false;   // replaced by a detailed kit building
+      else if (BUILDINGS.some(b=>Math.hypot(b.map[0]-bmx,b.map[1]-bmy)<7) || EXTRAS.some(e=>['bandshell','pavilion'].includes(e.type) && Math.hypot(e.map[0]-bmx,e.map[1]-bmy)<8) || EXTRAS.some(e=>(e.replaces||[]).some(([rx,ry])=>Math.hypot(rx-bmx,ry-bmy)<8))) o.visible=false;   // replaced by a detailed kit building (Henry Dec 10, T076: an EXTRAS entry can name the LiDAR blockout it replaces, e.g. the riflery shack)
       else { hideables.push(o); colliders.push(o); } } });
   scene.add(gltf.scene);
 } catch(e){ console.warn('no buildings', e); }
@@ -407,11 +423,13 @@ for (const b of BUILDINGS){
   for (const b of BUILDINGS) if (b.levelGroup) b.floor=grp[b.levelGroup]-b.groundZ; }
 for (const b of BUILDINGS){
   const g=buildCampBuilding(b, renderer); g.position.copy(mapToWorld(b.map[0], b.map[1], b.groundZ)); g.rotation.y=THREE.MathUtils.degToRad(b.angleDeg);
-  g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; colliders.push(o); } }); scene.add(g); }
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; if (!o.userData.noCollide) colliders.push(o); } }); scene.add(g); }   /* T083: a building's merged copy of its closed door leaves draws them but never blocks; the leaves themselves do */
 /* Henry (Dec 10, physics): things must not hang in the air: after placing each object, its downhill posts, legs and slab edges get a footing
    down to the terrain (model/core/settle.js, T059). */
 const groundY = (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE;   // terrain height in world y at world x, z
 for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); }
+/* Henry (Dec 11, T083): doors open and close with a short animation (model/core/doors.js): every door leaf in the scene (kit buildings, circus). */
+const DOORS = makeDoors(); DOORS.add(scene); window.__doors = DOORS;
 
 // ---------- lake surface (flat water at the LiDAR lake level, outline from the 1 m DTM) ----------
 try { const LK = await fetch('lake.json').then(r=>r.json());
@@ -447,46 +465,101 @@ try {
     t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return t; };
   /* Henry: dirt roads use a real texture made from a camp photo of the road south of the pool (model/core/textures/dirt_road.jpg, ~3.5 m per tile) */
   /* Henry (Dec 5, T040b): metres per tile from model/core/textures/README.md; fade = width of the soft edge in metres; macro = strength of the broad light/dark patches; contrast lifts the soft asphalt stand-in's grain */
-  const GROUND={ paved:{file:'ground/asphalt.jpg', m:3.3, fade:0.5, macro:0.22, contrast:1.7}, dirt:{file:'dirt_road.jpg', m:3.5, fade:0.9, macro:0.12},
+  /* Henry (Dec 11, T062): "the general dirt road texture needs work, its a bit too dark and flat (color wise)". Dirt keeps dirt_road.jpg as its grain (LOCKED Nov 25),
+     but its colour is set to the dusty tan of the sunlit camp roads in the real 360s (s09 gravel road by the tennis courts, s08 quad track: ~176,151,124)
+     and the grain is lifted, with colour variation made from the camp's own textures: patches of loose grey-tan gravel (ground/gravel.jpg, from s09)
+     along the verges and here and there, lighter packed wheel tracks ~1-1.7 m in from the edge, darker damp patches and pale dusty spots (all ~5-20 m noise).
+     fx: tint = mean colour (sRGB), grain = contrast of the photo grain around it, lay/layM/layAmt/layFit = the second texture (m per tile, share, how far it
+     is toned to the tint), track = wheel-track lift, damp/dust = patch strengths, rut = grooves along the edges (T063 dirt-bike loop only). */
+  const GROUND={ paved:{file:'ground/asphalt.jpg', m:3.3, fade:0.5, macro:0.22, contrast:1.7},
+                 dirt:{file:'dirt_road.jpg', m:3.5, fade:0.9, macro:0.10, fx:{tint:[176,151,124], grain:1.3, lay:'ground/gravel.jpg', layM:3.3, layAmt:0.55, layFit:0.55, track:0.09, damp:0.55, dust:0.35, rut:0}},
+                 /* Henry (Dec 11, T063): "like quads/atv it should not use the exact same dirt road texture": the dirt-bike loop below cabin 9 ('rut' in paths.json)
+                    is darker, rougher soil with grass growing in from the edges and between the lines (ground/grass_worn.jpg, from s15) and ruts along the track
+                    (photo 6b5bb1e9fe, 2017: a worn dirt line through grass) */
+                 rut:{file:'dirt_road.jpg', m:3.5, fade:0.6, macro:0.16, fx:{tint:[132,108,82], grain:1.7, lay:'ground/grass_worn.jpg', layM:3.3, layAmt:0.6, layFit:0.0, track:0, damp:0.8, dust:0.1, rut:0.3}},
                  sand:{file:'ground/sand_beach.jpg', m:2.9, fade:1.2, macro:0.14}, grass:{file:'ground/grass_field.jpg', m:3.3, fade:2.5, macro:0.14},
                  lawn:{file:'ground/grass_lawn.jpg', m:3.3, fade:2.5, macro:0.12} };
   const groundMat=(t,opts)=>{ const G=GROUND[t], mean={value:new THREE.Vector3(0.2,0.2,0.2)};
     const mat=new THREE.MeshStandardMaterial(Object.assign({roughness:1, transparent:true}, opts));
     mat.map=photoTex(G.file, m=>mean.value.set(m[0],m[1],m[2]));
-    mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{gNoise:{value:gNoise}, gMean:mean, gTile:{value:G.m}, gFade:{value:G.fade}, gMacro:{value:G.macro}, gCon:{value:G.contrast||1}});
-      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aEdge; varying float vEdge;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEdge=aEdge;');
-      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D gNoise; uniform vec3 gMean; uniform float gTile, gFade, gMacro, gCon; varying float vEdge;')
+    /* Henry (Dec 11, T062): dirt-like surfaces (GROUND[t].fx) get their own colour and a second camp texture; the other surfaces' shaders are unchanged */
+    const FX=G.fx, lin=v=>{ v/=255; return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4); }, fxU={};
+    if (FX){ const layMean={value:new THREE.Vector3(0.4,0.33,0.25)};
+      Object.assign(fxU,{gLay:{value:photoTex(FX.lay, m=>layMean.value.set(m[0],m[1],m[2]))}, gLayMean:layMean, gTint:{value:new THREE.Vector3(...FX.tint.map(lin))},
+        gGrain:{value:FX.grain}, gLayM:{value:FX.layM}, gLayAmt:{value:FX.layAmt}, gLayFit:{value:FX.layFit}, gTrack:{value:FX.track}, gDamp:{value:FX.damp}, gDust:{value:FX.dust}, gRut:{value:FX.rut}}); }
+    mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{gNoise:{value:gNoise}, gMean:mean, gTile:{value:G.m}, gFade:{value:G.fade}, gMacro:{value:G.macro}, gCon:{value:G.contrast||1}}, fxU);
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aEdge; varying float vEdge;'+(FX?'\nattribute float aBump; varying float vBump;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvEdge=aEdge;'+(FX?'\nvBump=aBump;':''));
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D gNoise; uniform vec3 gMean; uniform float gTile, gFade, gMacro, gCon; varying float vEdge;'
+          +(FX?'\n#define G_FX\nuniform sampler2D gLay; uniform vec3 gLayMean, gTint; uniform float gGrain, gLayM, gLayAmt, gLayFit, gTrack, gDamp, gDust, gRut; varying float vBump;':''))
         .replace('#include <map_fragment>',`#ifdef USE_MAP
           vec4 gN=texture2D(gNoise, vMapUv*gTile/53.0);
           vec4 gA=texture2D(map, vMapUv);
           vec4 gB=texture2D(map, mat2(0.788,0.616,-0.616,0.788)*vMapUv*0.83+vec2(0.37,0.71));
           float gW=smoothstep(0.36,0.64,gN.r);
           vec3 gC=((gA.rgb-gMean)*(1.0-gW)+(gB.rgb-gMean)*gW)*gCon/sqrt((1.0-gW)*(1.0-gW)+gW*gW)+gMean;
+          #ifdef G_FX
+          vec2 gP=vMapUv*gTile;                                            // map metres
+          vec4 gN2=texture2D(gNoise, gP/17.0+vec2(0.31,0.57)), gN3=texture2D(gNoise, gP/6.5+vec2(0.71,0.13)), gN4=texture2D(gNoise, gP/41.0+vec2(0.17,0.83));
+          gC=gTint*(1.0+(gC/max(gMean,vec3(1e-3))-1.0)*gGrain);          // the photo's grain around the camp-road colour
+          vec3 gL=texture2D(gLay, gP/gLayM).rgb; gL=mix(gL, gL*gTint/max(gLayMean,vec3(1e-3)), gLayFit);
+          float gVerge=1.0-smoothstep(0.2,1.1,vEdge);
+          float gWT=smoothstep(0.85,1.1,vEdge)*(1.0-smoothstep(1.5,1.8,vEdge))*(0.55+0.45*gN3.g);   // packed wheel tracks
+          float gWL=clamp(smoothstep(0.42,0.72,gN2.r)*0.75+gVerge*0.5-gWT*0.6,0.0,0.85)*gLayAmt;  // loose gravel / grass layer
+          gC=mix(gC, gL, gWL);
+          gC*=1.0+gTrack*gWT;
+          gC*=mix(vec3(1.0), vec3(0.70,0.66,0.62), smoothstep(0.6,0.85,gN4.b)*(0.75+0.25*gN2.b)*gDamp);   // darker damp patches
+          gC=mix(gC, vec3(dot(gC,vec3(0.3,0.5,0.2)))*vec3(1.08,1.06,1.03), smoothstep(0.55,0.85,gN3.b)*gDust);   // pale dusty spots
+          gC*=1.0-gRut*smoothstep(0.55,0.95,sin(vEdge*14.96+(gN3.r-0.5)*5.0))*smoothstep(0.3,0.6,vEdge)*(0.7+0.3*gN2.g);   // ruts along the track
+          gC*=1.0+3.5*vBump;                                               // T061: bump crests dry and pale, the hollows darker (packed / damp)
+          #endif
           gC*=1.0+gMacro*(gN.g*2.0-1.0);
           diffuseColor.rgb*=max(gC,vec3(0.0));
           float gE=vEdge/(gFade*(0.75+0.5*gN.b))+dot(gA.rgb-gMean,vec3(1.2));
           diffuseColor.a*=smoothstep(0.0,1.0,gE);
           #endif`); };
-    mat.customProgramCacheKey=()=>'groundT040b_'+t; return mat; };
+    mat.customProgramCacheKey=()=>'groundT040b_'+t+(FX?'_fxT062':''); return mat; };
   const TSCALE=Object.fromEntries(Object.entries(GROUND).map(([k,G])=>[k,G.m]));
   /* Henry (Dec 5, T040b): soft edges need blending, so paths are drawn in order: grass/lawn, then sand, dirt, paved on top; polygon offsets kept. Roads and sand still write depth (else the lake surface drew over the beach) */
   const MATS={ paved:groundMat('paved',{polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4}),
                dirt:groundMat('dirt',{polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}),
+               rut:groundMat('rut',{polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}),
                sand:groundMat('sand',{polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}),
                grass:groundMat('grass',{opacity:0.85, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}),
                lawn:groundMat('lawn',{opacity:0.85, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}) };
-  const ORDER={grass:-5, lawn:-5, sand:-4, dirt:-3, paved:-2};
-  /* Henry (Nov 25, stop 4): grass peeked through road edges; finer drape (< terrain grid 1.5 m) keeps the road on top */ const tess=new TessellateModifier(1.2, 12); const byType={grass:[],lawn:[],sand:[],paved:[],dirt:[]};
+  const ORDER={grass:-5, lawn:-5, sand:-4, dirt:-3, rut:-3, paved:-2};
+  /* Henry (Nov 25, stop 4): grass peeked through road edges; finer drape (< terrain grid 1.5 m) keeps the road on top */ const tess=new TessellateModifier(1.2, 12); const byType={grass:[],lawn:[],sand:[],paved:[],dirt:[],rut:[]};
+  /* Henry (Dec 11, T061/T063): the quad track is "bumpy from being used a lot". Shapes with `bump` (paths.json: 'ATV track', 'Dirtbike loop') are
+     tessellated finer (0.5 m) and their surface is lifted/lowered by up to +-bump m (value noise, 4.2 / 1.8 / 0.8 m waves), fading to flat over the
+     outer ~1.2 m so the tyre walls and the neighbouring road stay seated. Only the drawn surface moves; the walker follows the terrain, so walk height does not bounce. */
+  const tessB=new TessellateModifier(0.3, 30), BGU=await import('three/addons/utils/BufferGeometryUtils.js');
+  const vHash=(i,j)=>{ let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967295; };
+  const vNoise=(x,y)=>{ const i=Math.floor(x), j=Math.floor(y), fx=x-i, fy=y-j, u=fx*fx*(3-2*fx), v=fy*fy*(3-2*fy);
+    return (vHash(i,j)*(1-u)+vHash(i+1,j)*u)*(1-v)+(vHash(i,j+1)*(1-u)+vHash(i+1,j+1)*u)*v; };
+  const bumpN=(x,y)=>(0.5*vNoise(x/2.6,y/2.6)+0.33*vNoise(x/1.2+17.3,y/1.2+5.1)+0.17*vNoise(x/0.55+3.7,y/0.55+11.9))*2-1;
+  /* Henry (Dec 11, T061): first try (4.2/1.8/0.8 m waves) hardly showed under the high sun and its hollows let the terrain grass through: shorter waves
+     (2.6/1.2/0.55 m, 0.3 m mesh), hollows only half as deep as the crests (the surface stays >= 4 cm over the terrain), and the shader shades crests/hollows */
+  /* Henry (Dec 11, T078/T058): seams across the staff parking, laundry and maintenance yards: a dirt yard is several overlapping dirt shapes
+     (road centreline ribbons + the traced lot), and each faded out its own outline, also where that outline lies inside the next dirt shape.
+     All dirt shapes are one mesh, so the fading edge could hide the other shape under it and a thin grass line showed through across the yard.
+     A vertex inside another shape of the same surface now counts its edge distance from that shape's outline too (the larger one wins),
+     so only the outer outline of the joined yard fades into the grass. Most yards are shapes that touch along a shared edge (not overlap), so a vertex
+     within ~2.5 m of the neighbour counts as 2.5 m minus that distance inside: fully opaque along the shared edge, fading as before elsewhere. */
+  const SAMES=PATHS.map(P=>{ const T=(P.t==='grass') ? 'lawn' : (GROUND[P.t] ? P.t : 'dirt'); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for (const [x,y] of P.o){ x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y); } return {P,T,rings:[P.o,...P.h],bb:[x0,y0,x1,y1]}; });
+  const inRings=(rings,x,y)=>{ let c=false; for (const r of rings) for (let k=0,n=r.length,j=n-1;k<n;j=k++){ const [ax,ay]=r[k],[bx,by]=r[j]; if ((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) c=!c; } return c; };
+  const ringDist=(rings,x,y)=>{ let dm=1e18; for (const r of rings) for (let k=0,n=r.length;k<n;k++){ const [ax,ay]=r[k],[bx,by]=r[(k+1)%n], ex=bx-ax, ey=by-ay, l2=ex*ex+ey*ey;
+      const s=l2>0?Math.min(1,Math.max(0,((x-ax)*ex+(y-ay)*ey)/l2)):0, qx=x-ax-s*ex, qy=y-ay-s*ey; dm=Math.min(dm,qx*qx+qy*qy); } return Math.sqrt(dm); };
   for (const P of PATHS){ const sh=new THREE.Shape(P.o.map(([x,y])=>new THREE.Vector2(x-W/2, y-H/2)));
     for (const h of P.h) sh.holes.push(new THREE.Path(h.map(([x,y])=>new THREE.Vector2(x-W/2, y-H/2))));
-    let geo=new THREE.ShapeGeometry(sh); try{ geo=tess.modify(geo); }catch(e){}
+    let geo=new THREE.ShapeGeometry(sh); try{ geo=(P.bump?tessB:tess).modify(geo); }catch(e){}
     /* Henry (Dec 5, T040b): grass shapes named "... lawn" (Zeiger Plaza, Flagpole Quad) get the mowed-lawn photo, the fields the field grass */
     /* Henry (Dec 6, T043): "Correct grass near buildings cabins is usually mowed short, or fields, or the hill below the lower office to the lake.
        The rest will get taller." Every named grass shape is a mown lawn or a sports/play field (Upper, Ball, Middle, Lower Field), so all get the mown-lawn photo;
        the taller rough grass (grass_field) stays on the open terrain via the land-cover mask (tools/textures/landcover_mask.py) */
     /* Henry (Dec 6, T046): that rough grass on the open terrain now uses its own photo, ground/grass_rough.jpg (terrain block); the grass shapes here keep the lawn */
     const T=(P.t==='grass') ? 'lawn' : (GROUND[P.t] ? P.t : 'dirt');
-    const pos=geo.attributes.position, uv=new Float32Array(pos.count*2), edge=new Float32Array(pos.count);
+    if (P.bump){ geo.deleteAttribute('normal'); geo.deleteAttribute('uv'); geo=BGU.mergeVertices(geo, 1e-3); }   // shared corners, so the bumps shade smoothly
+    const pos=geo.attributes.position, uv=new Float32Array(pos.count*2), edge=new Float32Array(pos.count), bmp=new Float32Array(pos.count);
     const rings=[P.o, ...P.h];
     /* Henry (Dec 5, T042e): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown":
        the soft-edge distance (T040b) used to test every vertex against every outline edge (~12 s of the load). The outline edges now sit in a
@@ -512,8 +585,11 @@ try {
         let bd=1e18; if (cx-R>0) bd=Math.min(bd, mx-(gx0+(cx-R)*gc)); if (cx+R<gnx-1) bd=Math.min(bd, gx0+(cx+R+1)*gc-mx);
         if (cy-R>0) bd=Math.min(bd, my-(gy0+(cy-R)*gc)); if (cy+R<gny-1) bd=Math.min(bd, gy0+(cy+R+1)*gc-my);
         if (bd>=1e18 || (bd>1e-3 && dm<(bd-1e-3)*(bd-1e-3))) break; }
-      edge[i]=Math.sqrt(dm); }
-    geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); geo.setAttribute('aEdge', new THREE.BufferAttribute(edge,1)); geo.deleteAttribute('normal'); geo.computeVertexNormals(); byType[T].push(geo.index?geo.toNonIndexed():geo); }
+      edge[i]=Math.sqrt(dm);
+      if (P.bump){ const k=Math.min(1,Math.max(0,(edge[i]-0.3)/0.9)), n=bumpN(mx,my); bmp[i]=P.bump*(n>0?n:0.5*n)*k*k*(3-2*k); pos.setY(i, pos.getY(i)+bmp[i]); }   // Henry (Dec 11, T061): bumpy track
+      if (T!=='lawn') for (const O of SAMES){ if (O.P===P || O.T!==T || mx<O.bb[0]-2.5 || mx>O.bb[2]+2.5 || my<O.bb[1]-2.5 || my>O.bb[3]+2.5) continue;   // Henry (Dec 11, T058): no fade where a neighbouring shape of the same surface continues it
+        const dO=ringDist(O.rings,mx,my); edge[i]=Math.max(edge[i], inRings(O.rings,mx,my) ? 2.5+dO : 2.5-dO); } }   // shapes that only touch along a shared edge count too (inside or within ~1 m: opaque)
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); geo.setAttribute('aEdge', new THREE.BufferAttribute(edge,1)); geo.setAttribute('aBump', new THREE.BufferAttribute(bmp,1)); geo.deleteAttribute('normal'); geo.computeVertexNormals(); byType[T].push(geo.index?geo.toNonIndexed():geo); }
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
   for (const [t,gs] of Object.entries(byType)) if (gs.length){ const m=new THREE.Mesh(mergeGeometries(gs), MATS[t]); m.receiveShadow=true; m.renderOrder=ORDER[t]; m.name='paths_'+t; scene.add(m); }
 } catch(e){ console.warn('paths failed', e); }
@@ -562,10 +638,10 @@ function overviewHome(){ const t = mapToWorld(1640,1560,groundZ(1640,1560)); orb
 // ---------- walk mode ----------
 const SPEEDS=[['walk',7],['jog',16],['run',35],['zoom',80]]; let speedIdx=0;
 let mode = 'fly', yaw = 0, pitch = 0; const keys = {}; const EYE = 1.7;
-const walkPos = new THREE.Vector3();
+const walkPos = new THREE.Vector3(); let footY = null;   // T083: world y of the walker's feet (null = find it again)
 const stick = {x:0,y:0};
 function startWalk(){
-  mode='walk'; orbit.enabled=false;
+  footY=null; mode='walk'; orbit.enabled=false;
   const [mx,my] = worldToMap(orbit.target); walkPos.set(mx,my,0);
   yaw = Math.atan2(camera.position.x-orbit.target.x, camera.position.z-orbit.target.z); pitch = 0;
   document.getElementById('cross').style.display='block';
@@ -574,7 +650,7 @@ function startWalk(){
   setButtons(); setHelp();
 }
 function startFly(){
-  mode='fly'; orbit.enabled=true; document.exitPointerLock?.();
+  footY=null; mode='fly'; orbit.enabled=true; document.exitPointerLock?.();
   document.getElementById('cross').style.display='none'; document.getElementById('stick').style.display='none';
   const p = mapToWorld(walkPos.x, walkPos.y, groundZ(walkPos.x, walkPos.y));
   orbit.target.copy(p); camera.position.set(p.x+Math.sin(yaw)*120, p.y+90, p.z+Math.cos(yaw)*120); orbit.update();
@@ -614,22 +690,56 @@ function flyStep(dt){
   const d = flyV.multiplyScalar(f*v).add(flyR.multiplyScalar(r*v)); d.y = u*v*0.6;
   camera.position.add(d); orbit.target.add(d);
 }
+/* Henry (Dec 11, T083): "a realistic journey through the camp, instead of just drifting through walls". Walls, windows and closed doors stop the
+   walker (two rays, knee and head height, sliding along a wall instead of sticking); open doorways let you through. The walker stands on floors,
+   porch decks and stair treads (a step up of at most STEP), not only on the terrain, so you climb the porch steps and walk in at floor level.
+   Only colliders within ~30 m are tested (list refreshed every 5 m walked) so phones don't slow down. "Walls: walk through" still switches it off. */
+const STEP = 0.45, downV = new THREE.Vector3(0,-1,0), nearCol = { list: [], at: new THREE.Vector3(1e9,0,0) }, walker = { foot: new THREE.Vector3(), dir: null, speed: 0 }, walkDir = new THREE.Vector3();
+function nearColliders(p){ if ((nearCol.at.x-p.x)**2 + (nearCol.at.z-p.z)**2 > 25){   // horizontal distances (p.y may be anything)
+    nearCol.at.copy(p);
+    nearCol.list = colliders.filter(o=>{ let s=o.userData.__bs; if (!s){ if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); s=o.userData.__bs=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); } return Math.hypot(s.center.x-p.x, s.center.z-p.z) < s.radius+30; }); }
+  return nearCol.list; }
+function surfaceY(mx, my, from, init){   // world y of the highest floor / deck / tread / terrain under (mx,my) at or below `from`
+  const p = mapToWorld(mx, my, groundZ(mx,my)), t = p.y; p.y = Math.max(from, t) + 0.01; ray.set(p, downV); ray.far = p.y - t + 0.02;
+  const hits = ray.intersectObjects(nearColliders(p), false);
+  if (!init){ const hit = hits.find(h => h.face && Math.abs(h.face.normal.y) > 0.7); return hit ? Math.max(t, hit.point.y) : t; }
+  // a fresh start (drop, Go to...): the highest flat floor / deck with head room (nothing within 1.9 m above it), else the terrain
+  for (let i = 0; i < hits.length; i++){ const h = hits[i]; if (!h.face || Math.abs(h.face.normal.y) < 0.97) continue; if (i > 0 && h.distance - hits[i-1].distance < 1.9) continue; return Math.max(t, h.point.y); }
+  return t; }
+function blocked(dx, dy){ dirV.set(dx,0,-dy); const len = dirV.length(); if (len < 1e-6) return false; dirV.normalize();
+  const from = mapToWorld(walkPos.x, walkPos.y, 0), cs = nearColliders(from);
+  for (const h of [0.5, 1.5]){ from.y = footY + h; ray.set(from, dirV); ray.far = len + 0.55; /* keep ~0.5 m off walls: the camera's near plane (0.3 m) would cut into them */ const hit = ray.intersectObjects(cs, false)[0]; if (hit) return hit.object.userData.doorLeaf ? 'door' : true; }
+  return false; }
 function walkStep(dt){
   let f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) - stick.y;
   let s = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0) + stick.x;
-  const speed = SPEEDS[speedIdx][1] * (keys.ShiftLeft||keys.ShiftRight ? 2.5 : 1) * dt;
+  const sp = SPEEDS[speedIdx][1] * (keys.ShiftLeft||keys.ShiftRight ? 2.5 : 1), speed = sp * dt;
+  if (footY === null) footY = surfaceY(walkPos.x, walkPos.y, mapToWorld(walkPos.x, walkPos.y, groundZ(walkPos.x,walkPos.y)+3.0).y, true);
+  walker.dir = null;
   if (f||s){
-    const dx = (-Math.sin(yaw)*f + Math.cos(yaw)*s)*speed, dy = (Math.cos(yaw)*f + Math.sin(yaw)*s)*speed; // map coords: +y north
-    // simple collision: don't walk into buildings
-    const from = mapToWorld(walkPos.x, walkPos.y, groundZ(walkPos.x,walkPos.y)+1.0);
-    dirV.set(dx,0,-dy); const len = dirV.length(); dirV.normalize();
-    ray.set(from, dirV); ray.far = len+0.4;
-    if (!window.__wallsSolid || !colliders.length || ray.intersectObjects(colliders,false).length===0){ walkPos.x += dx; walkPos.y += dy; }   /* Henry (Dec 2): walls can be walked through (doors don't open) */
+    let dx = (-Math.sin(yaw)*f + Math.cos(yaw)*s)*speed, dy = (Math.cos(yaw)*f + Math.sin(yaw)*s)*speed; // map coords: +y north
+    /* Henry (Dec 2): walls can be walked through (doors don't open) */
+    const bk = window.__wallsSolid && colliders.length ? blocked(dx, dy) : false;   // a door in the way: wait for it to open (don't slide off along the wall)
+    if (bk === 'door') dx = dy = 0; else if (bk){ if (!blocked(dx, 0)) dy = 0; else if (!blocked(0, dy)) dx = 0; else dx = dy = 0; }
+    if (dx || dy){ walkPos.x += dx; walkPos.y += dy; walker.dir = walkDir.set(dx, 0, -dy).normalize(); }
   }
-  const p = mapToWorld(walkPos.x, walkPos.y, groundZ(walkPos.x,walkPos.y)+EYE);
+  footY = surfaceY(walkPos.x, walkPos.y, footY + STEP);
+  const p = mapToWorld(walkPos.x, walkPos.y, 0); p.y = footY + EYE;
   camera.position.copy(p);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  walker.foot.set(p.x, footY, p.z); walker.speed = sp;
 }
+/* Henry (Dec 11, T083): tap / click a door to open or shut it (walk mode: the door under the crosshair when the mouse is captured) */
+{ const dr = new THREE.Raycaster(), nd = new THREE.Vector2(); let down = null;
+  const tryDoor = (cx, cy) => { const r = renderer.domElement.getBoundingClientRect();
+    if (cx === null) nd.set(0, 0); else nd.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    dr.setFromCamera(nd, camera); dr.far = mode === 'walk' ? 6 : 60; const h = dr.intersectObjects(DOORS.meshes, false)[0]; if (!h) return false;
+    dr.far = h.distance - 0.03; if (dr.intersectObjects(nearColliders(h.point), false).some(x => !x.object.userData.doorLeaf)) return false;
+    return DOORS.toggle(h.object); };
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+  renderer.domElement.addEventListener('pointerup', e => { if (!down || document.body.classList.contains('dropping')) { down = null; return; } const [x, y, t] = down; down = null;
+    if (Math.hypot(e.clientX - x, e.clientY - y) > 8 || performance.now() - t > 600) return;
+    const locked = document.pointerLockElement === renderer.domElement; tryDoor(locked ? null : e.clientX, locked ? null : e.clientY); }); }
 
 /* Walk button: see the pegman block at the end */
 document.getElementById('flyBtn').onclick = ()=> mode==='fly' ? overviewHome() : startFly();
@@ -641,10 +751,11 @@ addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.up
 
 overviewHome(); setHelp(); window.__scene=scene; window.__cam=camera; window.__renderer=renderer;
 window.__mapToWorld=mapToWorld; window.__groundZ=groundZ;
+window.__worldToMap=worldToMap; window.__walkTest={ go:(a,b)=>goWalkTo(a,b), state:()=>({x:walkPos.x, y:walkPos.y, footY, yaw, mode}), setYaw:v=>{ yaw=v; } };   // T083: lets render/test scripts walk the walker
 const HASHV={'#waterfront':[1203,1244],'#dininghall':[1351,1552],'#tennis':[1611,1680],'#circus':[475200-473409.9,4633315-4631704.4],'#dining':[1315,1530],'#zeiger':[1315,1530],'#courts':[1450,1585],'#atv':[1757,1706],'#cabins':[1565,1740],'#seniors':[1790,1665],'#juniors':[1555,1525]}; if (location.hash==='#ground-dining'){ const t=mapToWorld(1290,1560,groundZ(1290,1560)); camera.position.set(t.x,t.y+1.7,t.z); orbit.target.set(t.x+20,t.y+3,t.z+15); orbit.update(); }
 if (location.hash.startsWith('#top-')){ const k='#'+location.hash.slice(5); const [hx,hy]=HASHV[k]; const t=mapToWorld(hx,hy,groundZ(hx,hy)); orbit.target.copy(t); camera.position.set(t.x,t.y+90,t.z+0.01); orbit.update(); }
 else if (HASHV[location.hash]){ const [hx,hy]=HASHV[location.hash]; const t=mapToWorld(hx,hy,groundZ(hx,hy)); orbit.target.copy(t); camera.position.set(t.x-25,t.y+30,t.z+35); orbit.update(); }
-if (location.hash.startsWith('#look=')){ const [ex,ey,eh,tx,ty]=location.hash.slice(6).split(',').map(Number); const t=mapToWorld(tx,ty,groundZ(tx,ty)+1.2), c=mapToWorld(ex,ey,groundZ(ex,ey)+eh); orbit.target.copy(t); camera.position.copy(c); orbit.update(); }   // #look=eyeX,eyeY,eyeHeight,targetX,targetY (map coords)
+if (location.hash.startsWith('#look=')){ const [ex,ey,eh,tx,ty]=location.hash.slice(6).split(';')[0].split(',').map(Number); const t=mapToWorld(tx,ty,groundZ(tx,ty)+1.2), c=mapToWorld(ex,ey,groundZ(ex,ey)+eh); orbit.target.copy(t); camera.position.copy(c); orbit.update(); }   // #look=eyeX,eyeY,eyeHeight,targetX,targetY (map coords)
 if (location.hash==='#pool'){ const t=mapToWorld(1612,1600,groundZ(1612,1600)); orbit.target.copy(t); camera.position.set(t.x-40,t.y+35,t.z+60); orbit.update(); }
 if (location.hash==='#eq'){ const t=mapToWorld(2010,1880,groundZ(2010,1880)); orbit.target.copy(t); camera.position.set(t.x-90,t.y+70,t.z+110); orbit.update(); }
 
@@ -674,9 +785,32 @@ function goWalkTo(a,b){ startFly(); walkPos.set(a[0],a[1],0); mode='walk'; orbit
   document.getElementById('cross').style.display='block'; if (isTouch) document.getElementById('stick').style.display='block'; setButtons(); setHelp(); }
 function goFlyTo(a,dist=1){ if (mode!=='fly') startFly(); const t=mapToWorld(a[0],a[1],groundZ(a[0],a[1])); orbit.target.copy(t); camera.position.set(t.x-30*dist,t.y+35*dist,t.z+45*dist); orbit.update(); }
 function goArea(k){ const A=AREAS.find(a=>a[0]===k); if(!A) return false; if (A[2]==='walk') goWalkTo(A[3],A[4]); else goFlyTo(A[3]); return true; }
-{ const gl=document.getElementById('goList'); for (const [k,name] of AREAS){ const b=document.createElement('button'); b.textContent=name; b.onclick=()=>{ document.getElementById('goPanel').style.display='none'; goArea(k); try{ history.replaceState(null,'','#area='+k); }catch(e){} }; gl.appendChild(b); } }
+{ const gl=document.getElementById('goList'); for (const [k,name] of AREAS){ const b=document.createElement('button'); b.textContent=name; b.onclick=()=>{ document.getElementById('goPanel').style.display='none'; goArea(k); try{ history.replaceState(null,'','#area='+k); }catch(e){} }; gl.appendChild(b);
+    /* Henry (Dec 11 2026, T087): the circus setups are reachable from the Circus entry too */
+    if (k==='circus'){ const c=document.createElement('button'); c.textContent='\u2003Circus setups (Lyra, Silks, Show…)'; c.onclick=()=>{ document.getElementById('goPanel').style.display='none'; goArea('circus'); circusPinned=true; circusShow(); try{ history.replaceState(null,'','#area=circus'); }catch(e){} }; gl.appendChild(c); } } }
 document.getElementById('goBtn').onclick=()=>{ document.exitPointerLock?.(); document.getElementById('goPanel').style.display='block'; };
 document.getElementById('goClose').onclick=()=>{ document.getElementById('goPanel').style.display='none'; };
+
+// ---------- circus setups (Henry Dec 11 2026, T087) ----------
+/* Henry (Dec 11, LOCKED): the circus has setups ("modes"): Default = every aerial stowed (pulled up / aside) with the trapeze net up; one mode per aerial kind
+   brings only that kind down with crash mats under it; Show = the trapeze net down. The model does the switching (zones/sports-center/circus-modes.js, ~1 s
+   tween); this is only the picker. It shows when the camera is in or near the circus (or after Go to… > Circus setups). #circus=<mode> in the link picks a
+   mode at load (e.g. #circus=lyra, or #look=...;circus=show for review renders); a link that is only #circus=<mode> also walks you into the circus. */
+const circusModes = window.__sc?.getObjectByName('circus-aerials')?.userData.circusModes || null;
+const circusUI = document.getElementById('circusUI'); let circusPinned = false, circusSeen = false;
+function setCircusMode(id, animate){ if (!circusModes || !circusModes.set(id, { animate })) return false;
+  for (const b of circusUI.querySelectorAll('button')) b.classList.toggle('on', b.dataset.m===id); return true; }
+function nearCircus(){ const inBox=(x,y)=>Math.abs(x-1790)<30 && Math.abs(y-1610)<22;   // circus walls ~1772-1807 x 1598-1623 (map m) + a margin
+  if (mode==='walk') return inBox(walkPos.x, walkPos.y);
+  const [cx,cy]=worldToMap(camera.position), [tx,ty]=worldToMap(orbit.target);
+  return (inBox(cx,cy) && camera.position.y-(groundZ(cx,cy)-Z_BASE)<40) || (inBox(tx,ty) && camera.position.distanceTo(orbit.target)<70); }
+function circusShow(){ const on = !!circusModes && (circusPinned || nearCircus()); if (on) circusSeen=true; else if (circusSeen) circusPinned=false;
+  circusUI.classList.toggle('show', on); }
+if (circusModes){ const box=document.getElementById('circusModes');
+  for (const m of circusModes.list){ const b=document.createElement('button'); b.type='button'; b.textContent=m.label; b.dataset.m=m.id; b.onclick=()=>setCircusMode(m.id, true); box.appendChild(b); }
+  const hm=/(?:^#|[;&])circus=([a-z]+)/.exec(location.hash);
+  setCircusMode(hm && circusModes.list.some(m=>m.id===hm[1]) ? hm[1] : circusModes.current, false);
+  if (location.hash.startsWith('#circus=')) goArea('circus'); }
 
 // ---------- reviewer notes (shared db: notes/<id> = {text, view, by, at}) ----------
 const noteGroup = new THREE.Group(); scene.add(noteGroup);
@@ -724,15 +858,17 @@ function renderNotes(rows){ for (const o of [...noteGroup.children]){ o.element?
   for (const r of rows){ const v=r.view; if(!v || typeof v.mx!=='number') continue; const el=document.createElement('div'); el.className='notelbl'; el.textContent='📝 '+String(r.text||'').slice(0,60); el.title=(r.who||'')+': '+String(r.text||'');
     el.onclick=()=>{ showView(v); }; const o=new CSS2DObject(el); o.position.copy(mapToWorld(v.mx,v.my,groundZ(v.mx,v.my)+2.6)); noteGroup.add(o); } }
 pullNotes(); setInterval(pullNotes, 120000);
-if (location.hash.startsWith('#area=')) goArea(decodeURIComponent(location.hash.slice(6)));
+if (location.hash.startsWith('#area=')) goArea(decodeURIComponent(location.hash.slice(6).split(';')[0]));   // T087: ';circus=<mode>' may follow
 await setYear('2015');
 document.getElementById('loading').remove();
-const clock = new THREE.Clock();
+const clock = new THREE.Clock(); let circusTick = 0;
 renderer.setAnimationLoop(()=>{
   updateSplatFade();
   const dt = Math.min(0.1, clock.getDelta());
   if (window.__fixedCam) {} else if (mode==='walk') walkStep(dt); else { flyStep(dt); orbit.update(); }
+  DOORS.update(dt, mode==='walk' && !window.__fixedCam ? walker : null);   /* T083: doors near the walker open, and close after they have gone by */
   renderer.render(scene, camera); labels.render(scene, camera);
+  if ((circusTick=(circusTick+1)%15)===0) circusShow();   // T087: picker on/off ~4x a second
 });
 
 /* Henry (Dec 2 2026): 'Real photos' paints the real 360s (people removed) onto the spots that work well: Rec Hall, dance studio,
@@ -768,9 +904,11 @@ renderer.setAnimationLoop(()=>{
 
 /* Henry (Dec 2 2026): Walk works like Google Maps Street View: tap Walk, then drag the walker onto the map (or tap a spot).
    Dropping on a roof starts you inside that building. Tap Walk again while walking to go back to the overview. Walls: walk through by default. */
+/* Henry (Dec 11, T083): doors open now, so walls are solid by default ("a realistic journey through the camp, instead of just drifting through walls");
+   the Walls button still switches walking through walls back on. */
 { const peg = document.getElementById('pegman'), wb = document.getElementById('walkBtn'), help = document.getElementById('help');
   let dropping = false, dragId = null, downAt = null; const rc = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  window.__wallsSolid = false;
+  window.__wallsSolid = true;
   const wallsBtn = document.getElementById('wallsBtn');
   wallsBtn.onclick = () => { window.__wallsSolid = !window.__wallsSolid; wallsBtn.textContent = window.__wallsSolid ? 'Walls: solid' : 'Walls: walk through'; wallsBtn.classList.toggle('on', window.__wallsSolid); };
   const placePeg = (x, y) => { peg.style.left = x + 'px'; peg.style.top = y + 'px'; };

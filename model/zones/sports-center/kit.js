@@ -26,8 +26,13 @@ export function makeKit(renderer, opts = {}) {
     for (let y = 0; y < h; y += 16) { g.fillStyle = dark; g.fillRect(0, y, w, 2); for (let x = (y / 16 % 2) * 16; x < w; x += 32) g.fillRect(x, y, 2, 16); }
     for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.08})`; g.fillRect(rnd() * w, rnd() * h, 6, 3); } }, 1, 1);
   const greyRoof = roofTex('#5f6265', '#4f5255'), greenRoof = roofTex('#40594a', '#33483c');
+  /* Henry (Dec 11, T084): star size and density from the circus 360 s07 (south wall, ~200 px/m crop): stars ~0.12-0.25 m tip to tip, about 5-6 % of the wall
+     (was 110 stars of 0.08-0.18 m = ~2 %, so the model's walls read as sparse dots). One tile = 5 m. Own random sequence; the shared one is advanced exactly
+     as before so the textures made after this one (floor, wood boards) don't change. */
   const starWall = T(512, 512, (g, w, h) => { g.fillStyle = '#1c3a86'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#f4f1e6'; for (let i = 0; i < 110; i++) star(g, rnd() * w, rnd() * h, 4 + rnd() * 5); }, 1, 1);
+    for (let i = 0; i < 330; i++) rnd();
+    let ss = 2026; const r2 = () => (ss = (ss * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#f4f1e6'; const NG = 12; for (let i = 0; i < NG * NG; i++) { const x = ((i % NG) + 0.1 + 0.8 * r2()) * w / NG, y = (Math.floor(i / NG) + 0.1 + 0.8 * r2()) * h / NG, r = 6 + r2() * 6;   /* evenly scattered like the stencilled wall (jittered grid) */ for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (Math.abs(x + dx - w / 2) < w / 2 + r && Math.abs(y + dy - h / 2) < h / 2 + r) star(g, x + dx, y + dy, r); } }, 1, 1);
   const clere = T(256, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(205,226,240,0.22)'; for (const [y0, y1] of [[0, h * 0.46], [h * 0.54, h]]) g.fillRect(0, y0, w, y1 - y0);
     g.fillStyle = '#e9eef2'; for (let x = 0; x <= w; x += w / 6) g.fillRect(x - 2, 0, 4, h); g.fillRect(0, 0, w, 4); g.fillRect(0, h - 4, w, 4); g.fillStyle = '#1f3f8c'; g.fillRect(0, h * 0.46, w, h * 0.08); }, 1, 1);   /* Henry: two rows of see-through windows */
   const clereOut = T(256, 64, (g, w, h) => { g.fillStyle = '#2b3138'; g.fillRect(0, 0, w, h); g.fillStyle = '#6f8597'; for (let x = 0; x < w; x += w / 6) { g.fillRect(x + 4, 4, w / 6 - 8, h / 2 - 6); g.fillRect(x + 4, h / 2 + 2, w / 6 - 8, h / 2 - 6); } }, 1, 1);

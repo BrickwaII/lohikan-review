@@ -53,6 +53,22 @@ export function buildCampBuilding(cfg, renderer) {
     g.setAttribute('position', new THREE.Float32BufferAttribute([...p.slice(0, 9), ...p.slice(0, 3), ...p.slice(6, 12)], 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals(); const q = new THREE.Mesh(g, m); root.add(q); return q; };
   const inBody = (x, z) => BODY.some(([a, b, c, d]) => x > a + 0.01 && x < b - 0.01 && z > c + 0.01 && z < d - 0.01);
+  /* Henry (Dec 11, T083a): "we will need to start working on doors, and have them open and close (not instantaneously, we'll want a small animation,
+     so that we can have a realistic journey through the camp, instead of just drifting through walls." Every ground-floor door (cfg.doors and winList
+     kind 'door') gets a real doorway through the wall (DCUT, cut below) and a leaf on a hinge (addLeaves, after the walls), using the circus doors'
+     convention (T084: leaf group on its hinge jamb, userData {hinge, swing, width, height, axis 'y', openAngle}); core/doors.js swings them.
+     Data may say d.hinge 'left'|'right' (seen from outside), d.swing 'in'|'out', d.double / d.leaves 2. OPEN defaults (Dec 11): hinge on the left
+     seen from outside, swinging in, one leaf (two when the opening is 1.5 m or wider). A leaf is never taller than its doorway (a wall lower than
+     the door, e.g. where the viewer raised a floor over the terrain, used to let the flat door panel stick up through the roof). Not opened: doors with inside:false (no room behind),
+     upper-floor doors (y > 0.3), trim strips (h < 1.5), d.fixed, and any door whose wall piece could not be cut; those stay flat panels as before. */
+  const EXT = { x0: Math.min(...BODY.map(b => b[0])), x1: Math.max(...BODY.map(b => b[1])), z0: Math.min(...BODY.map(b => b[2])), z1: Math.max(...BODY.map(b => b[3])) };
+  const DCUT = [], cutOf = new Map();
+  for (const d of cfg.doors || []) { if (d.fixed) continue; const zs = BODY.filter(([a, b]) => d.along > a && d.along < b).map(r => d.side > 0 ? r[3] : r[2]); if (!zs.length) continue;
+    const c = { n: d.side > 0 ? '+z' : '-z', c: d.side > 0 ? Math.max(...zs) : Math.min(...zs), a0: d.along - d.w / 2, a1: d.along + d.w / 2, y0: F, y1: F + 2.1, used: false }; DCUT.push(c); cutOf.set(d, c); }
+  const openableWin = o => o.kind === 'door' && o.inside !== false && !o.fixed && (o.y ?? 0) < 0.3 && (o.h || 2.1) >= 1.5;
+  for (const o of cfg.winList || []) if (openableWin(o)) { const w = o.w || 1.0, h = o.h || 2.1, Y = F + (o.y ?? 0);
+    const c = { n: o.wall, c: { '+x': EXT.x1, '-x': EXT.x0, '+z': EXT.z1, '-z': EXT.z0 }[o.wall], a0: o.at - w / 2, a1: o.at + w / 2, y0: Y, y1: Y + h, used: false }; DCUT.push(c); cutOf.set(o, c); }
+  const cutsOn = (n, c, a, b) => DCUT.filter(k => k.n === n && Math.abs(k.c - c) < 0.02 && k.a0 < b - 0.01 && k.a1 > a + 0.01);
   for (const op of cfg.openLong || []) { const zz = op.side > 0 ? BODY[0][3] - 0.12 : BODY[0][2] + 0.12; for (let x = op.x0 + 0.15; x <= op.x1; x += (op.post || 4)) box(0.22, roofYx(x, zz) - F, 0.22, M.post, Math.min(x, op.x1 - 0.15), (F + roofYx(x, zz)) / 2, zz); }
   // ---- body rooms: skirt, walls (only where they face outside), gable ends
   for (const [x0, x1, z0, z1] of BODY) {
@@ -61,12 +77,22 @@ export function buildCampBuilding(cfg, renderer) {
       const flush = (xa, xb) => { if (xb - xa < 0.05) return; for (const op of cfg.openLong || []) if (op.side === out && op.x0 < xb && op.x1 > xa) { flush(xa, Math.max(xa, op.x0)); flush(Math.min(xb, op.x1), xb); return; } const cuts = [xa, ...PARTS.map(q => q.x0).filter(v => v > xa + 0.05 && v < xb - 0.05), xb];
         const wOn = ((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z'), wc0 = cfg.windows || { h: 1.2, sill: 1, spacing: 3 }, WX = [];
         if (wOn) for (const x of winXs(xa, xb, wc0.spacing || 3)) if (!(cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) WX.push(x);
-        for (let k = 1; k < cuts.length; k++) { const ca = cuts[k - 1], cb = cuts[k], tp = roofYx((ca + cb) / 2, z), here = WX.filter(x => x - 0.56 > ca + 0.02 && x + 0.56 < cb - 0.02);
-          if (!here.length) { quad([[ca, F, z], [cb, F, z], [cb, tp, z], [ca, tp, z]], M.siding((cb - ca) / 3, (tp - F) / 3)); continue; }
-          const sh = new THREE.Shape(); sh.moveTo(ca, F); sh.lineTo(cb, F); sh.lineTo(cb, tp); sh.lineTo(ca, tp); sh.lineTo(ca, F);   // wall piece with real window holes
+        for (let k = 1; k < cuts.length; k++) { const ca = cuts[k - 1], cb = cuts[k], tp = roofYx((ca + cb) / 2, z), dk = cutsOn(out > 0 ? '+z' : '-z', z, ca, cb).sort((p, q) => p.a0 - q.a0),
+            here = WX.filter(x => x - 0.56 > ca + 0.02 && x + 0.56 < cb - 0.02 && !dk.some(c => x + 0.56 > c.a0 && x - 0.56 < c.a1));
+          if (!here.length && !dk.length) { quad([[ca, F, z], [cb, F, z], [cb, tp, z], [ca, tp, z]], M.siding((cb - ca) / 3, (tp - F) / 3)); continue; }
+          const sh = new THREE.Shape();
+          if (!dk.length) { sh.moveTo(ca, F); sh.lineTo(cb, F); sh.lineTo(cb, tp); sh.lineTo(ca, tp); sh.lineTo(ca, F); }   // wall piece with real window holes
+          else { /* Henry (Dec 11, T083a): doorways are notches up from the floor (raised doors: holes); the texture keeps the uncut piece's mapping */
+            const pts = [], notch = dk.filter(c => c.y0 <= F + 0.01), holes = dk.filter(c => c.y0 > F + 0.01), top = c => Math.min(c.y1, tp - 0.03);
+            pts.push([ca, notch.length && notch[0].a0 <= ca + 1e-3 ? top(notch[0]) : F]);
+            for (const c of notch) { const n0 = Math.max(ca, c.a0), n1 = Math.min(cb, c.a1); if (n0 > ca + 1e-3) pts.push([n0, F], [n0, top(c)]); if (n1 < cb - 1e-3) pts.push([n1, top(c)], [n1, F]); else pts.push([cb, top(c)]); }
+            if (pts[pts.length - 1][0] < cb - 1e-3) pts.push([cb, F]); pts.push([cb, tp], [ca, tp]);
+            sh.moveTo(...pts[0]); for (const p of pts.slice(1)) sh.lineTo(...p); sh.lineTo(...pts[0]);
+            for (const c of holes) { const n0 = Math.max(ca + 0.02, c.a0), n1 = Math.min(cb - 0.02, c.a1), hl = new THREE.Path(); hl.moveTo(n0, c.y0); hl.lineTo(n0, top(c)); hl.lineTo(n1, top(c)); hl.lineTo(n1, c.y0); hl.lineTo(n0, c.y0); sh.holes.push(hl); }
+            for (const c of dk) { c.used = true; c.ytop = Math.min(c.ytop ?? c.y1, top(c)); } }
           for (const x of here) for (const yo of ((cfg.storeys || 1) > 1 && F + 2.7 + wc0.sill + wc0.h < roofYx(x, z) - 0.2 ? [0, 2.7] : [0])) { const y0 = F + wc0.sill + yo, y1 = y0 + wc0.h; if (y1 > tp - 0.1) continue;
             const hl = new THREE.Path(); hl.moveTo(x - 0.55, y0); hl.lineTo(x - 0.55, y1); hl.lineTo(x + 0.55, y1); hl.lineTo(x + 0.55, y0); hl.lineTo(x - 0.55, y0); sh.holes.push(hl); }
-          const sg = new THREE.ShapeGeometry(sh); const uv = sg.attributes.uv, pp = sg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i) / 3, pp.getY(i) / 3);
+          const sg = new THREE.ShapeGeometry(sh); const uv = sg.attributes.uv, pp = sg.attributes.position, u0 = here.length ? 0 : ca, v0 = here.length ? 0 : F; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) - u0) / 3, (pp.getY(i) - v0) / 3);
           const wm = new THREE.Mesh(sg, M.siding(1, 1)); wm.position.z = z; root.add(wm); }
         const top = roofYx((xa + xb) / 2, z);
         if (!cfg.stilts) quad([[xa, -1.5, z], [xb, -1.5, z], [xb, F, z], [xa, F, z]], cfg.skirt === 'siding' ? M.siding((xb - xa) / 3, (F + 1.5) / 3) : M.skirt); else quad([[xa, F - 0.25, z], [xb, F - 0.25, z], [xb, F, z], [xa, F, z]], M.post);
@@ -82,6 +108,8 @@ export function buildCampBuilding(cfg, renderer) {
       if (a !== null) runs.push([a, z1]);   // close a run that reaches the far corner when the width isn't a multiple of the step
       for (const [za, zb] of runs) { const sh = new THREE.Shape(); sh.moveTo(za, yb); sh.lineTo(zb, yb); sh.lineTo(zb, ry(P, zb));
         for (const [pz] of [...P].reverse()) if (pz > za && pz < zb) sh.lineTo(pz, ry(P, pz)); sh.lineTo(za, ry(P, za)); sh.lineTo(za, yb);
+        for (const c of cutsOn(out > 0 ? '+x' : '-x', x, za, zb)) { if (c.a0 < za + 0.02 || c.a1 > zb - 0.02) continue;   /* Henry (Dec 11, T083a): doorway through the end wall */
+          const y0 = Math.max(c.y0, yb + 0.02), y1 = Math.min(c.y1, ry(P, c.a0) - 0.03, ry(P, c.a1) - 0.03), hl = new THREE.Path(); hl.moveTo(c.a0, y0); hl.lineTo(c.a0, y1); hl.lineTo(c.a1, y1); hl.lineTo(c.a1, y0); hl.lineTo(c.a0, y0); sh.holes.push(hl); c.used = true; c.ytop = Math.min(c.ytop ?? c.y1, y1); }
         const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, p.getY(i) / 3);
         const m = new THREE.Mesh(g, M.siding(1, 1)); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m); } }
   }
@@ -89,13 +117,36 @@ export function buildCampBuilding(cfg, renderer) {
         box(0.2, F + 1.5, 0.2, M.post, x, (F - 1.5) / 2, z);
         for (const sx of [-1, 1]) { const b = box(0.09, 0.09, 1.1, M.post, x + sx * 0.38, F - 0.45, z); b.rotation.y = Math.PI / 2; b.rotation.z = sx * Math.PI / 4; } } };
     for (const [x0, x1, z0, z1] of BODY) stilt(x0, x1, z0, z1); for (const P of cfg.porches || []) if (!P.level) stilt(P.x0, P.x1, P.z0, P.z1); }
+  /* Henry (Dec 11, T083a): door leaves. Each door is a group on the wall's outer face (local +z = out, +x = right seen from outside) holding one or two
+     leaf groups on their hinge jambs. The leaf's outer face is exactly where the old flat door panel was, so a closed door looks the same from outside;
+     its inside face takes the interior door colour (the old inside panel) in buildings with finished inner walls. Leaves are kept out of the merged
+     building mesh (they move); a merged copy of the closed leaves draws them while all are shut (core/doors.js), so closed doors cost no draw calls. */
+  const LEAVES = new THREE.Group(); LEAVES.name = 'doors';
+  const finished = !!(cfg.interior && (cfg.interior.wallLower || cfg.interior.wallUpper)), LEAF_T = 0.045;
+  const addLeaves = (d, n, at, c, Y, off, w, h, front, back) => {
+    const fg = new THREE.Group(); fg.name = 'door-' + n + '-' + at.toFixed(2); fg.rotation.y = { '+z': 0, '-z': Math.PI, '+x': Math.PI / 2, '-x': -Math.PI / 2 }[n];
+    const o = off; if (n === '+z') fg.position.set(at, Y, c + o); else if (n === '-z') fg.position.set(at, Y, c - o); else if (n === '+x') fg.position.set(c + o, Y, at); else fg.position.set(c - o, Y, at);
+    const nl = Array.isArray(d.leaves) ? d.leaves.length : (d.double || d.leaves === 2 || w >= 1.5 ? 2 : 1), lw = w / nl, swing = d.swing || 'in';
+    for (let i = 0; i < nl; i++) { const left = nl === 2 ? i === 0 : (d.hinge || 'left') === 'left', sg = left ? 1 : -1;
+      const leaf = new THREE.Group(); leaf.name = fg.name + '-leaf' + i; leaf.position.set(nl === 2 ? (i === 0 ? -w / 2 : w / 2) : sg * -w / 2, 0, 0);
+      leaf.userData = { hinge: left ? 'left' : 'right', hingeSign: sg, swing, width: lw, height: h, axis: 'y', openAngle: sg * (swing === 'in' ? 1 : -1) * Math.PI / 2 };
+      const m = new THREE.Mesh(new THREE.BoxGeometry(lw, h, LEAF_T), front); m.position.set(sg * lw / 2, h / 2, -LEAF_T / 2); m.userData.doorLeaf = true; leaf.add(m);
+      if (back !== front) { const b = new THREE.Mesh(new THREE.PlaneGeometry(lw, h), back); b.rotation.y = Math.PI; b.position.set(sg * lw / 2, h / 2, -LEAF_T - 0.001); b.userData.doorLeaf = true; leaf.add(b); }
+      fg.add(leaf); }
+    LEAVES.add(fg); };
+  const backMat = c => finished ? mat({ color: new THREE.Color(c || '#8a6a4a'), emissive: new THREE.Color(c || '#8a6a4a'), emissiveIntensity: 0.35 }) : null;
   // doors on the outer long walls
   for (const d of cfg.doors || []) { const zs = BODY.filter(([a, b]) => d.along > a && d.along < b).map(r => d.side > 0 ? r[3] : r[2]); if (!zs.length) continue;
-    const z = d.side > 0 ? Math.max(...zs) : Math.min(...zs); const p = new THREE.Mesh(new THREE.PlaneGeometry(d.w, 2.1), M.door); p.position.set(d.along, F + 1.05, z + d.side * 0.05); root.add(p); OPEN_IN.push({ x: d.along, y: F + 1.05, z, w: d.w, h: 2.1, nx: 0, nz: Math.sign(d.side), door: true }); }
+    const z = d.side > 0 ? Math.max(...zs) : Math.min(...zs);
+    if ((cutOf.get(d) || {}).used) { const hh = Math.min(2.1, cutOf.get(d).ytop - F); addLeaves(d, d.side > 0 ? '+z' : '-z', d.along, z, F, 0.05, d.w, hh, M.door, backMat() || M.door); OPEN_IN.push({ x: d.along, y: F + hh / 2, z, w: d.w, h: hh, nx: 0, nz: Math.sign(d.side), door: true, leaf: true }); continue; }
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(d.w, 2.1), M.door); p.position.set(d.along, F + 1.05, z + d.side * 0.05); root.add(p); OPEN_IN.push({ x: d.along, y: F + 1.05, z, w: d.w, h: 2.1, nx: 0, nz: Math.sign(d.side), door: true }); }
   // ---- explicit windows / doors on any wall: {wall:'+x'|'-x'|'+z'|'-z', at, y (sill above floor), w, h, grid:[cols,rows], kind:'door', color}
   if (cfg.winList) { const ex = { x0: Math.min(...BODY.map(b => b[0])), x1: Math.max(...BODY.map(b => b[1])), z0: Math.min(...BODY.map(b => b[2])), z1: Math.max(...BODY.map(b => b[3])) };
     for (const o of cfg.winList) { const g = new THREE.Group(); const w = o.w || 1.0, h = o.h || (o.kind === 'door' ? 2.1 : 1.4), y = o.y ?? (o.kind === 'door' ? 0 : 0.9);
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), o.kind === 'door' ? mat({ color: new THREE.Color(o.color || '#2c2118'), emissive: new THREE.Color(o.color || '#2c2118'), emissiveIntensity: 0.25 }) : M.win); pane.position.set(0, h / 2, 0.02); g.add(pane);
+      const leafy = (cutOf.get(o) || {}).used, paneM = o.kind === 'door' ? mat({ color: new THREE.Color(o.color || '#2c2118'), emissive: new THREE.Color(o.color || '#2c2118'), emissiveIntensity: 0.25 }) : M.win;
+      const hl = leafy ? Math.min(h, cutOf.get(o).ytop - F - y) : h;
+      if (leafy) addLeaves(o, o.wall, o.at, { '+x': ex.x1, '-x': ex.x0, '+z': ex.z1, '-z': ex.z0 }[o.wall], F + y, 0.02, w, hl, paneM, backMat(o.color) || paneM);   /* Henry (Dec 11, T083a): the pane becomes a leaf */
+      else { const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), paneM); pane.position.set(0, h / 2, 0.02); g.add(pane); }
       const fr = (fw, fh, fx, fy) => { const b = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.07), M.winFrame); b.position.set(fx, fy, 0.05); g.add(b); };
       const t = o.frame ?? 0.1; fr(w + 2 * t, t, 0, -t / 2); fr(w + 2 * t, t, 0, h + t / 2); fr(t, h, -w / 2 - t / 2, h / 2); fr(t, h, w / 2 + t / 2, h / 2);
       const [gc, gr] = o.grid || (o.kind === 'door' ? [1, 1] : [1, 2]); for (let i = 1; i < gc; i++) fr(0.06, h, -w / 2 + w * i / gc, h / 2); for (let j = 1; j < gr; j++) fr(w, 0.06, 0, h * j / gr);
@@ -104,7 +155,7 @@ export function buildCampBuilding(cfg, renderer) {
       root.add(g);
       /* Henry (Dec 10 area review, T057): inside: false = the opening leads into a room the model does not have yet (senior cabins' 2nd-floor
          staff-room doors in the gable ends), so it gets no inside face: no door hanging in the air on the main room's wall. */
-      if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + h / 2, z: g.position.z, w, h, nx, nz, door: o.kind === 'door', color: o.color }); } } }
+      if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + hl / 2, z: g.position.z, w, h: hl, nx, nz, door: o.kind === 'door', color: o.color, leaf: !!leafy }); } } }
   // ---- small sheds (e.g. outdoor bathrooms): {x0,x1,z0,z1,h,y0, doors:[{wall,at}]}
   for (const S of cfg.sheds || []) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2;
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.siding(w / 3, h / 3)); b.position.set(sx, y0 + h / 2, sz); root.add(b); box(w + 0.3, 0.12, d + 0.3, M.roof, sx, y0 + h + 0.06, sz);
@@ -179,7 +230,10 @@ export function buildCampBuilding(cfg, renderer) {
      its BODY (open sides are the separate 'arena'/'pavilion' extras), so all of them get it.
      The slab is a dark unlit board (PALETTE.wood.post) with the pale floor as a thin top layer: on the downhill side, where the terrain
      drops below the skirt, the underside shows from outside and must stay dark like the shadow under the building was before. */
-  if (!cfg.interior) { const fc = new THREE.Color(PALETTE.wood.weathered);
+  /* Henry (Dec 10, form Q10): "Most buildings had wooden floors ... the barn, sheds, laundry probably were all concrete (same with circus). try to
+     determine the floor types from pictures" (T071). cfg.floorFinish = 'concrete' | 'dirt' (set in data/photo_overrides.json; default: wood). */
+  const FLOOR_FINISH = { concrete: PALETTE.concrete, dirt: 0x7a6250 };
+  if (!cfg.interior) { const fc = new THREE.Color(FLOOR_FINISH[cfg.floorFinish] ?? PALETTE.wood.weathered);
     const fm = mat({ color: fc, emissive: fc, emissiveIntensity: 0.35 }), um = mat({ color: PALETTE.wood.post, roughness: 1 });
     for (const [x0, x1, z0, z1] of BODY) { box(x1 - x0 - 0.1, 0.05, z1 - z0 - 0.1, um, (x0 + x1) / 2, F + 0.025, (z0 + z1) / 2);
       box(x1 - x0 - 0.1, 0.01, z1 - z0 - 0.1, fm, (x0 + x1) / 2, F + 0.055, (z0 + z1) / 2); } }
@@ -188,20 +242,30 @@ export function buildCampBuilding(cfg, renderer) {
     // finishes: two-tone inner walls and a ceiling under the roof planes
     if (I.wallLower || I.wallUpper) for (const [x0, x1, z0, z1] of BODY) { const e = 0.08, sp = I.split || 1.3;
       const segs = (zz, a, b, side) => { let r = [[a, b]]; for (const op of cfg.openLong || []) if (op.side === side) r = r.flatMap(([u, v]) => (op.x1 <= u || op.x0 >= v) ? [[u, v]] : [[u, op.x0], [op.x1, v]].filter(([p1, p2]) => p2 - p1 > 0.05)); return r.map(([u, v]) => [zz, u, v]); };
-      for (const [z, a, b] of [...segs(z0 + e, x0 + e, x1 - e, -1), ...segs(z1 - e, x0 + e, x1 - e, 1)]) { const top = roofY(z) - 0.05;
+      for (let [z, a, b] of [...segs(z0 + e, x0 + e, x1 - e, -1), ...segs(z1 - e, x0 + e, x1 - e, 1)]) { const top = roofY(z) - 0.05;
         /* inner wall finish with real holes where the outer wall has windows (Henry: windows should be see-through from inside too) */
-        const wins = OPEN_IN.filter(o => !o.door && o.nz && Math.abs(o.z - z) < 0.6 && o.x - o.w / 2 > a + 0.02 && o.x + o.w / 2 < b - 0.02);
-        const band = (y0, y1, c) => { const hs = wins.filter(o => o.y - o.h / 2 < y1 && o.y + o.h / 2 > y0); if (!hs.length) { quad([[a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z]], cmat(c)); return; }
+        const band = (y0, y1, c) => { const hs = OPEN_IN.filter(o => !o.door && o.nz && Math.abs(o.z - z) < 0.6 && o.x - o.w / 2 > a + 0.02 && o.x + o.w / 2 < b - 0.02).filter(o => o.y - o.h / 2 < y1 && o.y + o.h / 2 > y0); if (!hs.length) { quad([[a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z]], cmat(c)); return; }
           const sh = new THREE.Shape(); sh.moveTo(a, y0); sh.lineTo(b, y0); sh.lineTo(b, y1); sh.lineTo(a, y1); sh.lineTo(a, y0);
           for (const o of hs) { const ya = Math.max(y0 + 0.01, o.y - o.h / 2), yb = Math.min(y1 - 0.01, o.y + o.h / 2), hl = new THREE.Path(); hl.moveTo(o.x - o.w / 2, ya); hl.lineTo(o.x - o.w / 2, yb); hl.lineTo(o.x + o.w / 2, yb); hl.lineTo(o.x + o.w / 2, ya); hl.lineTo(o.x - o.w / 2, ya); sh.holes.push(hl); }
           const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), cmat(c)); m.material.side = THREE.DoubleSide; m.position.z = z; root.add(m); };
-        band(F, F + sp, I.wallLower || I.wallUpper); band(F + sp, top, I.wallUpper || I.wallLower); }
+        /* Henry (Dec 11, T083a): doorways with a leaf go through the inner finish too: the finish is split round them, with a lintel over the door */
+        const dl = OPEN_IN.filter(o => o.leaf && o.nz && Math.abs(o.z - z) < 0.6 && o.x + o.w / 2 > a && o.x - o.w / 2 < b).sort((p, q) => p.x - q.x);
+        if (!dl.length) { band(F, F + sp, I.wallLower || I.wallUpper); band(F + sp, top, I.wallUpper || I.wallLower); }
+        else { const A0 = a, B0 = b; let u = A0;
+          for (const [s0, s1] of [...dl.map(o => [o.x - o.w / 2, o.x + o.w / 2]), [B0, B0]]) { if (s0 - u > 0.02) { a = u; b = s0; band(F, F + sp, I.wallLower || I.wallUpper); band(F + sp, top, I.wallUpper || I.wallLower); } u = Math.max(u, s1); }
+          for (const o of dl) { const d0 = Math.max(A0, o.x - o.w / 2), d1 = Math.min(B0, o.x + o.w / 2), yt = o.y + o.h / 2;
+            for (const [y0, y1, c] of [[F, F + sp, I.wallLower || I.wallUpper], [F + sp, top, I.wallUpper || I.wallLower]]) if (y1 > yt + 0.01) quad([[d0, Math.max(y0, yt), z], [d1, Math.max(y0, yt), z], [d1, y1, z], [d0, y1, z]], cmat(c)); }
+          a = A0; b = B0; } }
       for (const x of [x0 + e, x1 - e]) { const sh = new THREE.Shape(); sh.moveTo(z0 + e, F); sh.lineTo(z1 - e, F); sh.lineTo(z1 - e, roofY(z1 - e) - 0.05);
         for (const [pz] of [...PROF].reverse()) if (pz > z0 && pz < z1) sh.lineTo(pz, roofY(pz) - 0.05); sh.lineTo(z0 + e, roofY(z0 + e) - 0.05); sh.lineTo(z0 + e, F);
+        for (const o of OPEN_IN) if (o.leaf && o.nx === (x < (x0 + x1) / 2 ? -1 : 1) && Math.abs(o.x - (x < (x0 + x1) / 2 ? x0 : x1)) < 0.3 && o.z - o.w / 2 > z0 + e + 0.02 && o.z + o.w / 2 < z1 - e - 0.02) {   /* Henry (Dec 11, T083a): doorway */
+          const hl = new THREE.Path(), ya = Math.max(F + 0.01, o.y - o.h / 2), yb = o.y + o.h / 2; hl.moveTo(o.z - o.w / 2, ya); hl.lineTo(o.z - o.w / 2, yb); hl.lineTo(o.z + o.w / 2, yb); hl.lineTo(o.z + o.w / 2, ya); hl.lineTo(o.z - o.w / 2, ya); sh.holes.push(hl); }
         const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), cmat(I.wallEnd || I.wallLower || '#e8e2d0')); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m); } }
     if (I.wallLower || I.wallUpper) { const glassIn = mat({ color: 0xcfe2ee, transparent: true, opacity: 0.18, depthWrite: false }), trimIn = mat({ color: new THREE.Color(I.trim || '#b07a3c') });
       for (const o of OPEN_IN) { const d = 0.11, px = o.x - o.nx * d, pz = o.z - o.nz * d, ry = o.nx ? -o.nx * Math.PI / 2 : (o.nz > 0 ? Math.PI : 0);
-        const pane = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), o.door ? mat({ color: new THREE.Color(o.color || '#8a6a4a'), emissive: new THREE.Color(o.color || '#8a6a4a'), emissiveIntensity: 0.35 }) : glassIn); pane.position.set(px, o.y, pz); pane.rotation.y = ry; root.add(pane);
+        if (!o.leaf) { const pane = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), o.door ? mat({ color: new THREE.Color(o.color || '#8a6a4a'), emissive: new THREE.Color(o.color || '#8a6a4a'), emissiveIntensity: 0.35 }) : glassIn); pane.position.set(px, o.y, pz); pane.rotation.y = ry; root.add(pane); }
+        else { const jg = new THREE.Group(); jg.position.set(o.x, o.y, o.z); jg.rotation.y = ry; root.add(jg);   /* Henry (Dec 11, T083a): the leaf is the inside face now; trim lines the doorway between the outer wall and the inner finish */
+          for (const [bw, bh, bx, by] of [[0.01, o.h, o.w / 2 + 0.005, 0], [0.01, o.h, -o.w / 2 - 0.005, 0], [o.w, 0.01, 0, o.h / 2 + 0.005]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.1), trimIn); j.position.set(bx, by, 0.05); jg.add(j); } }
         const fg = new THREE.Group(); fg.position.set(px + o.nx * 0.02, o.y, pz + o.nz * 0.02); fg.rotation.y = ry; root.add(fg);   // trim as a frame (four bars), not a solid board, so the window stays see-through
         for (const [bw, bh, bx, by] of [[o.w + 0.16, 0.08, 0, o.h / 2 + 0.04], [o.w + 0.16, 0.08, 0, -o.h / 2 - 0.04], [0.08, o.h, o.w / 2 + 0.04, 0], [0.08, o.h, -o.w / 2 - 0.04, 0]]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.03), trimIn); bar.position.set(bx, by, 0); fg.add(bar); } } }
     if (I.ceiling) for (let i = 1; i < PROF.length; i++) { const [z0, h0] = PROF[i - 1], [z1, h1] = PROF[i]; const [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))];
@@ -252,7 +316,11 @@ export function buildCampBuilding(cfg, renderer) {
     for (const w of I.walls || []) { const len = Math.hypot(w.x1 - w.x0, w.z1 - w.z0), h = w.h || (Math.min(roofY(w.z0), roofY(w.z1)) - F - 0.1);
       const m = box(len, h, 0.15, cmat(w.color || '#cdbf9f'), (w.x0 + w.x1) / 2, F + h / 2, (w.z0 + w.z1) / 2); m.rotation.y = -Math.atan2(w.z1 - w.z0, w.x1 - w.x0); } }
   root.userData = { cfg };
-  return mergeByMaterial(root);
+  const out = mergeByMaterial(root);
+  if (LEAVES.children.length) { const closed = mergeByMaterial(LEAVES); closed.name = 'doors-closed'; closed.userData = { doorsClosed: true };   /* Henry (Dec 11, T083a): see addLeaves */
+    closed.traverse(o => { if (o.isMesh) o.userData.noCollide = true; }); LEAVES.traverse(o => { if (o.isMesh) o.visible = false; });
+    LEAVES.userData = { closedCopy: closed }; out.add(closed, LEAVES); }
+  return out;
 }
 
 // collapse a building's hundreds of small meshes into one mesh per material (fast on phones)

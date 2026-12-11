@@ -1,6 +1,7 @@
 // Outdoor object kind 'ballfield' (used by EXTRAS entries with type: 'ballfield').
 import * as THREE from 'three';
-import { groundMaterial, scaleUV } from '../core/materials.js';
+import { groundMaterial, scaleUV, PALETTE } from '../core/materials.js';
+import { chainLink } from '../core/chainlink.js';
 
 export function ballfield(e, g) {   // diamond with home plate at the origin, field toward local +x: dirt fan, chalk foul lines, bases, mound, backstop fence
     const P0 = new THREE.Group(); P0.position.y = e.lift || 0; g.add(P0); const R = e.r || 40, B = e.base || 20, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, side: THREE.DoubleSide });
@@ -13,6 +14,7 @@ export function ballfield(e, g) {   // diamond with home plate at the origin, fi
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 0.45), chalk); plate.position.set(0, 0.06, 0); P0.add(plate);
     const mound = new THREE.Mesh(...(dirt(new THREE.CylinderGeometry(2.4, 2.8, 0.2, 24), 5.6) || [new THREE.CylinderGeometry(2.4, 2.8, 0.2, 24), M(0xb89a6c)])); mound.position.set(d, 0.1, 0); P0.add(mound);
     const fence = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
+    if (!e.backstop) {   // T060 (Dec 10): the old arc backstop below is kept only for a ballfield without e.backstop
     const bk = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 4, 24, 1, true, Math.PI + 0.5, Math.PI - 1.0), fence); bk.position.set(2, 2, 0); P0.add(bk);   // Henry Nov 25 (road tour stop 55): the backstop arc was swung 90 deg off to the side; it now curves behind home plate (local -x)
     /* Henry (Dec 9): "the baseball field ... all messed up". From above the backstop read as a loose grey arc on the grass. It is now a
        chain-link backstop that reads as a structure: steel posts ~3 m apart and a top rail on the same arc, and the mesh runs 2 m below
@@ -25,4 +27,26 @@ export function ballfield(e, g) {   // diamond with home plate at the origin, fi
       const ns = 24, at = k => new THREE.Vector3(2 + Rb * Math.sin(a0 + al * k / ns), H, Rb * Math.cos(a0 + al * k / ns));   // top rail: short straight tubes along the arc
       for (let k = 0; k < ns; k++) { const A = at(k), B = at(k + 1), r = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, A.distanceTo(B), 6), steel);
         r.position.copy(A).add(B).multiplyScalar(0.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); P0.add(r); } }
+    }
+    /* Henry (Dec 10): the backstop/batting cage "appears to maybe be too far back from the field and 'falling off the hill' try to find more
+       imagery from more angles to position it correctly" (keep the Dec 9 field). The Dec 9 arc stood 7 m behind home plate with its wings
+       out on the bank and its mesh running 2 m down the slope. The real 360 s27 (looking back at home) shows a straight-panel hooded backstop
+       right behind home plate, on the same level grass as the plate: a centre panel between two tall posts (with a post in the middle) and two
+       wing panels angled forward to an outer post on each side, low chain-link fences running on along the baselines from there, and a hood
+       frame on top sloping up toward the field. Measured in s27 (angles relative to the plate): the centre posts stand ~20% further from the
+       camera than the plate, the outer posts ~8% further, the outer posts span ~33 deg and the centre ones ~17 deg, the whole frame is ~3.8x
+       wider than tall. The absolute size depends on the 360's camera height (not known), so the scale is set to fit the level ground behind
+       home: centre panel 3.2 m behind the plate, 6 m wide; outer posts 5.5 m to each side, 1.3 m behind the plate line; posts 3.6 m (12 ft,
+       a common backstop height); hood 1.2 m forward, rising 0.5 m. Dark (vinyl-coated look) steel like the s27 frame. Height and hood are
+       estimates (question for Henry in fields/NOTES.md). e.backstop = { back, half, wingBack, wingHalf, h, hood, hoodRise }. */
+    if (e.backstop) { const b = e.backstop, H = b.h || 3.6, Bk = -(b.back || 3.2), Hc = b.half || 3, Wb = -(b.wingBack || 1.3), Wh = b.wingHalf || 5.5, hood = b.hood || 1.2, rise = b.hoodRise ?? 0.5;
+      const BS = new THREE.Group(); BS.name = 'backstop'; g.add(BS);   // on the group's base (terrain at home plate), not on the lifted field surface, so the posts reach the ground
+      chainLink(BS, [[Wb, -Wh, Bk, -Hc], [Bk, -Hc, Bk, Hc], [Bk, Hc, Wb, Wh]], { h: H, y0: 0, style: 'vinyl', spacing: 3.0, mid: true });
+      const steel = new THREE.MeshStandardMaterial({ color: PALETTE.fence.vinylPost, roughness: 0.5, metalness: 0.3 }), rr = 0.03;
+      const tube = (A, B) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, A.distanceTo(B), 6), steel); r.position.copy(A).add(B).multiplyScalar(0.5);
+        r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); r.userData.offGround = true; BS.add(r); };
+      const V = (x, y, z) => new THREE.Vector3(x, y, z), fL = V(Bk + hood, H + rise, -Hc), fR = V(Bk + hood, H + rise, Hc);
+      tube(V(Bk, H, -Hc), fL); tube(V(Bk, H, Hc), fR); tube(fL, fR); tube(V(Wb, H, -Wh), fL); tube(V(Wb, H, Wh), fR);   // hood: arms forward from the centre posts, front rail, braces from the outer posts (s27)
+      const net = new THREE.MeshStandardMaterial({ color: PALETTE.fence.vinyl, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, roughness: 0.8 });
+      const hd = new THREE.Mesh(new THREE.PlaneGeometry(Math.hypot(hood, rise), 2 * Hc), net); hd.position.set(Bk + hood / 2, H + rise / 2, 0); hd.rotation.set(Math.PI / 2, 0, Math.atan2(rise, hood), 'ZXY'); hd.userData.offGround = true; BS.add(hd); }   // hood net: laid flat, then tilted up toward the field
   }

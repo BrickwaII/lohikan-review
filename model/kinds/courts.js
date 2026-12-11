@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
 import { chainLink } from '../core/chainlink.js';
+import { skateRamp } from './skateramps.js';
 
 export function courts(e, g) {   // outdoor basketball courts (colours from the 14 Basketball 360): terracotta surround and keys, sage-green green playing surfaces, white lines, hoops at both ends, chain-link fence
     const W = e.w, D = e.d, n = e.n || 3, pad = e.pad || 0.15, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
@@ -46,31 +47,21 @@ export function courts(e, g) {   // outdoor basketball courts (colours from the 
        fence: posts about every 3 m, a top rail and a middle rail about half way up; s14's is black vinyl-coated (black mesh and posts), s37's
        bare galvanized steel. Was a 0.35-opacity grey sheet with posts only every court width, almost invisible at walk height.
        Shared builder core/chainlink.js; e.fence = 'vinyl' | 'galvanized' (default). */
-    chainLink(g, [[-W / 2, -D / 2, W / 2, -D / 2], [-W / 2, D / 2, W / 2, D / 2], [-W / 2, -D / 2, -W / 2, D / 2], [W / 2, -D / 2, W / 2, D / 2]], { h: 3.05, y0: pad, base: 0, style: e.fence || 'galvanized', mid: true });
+    /* Henry (Dec 10, form Q12): "Basketball, i think it had entrances on the north end, all the way on the east and west sides, im not sure" (T074).
+       e.gates = [[x0, x1], ...]: openings in the north (local -z) fence between local x0 and x1; the fence runs stop at a post on each side. */
+    const north = []; let gx = -W / 2; for (const [a, b] of [...(e.gates || [])].sort((p, q) => p[0] - q[0])) { if (a > gx) north.push([gx, -D / 2, a, -D / 2]); gx = b; }
+    if (gx < W / 2) north.push([gx, -D / 2, W / 2, -D / 2]);
+    chainLink(g, [...north, [-W / 2, D / 2, W / 2, D / 2], [-W / 2, -D / 2, -W / 2, D / 2], [W / 2, -D / 2, W / 2, D / 2]], { h: 3.05, y0: pad, base: 0, style: e.fence || 'galvanized', mid: true });
     /* light poles with twin flood heads at two fence corners (14 Basketball 360) */
     for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, D / 2]]) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 9, 8), M(0x8c949a)); lp.position.set(lx, pad + 4.5, lz); g.add(lp);
       for (const sg of [-1, 1]) { const hd = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.3), M(0xd8dadb)); hd.position.set(lx + sg * 0.35, pad + 9.0, lz); g.add(hd); } }
     /* skate-park features on the court: quarter pipes, launch ramps, grind boxes and rails */
-    for (const [rx, rz, rdeg, kind, o = {}] of e.ramps || []) { const rg = new THREE.Group(); rg.position.set(rx, pad, rz); rg.rotation.y = THREE.MathUtils.degToRad(rdeg); const wood = M(0xb88a5a), side = M(0x2a2a2a), steel = M(0xb8bcc0), grey = M(0x6f7478);
-      const qp = (R, W, mat, x0, flip) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); for (let k = 0; k <= 12; k++) { const t = k / 12 * Math.PI / 2; sh.lineTo(R - R * Math.cos(t), R - R * Math.sin(t)); } sh.lineTo(R, R); sh.lineTo(R + 0.6, R); sh.lineTo(R + 0.6, 0); sh.lineTo(0, 0);
-        const ge = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }); ge.translate(0, 0, -W / 2); const m = new THREE.Mesh(ge, [side, mat]); if (flip) { m.scale.x = -1; side.side = THREE.DoubleSide; mat.side = THREE.DoubleSide; } m.position.x = x0; rg.add(m);
-        const cope = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, W, 8), steel); cope.rotation.x = Math.PI / 2; cope.position.set(x0 + (flip ? -R : R), R, 0); rg.add(cope); };
-      if (kind === 'half') { const R = o.r || 1.6, W = o.w || 5, F = o.flat || 3; qp(R, W, grey, F / 2, false); qp(R, W, grey, -F / 2, true); const fb = new THREE.Mesh(new THREE.BoxGeometry(F, 0.05, W), grey); fb.position.y = 0.025; rg.add(fb); }   /* Henry: the half pipe on the west side */
-      else if (kind === 'qtall') { const R = o.r || 2.2, W = o.w || 2.4; qp(R, W, wood, -1.1, false);
-        if (o.rail) { const xr = -1.1 + R + 0.5; for (const z of [-W / 2 + 0.05, 0, W / 2 - 0.05]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.0, 0.06), steel); p.position.set(xr, R + 0.5, z); rg.add(p); }   // Henry Nov 25: guard rails around the deck
-          const t = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, W, 8), steel); t.rotation.x = Math.PI / 2; t.position.set(xr, R + 1.0, 0); rg.add(t); } }
-      else if (kind === 'doublehalf') {   // Henry Nov 25: two half pipes joined in the middle; walls (south, middle, north) heights from o.rs, o.rm, o.rn
-        const Rs = o.rs || 2.4, Rm = o.rm || 2.4, Rn = o.rn || 3.0, F = o.flat || 3.5, W = o.w || 6;
-        qp(Rs, W, grey, -Rm - F, true); qp(Rm, W, grey, -Rm, false); qp(Rm, W, grey, Rm, true); qp(Rn, W, grey, Rm + F, false);
-        for (const xc of [-Rm - F / 2, Rm + F / 2]) { const fb = new THREE.Mesh(new THREE.BoxGeometry(F, 0.05, W), grey); fb.position.set(xc, 0.025, 0); rg.add(fb); } }
-      else if (kind === 'funbox') { const L = o.l || 4, Wd = o.w || 2.2, H = o.h || 0.6; const top = new THREE.Mesh(new THREE.BoxGeometry(L, H, Wd), [side, side, wood, side, side, side]); top.position.y = H / 2; rg.add(top);
-        for (const sg of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(1.6, H); sh.lineTo(1.6, 0); sh.lineTo(0, 0); const ge = new THREE.ExtrudeGeometry(sh, { depth: Wd, bevelEnabled: false }); ge.translate(-1.6, 0, -Wd / 2); const m = new THREE.Mesh(ge, [side, wood]); if (sg > 0) { m.scale.x = -1; side.side = THREE.DoubleSide; wood.side = THREE.DoubleSide; } m.position.x = sg * -L / 2 - (sg > 0 ? 0 : 0); m.position.x = sg < 0 ? -L / 2 : L / 2; rg.add(m); }
-        const rl = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, L + 2.4, 8), steel); rl.rotation.z = Math.PI / 2; rl.position.set(0, H + 0.35, Wd / 2 - 0.15); rg.add(rl);
-        for (const dx of [-(L / 2 + 1.0), L / 2 + 1.0]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, H + 0.35, 0.06), steel); lg.position.set(dx, (H + 0.35) / 2, Wd / 2 - 0.15); rg.add(lg); } }
-      else if (kind === 'quarter') { const sh = new THREE.Shape(); sh.moveTo(0, 0); for (let k = 0; k <= 8; k++) { const t = k / 8 * Math.PI / 2; sh.lineTo(1.8 - 1.8 * Math.cos(t), 1.8 - 1.8 * Math.sin(t)); } sh.lineTo(1.8, 1.8); sh.lineTo(2.1, 1.8); sh.lineTo(2.1, 0); sh.lineTo(0, 0);
-        const ge = new THREE.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: false }); ge.translate(-1.05, 0, -1.2); rg.add(new THREE.Mesh(ge, [side, wood])); }
-      else if (kind === 'launch') { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(1.8, 0.6); sh.lineTo(1.8, 0); sh.lineTo(0, 0); const ge = new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: false }); ge.translate(-0.9, 0, -0.7); rg.add(new THREE.Mesh(ge, [side, wood])); }
-      else if (kind === 'box') { const bx = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.4, 1.0), side); bx.position.y = 0.2; rg.add(bx); }
-      else { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 8), steel); r.rotation.z = Math.PI / 2; r.position.y = 0.45; rg.add(r); for (const dx of [-1.4, 1.4]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.4), steel); l.position.set(dx, 0.22, 0); rg.add(l); } }
-      g.add(rg); }
+    /* Henry (Dec 11, T095): "the half pipe in the model looks super messed up". The ramp shapes now come from kinds/skateramps.js (true
+       circle-arc transitions, coping, decks, railings, side walls / framing). The old builder's notes, kept (heights are now o.hs, o.hm, o.hn
+       in metres above the pad; guard rails are drawn by skateramps.js railing()): */
+    /* Henry: the half pipe on the west side */
+    // Henry Nov 25: guard rails around the deck
+    // Henry Nov 25: two half pipes joined in the middle; walls (south, middle, north) heights from o.rs, o.rm, o.rn
+    for (const [rx, rz, rdeg, kind, o = {}] of e.ramps || []) { const rg = skateRamp(kind, o); if (!rg) continue;
+      rg.position.set(rx, pad, rz); rg.rotation.y = THREE.MathUtils.degToRad(rdeg); g.add(rg); }
   }

@@ -40,6 +40,9 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
         const am = (c, ei) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, emissive: c, emissiveIntensity: ei, side: THREE.DoubleSide });
         const add = m => { m.renderOrder = -2; g.add(m); return m; };
         add(new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.05, dw), am(0x7a6250, 0.15))).position.set(AX, Y0, dz);   // aisle floor (Y0: kept just above the barn's floor so nothing peeks under its walls from outside)
+        /* Henry (Dec 10, form Q10, T071): floor types from pictures: the stall-barn photos (7ed6533ca0 2004, 510c021334 2016) show packed dirt with straw, so
+           e.endDoor.aisleFloorTex lays the ring's own dirt (360 s11 photo floor) over the aisle floor */
+        if (e.endDoor.aisleFloorTex) add(floorPlane(e.endDoor.aisleFloorTex, xa, xb, dz - dw / 2, dz + dw / 2, Y0 + 0.03, { roughness: 0.9 }));
         add(new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.05, dw), am(0x4a3624, 0.2))).position.set(AX, HA, dz);    // loft floor over the aisle
         for (const sz of [-1, 1]) { const sw = add(new THREE.Mesh(new THREE.PlaneGeometry(xb - xa, HA - Y0), am(0x8a5a2e, 0.3))); sw.position.set(AX, (HA + Y0) / 2, dz + sz * dw / 2);   // stall fronts
           for (let x = xa + 1.5; x < xb - 0.5; x += 3.0) add(new THREE.Mesh(new THREE.BoxGeometry(0.18, HA - Y0, 0.12), am(0x4a3624, 0.2))).position.set(x, (HA + Y0) / 2, dz + sz * (dw / 2 - 0.06)); }   // stall posts every ~3 m

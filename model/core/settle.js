@@ -23,6 +23,15 @@ let concrete = null;
 export function settleToTerrain(g, groundY, e = {}) {
   if (SETTLE_SKIP.has(e.type) || e.settle === false) return 0;
   g.updateMatrixWorld(true);
+  /* Henry (Dec 11, T075b): "there are wooden supports holding up the back" of the amphitheater stage. A kind that carries part of itself
+     on its own timber frame over a slope (posts, beams, bracing sized to the real ground) sets g.userData.underframe = gl => {...}; it is
+     called here first with gl(x, z) = terrain height in the object's own frame, builds the frame and marks the parts it carries
+     (userData.offGround). Then the footing pass below runs as usual (the new posts already meet the ground, so they get nothing). */
+  if (typeof g.userData.underframe === 'function') {
+    const v = new THREE.Vector3(), q0 = g.position.y;
+    g.userData.underframe((x, z) => { v.set(x, 0, z).applyMatrix4(g.matrixWorld); return groundY(v.x, v.z) - q0; });
+    g.updateMatrixWorld(true);
+  }
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), meshes = [];
   g.traverse(m => { if (m.isMesh && !m.userData.offGround && m.visible !== false && m.geometry && !(m.material && m.material.transparent && m.material.opacity < 0.5)) meshes.push(m); });
   const L = new THREE.Matrix4(), LI = new THREE.Matrix4(), mi = new THREE.Matrix4(), w = new THREE.Vector3(), up = new THREE.Vector3();

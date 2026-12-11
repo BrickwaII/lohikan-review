@@ -6,3 +6,4 @@ export { buildCampBuilding } from './core/building.js';
 export { buildExtra } from './kinds/index.js';
 export { EXTRAS, BUILDINGS } from './zones/index.js';
 export { settleToTerrain } from './core/settle.js';   // Henry (Dec 10, physics): ground parts meet the terrain (T059)
+export { makeDoors } from './core/doors.js';   // Henry (Dec 11, T083): doors that open and close

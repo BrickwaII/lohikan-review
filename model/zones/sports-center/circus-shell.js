@@ -5,7 +5,7 @@ import { SIDING_TILE } from '../../core/materials.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildCircusShell(k) {
-  const { S, root, mat, T, siding, greyRoof, starWall, clere, woodBoards, tex, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, POSTS } = k;
+  const { S, root, mat, T, siding, greyRoof, starWall, clere, woodBoards, tex, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, POSTS } = k;
     for (const s of [-1, 1]) {
       // exterior: aisle lean-to roof, clerestory wall with windows, nave gable roof
       ext.add(quad([cx0, S.aisleEave, s * H], [cx1, S.aisleEave, s * H], [cx1, S.aisleTop, s * NH], [cx0, S.aisleTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
@@ -13,11 +13,12 @@ export function buildCircusShell(k) {
         if (s < 0) for (let kk = 0; kk <= 5; kk++) { const px = NORTH_OPEN_X + kk * (cx1 - 0.2 - NORTH_OPEN_X) / 5; const pp = new THREE.Mesh(new THREE.BoxGeometry(0.25, S.aisleEave, 0.25), mat({ color: 0x3a2c1e })); pp.position.set(px, S.aisleEave / 2, s * H); ext.add(pp); }   /* Henry: the north-east corner panels are open */   /* Henry (v9 auto): posts every ~2.9 m along the open stretch (was 3 posts in the last 4.9 m) */
         if (s < 0) { const hd = new THREE.Mesh(new THREE.BoxGeometry(cx1 - NORTH_OPEN_X, 0.3, 0.3), mat({ color: 0x3a2c1e })); hd.position.set((NORTH_OPEN_X + cx1) / 2, S.aisleEave - 0.15, s * H); ext.add(hd); } }
       ext.add(quad([cx0, S.ridge, 0], [cx1, S.ridge, 0], [cx1, S.clereTop, s * NH], [cx0, S.clereTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
-      const cw = quad([cx0, S.aisleTop, s * (NH + 0.05)], [cx1, S.aisleTop, s * (NH + 0.05)], [cx1, S.clereTop - 3.0, s * (NH + 0.05)], [cx0, S.clereTop - 3.0, s * (NH + 0.05)], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]);   // double-sided: the inner star wall must never show outside
+      /* Henry (Dec 11, T084): outside, the clerestory window band at the same height as inside (BANDS.win 8.1-9.3, was 8-10) */
+      const cw = quad([cx0, S.aisleTop, s * (NH + 0.05)], [cx1, S.aisleTop, s * (NH + 0.05)], [cx1, BANDS.win[0], s * (NH + 0.05)], [cx0, BANDS.win[0], s * (NH + 0.05)], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]);   // double-sided: the inner star wall must never show outside
       if (s < 0) cw.geometry.scale(1, 1, 1);
       ext.add(cw);
-      ext.add(quad([cx0, S.clereTop - 1.0, s * (NH + 0.05)], [cx1, S.clereTop - 1.0, s * (NH + 0.05)], [cx1, S.clereTop, s * (NH + 0.05)], [cx0, S.clereTop, s * (NH + 0.05)], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]));
-      const cwin = quad([cx0, S.clereTop - 3.0, s * (NH + 0.06)], [cx1, S.clereTop - 3.0, s * (NH + 0.06)], [cx1, S.clereTop - 1.0, s * (NH + 0.06)], [cx0, S.clereTop - 1.0, s * (NH + 0.06)], mat({ map: tex(clere, L / 3.4, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }), [L, 2.0]);   /* see-through from outside too */
+      ext.add(quad([cx0, BANDS.win[1], s * (NH + 0.05)], [cx1, BANDS.win[1], s * (NH + 0.05)], [cx1, S.clereTop, s * (NH + 0.05)], [cx0, S.clereTop, s * (NH + 0.05)], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]));
+      const cwin = quad([cx0, BANDS.win[0], s * (NH + 0.06)], [cx1, BANDS.win[0], s * (NH + 0.06)], [cx1, BANDS.win[1], s * (NH + 0.06)], [cx0, BANDS.win[1], s * (NH + 0.06)], mat({ map: tex(clere, L / 3.4, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }), [L, BANDS.win[1] - BANDS.win[0]]);   /* see-through from outside too */
       ext.add(cwin);
       // big doors in the aisle outer walls (light comes in at ground level in the 360° photo)
       if (s < 0) for (const dx of [-11]) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 0.15), mat({ color: 0x3a2c1e })); d.position.set(CX + dx, 1.3, s * (H + 0.08)); ext.add(d); }
@@ -42,12 +43,13 @@ export function buildCircusShell(k) {
       for (const [y0, y1] of WIN_ROWS) { const w = new THREE.Path(); w.moveTo(-NH + 0.4, y0); w.lineTo(NH - 0.4, y0); w.lineTo(NH - 0.4, y1); w.lineTo(-NH + 0.4, y1); w.lineTo(-NH + 0.4, y0); sh.holes.push(w); }
       const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 4, p.getY(i) / 4);
       const wOut = new THREE.Mesh(g, mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE), side: THREE.FrontSide })); wOut.rotation.y = Math.PI / 2; wOut.position.x = cx1 + 0.02; ext.add(wOut);
-      const wIn = new THREE.Mesh(g.clone(), mat({ map: tex(starWall, 0.12, 0.12), side: THREE.BackSide })); wIn.rotation.y = Math.PI / 2; wIn.position.x = cx1 - 0.02; inn.add(wIn);
+      const wIn = new THREE.Mesh(g.clone(), mat({ map: tex(starWall, 0.8, 0.8), side: THREE.BackSide }));   /* Henry (Dec 11, T084): same star size as the long walls (5 m texture tile; was 0.12 = 33 m tile, giant sparse stars unlike s07) */ wIn.rotation.y = Math.PI / 2; wIn.position.x = cx1 - 0.02; inn.add(wIn);
       for (const [za, zb, y] of [[-NH, -mz, hh], [mz, NH - 0.3, hh], [-mz, mz, hm]]) { const lt = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, zb - za), mat({ color: 0x2e241a })); lt.position.set(cx1, y, (za + zb) / 2); ext.add(lt); }
       /* Henry (v9 auto): "the columns are in the wrong places still (we need more of them)": s07 shows 8 full-height posts between the yellow nave corner posts (10 bays), symmetric about the middle:
          z = +-2.25 yellow (the taller middle bay between them), +-4.25 red, +-7.05 yellow, +-9.9 red (corner posts are the long walls' end posts); two short posts stay at the open north aisle end */
       /* Henry (Dec 5 2026): east-wall posts at the positions measured in the circus 360 (data.js CIRCUS_POSTS.east) */
-      for (const [zz, col] of POSTS.east.z.map((z, i) => [z, POSTS.east.colors[i] === 'R' ? 0xd8262b : 0xf2d21f])) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, S.clereTop, 0.4), mat({ color: col, roughness: 0.6 })); p.position.set(cx1 - 0.25, S.clereTop / 2, zz); inn.add(p); }
+      for (const [zz, col] of POSTS.east.z.map((z, i) => [z, POSTS.east.colors[i] === 'R' ? 0xd8262b : 0xf2d21f])) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, BANDS.paintTop, 0.4), mat({ color: col, roughness: 0.6 })); p.position.set(cx1 - 0.25, BANDS.paintTop / 2, zz); inn.add(p);
+        const wp = new THREE.Mesh(new THREE.BoxGeometry(0.4, S.clereTop - BANDS.paintTop, 0.4), mat({ color: 0xa7773f, roughness: 0.8 })); wp.position.set(cx1 - 0.25, (S.clereTop + BANDS.paintTop) / 2, zz); inn.add(wp); }   /* Henry (Dec 11, T084): paint stops at the high window sill, bare wood above (s07 east wall) */
       for (const zz of [-H + 0.3, -15.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, S.aisleEave, 0.3), mat({ color: 0x3a2c1e })); p.position.set(cx1 - 0.2, S.aisleEave / 2, zz); inn.add(p); }
       /* Henry (v9 auto): plain blue boards between the two window rows on the east wall (s07), not stars */
       { const bb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, WIN_ROWS[1][0] - WIN_ROWS[0][1]), mat({ color: 0x1f3f8c })); bb.rotation.y = -Math.PI / 2; bb.position.set(cx1 - 0.045, (WIN_ROWS[0][1] + WIN_ROWS[1][0]) / 2, 0); inn.add(bb); }
@@ -69,7 +71,7 @@ export function buildCircusShell(k) {
       const hole = new THREE.Path(); hole.moveTo(-NH + 0.3, 0.01); hole.lineTo(NH - 0.3, 0.01); hole.lineTo(NH - 0.3, OPEN_TOP); hole.lineTo(-NH + 0.3, OPEN_TOP); hole.lineTo(-NH + 0.3, 0.01); sh.holes.push(hole);
       { const [y0, y1] = WIN_ROWS[1]; const w = new THREE.Path(); w.moveTo(-NH + 0.4, y0); w.lineTo(NH - 0.4, y0); w.lineTo(NH - 0.4, y1); w.lineTo(-NH + 0.4, y1); w.lineTo(-NH + 0.4, y0); sh.holes.push(w); }   /* v8: the high window row goes right through */
       const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, p.getY(i) / 3);
-      const wIn = new THREE.Mesh(g, mat({ map: tex(starWall, 0.35, 0.35) })); wIn.rotation.y = Math.PI / 2; wIn.position.x = cx0 + 0.04; inn.add(wIn);
+      const wIn = new THREE.Mesh(g, mat({ map: tex(starWall, 0.6, 0.6) }));   /* Henry (Dec 11, T084): same star size as the long walls (5 m tile; was 0.35 = 8.6 m) */ wIn.rotation.y = Math.PI / 2; wIn.position.x = cx0 + 0.04; inn.add(wIn);
       const wOut = new THREE.Mesh(g.clone(), mat({ map: tex(woodBoards, 1, 1) })); wOut.rotation.y = Math.PI / 2; wOut.position.x = cx0 - 0.04; root.add(wOut);
       const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, BAND_TOP - OPEN_TOP, 2 * NH - 0.6), mat({ color: 0x1f3f8c })); band.position.set(cx0 + 0.08, (OPEN_TOP + BAND_TOP) / 2, 0); inn.add(band);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 2 * NH), mat({ color: 0x7f5326 })); head.position.set(cx0, OPEN_TOP, 0); root.add(head);

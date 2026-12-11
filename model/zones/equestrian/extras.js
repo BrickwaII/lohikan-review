@@ -1,8 +1,9 @@
 // equestrian: outdoor objects (built by model/kinds/<type>.js)
 // map = position on the camp map; see notes in ./NOTES.md before changing anything here.
 export const EXTRAS = [
-  { type: 'arena', name: 'Equestrian indoor ring (open sides)', map: [2025.55, 1930.72], angleDeg: -115.7, x0: -38.0, x1: 20.5, hw: 12.25, eave: 6.0, rise: 2.6, w: 77, d: 25, endDoor: { w: 3.0, h: 3.4, z: 0, aisle: 17.65, farDoor: { w: 3.5, h: 3.3 } }, floorTex: 'barn_ring_sand' },   /* 11 Equestrian Barn 360: open-sided ring; stall barn (b002 body) at the SW end */
+  { type: 'arena', name: 'Equestrian indoor ring (open sides)', map: [2025.55, 1930.72], angleDeg: -115.7, x0: -38.0, x1: 20.5, hw: 12.25, eave: 6.0, rise: 2.6, w: 77, d: 25, endDoor: { w: 3.0, h: 3.4, z: 0, aisle: 17.65, farDoor: { w: 3.5, h: 3.3 }, aisleFloorTex: 'barn_ring_sand' }, floorTex: 'barn_ring_sand' },   /* 11 Equestrian Barn 360: open-sided ring; stall barn (b002 body) at the SW end */
     /* Henry (Dec 5, T040e): floor from 360 s11 (the ring's hoof-printed sand/dirt, top-down under the camera, ~3.3 m per repeat) */
+    /* Henry (Dec 10, form Q10, T071): he guessed the barn floor was concrete; the stall-barn photos (7ed6533ca0 2004, 510c021334 2016) show packed dirt with straw, so the aisle seen through the end door gets the same dirt (endDoor.aisleFloorTex). The rest of the stall barn floor (generated gen_b002) gets floorFinish 'dirt' at the next tools/gen_generic.py run. */
   /* Henry (v8 redo, T005): "the door opening should be dead center" -> endDoor z 0 (was 2.5); aisle = stall-barn length (b002 body x 20.5..38.15) so you can see through the door */
   /* Photo 7801cc6a01 (2019) / 1297045581 (2015) / Henry LOCKED (SW end door OPEN, wall to the ground), T025: farDoor = the open door on the OUTSIDE of the SW (EQUESTRIAN CENTER) gable,
      centred under the sign, ~3.5 x 3.3 m (scaled from the 23.7 m gable width in 7801cc6a01). What is seen through it (aisle + loft vs open braced framing) is still the T005 guess. */

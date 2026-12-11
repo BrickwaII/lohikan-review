@@ -9489,6 +9489,354 @@
      "task": "T059"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-10",
+   "date": "Dec 10, 2026",
+   "items": [
+    {
+     "place": "Baseball / softball field",
+     "title": "Backstop moved in behind home plate (Henry Dec 10: 'too far back from the field and falling off the hill'). It now copies the backstop in the real 360 at the ball field: straight panels with a post in the middle, two wings angled forward, a hood on top, about 3 m behind the plate on the level ground (the old curved one stood 7 m back with its sides down the bank). Field itself unchanged. Guesses: height 3.6 m (12 ft) and the hood size; the chain-link fences along the baselines are not built yet.",
+     "before": "img/changes/auto-2026-12-10_149_before.jpg",
+     "after": "img/changes/auto-2026-12-10_150_after.jpg",
+     "notes": [],
+     "task": "T060"
+    },
+    {
+     "place": "Old ski lift",
+     "title": "Henry's review form (Dec 10): the hut looked right but a large wooden platform was connected to it. Added a level wooden deck: along the hut's east side (where its door is, the door now opens at deck height) and running south out over the slope toward the lift line, on posts down to the ground (about 1.6 m tall at the far end). There is no photo or 360 of the lift, so its size and shape are a guess from the 2019 LiDAR and the 2022 aerial photo: please say if it was bigger, on another side, had railings or steps.",
+     "before": "img/changes/auto-2026-12-10_151_before.jpg",
+     "after": "img/changes/auto-2026-12-10_152_after.jpg",
+     "notes": [],
+     "task": "T064"
+    },
+    {
+     "place": "Tetherball (by the pool)",
+     "title": "Your answer (form Q3): the tetherball activity site was the 3 poles outside the pool area on the south side, all in a row. Added 3 poles on pale tan dirt circles in a row on the lawn south of the pool fence. Spots read off the 22 Pool 360, which shows the three circles past the south fence; the exact distance from the pool (about 2 m either way) and the circle size (about 3 m) are estimates. The pole between cabins 2 and 3 is unchanged.",
+     "before": "img/changes/auto-2026-12-10_153_before.jpg",
+     "after": "img/changes/auto-2026-12-10_154_after.jpg",
+     "notes": [],
+     "task": "T065"
+    },
+    {
+     "place": "Woodshop (inside)",
+     "title": "Your answer (form Q11): you think the woodshop inside had white walls. The woodshop room's four inside walls are now white (left: looking north, right: looking south to its window). Only the woodshop side changed: the pottery side of the shared wall stays the pale green you locked, and the Arts & Crafts side stays as it was. No photo of the woodshop inside yet, so the exact white is a guess.",
+     "before": "img/changes/auto-2026-12-10_155_before.jpg",
+     "after": "img/changes/auto-2026-12-10_156_after.jpg",
+     "notes": [],
+     "task": "T072"
+    },
+    {
+     "place": "Gymnastics",
+     "title": "Your form (Q6): 'keep all the equipment ... especially the tumble track'. Added the fixed equipment seen in the gymnastics 360: a red landing block at the tumble track's end, the wooden rings frame (post to the ceiling, beam to the partition, two rings), parallel bars, steel uneven bars, a pommel horse beside the track and three balance beams (waist-high, knee-high, floor). The track itself is unchanged (your locked position). Question: in the 360 the track runs EAST from about 4 m west of the camera; your locked note has it ending 4 m east of the camera (running west). The equipment is placed around the track as in the 360; if the 360 is right, the whole room flips with one switch. Sizes/heights are estimates.",
+     "before": "img/changes/auto-2026-12-10_157_before.jpg",
+     "after": "img/changes/auto-2026-12-10_158_after.jpg",
+     "notes": [],
+     "task": "T070"
+    },
+    {
+     "place": "Riflery",
+     "title": "Your form: 'the riflery shack has a floor and a wall, kids lay down on a wooden floor to aim and fire at targets set up against a dirt barrier'. There is no photo or 360 of riflery, so the shack is the roofed building the LiDAR and the aerials (2010-2022) show at the east end of the riflery clearing, north of the Rec Hall: about 14 x 10 m, gable roof, a wooden floor on posts, closed back and side walls in the camp's dark brown boards, open toward the clearing. Five targets stand 50 ft away against a dirt berm where the ground steps up. The old guessed bench/roof in the middle of the clearing is gone. Guesses: range length, berm size, which way it opens. Is that building the riflery shack?",
+     "before": "img/changes/auto-2026-12-10_159_before.jpg",
+     "after": "img/changes/auto-2026-12-10_160_after.jpg",
+     "notes": [],
+     "task": "T076"
+    },
+    {
+     "place": "Equestrian barn",
+     "title": "Your form (Q10): you guessed the barn floor was concrete and asked to check pictures. The stall-barn photos (2004 and 2016, and the 2015 photo through the big SW door) show packed dirt with straw, so the aisle you see through the barn's end door now has the ring's own dirt (from the indoor-ring 360) instead of a flat brown. The rest of the barn floor is set to dirt too, but it only shows after the generic buildings are regenerated. Maintenance sheds and laundry are set to concrete (your guess, no photos of their insides); the circus floor is concrete in its 360, as already modelled. Dirt or concrete in the barn?",
+     "before": "img/changes/auto-2026-12-10_161_before.jpg",
+     "after": "img/changes/auto-2026-12-10_162_after.jpg",
+     "notes": [],
+     "task": "T071"
+    },
+    {
+     "place": "Old ski lift",
+     "title": "Henry (Dec 10, chat): the wooden platform is angled at the front and back like /\"\"\"\"\\ at about 20-30 degrees. The platform is now a flat top with a 28-degree board ramp down to the ground at each end along the lift line (north/uphill and south/down the lift line). The 2019 LiDAR shows the same profile and puts the flat top ~1.3 m above the ground, so the platform is higher and the hut now stands on it (its roof height now matches the LiDAR). Guesses: front/back = along the lift line; ramp widths; the hut standing on the platform.",
+     "before": "img/changes/auto-2026-12-10_163_before.jpg",
+     "after": "img/changes/auto-2026-12-10_164_after.jpg",
+     "notes": [],
+     "task": "T064"
+    }
+   ]
+  },
+  {
+   "version": "auto-2026-12-11",
+   "date": "Dec 11, 2026",
+   "items": [
+    {
+     "place": "Cabin 8",
+     "title": "Cabin 8 added (your Dec 10 answer: cabins 7 and 8 are two small junior-girls cabins across the road from cabin 6). The unnamed box NE of cabin 7 (LiDAR building b041) is now Cabin 8, built like cabin 7: same size, porch and stairs facing the road, square to the map like cabin 7. Size, exact spot and the porch side are guesses from the LiDAR/aerial (no photo of cabins 7/8). Also new review areas: cabin-8, and cabin-5 looking at the Lower Office basement from the south-west.",
+     "before": "img/changes/auto-2026-12-11_165_before.jpg",
+     "after": "img/changes/auto-2026-12-11_166_after.jpg",
+     "notes": [],
+     "task": "T068"
+    },
+    {
+     "place": "Cabins (whole camp ground)",
+     "title": "Ground tidied camp-wide (Henry Dec 11: 'several areas where the grass/dirt textures are pretty chaotic and messy'). The lawns between the cabins and buildings no longer show purple/grey blotches (the 2019 aerial's tree shadows) or small yellow/brown dirt specks: mown lawn reads as even lawn like the real 360s (quad s31, amphitheatre s17), bare dirt stays only where the aerial shows a real worn patch or path. Seen here at cabin 15, walk height. Guess: how big a bare patch must be to stay (7 m).",
+     "before": "img/changes/auto-2026-12-11_167_before.jpg",
+     "after": "img/changes/auto-2026-12-11_168_after.jpg",
+     "notes": [],
+     "task": "T078"
+    },
+    {
+     "place": "Cabin 4",
+     "title": "Same ground tidy (T078/T050): the mauve worn patches beside the path and cabin 4 are now plain mown lawn; the ground near the camera follows a softened aerial, so crown shadows in the photo no longer print onto the grass.",
+     "before": "img/changes/auto-2026-12-11_169_before.jpg",
+     "after": "img/changes/auto-2026-12-11_170_after.jpg",
+     "notes": [],
+     "task": "T078"
+    },
+    {
+     "place": "Staff parking / laundry / maintenance yards",
+     "title": "The thin grass stripes across the staff parking, laundry and maintenance yards are gone (T058): the yards are several dirt shapes that touch, and each faded out along the shared edge. Now each yard is one dirt surface; only its outer edge blends into the grass. Dirt colour itself is a separate task (T062).",
+     "before": "img/changes/auto-2026-12-11_171_before.jpg",
+     "after": "img/changes/auto-2026-12-11_172_after.jpg",
+     "notes": [],
+     "task": "T058"
+    },
+    {
+     "place": "Circus",
+     "title": "Backstage door moved ~0.8 m west to where the circus 360 and the 2014 show video put it (between the red and yellow posts, centre x ~27.9), now 1.42 m wide x 2.08 m tall: two star-painted leaves hinged on their outer edges, swinging inward (Henry Dec 11), shown closed; wall behind stays closed. Also: rope cleats with coiled rope on the posts, a thin panel joint at ~2.5 m.",
+     "before": "img/changes/auto-2026-12-11_173_before.jpg",
+     "after": "img/changes/auto-2026-12-11_174_after.jpg",
+     "notes": [],
+     "task": "T084"
+    },
+    {
+     "place": "Circus",
+     "title": "Shed door moved from the SE corner bay into the next bay west (x 39.8-41.6, where the circus 360 shows a star-painted double door, ~2.25 m tall). Added the blue diagonal in the SE corner bay (360 + 2014 video). Which way the shed door swings is a guess (inward).",
+     "before": "img/changes/auto-2026-12-11_175_before.jpg",
+     "after": "img/changes/auto-2026-12-11_176_after.jpg",
+     "notes": [],
+     "task": "T084"
+    },
+    {
+     "place": "Circus",
+     "title": "Wall bands at the heights measured in the circus 360: stars up to ~6.1 m, plain blue board band 6.1-8.1 m (rail + vertical battens), one window band 8.1-9.3 m, stars up to the rafters. Red/yellow paint on the posts stops at the windows (bare wood above). Blue diagonals now reach ~6 m. Stars larger and denser like the real wall; end walls no longer have giant stars.",
+     "before": "img/changes/auto-2026-12-11_177_before.jpg",
+     "after": "img/changes/auto-2026-12-11_178_after.jpg",
+     "notes": [],
+     "task": "T084"
+    },
+    {
+     "place": "Circus",
+     "title": "Flying trapeze board now hangs from the roof trusses on steel cables (the 360 shows nothing under it, so the four floor legs and pipe rail are gone); dark painted deck; two-section orange extension ladder. Board height and size kept from Dec 5.",
+     "before": "img/changes/auto-2026-12-11_179_before.jpg",
+     "after": "img/changes/auto-2026-12-11_180_after.jpg",
+     "notes": [],
+     "task": "T082"
+    },
+    {
+     "place": "Circus",
+     "title": "Flying trapeze anchor point south of the net (from the 360): green pool-noodle padded cables to both crane bars and to the near net post (Henry Dec 11), with turnbuckles and a floor eye plate. Crane bars measured in the 360.",
+     "before": "img/changes/auto-2026-12-11_181_before.jpg",
+     "after": "img/changes/auto-2026-12-11_182_after.jpg",
+     "notes": [],
+     "task": "T082"
+    },
+    {
+     "place": "Circus",
+     "title": "Flying trapeze net: sagging bed with edge rope, shackled tie lines up to side cables, four thin net poles from the 360 (one possible layout; Henry: they moved between years), east end hauled up to the trusses as in the 360. The net is its own group for the coming Show mode.",
+     "before": "img/changes/auto-2026-12-11_183_before.jpg",
+     "after": "img/changes/auto-2026-12-11_184_after.jpg",
+     "notes": [],
+     "task": "T082"
+    },
+    {
+     "place": "Circus",
+     "title": "Flying trapeze overhead (looking up from the 360 spot): fly crane bar hung under the trusses where the 360 shows it, fly bar stowed at the board, catch trap ropes pulled back and tied up high (as in the 360), safety lines through pulleys, catcher's rope ladder.",
+     "before": "img/changes/auto-2026-12-11_185_before.jpg",
+     "after": "img/changes/auto-2026-12-11_186_after.jpg",
+     "notes": [],
+     "task": "T082"
+    },
+    {
+     "place": "Circus",
+     "title": "Default setup (your Dec 11 rule): the rig in the middle of the circus, as the real 360 shows it. Three silver downrights from the trusses (one with the short T spreader), static trapezes pulled up and aside on their ropes, the Spanish web knotted up. All positions measured in the 360; the 2014 show had one high spreader + two downrights instead, so which layout is right is a question for you.",
+     "before": "img/changes/auto-2026-12-11_187_before.jpg",
+     "after": "img/changes/auto-2026-12-11_188_after.jpg",
+     "notes": [],
+     "task": "T085"
+    },
+    {
+     "place": "Circus",
+     "title": "Lyras and red silks stowed at their 360 spots: two lyras hauled up (~3.5-4 m) with the haul line tied to a post cleat, both red silks tied up in hanging loops. Each can be lowered later (Lyra mode etc., T087).",
+     "before": "img/changes/auto-2026-12-11_189_before.jpg",
+     "after": "img/changes/auto-2026-12-11_190_after.jpg",
+     "notes": [],
+     "task": "T085"
+    },
+    {
+     "place": "Circus",
+     "title": "Flying trapeze: the stowed fly bar no longer looks like a white goal-post from the board: real 28 mm taped bar with small taped ends (the white uprights were 60 mm thick and 28 cm tall).",
+     "before": "img/changes/auto-2026-12-11_191_before.jpg",
+     "after": "img/changes/auto-2026-12-11_192_after.jpg",
+     "notes": [],
+     "task": "T085"
+    },
+    {
+     "place": "Circus",
+     "title": "Floodlights on top of the north-wall red posts, as in the real 360 (none seen on the south wall).",
+     "before": "img/changes/auto-2026-12-11_193_before.jpg",
+     "after": "img/changes/auto-2026-12-11_194_after.jpg",
+     "notes": [],
+     "task": "T085"
+    },
+    {
+     "place": "Circus",
+     "title": "Wall clock on the south wall west of the backstage door (real 360); the lyra's haul line now runs to the post cleat.",
+     "before": "img/changes/auto-2026-12-11_195_before.jpg",
+     "after": "img/changes/auto-2026-12-11_196_after.jpg",
+     "notes": [],
+     "task": "T085"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus setups (new 'Circus setup' picker when you are in or near the circus, also Go to > Circus setups; link #circus=lyra etc.): Lyra mode. Henry Dec 11: Default = everything pulled up with the net up; Lyra mode brings both lyras down (hoop bottom ~1.3 m) with a red crash mat under each (mat size a guess). Switching animates for about a second.",
+     "before": "img/changes/auto-2026-12-11_197_before.jpg",
+     "after": "img/changes/auto-2026-12-11_198_after.jpg",
+     "notes": [],
+     "task": "T087"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus setups: Silks mode. Both red silks down to crash mats; the down silks are now flat fabric (two strips each, ~0.3 m wide, a guess) instead of round tubes (Henry Dec 11).",
+     "before": "img/changes/auto-2026-12-11_199_before.jpg",
+     "after": "img/changes/auto-2026-12-11_200_after.jpg",
+     "notes": [],
+     "task": "T087"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus setups: Static trapeze mode. The three static bars on downrights A and B hang straight down (~2.4-2.6 m ropes, guess) over crash mats; A's two bars share one wider mat. Downrights stay in every mode (Henry Dec 11).",
+     "before": "img/changes/auto-2026-12-11_201_before.jpg",
+     "after": "img/changes/auto-2026-12-11_202_after.jpg",
+     "notes": [],
+     "task": "T087"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus setups: Spreader bar mode. The bar on the T spreader (downright C) comes down over a mat. Question: is this its own mode or part of Static trapeze?",
+     "before": "img/changes/auto-2026-12-11_203_before.jpg",
+     "after": "img/changes/auto-2026-12-11_204_after.jpg",
+     "notes": [],
+     "task": "T087"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus setups: Spanish web mode. Both webs untied and down to the floor over crash mats (the east web's spot is from the 2014 video, +-2-3 m).",
+     "before": "img/changes/auto-2026-12-11_205_before.jpg",
+     "after": "img/changes/auto-2026-12-11_206_after.jpg",
+     "notes": [],
+     "task": "T087"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus setups: Show mode. The flying-trapeze net is taken down (Henry Dec 11: only for a full show); board, ladder, catch trap, cranes and padded cables stay, aerials stowed. The lower net poles and the catcher's rope ladder stay (not known if they came out).",
+     "before": "img/changes/auto-2026-12-11_207_before.jpg",
+     "after": "img/changes/auto-2026-12-11_208_after.jpg",
+     "notes": [],
+     "task": "T087"
+    },
+    {
+     "place": "Doors (whole camp)",
+     "title": "Henry Dec 11: doors now open and close with a short animation instead of walking through walls. In walk mode a door swings open (0.7 s) as you walk up to it and shuts ~3 s after you have gone by; tap or click a door to open or shut it. Walls, windows and closed doors now stop you (the Walls button still lets you walk through), and you climb porch steps and walk in at floor level. Works for all 98 doors of the kit buildings (cabins, Dining Halls, Art Center, offices, Rec Hall, barns...) and the circus backstage door (a doorway the size of the door into the backstage room). Closed, the doors look as before. Guesses: hinges on the left seen from outside, doors swing in, openings 1.5 m or wider have two leaves. Pictures: Cabin 2, Dining Hall plaza doors, circus backstage door: closed, opening, open, from inside, and frames of an actual walk through each.",
+     "before": "img/changes/auto-2026-12-11_209_before.jpg",
+     "after": "img/changes/auto-2026-12-11_210_after.jpg",
+     "notes": [],
+     "task": "T083"
+    },
+    {
+     "place": "Camp dirt roads (all)",
+     "title": "Henry Dec 10: the dirt road texture was 'a bit too dark and flat (color wise)'. Every dirt road and lot now has the lighter dusty tan of the sunlit camp roads in the real 360s (s09 by the tennis courts, s08 quad track), still with the parade-photo grain you chose on Nov 25, plus colour variation: loose grey-tan gravel along the edges and in patches (camp gravel from s09), lighter packed wheel tracks, darker damp patches and pale dusty spots. Paved roads, grass and sand are unchanged. Strengths are tuned by eye: say if it is now too light, too pink or too busy.",
+     "before": "img/changes/auto-2026-12-11_211_before.jpg",
+     "after": "img/changes/auto-2026-12-11_212_after.jpg",
+     "notes": [],
+     "task": "T062"
+    },
+    {
+     "place": "ATV / quad track",
+     "title": "Henry Dec 10: same dusty dirt as the camp roads, bumpy from use, and the inner loop is not closed off: little paths go between the loops. Kept your Dec 9 two-loop layout and tyre walls. The track now uses the new road dirt (lighter, dusty) with a lumpy surface (bumps up to ~14 cm, paler crests, darker hollows; walking stays smooth). From the drone 360 at the track (s08, looked at straight down) and the 2022 aerial: there are no tyres along the inner lane; the tyre wall between the two lanes is open at the west by the shed pad, where the dirt runs from the outer lane into the inner loop, so that gap and a dirt connector are added, plus the bare turning patch in the inner loop. Were there more gaps/paths, and where?",
+     "before": "img/changes/auto-2026-12-11_213_before.jpg",
+     "after": "img/changes/auto-2026-12-11_214_after.jpg",
+     "notes": [],
+     "task": "T061"
+    },
+    {
+     "place": "Dirt-bike loop (below cabin 9)",
+     "title": "Henry Dec 10: the dirt loop below cabin 9, not a perfect circle, and not the same dirt as the roads. The loop is re-traced on the 2019 aerial, where it shows as a narrow pale track in an egg shape (about 48 x 41 m), and follows the natural ground. It has its own rougher dirt: darker soil, ruts along the line and grass creeping in from the edges (like photo 6b5bb1e9fe, 2017). The 2015 aerial shows a wider, rounder ring; tell us if that one is right. The road from cabin 9 still ends a few metres inside the loop.",
+     "before": "img/changes/auto-2026-12-11_215_before.jpg",
+     "after": "img/changes/auto-2026-12-11_216_after.jpg",
+     "notes": [],
+     "task": "T063"
+    },
+    {
+     "place": "Amphitheater",
+     "title": "Stage: no more concrete foundation behind it. You said there were no concrete foundations (Q9) and the stage is locked in place, so the ground was fixed instead: the backstage now stands on a level grassy terrace at stage height with a grass bank down to the slope (the laser survey had no ground under the stage roof). Is the real backstage on a terrace like this, or up on posts?",
+     "before": "img/changes/auto-2026-12-11_217_before.jpg",
+     "after": "img/changes/auto-2026-12-11_218_after.jpg",
+     "notes": [],
+     "task": "T075"
+    },
+    {
+     "place": "Archery",
+     "title": "Archery shed: no more concrete foundation. The shed now stands on its own ground (it used to sit at the height of the middle of the range, 1.1 m above the slope), moved 1.2 m to where the real 360 from the shooting line shows it, with its white door facing the shooting line. Its roof should be a front gable (next step).",
+     "before": "img/changes/auto-2026-12-11_219_before.jpg",
+     "after": "img/changes/auto-2026-12-11_220_after.jpg",
+     "notes": [],
+     "task": "T075"
+    },
+    {
+     "place": "Basketball",
+     "title": "Basketball courts moved 3.5 m south, as you asked (Q12). The 2019 laser survey shows the court fence itself (north side y 1582, south 1552) and the aerials show the courts, the grass strip and the dirt road the same way, so the fence is now 10.5 m from the volleyball sand (was 6.5 m) and 30 m deep. The survey also puts the courts ~2 m further east; not moved because the bungee closet is locked against the west fence: should it move east too?",
+     "before": "img/changes/auto-2026-12-11_221_before.jpg",
+     "after": "img/changes/auto-2026-12-11_222_after.jpg",
+     "notes": [],
+     "task": "T074"
+    },
+    {
+     "place": "Basketball",
+     "title": "Basketball fence entrances: openings at the far west and far east ends of the north fence, as you thought (Q12; the court 360 shows a gate frame at the north-west corner). Width 1.2 m is a guess. Open gaps or real gates?",
+     "before": "img/changes/auto-2026-12-11_223_before.jpg",
+     "after": "img/changes/auto-2026-12-11_224_after.jpg",
+     "notes": [],
+     "task": "T074"
+    },
+    {
+     "place": "Skate park: half pipe",
+     "title": "Your note: the half pipe looked super messed up. Rebuilt the double half pipe with real curved walls (flat bottom up to a near-vertical lip), steel coping, decks with railings at both ends, board sides and grey sheet surfaces, sized and placed from the 2019 LiDAR and the 2015 skate park video: 7.3 m wide, ~20 m long against the west fence, south wall 8 ft, middle 8 ft, north wall 10 ft (your numbers). Stairs and landings off the north deck are read off the LiDAR; question: the LiDAR and video show the middle hump lower (~5.5-6 ft) than 8 ft.",
+     "before": "img/changes/auto-2026-12-11_225_before.jpg",
+     "after": "img/changes/auto-2026-12-11_226_after.jpg",
+     "notes": [],
+     "task": "T095"
+    },
+    {
+     "place": "Skate park: east quarter pipes",
+     "title": "The two ~5 ft east quarter pipes are now one pair on a shared deck with a dark steel picket railing, 1 m apart, real curved faces and coping, placed where the 2019 LiDAR and the 2013 skate park 360 show them (a few metres in from the east fence). Your Ghost photos (Oct 2026) were used for the style only.",
+     "before": "img/changes/auto-2026-12-11_227_before.jpg",
+     "after": "img/changes/auto-2026-12-11_228_after.jpg",
+     "notes": [],
+     "task": "T095"
+    },
+    {
+     "place": "Skate park: small ramps",
+     "title": "Funbox, kickers, grind boxes and rail re-shaped (curved kickers, black steel sides with yellow stripes as in the 2013 360); positions unchanged except the west grind box, moved out from under the half pipe's south deck.",
+     "before": "img/changes/auto-2026-12-11_229_before.jpg",
+     "after": "img/changes/auto-2026-12-11_230_after.jpg",
+     "notes": [],
+     "task": "T095"
+    },
+    {
+     "place": "Amphitheater (stage back)",
+     "title": "Henry Dec 11: the ground behind the stage slopes down and wooden supports hold up the back. The earth terrace from this morning is gone (the ground falls as the 2019 laser survey has it: level under the front of the stage, then ~1-2.4 m down behind it), and the back of the stage and backstage now stand on wooden posts on small pier blocks with beams and cross-bracing. No photo of the back was found, so the post spacing and sizes are a guess. Stage itself not moved. Views: from behind (downhill) and from below at walk height.",
+     "before": "img/changes/auto-2026-12-11_231_before.jpg",
+     "after": "img/changes/auto-2026-12-11_232_after.jpg",
+     "notes": [],
+     "task": "T075b"
+    }
+   ]
   }
  ],
  "minimap": {

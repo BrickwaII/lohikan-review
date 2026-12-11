@@ -30,6 +30,23 @@ export const CIRCUS_POSTS = {
   west: { at: [0, 0.2097, 0.4087, 0.5935, 0.8065, 1], first: 'Y' },
 };
 
+/* Henry (Dec 11, T084): doors in the circus nave walls, measured in the circus 360 s07 (calibrated pose) and the 2014 show video (T086, data/circus/setups.json).
+   x = door centre along the wall (m, local frame), width/height of the doorway, bay = the south-wall bay (between posts bay and bay+1, from the SW corner).
+   Each leaf: hinge = the jamb it hangs on ('west'/'east'), swing = 'in' (into the south aisle room behind the wall, away from the nave) or 'out'; T083 animates them.
+   Doors are static (closed) here. Henry (Dec 11): the backstage doors are plain swing doors, two leaves swinging inward; the wall behind stays closed. */
+export const CIRCUS_DOORS = [
+  /* Henry (Dec 11): backstage door moved from x 28.7 to ~27.9: s07 puts the leaves at x 27.2-28.6 (seam 27.9), top ~2.08 m with a light bolt at the top of the
+     seam; the 2014 video puts the centre at ~28.0 and shows the west leaf swung in on its outer (west) jamb (frame 920). */
+  /* Henry (Dec 11, T083): opens: true = the leaves swing (core/doors.js) and the nave wall gets a doorway the size of the door into the backstage room.
+     The shed door stays shut (no opens): the model has no doorway behind it yet. */
+  { id: 'backstage', wall: 'south', bay: 6, x: 27.9, width: 1.42, height: 2.08, latchY: 2.0, opens: true,
+    leaves: [{ hinge: 'west', swing: 'in' }, { hinge: 'east', swing: 'in' }] },
+  /* Henry (Dec 11, T084): shed door in the bay x 39.4-42.0 (was x 42.3): s07 shows a star-painted double door from x ~39.75 to ~41.55 (seam ~40.6), top ~2.25 m,
+     latch at the seam ~1.25 m. OPEN: hinge sides and swing direction not visible (guess: like the backstage door, outer jambs, swinging in). */
+  { id: 'shed', wall: 'south', bay: 11, x: 40.65, width: 1.8, height: 2.25, latchY: 1.25,
+    leaves: [{ hinge: 'west', swing: 'in' }, { hinge: 'east', swing: 'in' }] },
+];
+
 export const ASSUMPTIONS = [
   'Shape and heights come from the 2019 LiDAR (±0.3 m). Finishes come from the 360° tour and ~20 photos you confirmed in the photo review, 2001–2023.',
   'Sports Center (from you): the arena (indoor basketball court / hockey rink) is walled off from the canteen and from the gymnastics room.',

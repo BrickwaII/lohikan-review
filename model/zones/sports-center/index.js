@@ -1,5 +1,5 @@
 // Sports Center + Circus zone (one connected building): builds the whole thing by calling each part in order.
-// Parts: hall-exterior, hall-interior, court, canteen, gymnastics, circus-frame, circus-shell, circus-aisles, circus-nave, circus-equipment, dance-studio.
+// Parts: hall-exterior, hall-interior, court, canteen, gymnastics, circus-frame, circus-shell, circus-aisles, circus-nave, circus-equipment (+ circus-trapeze, circus-aerials, circus-modes), dance-studio.
 // Read ./NOTES.md (Henry's locked decisions) before changing any part.
 import * as THREE from 'three';
 import { SC, ASSUMPTIONS } from './data.js';
