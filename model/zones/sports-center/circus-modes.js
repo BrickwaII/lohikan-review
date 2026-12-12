@@ -8,11 +8,17 @@ import { CIRCUS_APPARATUS } from './circus-aerials.js';
    trapeze net up. Other modes bring ONE kind down, with crash mats below (e.g. "Lyra mode": the lyras down with mats under them). SHOW = the trapeze net taken
    down (audience space); the board, ladder, catch trap, cranes and padded cables stay. Downrights and the static trapezes' hang points are permanent in every
    mode (their bars stay hung on them, stowed unless it is their mode). The spreader bar (downright C) has its own mode. */
+/* Henry (Dec 12, T097): "Show mode ... should work together" with the aerial acts: the setups are not exclusive. The entries below with a 'down' kind are ACTS
+   (any number can be down at once); Show is a toggle for the net. Default = no acts, net up. */
 export const CIRCUS_MODES = [
   { id: 'default', label: 'Default', down: null, net: true },
   { id: 'lyra', label: 'Lyra', down: 'lyra', net: true },
   { id: 'silks', label: 'Silks', down: 'silks', net: true },
   { id: 'static', label: 'Static trapeze', down: 'static', net: true },
+  /* Henry (Dec 12, T097): the front frame's triple trapeze and its two double static trapezes are acts of their own (2014 show: act 1 triple, finale doubles);
+     'Static trapeze' now brings down the single bar on the frame + the bar on downright B */
+  { id: 'triple', label: 'Triple trapeze', down: 'triple', net: true },
+  { id: 'double', label: 'Double trapezes', down: 'double', net: true },
   { id: 'spreader', label: 'Spreader bar', down: 'spreader', net: true },
   { id: 'web', label: 'Spanish web', down: 'web', net: true },
   /* Henry (Dec 11): "only for a full circus SHOW was the trapeze net taken down"; aerials stay stowed. GUESS: the four lower net poles and the catcher's rope
@@ -21,6 +27,15 @@ export const CIRCUS_MODES = [
 ];
 const KIND_MODE = { staticTrapeze: 'static', lyra: 'lyra', silks: 'silks', spanishWeb: 'web' };
 export const apparatusMode = a => a.mode || KIND_MODE[a.kind];
+/* Henry (Dec 12, T097): "Show mode ... should work together" with the acts: a setup is a SET of acts (each brings its kind down) plus Show (net down) on or off.
+   Setup strings: 'default', 'show', 'lyra', 'lyra+show', 'triple+double+show' ... (old single-mode links keep working). */
+export const CIRCUS_ACTS = CIRCUS_MODES.filter(m => m.down).map(m => ({ id: m.id, label: m.label }));
+export function parseSetup(str) {
+  const acts = new Set(); let show = false;
+  for (const p of String(str || 'default').toLowerCase().split(/[+ ,]+/)) { if (p === 'show') show = true; else if (CIRCUS_ACTS.some(a => a.id === p)) acts.add(p); else if (p && p !== 'default') return null; }
+  return { acts, show };
+}
+export const setupName = ({ acts, show }) => [...CIRCUS_ACTS.map(a => a.id).filter(id => acts.has(id)), ...(show ? ['show'] : [])].join('+') || 'default';
 
 /* ---- a short tween (~1 s): parts grow down from their top / shrink up into it; crash mats grow from the floor; the net squashes to the floor ---- */
 const raf = globalThis.requestAnimationFrame ? f => globalThis.requestAnimationFrame(f) : null;
@@ -53,18 +68,24 @@ export function attachCircusModes(k, aerials, net) {
     }, () => { squash(old, pO, 1); putMats(old, mO); drop(); squash(n, pN, 1); putMats(n, mN); });
   };
 
-  const api = { list: CIRCUS_MODES.map(m => ({ id: m.id, label: m.label })), current: 'default',
+  /* Henry (Dec 12, T097): set() takes a setup string ('lyra+show'; one mode id as before); acts and show are independent. state = { acts: [...], show } */
+  const api = { list: CIRCUS_MODES.map(m => ({ id: m.id, label: m.label })), acts: CIRCUS_ACTS, current: 'default', state: { acts: [], show: false },
     set(id, opts = {}) {
-      const M = CIRCUS_MODES.find(m => m.id === id); if (!M) return false;
+      const S = parseSetup(id); if (!S) return false;
+      const { acts } = S; const netUp = !S.show;   // Henry (Dec 12): Show (net down) is independent of the acts
       for (const j of [...running]) j.finish();   // a click during a switch: finish the last one first
       const ms = opts.animate ? (opts.ms || 1000) : 0;
-      for (const a of CIRCUS_APPARATUS) aerials.userData.setState(a.id, apparatusMode(a) === M.down ? 'down' : 'stowed', { onSwap: swap(ms) });
-      if (net && M.net !== net.visible) {
-        if (M.net) { net.visible = true; squash(net, 0, 0); tween(ms, t => squash(net, 0, t)); }
+      for (const a of CIRCUS_APPARATUS) aerials.userData.setState(a.id, acts.has(apparatusMode(a)) ? 'down' : 'stowed', { onSwap: swap(ms) });
+      if (net && netUp !== net.visible) {
+        if (netUp) { net.visible = true; squash(net, 0, 0); tween(ms, t => squash(net, 0, t)); }
         else tween(ms, t => squash(net, 0, 1 - t), () => { net.visible = false; squash(net, 0, 1); });
       }
-      api.current = id; return true;
-    } };
+      api.current = setupName(S); api.state = { acts: [...acts], show: S.show }; return true;
+    },
+    /* toggle one act or Show on top of the current setup */
+    toggle(part, opts = {}) { const S = parseSetup(api.current);
+      if (part === 'show') S.show = !S.show; else if (S.acts.has(part)) S.acts.delete(part); else S.acts.add(part);
+      return api.set(setupName(S), opts); } };
   aerials.userData.circusModes = api;
   return api;
 }

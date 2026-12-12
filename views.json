@@ -9835,6 +9835,118 @@
      "after": "img/changes/auto-2026-12-11_232_after.jpg",
      "notes": [],
      "task": "T075b"
+    },
+    {
+     "place": "ATV / quad track",
+     "title": "New: the camp's quads, parked. Eight red youth quads (90 cc size, about 1.5 m long, white or black nose with a number sticker) and the counsellor's green utility ATV with racks, in a row on the gravel pad by the ATV shed. Built from the 2013 Quads and ATVs promo video and the quad photos (7dff4999d1, e475f4a9b7, 8b8fbbda47). Guesses: how many quads there are, where exactly they park and which way they face. This is the first piece of a reusable library of activity items, set up like the circus with a default setup now and 'in use' setups later.",
+     "before": "img/changes/auto-2026-12-11_233_before.jpg",
+     "after": "img/changes/auto-2026-12-11_234_after.jpg",
+     "notes": [],
+     "task": "T094"
+    },
+    {
+     "place": "Dirt bikes",
+     "title": "New: four small red-and-white Honda trail bikes (two 100s, an 80 and a 50, white number plates 14C, 14B, 5 and 9 as in the 2012-2018 photos), parked on their side stands at the west end of the ATV shed pad. Guess: where the bikes are kept between periods. They use the quad track and its shed in the 2013 promo and the 2016 photos, but they could live somewhere else (by the dirt-bike loop below cabin 9?).",
+     "before": "img/changes/auto-2026-12-11_235_before.jpg",
+     "after": "img/changes/auto-2026-12-11_236_after.jpg",
+     "notes": [],
+     "task": "T094"
+    },
+    {
+     "place": "Paintball",
+     "title": "New: the inflatable ('blown-up') bunkers on the paintball field: 21 white air bunkers, placed where the 2019 and 2022 aerial photos both show a white spot, in the same layout both years. Guesses: each bunker's shape (round can, pointed 'dorito' or brick, chosen from the spot's size) and which way it is turned. Not added yet: the blue barrels and the paint-splattered plywood boxes seen in the 2017 video.",
+     "before": "img/changes/auto-2026-12-11_237_before.jpg",
+     "after": "img/changes/auto-2026-12-11_238_after.jpg",
+     "notes": [],
+     "task": "T094"
+    },
+    {
+     "place": "Senior cabins 16-24 (staff rooms upstairs)",
+     "title": "Henry (Dec 10, form Q13): each gable door now opens into a tiny entrance room with a door left and right into two senior-staff rooms (~7.5 ft wide toward the eaves, so they stop before the roof gets too low, one bed each); behind each room, in the middle of the cabin, its private bathroom (sink, toilet, shower), and the two bathrooms on the same side meet with a door between them, so you cross to the staff room at the other end of the cabin. All doors open in walk mode. Under the new floor the campers' room has a flat ceiling strip. Sizes, door spots and 'two bathrooms with a door between' (vs one shared bathroom) are guesses until we have pictures.",
+     "before": "img/changes/auto-2026-12-11_239_before.jpg",
+     "after": "img/changes/auto-2026-12-11_240_after.jpg",
+     "notes": [],
+     "task": "T069"
+    },
+    {
+     "place": "Senior cabins 16-24 (main room under the staff rooms)",
+     "title": "Henry (Dec 10, form Q13): the main room now has a flat ceiling at ~7.7 ft under the staff rooms' floor (middle strip of the cabin), sloped ceiling on both sides as before; the A/B wall stops under it. Is that how the campers' room looked?",
+     "before": "img/changes/auto-2026-12-11_241_before.jpg",
+     "after": "img/changes/auto-2026-12-11_242_after.jpg",
+     "notes": [],
+     "task": "T069"
+    },
+    {
+     "place": "Circus",
+     "title": "Flying trapeze board moved west (Henry Dec 12: too far east) and given its back apron. It moved ~1 m west and ~0.5 m north along the line the real 360 sees it on, so it still matches the 360 (now centred under the fly crane; ~22.5 ft up). Back apron = the black net round the back of the board (2016 and 2019 photos). GUESS: how far west, the net's height. Is ~1 m enough?",
+     "before": "img/changes/auto-2026-12-11_243_before.jpg",
+     "after": "img/changes/auto-2026-12-11_244_after.jpg",
+     "notes": [],
+     "task": "T097"
+    },
+    {
+     "place": "Circus",
+     "title": "Board back apron close-up: black net round the back and part of each side of the board, tied to the hanger cables, sagging in the middle (2016 photo). Is this what you meant by the back apron, and is the height right?",
+     "before": "img/changes/auto-2026-12-11_245_before.jpg",
+     "after": "img/changes/auto-2026-12-11_246_after.jpg",
+     "notes": [],
+     "task": "T097"
+    },
+    {
+     "place": "Circus",
+     "title": "Front downright (Henry Dec 12): one long, wide pipe frame (~9 x 3 ft, on two pipes) holding a triple trapeze, a single static trapeze and two double static trapezes (bars with steel ends sticking out, hung higher). Shown with Triple + Double + Static trapeze down. Sizes and heights read from the 2014 show video (GUESS).",
+     "before": "img/changes/auto-2026-12-11_247_before.jpg",
+     "after": "img/changes/auto-2026-12-11_248_after.jpg",
+     "notes": [],
+     "task": "T097"
+    },
+    {
+     "place": "Circus",
+     "title": "Aerials stowed 'pulled up and off to the side' as in the 2014 show video (Henry Dec 12): lyras pulled up and out toward the end walls with slanted ropes to the post cleats; silks moved to the main show area (pre-2015), black, tied up in swags at the middle yellow post; webs looped and tied off sideways; trapeze bars hauled up beside the frame. GUESS: exact heights.",
+     "before": "img/changes/auto-2026-12-11_249_before.jpg",
+     "after": "img/changes/auto-2026-12-11_250_after.jpg",
+     "notes": [],
+     "task": "T097"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus setups now combine (Henry Dec 12): pick any acts (Lyra, Silks, Static, Triple, Double, Spreader bar, Spanish web) and Show (net down) on top. Shown: Lyra + Show. Links like #circus=lyra+show work; old links still work.",
+     "before": "img/changes/auto-2026-12-11_251_before.jpg",
+     "after": "img/changes/auto-2026-12-11_252_after.jpg",
+     "notes": [],
+     "task": "T097"
+    },
+    {
+     "place": "Circus",
+     "title": "Silks down in the main show area (2014 spots, in front of the south wall), black as in the 2014 video (Henry: red after 2015). Silks act.",
+     "before": "img/changes/auto-2026-12-11_253_before.jpg",
+     "after": "img/changes/auto-2026-12-11_254_after.jpg",
+     "notes": [],
+     "task": "T097"
+    },
+    {
+     "place": "Whole camp (lighting)",
+     "title": "Lighting upgrade (T100, your Dec 11 answers: stay on three.js, free CC0 assets, phones from ~2022). No shapes changed. (1) A free CC0 sky photo (Poly Haven 'Meadow 2') now lights the model, so metal, plastic, paint and the pool water reflect a sky instead of going flat or near-black. (2) Bright surfaces (sunlit roofs, white paint, water) roll off softly instead of clipping; every other colour stays as it was. (3) Buildings and objects now cast sun shadows on the ground near you on computers; interiors keep their light. A 'Shadows' button turns them off (on phones they start off to keep them smooth; the button turns them on). The sun keeps its old direction (from the west-north-west, like the evening light in the real 360s). Trees don't cast shadows yet (too slow on phones). Before/after: flagpole quad, cabin 16, pool, circus.",
+     "before": "img/changes/auto-2026-12-11_255_before.jpg",
+     "after": "img/changes/auto-2026-12-11_256_after.jpg",
+     "notes": [],
+     "task": "T100"
+    },
+    {
+     "place": "Circus",
+     "title": "Silks and lyras now hang on haul ropes, as Henry described on Dec 12: a white rope with a loop and hook on the end grabs the apparatus, runs up to a pulley in the roof, then back down to a cleat on a wall post. The silks are no longer tied to the yellow post. Each silk's tail is hooked and pulled up toward the ceiling near the middle of the show area. The fabric hangs in a U from its point, with the rest of the tail below the hook. The lyras are pulled up (~5.6 m) and out toward their end of the building, no longer dragged to the wall. Their own hang ropes hang slack. Top: a view like the 2014 show camera. Bottom: close-up of the silks. GUESSES: hook heights and which posts the ropes go to (silks to the red posts either side of the middle yellow post, lyras to posts 5 and 12).",
+     "before": "img/changes/auto-2026-12-11_257_before.jpg",
+     "after": "img/changes/auto-2026-12-11_258_after.jpg",
+     "notes": [],
+     "task": "T101"
+    },
+    {
+     "place": "Circus",
+     "title": "Front downright trapezes, the bars on downrights B and C, and the Spanish webs now hang on the same white haul rope + hook, up to a roof pulley and down to a wall-post cleat (Henry Dec 12). The ropes no longer tie off to the frame or to lines from the roof. Bottom: triple, doubles, static and web acts down. The haul ropes stay rigged: the pulley, the rope down to the wall, and the hook end hanging under the pulley. GUESSES: which wall each rope goes to (the doubles to the north wall, the others to the south wall) and the pulley spots. Please tell us where the anchors really were.",
+     "before": "img/changes/auto-2026-12-11_259_before.jpg",
+     "after": "img/changes/auto-2026-12-11_260_after.jpg",
+     "notes": [],
+     "task": "T101"
     }
    ]
   }

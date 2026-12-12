@@ -65,7 +65,9 @@ export function buildCampBuilding(cfg, renderer) {
   const DCUT = [], cutOf = new Map();
   for (const d of cfg.doors || []) { if (d.fixed) continue; const zs = BODY.filter(([a, b]) => d.along > a && d.along < b).map(r => d.side > 0 ? r[3] : r[2]); if (!zs.length) continue;
     const c = { n: d.side > 0 ? '+z' : '-z', c: d.side > 0 ? Math.max(...zs) : Math.min(...zs), a0: d.along - d.w / 2, a1: d.along + d.w / 2, y0: F, y1: F + 2.1, used: false }; DCUT.push(c); cutOf.set(d, c); }
-  const openableWin = o => o.kind === 'door' && o.inside !== false && !o.fixed && (o.y ?? 0) < 0.3 && (o.h || 2.1) >= 1.5;
+  /* Henry (Dec 10, form Q13, T069): an upper-floor door with opens: true (senior cabins' gable doors into the staff rooms, which now exist
+     inside) gets a doorway and a hinged leaf like a ground-floor door. */
+  const openableWin = o => o.kind === 'door' && o.inside !== false && !o.fixed && ((o.y ?? 0) < 0.3 || o.opens === true) && (o.h || 2.1) >= 1.5;
   for (const o of cfg.winList || []) if (openableWin(o)) { const w = o.w || 1.0, h = o.h || 2.1, Y = F + (o.y ?? 0);
     const c = { n: o.wall, c: { '+x': EXT.x1, '-x': EXT.x0, '+z': EXT.z1, '-z': EXT.z0 }[o.wall], a0: o.at - w / 2, a1: o.at + w / 2, y0: Y, y1: Y + h, used: false }; DCUT.push(c); cutOf.set(o, c); }
   const cutsOn = (n, c, a, b) => DCUT.filter(k => k.n === n && Math.abs(k.c - c) < 0.02 && k.a0 < b - 0.01 && k.a1 > a + 0.01);
@@ -283,7 +285,9 @@ export function buildCampBuilding(cfg, renderer) {
       for (const [x0, x1, z0, z1] of BODY) root.add(floorPlane(ft.tex, x0 + 0.05, x1 - 0.05, z0 + 0.05, z1 - 0.05, F + 0.065, { rot: ft.rot, glow: 0.35 })); }
     for (const A of I.floorAreas || []) root.add(floorPlane(A.tex, A.x0, A.x1, A.z0, A.z1, F + 0.07, { rot: A.rot, glow: 0.35 }));
     /* Henry Nov 28: cabin interior assets (bunks, cubbies, lights) from core/furniture.js: interior.furniture = [{type, x, z, rot, ...}] */
-    if (I.furniture) placeFurniture(root, F, I.furniture, (cfg.id || '').length + 1);
+    /* Henry (Dec 10, form Q13, T069): underRoof: true = a ceiling light hung from the sloped ceiling right above it (staff rooms under the
+       senior cabins' roof). Worked out here because the viewer may raise the floor F over the terrain, which a fixed height cannot know. */
+    if (I.furniture) placeFurniture(root, F, I.furniture.map(it => it.underRoof ? { ...it, ceil: roofYx(it.x, it.z) - 0.18 - F - 0.01 } : it), (cfg.id || '').length + 1);
     const bannerMat = (bg, k) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const c2 = cv.getContext('2d'); const pal = ['#d23b2f', '#2f6fd6', '#f2c12e', '#2e9e57', '#8b3fbf', '#e8742a', '#f4f1e6', '#111111'];
       c2.fillStyle = bg; c2.fillRect(0, 0, 256, 160); c2.strokeStyle = '#f4f1e6'; c2.lineWidth = 6; c2.strokeRect(4, 4, 248, 152);
       for (let i = 0; i < 4; i++) { c2.fillStyle = pal[(k * 3 + i * 5) % pal.length]; if ((k + i) % 2) { c2.beginPath(); c2.arc(40 + ((k * 37 + i * 61) % 180), 70 + ((k * 13 + i * 29) % 60), 14 + ((k + i) % 4) * 6, 0, 7); c2.fill(); } else c2.fillRect(20 + ((k * 29 + i * 47) % 170), 60 + ((k * 17 + i * 23) % 60), 30 + (i * 9) % 30, 18); }
@@ -313,8 +317,25 @@ export function buildCampBuilding(cfg, renderer) {
         for (let x = CB.x0; x + 2.4 <= CB.x1; x += 2.5) for (let r = 0; r < nr; r++) { const t = (r + 0.5) / nr, zc = z0 + (z1 - z0) * t, hc = h0 + (h1 - h0) * t - 0.24;
           const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), bannerMat(pal[(bk * 5) % pal.length], bk++)); pl.position.set(x + 1.2, hc, zc);
           const aS = z1 >= z0 ? Math.atan2(h1 - h0, z1 - z0) : Math.atan2(h0 - h1, z0 - z1); pl.rotation.x = Math.PI / 2 - aS; root.add(pl); } } }
-    for (const w of I.walls || []) { const len = Math.hypot(w.x1 - w.x0, w.z1 - w.z0), h = w.h || (Math.min(roofY(w.z0), roofY(w.z1)) - F - 0.1);
-      const m = box(len, h, 0.15, cmat(w.color || '#cdbf9f'), (w.x0 + w.x1) / 2, F + h / 2, (w.z0 + w.z1) / 2); m.rotation.y = -Math.atan2(w.z1 - w.z0, w.x1 - w.x0); } }
+    /* Henry (Dec 10, form Q13, T069): walls of an upper floor (senior cabins' staff rooms): y0 = the wall's foot above the floor F (default 0);
+       toRoof: true = the top follows the sloped roof along the wall (0.1 m under the roof, so it meets the ceiling with no gap and never
+       pokes out of the roof). Walls without these keys are built exactly as before. */
+    for (const w of I.walls || []) { const len = Math.hypot(w.x1 - w.x0, w.z1 - w.z0), y0 = w.y0 || 0, ang = Math.atan2(w.z1 - w.z0, w.x1 - w.x0);
+      if (w.toRoof && len > 0.01) { const at = t => [w.x0 + (w.x1 - w.x0) * t / len, w.z0 + (w.z1 - w.z0) * t / len];
+        const ts = [len, ...(Math.abs(w.z1 - w.z0) > 1e-6 ? PROF.map(([pz]) => (pz - w.z0) / (w.z1 - w.z0) * len).filter(t => t > 0.01 && t < len - 0.01).sort((p, q) => q - p) : []), 0];
+        const sh = new THREE.Shape(); sh.moveTo(0, F + y0); sh.lineTo(len, F + y0); for (const t of ts) sh.lineTo(t, roofYx(...at(t)) - 0.1); sh.lineTo(0, F + y0);
+        const g = new THREE.ExtrudeGeometry(sh, { depth: 0.15, bevelEnabled: false }); g.translate(0, 0, -0.075);
+        const m = new THREE.Mesh(g, cmat(w.color || '#cdbf9f')); m.position.set(w.x0, 0, w.z0); m.rotation.y = -ang; root.add(m); continue; }
+      const h = w.h || (Math.min(roofY(w.z0), roofY(w.z1)) - F - 0.1 - y0);
+      const m = box(len, h, 0.15, cmat(w.color || '#cdbf9f'), (w.x0 + w.x1) / 2, F + y0 + h / 2, (w.z0 + w.z1) / 2); m.rotation.y = -ang; }
+    /* Henry (Dec 10, form Q13, T069): inner doors on hinges (T083 convention, core/doors.js opens them in walk mode): interior.doors =
+       [{ n: '+x'|'-x'|'+z'|'-z' (the side treated as "outside"; swing 'in' opens away from it), x, z (middle of the doorway on the wall line),
+       y0 (above F), w, h, hinge, swing, color }]. The leaf is never taller than the roof allows at that spot. */
+    for (const d of I.doors || []) { const y0 = d.y0 || 0, w = d.w || 0.8, alongX = d.n === '+z' || d.n === '-z';
+      const ends = alongX ? [[d.x - w / 2, d.z], [d.x + w / 2, d.z]] : [[d.x, d.z - w / 2], [d.x, d.z + w / 2]];
+      const h = Math.min(d.h || 2.0, Math.min(...ends.map(([x, z]) => roofYx(x, z) - 0.18 - F - y0 - 0.05)));
+      const dm = mat({ color: new THREE.Color(d.color || '#8a6a4a'), emissive: new THREE.Color(d.color || '#8a6a4a'), emissiveIntensity: 0.35 });
+      addLeaves(d, d.n, alongX ? d.x : d.z, alongX ? d.z : d.x, F + y0, 0.02, w, h, dm, dm); } }
   root.userData = { cfg };
   const out = mergeByMaterial(root);
   if (LEAVES.children.length) { const closed = mergeByMaterial(LEAVES); closed.name = 'doors-closed'; closed.userData = { doorsClosed: true };   /* Henry (Dec 11, T083a): see addLeaves */

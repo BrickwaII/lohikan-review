@@ -17,6 +17,11 @@ export const PALETTE = {
   /* Henry (Dec 10 area review, T056): chain-link fences (core/chainlink.js): bare galvanized steel at the skate park (real 360 s37) and pool (s22),
      black vinyl-coated mesh and black posts round the basketball courts (s14). */
   fence: { galvanized: 0xb8bec1, galvanizedPost: 0x9ba2a6, vinyl: 0x263029, vinylPost: 0x151816 },
+  /* Henry (Dec 11, T094): activity assets (model/kinds/assets/): the camp's vehicles and gear. Colours read from the photos/video frames:
+     the red youth quads (2013 promo video, photos 7dff4999d1 / e475f4a9b7 / b1f1b1fa96), the older yellow ones (4f8b7bc796, 2005-2010),
+     the green utility ATV leading trail rides (8b8fbbda47, 2010). */
+  vehicle: { red: 0xc8262a, yellow: 0xf0b81c, green: 0x2f5a2c, blue: 0x2b55b8, white: 0xeeeeea, plastic: 0x1c1c1e, rubber: 0x1a1a1a,
+             frame: 0x2a2a2c, metal: 0xa9adb1, seat: 0x151515, rim: 0xc9ccd0 },
 };
 export const STANDARD_SIDING = 'darkbrown';
 // One siding texture tile covers SIDING_TILE metres of wall, so boards are the same width on every building.

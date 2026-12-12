@@ -39,7 +39,8 @@ import * as K_woodstairs from './woodstairs.js';
 import * as K_culvert from './culvert.js';
 import * as K_boathouse from './boathouse.js';
 import * as K_lifeguard from './lifeguard.js';   // T032: lifeguard chairs (waterfront)
-const K = { ...K_steps, ...K_benches, ...K_flagpole, ...K_bandshell, ...K_tetherball, ...K_courts, ...K_sandcourt, ...K_bungee, ...K_pavilion, ...K_gaga, ...K_closet, ...K_entrance, ...K_gateway, ...K_arena, ...K_lamellaroof, ...K_signboard, ...K_fence, ...K_tenniscourts, ...K_pool, ...K_archery, ...K_ballfield, ...K_dirttrack, ...K_riflery, ...K_dock, ...K_iceberg, ...K_buoyline, ...K_watertramp, ...K_tent, ...K_skilift, ...K_chimney, ...K_ropeswing, ...K_waterslide, ...K_ropescourse, ...K_soccergoal, ...K_footbridge, ...K_woodstairs, ...K_culvert, ...K_boathouse, ...K_lifeguard };
+import * as K_props from './props.js';   // Henry (Dec 11, T094): activity assets (quads, dirt bikes ...) placed as a set (kinds/assets/)
+const K = { ...K_steps, ...K_benches, ...K_flagpole, ...K_bandshell, ...K_tetherball, ...K_courts, ...K_sandcourt, ...K_bungee, ...K_pavilion, ...K_gaga, ...K_closet, ...K_entrance, ...K_gateway, ...K_arena, ...K_lamellaroof, ...K_signboard, ...K_fence, ...K_tenniscourts, ...K_pool, ...K_archery, ...K_ballfield, ...K_dirttrack, ...K_riflery, ...K_dock, ...K_iceberg, ...K_buoyline, ...K_watertramp, ...K_tent, ...K_skilift, ...K_chimney, ...K_ropeswing, ...K_waterslide, ...K_ropescourse, ...K_soccergoal, ...K_footbridge, ...K_woodstairs, ...K_culvert, ...K_boathouse, ...K_lifeguard, ...K_props };
 
 export function buildExtra(e) {
   if (e.type === 'steps') { const r = K.steps(e); if (r !== undefined) return r; }
@@ -82,6 +83,7 @@ export function buildExtra(e) {
   if (e.type === 'lifeguard') { const r = K.lifeguard(e, g); if (r !== undefined) return r; }
   if (e.type === 'waterslide') { const r = K.waterslide(e, g); if (r !== undefined) return r; }
   if (e.type === 'ropescourse') { const r = K.ropescourse(e, g); if (r !== undefined) return r; }
+  if (e.type === 'props') { const r = K.props(e, g); if (r !== undefined) return r; }
   if (e.type === 'soccergoal') { const r = K.soccergoal(e, g); if (r !== undefined) return r; }
   return g;
 }

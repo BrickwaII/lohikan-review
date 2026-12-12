@@ -45,6 +45,11 @@ export function buildCircusTrapeze(k) {
   const GREEN = 0xa6f03c, ORANGE = 0xf2742a, BLUE = 0x2f7fd6;
 
   const zc = -4.0, boardH = 6.4, bx0 = X(17.6), bx1 = X(18.9), netH = 2.6;
+  /* Henry (Dec 12, T097): "the board is too far to the east, it needs to be moved back" (west). Moved along the s07 camera's line of sight to the board
+     (bearing ~300, 22-24 deg up), so it still sits where the 360 shows it: 0.95 m west and 0.55 m north, which centres it under the fly crane
+     (z -2.95..-6.15, centre -4.55: the fly bar swings to the board's middle), and so 0.45 m higher (top 6.85 m, ~22.5 ft) to keep its s07 angle.
+     Deck now x 16.65-17.95. The ladder foot stays at its measured floor spot; its top follows the board. How far west is a GUESS: OPEN (Henry). */
+  const zb = -4.55, boardH2 = 6.85, bxw0 = X(16.65), bxw1 = X(17.95);
 
   // ---- crane bars ----
   /* Henry (Dec 11, T082): the two crane bars in s07 (straight-up views, pipes just under the truss bottom chords, taken at 10.5 m): fly crane x 21.8,
@@ -127,6 +132,7 @@ export function buildCircusTrapeze(k) {
      both sides). Top 6.4 m and deck 1.3 x 1.8 m at z -4.0 kept from Dec 5. */
   {
     const deckM = mat({ color: 0x2a2826, roughness: 0.8 }), frameM = mat({ color: 0x3b3d40, metalness: 0.5, roughness: 0.5 }), white = mat({ color: 0xeeeeea, roughness: 0.5 });
+    const bx0 = bxw0, bx1 = bxw1, zc = zb, boardH = boardH2;   /* Henry (Dec 12, T097): the board's new spot (above) */
     const dw = bx1 - bx0, dd = 1.8;
     const deck = new THREE.Mesh(new THREE.BoxGeometry(dw, 0.05, dd), deckM); deck.position.set((bx0 + bx1) / 2, boardH - 0.025, zc); rig.add(deck);
     for (const dz of [-dd / 2, dd / 2]) { const f = new THREE.Mesh(new THREE.BoxGeometry(dw + 0.05, 0.08, 0.05), frameM); f.position.set((bx0 + bx1) / 2, boardH - 0.065, zc + dz); rig.add(f); }
@@ -140,6 +146,29 @@ export function buildCircusTrapeze(k) {
     }
     // tie-off cleat post for the fly bar hook-up and the safety lines: a short steel stub at the deck's front corner
     rod(V(bx1 - 0.06, boardH, zc - dd / 2 + 0.08), V(bx1 - 0.06, boardH + 1.1, zc - dd / 2 + 0.08), 0.02, galv);
+
+    // ---- back apron: the net round the back of the board ----
+    /* Henry (Dec 12, T097): "the board is missing its back apron". Read as the black net hung round the back of the deck (2016 photo cb8d3d89df: a black
+       net from the deck edge up ~1-2 m in a sagging curve behind the people; 2019 photo a894bd9676: the net rising high on the corner posts behind the board).
+       Back edge and ~0.7 m of each side; top edge ~2.0 m above the deck at the back corners (tied to the hanger cables), sagging to ~1.2 m mid-back and
+       ~1.4 m at the side ends; bottom on the deck frame. Heights and wrap length are GUESSES; whether 'back apron' means this net: OPEN (Henry). */
+    { const apTex = T(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#0d0d0d'; g.lineWidth = 6; for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 1, 1);
+      const apM = new THREE.MeshStandardMaterial({ map: apTex, transparent: true, side: THREE.DoubleSide, roughness: 1 });
+      const wrap = 0.7, zN = zc - dd / 2 - 0.03, zS = zc + dd / 2 + 0.03, xb = bx0 - 0.03, yb = boardH - 0.1, tile = 0.4;   // one texture tile = 0.4 m (8 meshes of 5 cm)
+      const path = [], N = 10;
+      for (let i = 0; i <= N; i++) { const t = i / N; path.push([xb + wrap * (1 - t), zN, 1.4 + 0.6 * t - 0.08 * Math.sin(Math.PI * t)]); }               // north side, front -> back
+      for (let i = 1; i <= 2 * N; i++) { const t = i / (2 * N); path.push([xb, zN + (zS - zN) * t, 2.0 - 0.8 * Math.sin(Math.PI * t)]); }               // back, sagging
+      for (let i = 1; i <= N; i++) { const t = i / N; path.push([xb + wrap * t, zS, 2.0 - 0.6 * t - 0.08 * Math.sin(Math.PI * t)]); }                   // south side, back -> front
+      const pos = [], uv = [], idx = []; let run = 0;
+      path.forEach(([x, z, top], i) => { if (i) run += Math.hypot(x - path[i - 1][0], z - path[i - 1][1]);
+        pos.push(x, yb, z, x, boardH + top, z); uv.push(run / tile, 0, run / tile, (top + 0.1) / tile);
+        if (i) { const a = 2 * i - 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } });
+      const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ag.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ag.setIndex(idx); ag.computeVertexNormals();
+      const apron = new THREE.Mesh(ag, apM); apron.name = 'circus-board-apron'; apron.userData.noPanoPaint = true; rig.add(apron);
+      const edgeM2 = mat({ color: 0x1b1b1b, roughness: 0.9 });
+      for (let i = 1; i < path.length; i++) rod(V(path[i - 1][0], boardH + path[i - 1][2], path[i - 1][1]), V(path[i][0], boardH + path[i][2], path[i][1]), 0.01, edgeM2, rig, 5);   // top edge rope
+      // the back corners' tie lines up to the hanger cables' line (the apron hangs from them)
+      for (const z of [zN, zS]) line(V(xb, boardH + 2.0, z), V(xb, CHORD, z), ropeLineM); }
 
     // ---- the ladder: orange fibreglass two-section extension ladder, foot measured on the floor, top lashed at the board's south edge ----
     /* Henry (Dec 11, T082): s07 (bearing 285-293) shows a two-section orange extension ladder: rails ~0.45 m apart, a fly section overlapping the base, silver
@@ -161,18 +190,19 @@ export function buildCircusTrapeze(k) {
      (photos 2016-2021: white tape, padded white thimbles at the bar ends); s07 shows its lines hanging straight down to the board. A hook-up line ties it
      to the front upright. Cable length from the crane to the bar ~4 m (Dec 5). */
   const tapeM = mat({ color: 0xf2f0ea, roughness: 0.6 });
-  const flyBar = new THREE.Vector3(bx1 + 0.12, boardH + 1.45, zc);
+  /* Henry (Dec 12, T097): the stowed fly bar follows the board to its new spot (bxw1, boardH2, zb) */
+  const flyBar = new THREE.Vector3(bxw1 + 0.12, boardH2 + 1.45, zb);
   /* Henry (Dec 11, T085): seen from the board the stowed fly bar read as a giant white goal-post (0.28 m white uprights 60 mm thick at each end).
      Real size now: bar ~28 mm steel, white-taped; at each end a short taped sleeve (~36 mm, 0.07 m) over the bar-to-cable eye and a small steel thimble
      on the cable (fly-bar thimble padding is a thin tape wrap, photos 2016-2021). The cables start at the thimbles. */
-  rod(V(flyBar.x, flyBar.y, zc - 0.46), V(flyBar.x, flyBar.y, zc + 0.46), 0.014, tapeM);
+  rod(V(flyBar.x, flyBar.y, zb - 0.46), V(flyBar.x, flyBar.y, zb + 0.46), 0.014, tapeM);
   { const thM = mat({ color: 0xb9bec2, metalness: 0.6, roughness: 0.35 });
-    for (const s of [-1, 1]) { const zz = zc + s * 0.47, top = V(cranes.fly.x, CRANE_Y, zc + s * 0.55), d = top.clone().sub(V(flyBar.x, flyBar.y, zz)).normalize();
+    for (const s of [-1, 1]) { const zz = zb + s * 0.47, top = V(cranes.fly.x, CRANE_Y, zb + s * 0.55), d = top.clone().sub(V(flyBar.x, flyBar.y, zz)).normalize();
       const eye = V(flyBar.x, flyBar.y, zz).addScaledVector(d, 0.09);
       rod(V(flyBar.x, flyBar.y, zz), V(flyBar.x, flyBar.y, zz).addScaledVector(d, 0.07), 0.018, tapeM, rig, 8);   // taped sleeve over the end fitting
       const th = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 5, 10), thM); th.position.copy(eye); th.lookAt(eye.clone().add(V(1, 0, 0))); rig.add(th);
       line(eye, top); } }
-  line(V(flyBar.x, flyBar.y, zc), V(bx1 - 0.06, boardH + 1.05, zc - 0.82), ropeLineM);
+  line(V(flyBar.x, flyBar.y, zb), V(bxw1 - 0.06, boardH2 + 1.05, zb - 0.82), ropeLineM);
 
   // ---- catch trap, stowed ----
   /* Henry (Dec 11): the catch trap is permanent. s07 (looking up north-east): its two white ropes run from the catch crane west under the truss chords and are
@@ -189,9 +219,10 @@ export function buildCircusTrapeze(k) {
      them. The run over the board is from s07; the second pulley over the net and the tie-off on the post are guesses. */
   { const pM = mat({ color: 0x55595d, metalness: 0.3 }), cols = [0xf07a2a, 0xe8d23a];
     const pulley = (x, z) => { const pul = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 12), pM); pul.rotation.x = Math.PI / 2; pul.position.set(x, CHORD - 0.08, z); rig.add(pul); return V(x, CHORD - 0.12, z); };
-    [[-3.75, -3.45], [-4.25, -4.95]].forEach(([zb, zn], i) => { const lm = new THREE.LineBasicMaterial({ color: cols[i] });
-      const a = pulley(X(18.75), zb), b = pulley(X(25.05), zn);
-      line(V(bx1 - 0.06, boardH + 1.1, zc - 0.82), a, lm); line(a, b, lm); line(b, V(p1.x, 1.5, p1.z - 0.05), lm); }); }
+    /* Henry (Dec 12, T097): the pulleys over the board and the lines' start on the deck post move with the board (0.95 m west, 0.55 m north, 0.45 m up) */
+    [[-3.75 - 0.55, -3.45], [-4.25 - 0.55, -4.95]].forEach(([zp, zn], i) => { const lm = new THREE.LineBasicMaterial({ color: cols[i] });
+      const a = pulley(X(18.75 - 0.95), zp), b = pulley(X(25.05), zn);
+      line(V(bxw1 - 0.06, boardH2 + 1.1, zb - 0.82), a, lm); line(a, b, lm); line(b, V(p1.x, 1.5, p1.z - 0.05), lm); }); }
 
   // ---- catcher's rope ladder: from the catch crane's north end down to the net's north edge (s07: white rungs, bottom at x ~28.6) ----
   { const a = V(X(28.6), netH + 0.65, -6.0), b2 = V(cranes.catch.x - 0.1, CRANE_Y - 0.05, -6.4), rM = new THREE.LineBasicMaterial({ color: 0xe8e4da });

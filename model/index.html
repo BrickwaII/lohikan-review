@@ -46,6 +46,8 @@
   #circusUI.show{display:block}   /* a class, not an inline style: render tools hide the page's panels with inline display:none */
   #circusUI .ptitle{font-size:12.5px;font-weight:600;margin:0 0 5px}
   #circusUI .seg button{font-size:12.5px;padding:6px 9px}
+  /* Henry (Dec 12 2026, T097): acts are multi-select toggles; Show (net down) is its own toggle that combines with them */
+  #circusUI #circusShowRow button.reset{background:#3a3a3a}
   body.ui-hidden #circusUI{display:none !important}
   @media (max-width:600px){ #circusUI{max-width:calc(100vw - 170px)} }   /* phones: keep clear of the walk joystick (bottom-left) */
 </style>
@@ -69,6 +71,7 @@
     <button id="speedBtn" type="button">Speed: walk</button>
     <button id="wallsBtn" type="button" class="on" title="Walls and closed doors stop you (solid), or walk through them">Walls: solid</button>
     <button id="treesBtn" type="button" class="on">Trees</button>
+    <button id="shadowBtn" type="button" class="on" title="Sun shadows near you (buildings and objects on the ground)">Shadows</button>
     <button id="pinsBtn" type="button" class="on">360° spots</button>
     <button id="namesBtn" type="button" class="on">Names</button>
     <button id="realBtn" type="button" title="Paint the real 2013 360 photos onto the rooms that have them">📷 Real photos</button>
@@ -82,7 +85,7 @@
     <button id="listBtn" type="button">📋 All notes</button>
   </div>
 </div>
-<div id="circusUI" class="card"><div class="ptitle">Circus setup</div><div class="seg" id="circusModes"></div></div>
+<div id="circusUI" class="card"><div class="ptitle">Circus setup: acts</div><div class="seg" id="circusModes"></div><div class="seg" id="circusShowRow" style="margin-top:5px"></div></div>
 <div id="goPanel" class="card panel"><div class="ptitle">Go to an area</div><div id="goList"></div><div class="row"><button id="goClose">Close</button></div></div>
 <div id="listPanel" class="card panel"><div class="ptitle">Notes from everyone</div><div id="listBody" style="max-height:55vh;overflow:auto"></div><div class="row"><button id="listClose">Close</button></div></div>
 <div id="notePanel" class="card panel"><div class="ptitle">Leave a note</div><div class="sub" id="noteWhere"></div>
@@ -116,6 +119,7 @@ let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/s
 import { buildSportsCenter, SC } from './sportscenter.js';
 import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, makeDoors } from './campbuildings.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 const TOUR = 'https://claude.ai/artifact/2pSJXirafT5JpSVPqKU59v';
@@ -158,8 +162,47 @@ document.body.appendChild(labels.domElement);
 const scene = new THREE.Scene();
 const SKY = 0xb3d1ea; scene.background = new THREE.Color(SKY); scene.fog = new THREE.Fog(SKY, 900, 4200);
 const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.3, 20000);
-scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x4a5a38, 1.5));
+const hemi = new THREE.HemisphereLight(0xf2f6ff, 0x4a5a38, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3dd, 1.6); sun.position.set(-700,900,-400); scene.add(sun);
+/* Henry (Dec 11, T100): lighting upgrade (stay on three.js, free CC0 assets only, phones from ~2022 must run smoothly). No geometry changes:
+   1. Environment light: a CC0 outdoor HDRI, Poly Haven "Meadow 2" by Sergej Majboroda (https://polyhaven.com/a/meadow_2, licence CC0),
+      1k, sun clamped (the directional sun below is the sun), turned so its sun side matches ours, white-balanced part way and normalised
+      (tools/env/make_env.py -> core/textures/env/meadow_2_1k.hdr, 1.5 MB; phones get the 512 px copy, 0.4 MB), prefiltered with PMREMGenerator. Only MeshStandardMaterial
+      (buildings, objects, roads) sees it: metal, plastic and paint now reflect a sky (circus steel no longer near-black).
+   2. Tone mapping: the highlight roll-off of Khronos PBR Neutral, without its toe (CustomToneMapping below): colours under 0.8 stay exactly
+      as they were, bright sunlit roofs, water sheen and white paint roll off instead of clipping. Picked by renders: AgX made grass, siding
+      and interiors grey; plain Neutral's toe made every dark colour more saturated (orange cabin walls, yellow grass). The hemisphere light is lowered (the environment now does most of its job) and the Lambert materials
+      (terrain photo drape, LiDAR buildings, trees) get the same brightness back on flat ground through their colour.
+   3. Sun shadows only near the camera: one shadow map (2048 desktop; phones 1024, off until the Shadows button is pressed) in a box that follows the camera (~180 m at walk height,
+      up to ~720 m from high up); buildings and objects cast, the terrain, roads and outdoor ground objects (courts, pool, docks...) receive.
+      Building walls and floors don't receive, so interiors keep their light. "Shadows" button turns them off.
+   Roll back everything: LIGHT_V2 = false, or open the page with ?light=old (before/after comparisons). */
+const LIGHT_V2 = true && !/[?&]light=old\b/.test(location.search);
+const LV2 = { tone: THREE.CustomToneMapping, exposure: 1.0, sun: 1.89, hemi: 0.61, hemiSky: 0xfff2e2, env: 0.2, lambert: [1.25, 1.36, 1.54],
+  shadowR: isTouch ? [90, 180] : [90, 360], map: isTouch ? 1024 : 2048, phoneShadows: false };   // phones: a smaller box from high up (fewer buildings in the shadow pass)
+/* Henry (Dec 11, T100): phones start with shadows OFF (tools/perf.py, Pixel 7 profile: +10% frame time with the shadow map kept, and each redraw adds
+   400-700 draw calls, over the < 500 budget in docs/PERF.md); the Shadows button turns them on (1024 px). phoneShadows: true = on by default. */
+/* LV2 numbers: on flat ground in sun every surface gets the same light as before T100 (old: hemisphere #f2f6ff x1.5 + sun #fff3dd x1.6).
+   Standard materials: sun x1.89 + hemisphere x0.61 + environment x0.2 (bluish sky); shade = hemisphere + environment (~45%, bluish).
+   Lambert materials (terrain photo, LiDAR buildings, trees) don't see the environment, so their colour is scaled by 'lambert' (per channel,
+   linear) to give the same lit colour as before; their shade = hemisphere only (~30%, neutral). */
+const lambertTint = c => c.multiply(new THREE.Color().setRGB(...LV2.lambert, THREE.LinearSRGBColorSpace));
+let envReady = null;
+if (LIGHT_V2){
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+    `vec3 CustomToneMapping( vec3 color ) {   // T100: Khronos PBR Neutral, highlight part only (no toe)
+  const float S = 0.8, D = 0.15; color *= toneMappingExposure;
+  float peak = max( color.r, max( color.g, color.b ) ); if ( peak < S ) return color;
+  float d = 1. - S, np = 1. - d * d / ( peak + d - S ); color *= np / peak;
+  float g = 1. - 1. / ( D * ( peak - np ) + 1. ); return mix( color, vec3( np ), g ); }`);
+  renderer.toneMapping = LV2.tone; renderer.toneMappingExposure = LV2.exposure;
+  hemi.intensity = LV2.hemi; hemi.color.set(LV2.hemiSky); sun.intensity = LV2.sun;
+  envReady = new HDRLoader().loadAsync('core/textures/env/meadow_2_'+(isTouch ? '512' : '1k')+'.hdr').then(t=>{ const pm=new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromEquirectangular(t).texture; scene.environmentIntensity = LV2.env; t.dispose(); pm.dispose(); })
+    .catch(e=>console.warn('environment light off', e));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = isTouch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  sun.castShadow = !isTouch || LV2.phoneShadows; sun.shadow.mapSize.set(LV2.map, LV2.map); sun.shadow.bias = -0.0003; scene.add(sun.target);
+}
 const tl = new THREE.TextureLoader();
 const loadTex = url => new Promise((res,rej)=>tl.load(url, t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)}, undefined, rej));
 
@@ -398,7 +441,7 @@ try {
         for (let i=0;i<nrm.count;i+=3){ const up=Math.abs(nrm.getY(i))>0.5; const c = up ? [0.42,0.42,0.44] : [0.55,0.40,0.27];
           for (let k=0;k<3;k++) col.set(c,(i+k)*3); }
         g0.setAttribute('color', new THREE.BufferAttribute(col,3)); }
-      o.material = new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide}); o.castShadow=o.receiveShadow=true;
+      o.material = new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide}); o.castShadow=o.receiveShadow=true; if (LIGHT_V2) lambertTint(o.material.color);
       o.geometry.computeBoundingSphere(); const bc=o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); const bmx=bc.x+W/2, bmy=-bc.z+H/2;
       o.userData.map=[bmx,bmy];
       const bE=bmx+TILE_L, bN=bmy+TILE_B;
@@ -427,7 +470,7 @@ for (const b of BUILDINGS){
 /* Henry (Dec 10, physics): things must not hang in the air: after placing each object, its downhill posts, legs and slab edges get a footing
    down to the terrain (model/core/settle.js, T059). */
 const groundY = (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE;   // terrain height in world y at world x, z
-for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); }
+for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; g.userData.kind=e.type; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); }
 /* Henry (Dec 11, T083): doors open and close with a short animation (model/core/doors.js): every door leaf in the scene (kit buildings, circus). */
 const DOORS = makeDoors(); DOORS.add(scene); window.__doors = DOORS;
 
@@ -604,7 +647,9 @@ try {
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 1, 5); trunkGeo.translate(0,0.5,0);
   const crownGeo = new THREE.IcosahedronGeometry(1, 1);
   const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({color:0x5a4330}), n);
+  if (LIGHT_V2) lambertTint(trunks.material.color);   // T100: same brightness under the lowered hemisphere light
   const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshLambertMaterial({color:0xffffff, flatShading:true}), n);
+  if (LIGHT_V2) lambertTint(crowns.material.color);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color();
   for (let i=0;i<n;i++){
     const [mx,my,gz,h,r] = T[i]; const base = mapToWorld(mx,my,gz);
@@ -798,18 +843,27 @@ document.getElementById('goClose').onclick=()=>{ document.getElementById('goPane
    mode at load (e.g. #circus=lyra, or #look=...;circus=show for review renders); a link that is only #circus=<mode> also walks you into the circus. */
 const circusModes = window.__sc?.getObjectByName('circus-aerials')?.userData.circusModes || null;
 const circusUI = document.getElementById('circusUI'); let circusPinned = false, circusSeen = false;
-function setCircusMode(id, animate){ if (!circusModes || !circusModes.set(id, { animate })) return false;
-  for (const b of circusUI.querySelectorAll('button')) b.classList.toggle('on', b.dataset.m===id); return true; }
 function nearCircus(){ const inBox=(x,y)=>Math.abs(x-1790)<30 && Math.abs(y-1610)<22;   // circus walls ~1772-1807 x 1598-1623 (map m) + a margin
   if (mode==='walk') return inBox(walkPos.x, walkPos.y);
   const [cx,cy]=worldToMap(camera.position), [tx,ty]=worldToMap(orbit.target);
   return (inBox(cx,cy) && camera.position.y-(groundZ(cx,cy)-Z_BASE)<40) || (inBox(tx,ty) && camera.position.distanceTo(orbit.target)<70); }
 function circusShow(){ const on = !!circusModes && (circusPinned || nearCircus()); if (on) circusSeen=true; else if (circusSeen) circusPinned=false;
   circusUI.classList.toggle('show', on); }
-if (circusModes){ const box=document.getElementById('circusModes');
-  for (const m of circusModes.list){ const b=document.createElement('button'); b.type='button'; b.textContent=m.label; b.dataset.m=m.id; b.onclick=()=>setCircusMode(m.id, true); box.appendChild(b); }
-  const hm=/(?:^#|[;&])circus=([a-z]+)/.exec(location.hash);
-  setCircusMode(hm && circusModes.list.some(m=>m.id===hm[1]) ? hm[1] : circusModes.current, false);
+/* Henry (Dec 12 2026, T097): "Show mode ... should work together" with the acts. The picker is now: act buttons that toggle on/off (any number at once),
+   a Show (net down) toggle and "All stowed" (= Default). #circus= takes combinations: #circus=lyra+show, #circus=triple+double; old one-mode links still work. */
+function setCircusMode(id, animate){ if (!circusModes || !circusModes.set(id, { animate })) return false; circusButtons(); return true; }
+function circusButtons(){ const st=circusModes.state||{acts:[],show:false};
+  for (const b of circusUI.querySelectorAll('button[data-m]')) b.classList.toggle('on', b.dataset.m==='show' ? !!st.show : b.dataset.m==='default' ? (!st.acts.length && !st.show) : st.acts.includes(b.dataset.m)); }
+if (circusModes){ const box=document.getElementById('circusModes'), row=document.getElementById('circusShowRow');
+  const acts = circusModes.acts || circusModes.list.filter(m=>m.id!=='default' && m.id!=='show');
+  for (const m of acts){ const b=document.createElement('button'); b.type='button'; b.textContent=m.label; b.dataset.m=m.id;
+    b.onclick=()=>{ if (circusModes.toggle) { circusModes.toggle(m.id, { animate:true }); circusButtons(); } else setCircusMode(m.id, true); }; box.appendChild(b); }
+  { const s=document.createElement('button'); s.type='button'; s.textContent='Show (net down)'; s.dataset.m='show';
+    s.onclick=()=>{ if (circusModes.toggle) { circusModes.toggle('show', { animate:true }); circusButtons(); } else setCircusMode('show', true); }; row.appendChild(s);
+    const r=document.createElement('button'); r.type='button'; r.className='reset'; r.textContent='All stowed'; r.dataset.m='default'; r.onclick=()=>setCircusMode('default', true); row.appendChild(r); }
+  const hm=/(?:^#|[;&])circus=([a-z+ ,]+|[a-z]+(?:%2B[a-z]+)*)/i.exec(location.hash);
+  const want = hm ? decodeURIComponent(hm[1]).toLowerCase() : null;
+  if (!(want && setCircusMode(want, false))) setCircusMode(circusModes.current, false);
   if (location.hash.startsWith('#circus=')) goArea('circus'); }
 
 // ---------- reviewer notes (shared db: notes/<id> = {text, view, by, at}) ----------
@@ -859,6 +913,45 @@ function renderNotes(rows){ for (const o of [...noteGroup.children]){ o.element?
     el.onclick=()=>{ showView(v); }; const o=new CSS2DObject(el); o.position.copy(mapToWorld(v.mx,v.my,groundZ(v.mx,v.my)+2.6)); noteGroup.add(o); } }
 pullNotes(); setInterval(pullNotes, 120000);
 if (location.hash.startsWith('#area=')) goArea(decodeURIComponent(location.hash.slice(6).split(';')[0]));   // T087: ';circus=<mode>' may follow
+/* Henry (Dec 11, T100): sun shadows near the camera. Who casts and who receives (see the T100 note at the lights): */
+if (LIGHT_V2){
+  lambertTint(coreMat.color); lambertTint(outerMat.color);
+  const GROUNDY = new Set(['courts','sandcourt','tenniscourts','pool','ballfield','dirttrack','gaga','dock','steps','footbridge','skateramps','benches','archery','riflery']);
+  const solid = m => m && !m.transparent && m.colorWrite!==false && m.visible!==false && !m.alphaMap && !(m.alphaTest>0) && !m.isShaderMaterial;
+  scene.traverse(o=>{ if (!o.isMesh || o.isInstancedMesh) return;
+    o.receiveShadow = false; o.castShadow = false;
+    if (o===core || o===outer || o.name.startsWith('paths_')){ o.receiveShadow = true; return; }   // the terrain and roads receive, never cast
+    if (o===skirt) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    let k = o, kind = null, inside = false; while (k){ kind = kind || (k.userData && k.userData.kind); inside = inside || k.name === 'interior'; k = k.parent; }
+    if (mats.every(solid) && !inside) o.castShadow = true;   // the Sports Center's 'interior' group (circus rig, gym, furniture: ~1,500 meshes) never reaches the terrain: no shadow pass for it
+    if (kind && GROUNDY.has(kind)) o.receiveShadow = true;   // outdoor ground objects: courts, pool deck, docks, ramps...
+  });
+  for (const t of treeGroup?.children||[]) t.castShadow = t.receiveShadow = false;   // 18,000 trees in the shadow map would double the phone frame time
+}
+const SUN_DIR = new THREE.Vector3(-700,900,-400).normalize(), SUN_X = new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0), SUN_DIR).normalize(), SUN_Y = new THREE.Vector3().crossVectors(SUN_DIR, SUN_X);
+const _sf = new THREE.Vector3(), _sc = new THREE.Vector3(); let _sKey = '', _sTick = 0, _sDirty = false;
+function updateSunShadow(){   // T100: the shadow box follows the camera, snapped to whole shadow-map texels (edges don't crawl)
+  if (!LIGHT_V2 || !sun.castShadow) return;
+  const cp = camera.position, [cmx, cmy] = worldToMap(cp), h = Math.max(0, cp.y + Z_BASE - groundZ(cmx, cmy));
+  const R0 = Math.min(LV2.shadowR[1], Math.max(LV2.shadowR[0], 40 + h*1.2)), R = Math.pow(2, Math.ceil(Math.log2(R0)*2)/2);   // half-octave steps
+  camera.getWorldDirection(_sf); _sf.y = 0; if (_sf.lengthSq() > 1e-6) _sf.normalize();
+  _sc.copy(cp).addScaledVector(_sf, R*0.5); const [mx, my] = worldToMap(_sc); _sc.y = groundZ(mx, my) - Z_BASE;
+  const t = 2*R/LV2.map, st = t*Math.round(R/8/t), a = Math.round(_sc.dot(SUN_X)/st)*st, b = Math.round(_sc.dot(SUN_Y)/st)*st, key = a+','+b+','+R;   // the box moves in R/8 steps (whole texels): the shadow map is redrawn only then, not every frame
+  if (key !== _sKey){ _sKey = key; const c = _sc.dot(SUN_DIR);
+    _sc.set(0,0,0).addScaledVector(SUN_X, a).addScaledVector(SUN_Y, b).addScaledVector(SUN_DIR, c);
+    sun.target.position.copy(_sc); sun.position.copy(_sc).addScaledVector(SUN_DIR, 900); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
+    const sc = sun.shadow.camera; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 300; sc.far = 1500; sc.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true; }
+  else { _sTick++; if (_sDirty || (_sTick % 3 === 0 && DOORS.doors.some(d=>d.t!==d.target)) ){ _sDirty = false; renderer.shadowMap.needsUpdate = true; } }   // or a door swinging, or a click (circus acts, buttons)
+}
+for (const ev of ['click','keyup','pointerup']) addEventListener(ev, ()=>{ _sDirty = true; }, true);
+scene.onBeforeRender = (r, s, cam) => { if (cam === camera) updateSunShadow(); };   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
+{ const sb = document.getElementById('shadowBtn'); if (!LIGHT_V2) sb.style.display = 'none';
+  sb.classList.toggle('on', sun.castShadow);
+  sb.onclick = () => { sun.castShadow = !sun.castShadow; sb.classList.toggle('on', sun.castShadow); _sKey = ''; scene.traverse(o=>{ if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }; }
+window.__light = { LIGHT_V2, LV2, hemi, sun, envReady, update: updateSunShadow, lambert: [coreMat, outerMat] };   // T100: tools/perf.py and render scripts
+if (envReady) await envReady;
 await setYear('2015');
 document.getElementById('loading').remove();
 const clock = new THREE.Clock(); let circusTick = 0;
