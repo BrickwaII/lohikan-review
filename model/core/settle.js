@@ -18,6 +18,16 @@ export const SETTLE_SKIP = new Set(['dock', 'buoyline', 'iceberg', 'watertramp',
 const BASE = 0.05, TOL = 0.05, SINK = 0.05, FOOT_MAX = 1.0;
 let concrete = null;
 
+/* Henry (Dec 12, T105): buildings use the same hook for their porch stairs (core/building.js: flights reach the terrain); the viewer calls
+   this for each kit building after placing it (buildings are not settled otherwise). gl(x, z) = terrain height in the group's own frame. */
+export function runUnderframe(g, groundY) {
+  if (typeof g.userData.underframe !== 'function') return false;
+  g.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), q0 = g.position.y;
+  g.userData.underframe((x, z) => { v.set(x, 0, z).applyMatrix4(g.matrixWorld); return groundY(v.x, v.z) - q0; });
+  g.updateMatrixWorld(true); return true;
+}
+
 // g: the placed group (position + rotation.y set). groundY(x, z): terrain height in world y at world x, z. e: the EXTRAS entry.
 // Returns how many footings were added.
 export function settleToTerrain(g, groundY, e = {}) {
@@ -27,11 +37,7 @@ export function settleToTerrain(g, groundY, e = {}) {
      on its own timber frame over a slope (posts, beams, bracing sized to the real ground) sets g.userData.underframe = gl => {...}; it is
      called here first with gl(x, z) = terrain height in the object's own frame, builds the frame and marks the parts it carries
      (userData.offGround). Then the footing pass below runs as usual (the new posts already meet the ground, so they get nothing). */
-  if (typeof g.userData.underframe === 'function') {
-    const v = new THREE.Vector3(), q0 = g.position.y;
-    g.userData.underframe((x, z) => { v.set(x, 0, z).applyMatrix4(g.matrixWorld); return groundY(v.x, v.z) - q0; });
-    g.updateMatrixWorld(true);
-  }
+  runUnderframe(g, groundY);
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), meshes = [];
   g.traverse(m => { if (m.isMesh && !m.userData.offGround && m.visible !== false && m.geometry && !(m.material && m.material.transparent && m.material.opacity < 0.5)) meshes.push(m); });
   const L = new THREE.Matrix4(), LI = new THREE.Matrix4(), mi = new THREE.Matrix4(), w = new THREE.Vector3(), up = new THREE.Vector3();

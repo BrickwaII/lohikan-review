@@ -40,7 +40,9 @@ export function makeDoors() {
     kit.traverse(o => { if (o.isMesh && o.userData.doorLeaf) o.visible = any; });
   }
 
-  function set(d, t) { d.t = t; const e = ease(t); for (const L of d.leaves) L.leaf.rotation.y = L.closed + L.angle * e; }
+  /* Henry (Dec 12, T105): the leaf's world matrix is refreshed right away, so the walker's collision rays see where the leaf is now (not where
+     it was at the last frame drawn; a scripted walk that draws no frames was stopped by doors that had already opened) */
+  function set(d, t) { d.t = t; const e = ease(t); for (const L of d.leaves) { L.leaf.rotation.y = L.closed + L.angle * e; L.leaf.updateMatrixWorld(true); } }
   function start(d, target) { if (d.target === target) return; d.target = target; if (d.kit) showKit(d.kit); }
 
   /* walker: { foot: world Vector3, dir: world Vector3 (unit, horizontal) or null when standing still, speed: m/s } or null (not walking) */

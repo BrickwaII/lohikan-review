@@ -117,7 +117,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    switched on (the public page has none, so it never downloads it there). Nothing else changes. */
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
-import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, makeDoors } from './campbuildings.js';
+import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors } from './campbuildings.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -466,6 +466,7 @@ for (const b of BUILDINGS){
   for (const b of BUILDINGS) if (b.levelGroup) b.floor=grp[b.levelGroup]-b.groundZ; }
 for (const b of BUILDINGS){
   const g=buildCampBuilding(b, renderer); g.position.copy(mapToWorld(b.map[0], b.map[1], b.groundZ)); g.rotation.y=THREE.MathUtils.degToRad(b.angleDeg);
+  runUnderframe(g, (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE);   /* Henry (Dec 12, T105): porch stairs reach the terrain (core/building.js underframe) */
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; if (!o.userData.noCollide) colliders.push(o); } }); scene.add(g); }   /* T083: a building's merged copy of its closed door leaves draws them but never blocks; the leaves themselves do */
 /* Henry (Dec 10, physics): things must not hang in the air: after placing each object, its downhill posts, legs and slab edges get a footing
    down to the terrain (model/core/settle.js, T059). */
@@ -751,9 +752,19 @@ function surfaceY(mx, my, from, init){   // world y of the highest floor / deck 
   // a fresh start (drop, Go to...): the highest flat floor / deck with head room (nothing within 1.9 m above it), else the terrain
   for (let i = 0; i < hits.length; i++){ const h = hits[i]; if (!h.face || Math.abs(h.face.normal.y) < 0.97) continue; if (i > 0 && h.distance - hits[i-1].distance < 1.9) continue; return Math.max(t, h.point.y); }
   return t; }
+/* Henry (Dec 12, T105): "I cannot enter cabins". The knee ray (0.5 m up, looking ~0.7 m ahead) hit the third riser of every porch stair (two treads
+   ahead are already ~0.5 m up), so the walker stopped on most porch steps depending on where it stood. A knee-height hit is now a step, not a wall,
+   when a flat tread / deck tops it no higher than the walker can climb by the time it gets there (STEP + 0.75 m per metre: steeper than any stair,
+   never above 0.85 m, so railings at ~0.95 m and walls still stop you). The head ray still stops you at anything 1.5 m up. */
+const stepDown = new THREE.Raycaster(), stepP = new THREE.Vector3(), stepN = new THREE.Vector3();
+function climbable(hit, dir, cs){ const top = footY + Math.min(0.85, STEP + 0.75 * hit.distance);
+  stepP.copy(hit.point).addScaledVector(dir, 0.03); stepP.y = top + 0.01; stepDown.set(stepP, downV); stepDown.far = top + 0.01 - (footY + 0.4);
+  for (const h of stepDown.intersectObjects(cs, false)){ if (!h.face) continue; stepN.copy(h.face.normal).transformDirection(h.object.matrixWorld); if (stepN.y > 0.9) return true; }
+  return false; }
 function blocked(dx, dy){ dirV.set(dx,0,-dy); const len = dirV.length(); if (len < 1e-6) return false; dirV.normalize();
   const from = mapToWorld(walkPos.x, walkPos.y, 0), cs = nearColliders(from);
-  for (const h of [0.5, 1.5]){ from.y = footY + h; ray.set(from, dirV); ray.far = len + 0.55; /* keep ~0.5 m off walls: the camera's near plane (0.3 m) would cut into them */ const hit = ray.intersectObjects(cs, false)[0]; if (hit) return hit.object.userData.doorLeaf ? 'door' : true; }
+  for (const h of [0.5, 1.5]){ from.y = footY + h; ray.set(from, dirV); ray.far = len + 0.55; /* keep ~0.5 m off walls: the camera's near plane (0.3 m) would cut into them */ const hit = ray.intersectObjects(cs, false)[0];
+    if (hit){ if (hit.object.userData.doorLeaf) return 'door'; if (h < 1 && climbable(hit, dirV, cs)) continue; return true; } }
   return false; }
 function walkStep(dt){
   let f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) - stick.y;
@@ -765,7 +776,8 @@ function walkStep(dt){
     let dx = (-Math.sin(yaw)*f + Math.cos(yaw)*s)*speed, dy = (Math.cos(yaw)*f + Math.sin(yaw)*s)*speed; // map coords: +y north
     /* Henry (Dec 2): walls can be walked through (doors don't open) */
     const bk = window.__wallsSolid && colliders.length ? blocked(dx, dy) : false;   // a door in the way: wait for it to open (don't slide off along the wall)
-    if (bk === 'door') dx = dy = 0; else if (bk){ if (!blocked(dx, 0)) dy = 0; else if (!blocked(0, dy)) dx = 0; else dx = dy = 0; }
+    /* Henry (Dec 12, T105): a closed door right in front of you opens when you push toward it (the door opener needs a heading; standing still had none) */
+    if (bk === 'door'){ walker.dir = walkDir.set(dx, 0, -dy).normalize(); dx = dy = 0; } else if (bk){ if (!blocked(dx, 0)) dy = 0; else if (!blocked(0, dy)) dx = 0; else dx = dy = 0; }
     if (dx || dy){ walkPos.x += dx; walkPos.y += dy; walker.dir = walkDir.set(dx, 0, -dy).normalize(); }
   }
   footY = surfaceY(walkPos.x, walkPos.y, footY + STEP);
@@ -796,7 +808,15 @@ addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.up
 
 overviewHome(); setHelp(); window.__scene=scene; window.__cam=camera; window.__renderer=renderer;
 window.__mapToWorld=mapToWorld; window.__groundZ=groundZ;
-window.__worldToMap=worldToMap; window.__walkTest={ go:(a,b)=>goWalkTo(a,b), state:()=>({x:walkPos.x, y:walkPos.y, footY, yaw, mode}), setYaw:v=>{ yaw=v; } };   // T083: lets render/test scripts walk the walker
+window.__worldToMap=worldToMap; window.__walkTest={ go:(a,b)=>goWalkTo(a,b), state:()=>({x:walkPos.x, y:walkPos.y, footY, yaw, mode}), setYaw:v=>{ yaw=v; },
+  /* Henry (Dec 12, T105): "I cannot enter cabins to check them or the senior staff rooms above them". tools/review/walk_test.py walks scripted routes
+     with these: step() runs the real walk step (keys held: f forward/back, s right/left) and the door update n times with a fixed dt (the test stops the
+     animation loop first); probe() says what a step toward (dx,dy) in map metres would hit at knee and head height (name chain of the mesh). */
+  step:(n,dt,f,s)=>{ keys.KeyW=f>0; keys.KeyS=f<0; keys.KeyD=s>0; keys.KeyA=s<0; for(let i=0;i<n;i++){ walkStep(dt); DOORS.update(dt, walker); } keys.KeyW=keys.KeyS=keys.KeyD=keys.KeyA=false; return {x:walkPos.x, y:walkPos.y, footY}; },
+  probe:(dx,dy)=>{ const d=new THREE.Vector3(dx,0,-dy), len=d.length(); d.normalize(); const from=mapToWorld(walkPos.x, walkPos.y, 0), out=[];
+    for (const h of [0.5, 1.5]){ from.y=footY+h; ray.set(from, d); ray.far=len+0.55; const hit=ray.intersectObjects(nearColliders(from), false)[0];
+      if (hit){ const names=[]; for (let o=hit.object; o && names.length<4; o=o.parent) names.push(o.name||o.type); const gp=hit.object.geometry.parameters||{}, wp=hit.object.getWorldPosition(new THREE.Vector3()); out.push({h, dist:+hit.distance.toFixed(2), names, door:!!hit.object.userData.doorLeaf, y:+(hit.point.y-footY).toFixed(2), geo:hit.object.geometry.type, size:[gp.width,gp.height,gp.depth].map(v=>v===undefined?null:+v.toFixed(2)), mesh:[...worldToMap(wp), wp.y-footY].map(v=>+v.toFixed(2))}); } }
+    return out; } };   // T083: lets render/test scripts walk the walker
 const HASHV={'#waterfront':[1203,1244],'#dininghall':[1351,1552],'#tennis':[1611,1680],'#circus':[475200-473409.9,4633315-4631704.4],'#dining':[1315,1530],'#zeiger':[1315,1530],'#courts':[1450,1585],'#atv':[1757,1706],'#cabins':[1565,1740],'#seniors':[1790,1665],'#juniors':[1555,1525]}; if (location.hash==='#ground-dining'){ const t=mapToWorld(1290,1560,groundZ(1290,1560)); camera.position.set(t.x,t.y+1.7,t.z); orbit.target.set(t.x+20,t.y+3,t.z+15); orbit.update(); }
 if (location.hash.startsWith('#top-')){ const k='#'+location.hash.slice(5); const [hx,hy]=HASHV[k]; const t=mapToWorld(hx,hy,groundZ(hx,hy)); orbit.target.copy(t); camera.position.set(t.x,t.y+90,t.z+0.01); orbit.update(); }
 else if (HASHV[location.hash]){ const [hx,hy]=HASHV[location.hash]; const t=mapToWorld(hx,hy,groundZ(hx,hy)); orbit.target.copy(t); camera.position.set(t.x-25,t.y+30,t.z+35); orbit.update(); }

@@ -183,6 +183,7 @@ export function buildCampBuilding(cfg, renderer) {
   for (const x of [...(cfg.vents || []), ...(cfg.kitchenVents || [])]) { const z = top[0] + 1.2; const v = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.0, 12), M.vent); v.position.set(x, roofY(z) + 0.4, z); root.add(v);
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 12), M.vent); c.position.set(x, roofY(z) + 0.95, z); root.add(c); }
   // ---- porches: deck, skirt, posts + railing on the outer edges, white valance, small roof if not under the main roof, stairs
+  const FLIGHTS = [];
   const steps = Math.max(2, Math.round(F / 0.18)), rise = F / steps, run = 0.28;
   for (const P of cfg.porches || []) { const { x0, x1, z0, z1 } = P; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; const F = cfg.floor + (P.level || 0);
     const steps = Math.max(2, Math.round(F / 0.18)), rise = F / steps, run = 0.28;
@@ -197,7 +198,11 @@ export function buildCampBuilding(cfg, renderer) {
     for (const [e, a, b] of edges) { const horiz = e[1] === 'z'; const len = horiz ? b[0] - a[0] : b[1] - a[1]; const inset = 0.2 * (e[0] === '+' ? -1 : 1);
       const at = t => horiz ? [t, a[1] + inset] : [a[0] + inset, t]; const t0 = horiz ? a[0] : a[1], t1 = t0 + len;
       if (!P.level && !cfg.stilts && !P.stilts && !P.noDeck) quad(horiz ? [[x0, -1.5, a[1]], [x1, -1.5, a[1]], [x1, F - 0.15, a[1]], [x0, F - 0.15, a[1]]] : [[a[0], -1.5, z0], [a[0], -1.5, z1], [a[0], F - 0.15, z1], [a[0], F - 0.15, z0]], M.skirt);
-      const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(t0 + 0.15 + (len - 0.3) * k / n); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; box(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor ? M.rail : M.post, px, (pb + pt) / 2, pz); }
+      /* Henry (Dec 12, T105): "I cannot enter cabins". With an even number of post bays a porch post stood in the middle of the stair opening
+         (junior cabins' centred stairs, senior front stairs) and blocked the way up. A post that would fall in a stair opening moves to its nearer side. */
+      const sgap = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]);
+      const offGap = t => { for (const [g0, g1] of sgap) if (t > g0 - 0.12 && t < g1 + 0.12) return t - g0 < g1 - t ? g0 - 0.12 : g1 + 0.12; return t; };
+      const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; box(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor ? M.rail : M.post, px, (pb + pt) / 2, pz); }
       const gaps = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]).sort((p, q) => p[0] - q[0]);
       if (P.rail) { let s0 = t0; for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue;
         const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, P.railColor ? M.rail : M.post, mx, F + 0.95, mz); box(horiz ? L2 : 0.06, 0.06, horiz ? 0.06 : L2, P.railColor ? M.rail : M.post, mx, F + 0.1, mz);
@@ -210,6 +215,7 @@ export function buildCampBuilding(cfg, renderer) {
         const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.55), mat({ map: rep(val, len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(horiz ? mx : a[0], vy, horiz ? a[1] : mz); if (!horiz) v.rotation.y = Math.PI / 2; root.add(v); }
       for (const s of (P.stairs || []).filter(s => s.edge === e)) { const sg = e[0] === '+' ? 1 : -1; const D = Math.min(F, s.drop ?? F), y0 = F - D;   // drop = height down to the local ground
         const steps = Math.max(1, Math.round(D / 0.18)), rise = D / steps;
+        FLIGHTS.push({ horiz, sg, at: s.at, edge: horiz ? a[1] : a[0], width: s.width, rise, run, steps, y0, F, railM: P.railColor ? M.rail : M.post });   /* T105: extended to the terrain by userData.underframe below */
         for (let i = 0; i < steps; i++) { const d = run * (steps - i), ext = i === 0 ? 1.0 : 0, h = rise + ext, yc = y0 + rise * (i + 0.5) - ext / 2; if (horiz) box(s.width, h, d, M.deck, s.at, yc, a[1] + sg * d / 2); else box(d, h, s.width, M.deck, a[0] + sg * d / 2, yc, s.at); }   // Henry Nov 25 (road tour stop 34): the bottom step runs 1 m into the ground so stairs always reach it on sloping ground
         if (D > 0.5) for (const side of [-1, 1]) { const ln = Math.hypot(run * steps, D); const r = horiz ? box(0.08, 0.08, ln, P.railColor ? M.rail : M.post, s.at + side * s.width / 2, y0 + D / 2 + 0.9, a[1] + sg * run * steps / 2) : box(ln, 0.08, 0.08, P.railColor ? M.rail : M.post, a[0] + sg * run * steps / 2, y0 + D / 2 + 0.9, s.at + side * s.width / 2);
           if (horiz) r.rotation.x = sg * Math.atan2(D, run * steps); else r.rotation.z = -sg * Math.atan2(D, run * steps); } } }
@@ -336,13 +342,47 @@ export function buildCampBuilding(cfg, renderer) {
       const h = Math.min(d.h || 2.0, Math.min(...ends.map(([x, z]) => roofYx(x, z) - 0.18 - F - y0 - 0.05)));
       const dm = mat({ color: new THREE.Color(d.color || '#8a6a4a'), emissive: new THREE.Color(d.color || '#8a6a4a'), emissiveIntensity: 0.35 });
       addLeaves(d, d.n, alongX ? d.x : d.z, alongX ? d.z : d.x, F + y0, 0.02, w, h, dm, dm); } }
+  /* Henry (Dec 12, T105): "I cannot enter cabins to check them". The porch deck stops at the wall line and the room floor starts 5 cm inside it,
+     so in walk mode you fell through that strip to the ground under the building at every doorway. Every opening ground-floor door gets a
+     threshold board across the doorway, flush with the room floor (deck brown, 0.3 m deep, centred on the wall line). */
+  for (const c of DCUT) { if (!c.used || c.y0 > F + 0.01) continue; const along = c.n[1] === 'z', w = c.a1 - c.a0, m = (c.a0 + c.a1) / 2;
+    box(along ? w : 0.3, 0.12, along ? 0.3 : w, M.deck, along ? m : c.c, F - 0.06 + 0.005, along ? c.c : m); }
   root.userData = { cfg };
   const out = mergeByMaterial(root);
+  /* Henry (Dec 12, T105): "some stairs do not go all the way to the ground when they should". Porch stairs were built down to the building's
+     origin (its lowest LiDAR ground); where the terrain at the stair foot is lower (a downhill stair, or the viewer's terrain under the LiDAR
+     value) the flight hung in the air and its first step was too high to climb. The viewer now calls userData.underframe(gl) once the building
+     stands in camp (gl(x, z) = terrain height in the building's own frame, model/core/settle.js runUnderframe): each flight gets more steps of
+     the same rise and run, outward, until its bottom tread meets the terrain at the foot (at most 16), and the lowest step still runs at least
+     1 m into the ground (Henry Nov 25, LOCKED) and down below the lowest terrain under the flight. userData.stairFeet keeps each flight's foot
+     (local x, z, top of its lowest tread) for tools/review/terrain_check.py. Without a terrain (node checks, the cabin page) nothing changes. */
+  out.userData.stairFeet = FLIGHTS.map(S => ({ ...stairFoot(S, 0), extra: 0 }));
+  if (FLIGHTS.length) out.userData.underframe = gl => {
+    const ext = new THREE.Group(), rails = new THREE.Group(); out.userData.stairFeet = [];
+    for (const S of FLIGHTS) { const { horiz, sg, at, edge, width, rise, run, steps, y0 } = S;
+      const P = (d, t) => horiz ? [at + t, edge + sg * d] : [edge + sg * d, at + t];   // d out from the porch edge, t across the flight
+      const tAt = d => Math.min(...[-width / 2 + 0.1, 0, width / 2 - 0.1].map(t => gl(...P(d, t))));
+      let k = 0; while (k < 16 && gl(...P(run * (steps + k) + 0.2, 0)) < y0 - rise * k - 0.12) k++;
+      const N = steps + k, yb = y0 - rise * k; let low = Infinity; for (let i = 0; i <= 6; i++) low = Math.min(low, tAt(run * N * i / 6 + (i === 6 ? 0.1 : 0)));
+      const bottom = Math.min(yb - 1.0, low - 0.3);
+      // the new lowest layers (full depth of the longer flight), the lowest one reaching down to `bottom`; the old flight above is unchanged
+      const layer = (d, top, b0) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(horiz ? width : d, top - b0, horiz ? d : width), M.deck), [cx, cz] = P(d / 2, 0); mesh.position.set(cx, (top + b0) / 2, cz); ext.add(mesh); };
+      for (let j = 0; j < k; j++) layer(run * (N - j), yb + rise * (j + 1), j === 0 ? bottom : yb + rise * j);   // the new lowest steps
+      if (!k && bottom < y0 - 1.0 - 1e-3) layer(run * steps, y0 - 1.0, bottom);                                 // no new step, but the ground under the flight falls away: carry it down
+      if (k) for (const side of [-1, 1]) { const ln = Math.hypot(run * k, rise * k), [cx, cz] = P(run * (steps + k / 2), side * width / 2);
+        const r = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.08 : ln, 0.08, horiz ? ln : 0.08), S.railM); r.position.set(cx, y0 - rise * k / 2 + 0.9, cz);
+        if (horiz) r.rotation.x = sg * Math.atan2(rise, run); else r.rotation.z = -sg * Math.atan2(rise, run); rails.add(r); }
+      out.userData.stairFeet.push({ ...stairFoot(S, k), extra: k }); }
+    if (ext.children.length) { const m = mergeByMaterial(ext); m.name = 'stair-extensions'; out.add(m); }
+    if (rails.children.length) { const m = mergeByMaterial(rails); m.name = 'stair-extension-rails'; m.traverse(o => { if (o.isMesh) o.userData.offGround = true; }); out.add(m); } };   // handrails: held by the steps, not ground parts (settle.js / terrain_check.py)
   if (LEAVES.children.length) { const closed = mergeByMaterial(LEAVES); closed.name = 'doors-closed'; closed.userData = { doorsClosed: true };   /* Henry (Dec 11, T083a): see addLeaves */
     closed.traverse(o => { if (o.isMesh) o.userData.noCollide = true; }); LEAVES.traverse(o => { if (o.isMesh) o.visible = false; });
     LEAVES.userData = { closedCopy: closed }; out.add(closed, LEAVES); }
   return out;
 }
+
+// T105: a porch flight's foot with k extra steps: the point ~0.2 m out from its lowest step (local x, z) and the top of that step (local y)
+function stairFoot(S, k) { const d = S.run * (S.steps + k) + 0.2; return { x: S.horiz ? S.at : S.edge + S.sg * d, z: S.horiz ? S.edge + S.sg * d : S.at, y: S.y0 - S.rise * (k - 1), rise: S.rise }; }
 
 // collapse a building's hundreds of small meshes into one mesh per material (fast on phones)
 export function mergeByMaterial(root) {

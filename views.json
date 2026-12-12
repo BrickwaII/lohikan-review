@@ -9947,6 +9947,46 @@
      "after": "img/changes/auto-2026-12-11_260_after.jpg",
      "notes": [],
      "task": "T101"
+    },
+    {
+     "place": "Pool (west lawn): old outdoor trapeze",
+     "title": "Added the old outdoor flying trapeze on the lawn west of the pool, which you asked for (Dec 12, photo f346f40cc3). It has four galvanised two-pole frames on one north-south line: the board frame at the north end with the board 6.7 m up, a ladder and a light net hanging under its top bar, then the fly frame, the catch frame and the tail frame (8.8-9.5 m). Top cables run between the frames, guy cables go to ground anchors, and a white net sits about 2.5 m up on poles with its south end pulled up to the tail frame. The spot and heights come from the 2019 laser scan, which still shows the board frame and the tail frame, and from the pool 360, which shows the whole rig looking west. The net comes from the 2010-2015 aerial photos. Guesses: the net width (2.6 m), the pole and anchor spots, the ladder side, and no catch trap. The 'tree' in the board is a laser-scan mistake, to be fixed in T106. Views: walk height from the SW, drone from the W, under the net, from the pool deck.",
+     "before": "img/changes/auto-2026-12-11_261_before.jpg",
+     "after": "img/changes/auto-2026-12-11_262_after.jpg",
+     "notes": [],
+     "task": "T104"
+    },
+    {
+     "place": "Cabin 8 (and other cabins on slopes)",
+     "title": "Henry Dec 12: some stairs did not go all the way to the ground. Porch stairs now get extra steps of the same size until they meet the ground (16 of 37 porch stairs in camp: cabins 4, 7, 8, 10, 11, 14, 16-19, 23, Senior Dining Hall, Condo, Infirmary, Lower Office). Cabin 8's stair got 7 more steps down to the road. Making the stair longer (instead of a pad or a taller first step) is a guess.",
+     "before": "img/changes/auto-2026-12-11_263_before.jpg",
+     "after": "img/changes/auto-2026-12-11_264_after.jpg",
+     "notes": [],
+     "task": "T105"
+    },
+    {
+     "place": "Senior cabins 16-24: end porches and stairs to the staff rooms",
+     "title": "Henry Dec 12: you could not walk into the cabins or up to the senior staff rooms. The end porches had their own roof, which ran right through the staff landing and over the outside stair, so there was no head room. The fall-2026 Ghost photos of cabin 22 show the end porch open with only X railings and the stair climbing in the open, so those roofs are gone. Also, for walking: porch posts no longer stand in the middle of a stair, every door has a threshold board (you used to fall through a gap there), doors open when you push into them, and you can climb the steps. A scripted walk now gets into all 23 cabins and every staff room and bathroom.",
+     "before": "img/changes/auto-2026-12-11_265_before.jpg",
+     "after": "img/changes/auto-2026-12-11_266_after.jpg",
+     "notes": [],
+     "task": "T105"
+    },
+    {
+     "place": "Infirmary",
+     "title": "Henry Dec 12 (stairs not reaching the ground): the Infirmary's porch stair hung in the air on the slope; it now has 7 more steps down to the ground.",
+     "before": "img/changes/auto-2026-12-11_267_before.jpg",
+     "after": "img/changes/auto-2026-12-11_268_after.jpg",
+     "notes": [],
+     "task": "T105"
+    },
+    {
+     "place": "Old outdoor trapeze (west of the pool)",
+     "title": "A tree from the 2019 laser scan stood inside the old trapeze's board. It was really the steel board frame read as a tree (the aerial photos from 2010-2022 show only lawn there), so it is gone and stays gone on every rebuild.",
+     "before": "img/changes/auto-2026-12-11_269_before.jpg",
+     "after": "img/changes/auto-2026-12-11_270_after.jpg",
+     "notes": [],
+     "task": "T106"
     }
    ]
   }
