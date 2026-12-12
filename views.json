@@ -9987,6 +9987,132 @@
      "after": "img/changes/auto-2026-12-11_270_after.jpg",
      "notes": [],
      "task": "T106"
+    },
+    {
+     "place": "Laser tag field + Dining Hall lawn (walk height, 360 s24)",
+     "title": "Henry Dec 12: field and road errors are distracting. The laser-tag field and the Dining Hall lawn are mown short in the real 360 s24, but the model drew knee-high blade clumps there. They are now mown lawn (no tall blades). Top: s24 looking east; bottom: Dining Hall lawn.",
+     "before": "img/changes/auto-2026-12-11_271_before.jpg",
+     "after": "img/changes/auto-2026-12-11_272_after.jpg",
+     "notes": [],
+     "task": "T111a"
+    },
+    {
+     "place": "Hill below the Lower Office (walk height, 360 s36)",
+     "title": "Henry Dec 6: the hill below the Lower Office down to the lake is mown. The mown area now reaches the paved road; the strip of tall blade clumps along the conifer row is gone. Top: s36 looking south; bottom: from the road at the top of the hill.",
+     "before": "img/changes/auto-2026-12-11_273_before.jpg",
+     "after": "img/changes/auto-2026-12-11_274_after.jpg",
+     "notes": [],
+     "task": "T111a"
+    },
+    {
+     "place": "Golf hill, dirt-bike field, archery (walk height)",
+     "title": "360s s20 (golf/dirt-bike field) and s25 (archery) show short mown grass, and the drone 360 s05 shows the golf hill cut in mower stripes, so these are mown lawn now instead of tall rough grass. Question: is the golf hill mown all summer, or hay with a mown fairway?",
+     "before": "img/changes/auto-2026-12-11_275_before.jpg",
+     "after": "img/changes/auto-2026-12-11_276_after.jpg",
+     "notes": [],
+     "task": "T111a"
+    },
+    {
+     "place": "Long grass where it stays (walk height)",
+     "title": "Henry Dec 12: the grass blades looked pasted on. Where the grass really is long (far meadows, banks), the blades are now thin, real-size blades lit like the ground, the colour of the ground they stand on, and they fade in softly instead of popping at 14 m. Mown lawn gets very short turf blades near your feet only.",
+     "before": "img/changes/auto-2026-12-11_277_before.jpg",
+     "after": "img/changes/auto-2026-12-11_278_after.jpg",
+     "notes": [],
+     "task": "T111a"
+    },
+    {
+     "place": "Roads (paved road up the hill)",
+     "title": "Your Dec 12 note: the road errors are distracting. The yellow-tan 'worn' band 2-4 m wide along the paved road is gone: the grass now runs right up to a crisp asphalt edge, like the 360 by the Lower Office (s17) and the Oct 2026 photo by the A-frame. The band came from the bare verge in the 2019 aerial photo. Road width and line unchanged. Left: walking up the road; right: straight down at the Lower Office.",
+     "before": "img/changes/auto-2026-12-11_279_before.jpg",
+     "after": "img/changes/auto-2026-12-11_280_after.jpg",
+     "notes": [],
+     "task": "T111b"
+    },
+    {
+     "place": "Roads (all dirt roads)",
+     "title": "Dirt roads now end in a crisp, slightly ragged gravel edge with grass right up to it (was a ~1 m blurred rim inside a yellow worn halo), like the gravel road by the tennis courts in the s09 and s29 360s. Real dirt yards (where the bare ground reaches well past the road) keep their dirt. The strip between the Sports Center road and the courts is grass now. The edge raggedness is our guess, tuned by eye. Left: road by the Sports Center at walk height; right: straight down at a junction by the pool.",
+     "before": "img/changes/auto-2026-12-11_281_before.jpg",
+     "after": "img/changes/auto-2026-12-11_282_after.jpg",
+     "notes": [],
+     "task": "T111b"
+    },
+    {
+     "place": "Infirmary lot / end of the paved road",
+     "title": "Where a dirt road meets the paved road or the Infirmary lot, a thin strip of grass showed in the seam. It's gone: the dirt now runs under the edge of the asphalt. The straight cut where the paved road ends and the square grass corner by the lot are still the drawn road outlines; those wait for your answers on road widths and shapes.",
+     "before": "img/changes/auto-2026-12-11_283_before.jpg",
+     "after": "img/changes/auto-2026-12-11_284_after.jpg",
+     "notes": [],
+     "task": "T111b"
+    },
+    {
+     "place": "Golf hill, ball fields and lawns (whole camp, from a distance and the air)",
+     "title": "Henry Dec 12: the aerial photo's tree shadows and blotches on the fields were very distracting. The ground colour over lawns, fields and dirt now comes from a cleaned copy of each year's aerial: the photo's tree shadows, dark tree crowns and odd-coloured blobs are filled with the grass or dirt colour around them, at every distance and from the air. Woods, water and pavement still use the photo. Real worn and bare patches the aerial shows are kept. The cleaned spots look plain and smooth up close.",
+     "before": "img/changes/auto-2026-12-11_285_before.jpg",
+     "after": "img/changes/auto-2026-12-11_286_after.jpg",
+     "notes": [],
+     "task": "T111c"
+    },
+    {
+     "place": "Baseball field and road to the fields (from the air)",
+     "title": "Same fix (Henry Dec 12, shadows on the fields): the long dark tree shadows baked into the aerial across the ball field and the lawns along the road are gone.",
+     "before": "img/changes/auto-2026-12-11_287_before.jpg",
+     "after": "img/changes/auto-2026-12-11_288_after.jpg",
+     "notes": [],
+     "task": "T111c"
+    },
+    {
+     "place": "A-frame yard",
+     "title": "Henry Dec 12: 'There shouldn't be that much gravel in front of the A-frame. Usually it would just be grass, but sometimes it gets torn up by cars.' The big gravel yard by the A-frame is now mown grass (Ghost photo IMG_8256, Oct 2026) with faint worn car tracks off the dirt road and a few torn-up patches. Where the tracks and patches are is a guess from the worn ground in the 2019/2022 aerials.",
+     "before": "img/changes/auto-2026-12-11_289_before.jpg",
+     "after": "img/changes/auto-2026-12-11_290_after.jpg",
+     "notes": [],
+     "task": "T111i"
+    },
+    {
+     "place": "Infirmary parking lot",
+     "title": "Henry Dec 12: 'There is a curb at the Infirmary parking lot and behind the infirmary.' New concrete curb (about 15 cm above the asphalt) along the lot behind the Infirmary (Ghost photo IMG_8315, Oct 2026) and round the grass island at the lot's corner by the junction (your Nov 25 road-tour note). Not known yet: whether it also runs along the lot's north side and round the corner at the main road.",
+     "before": "img/changes/auto-2026-12-11_291_before.jpg",
+     "after": "img/changes/auto-2026-12-11_292_after.jpg",
+     "notes": [],
+     "task": "T111i"
+    }
+   ]
+  },
+  {
+   "version": "auto-2026-12-12",
+   "date": "Dec 12, 2026",
+   "items": [
+    {
+     "place": "Roads",
+     "title": "Roads now lie in the hillside: they keep the slope across like a real camp road (a little crowned), with a short 1:3 cut or fill and a shallow ditch on the uphill side, instead of a flat strip with a raised bank on one side and a trench on the other (your Dec 12 note: 'very distracting'). Every tree trunk now stands on the ground. Where the road outline itself sits on a natural bank (lake road east of the beach) it still needs a little fill: that's the road width question in T111f. Guess: slopes and ditch depth.",
+     "before": "img/changes/auto-2026-12-12_293_before.jpg",
+     "after": "img/changes/auto-2026-12-12_294_after.jpg",
+     "notes": [],
+     "task": "T111d"
+    },
+    {
+     "place": "Soccer",
+     "title": "The Lower Field stays level at 457.41 (locked) but now ends in a grass bank (about 1:2.5 down, 1:2 up into the hill) instead of a 2-6 m wall at the east end and along the south fence. Slopes are a guess.",
+     "before": "img/changes/auto-2026-12-12_295_before.jpg",
+     "after": "img/changes/auto-2026-12-12_296_after.jpg",
+     "notes": [],
+     "task": "T111d"
+    },
+    {
+     "place": "Infirmary",
+     "title": "The planted strip behind the new curb (and the curbed island by the junction) is raised about 20 cm, so the curb shows ~10-15 cm over the grass like in the Oct 2026 photo, not 27 cm.",
+     "before": "img/changes/auto-2026-12-12_297_before.jpg",
+     "after": "img/changes/auto-2026-12-12_298_after.jpg",
+     "notes": [],
+     "task": "T111d"
+    },
+    {
+     "place": "Fields (Lower, Middle, Upper, Ball field)",
+     "title": "Fields: brighter summer green with mowing stripes. You said the fields and roads were very distracting, and the real drone 360s (s04, s05, s13) show bright mown fields with light and dark stripes. The four sports fields now have the sunlit turf colour of the 360s s38 and s35, 3.5 m mowing stripes that change with the viewing direction like real ones, and a tighter edge. Guesses: the stripes follow each field's long side (only the Middle Field's direction is seen in s04), and the stripe width. The hay strips on the banks are not done yet.",
+     "before": "img/changes/auto-2026-12-12_299_before.jpg",
+     "after": "img/changes/auto-2026-12-12_300_after.jpg",
+     "notes": [],
+     "task": "T111e"
     }
    ]
   }
