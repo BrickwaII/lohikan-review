@@ -7,13 +7,19 @@ import * as THREE from 'three';
 export const PALETTE = {
   // outside wall boards: [board colour, gap/batten colour]. 'darkbrown' is the camp standard.
   siding: { darkbrown: ['#2a221c', '#1f1915'], brown: ['#5a4330', '#47342a'], charcoal: ['#262220', '#141210'],
+            redbrown: ['#4e2f2c', '#3e2422'],   // Henry (Dec 13, T093): the archery shed's reddish-brown boards (real 360 s25)
             corrugated: ['#b8a582', '#958463'] },   // Henry: the Rec Hall alone has corrugated metal walls, painted tan outside
   // roofs: [base, line colour]
   roof: { grey: ['#7a7c7e', '#68696b'], green: ['#4a6553', '#3c5444'], metal: ['#d4d6d6', '#b9bcbd'] },
   trim: { white: 0xf1efe8, brown: 0x4a3426, dark: 0x2e241c },
-  wood: { post: 0x4a3826, door: 0x3d2a1c, bench: 0x6b5236, stain: 0x6a4a2c, natural: 0x9b7b52, weathered: 0x857a6c },   // weathered: grey-brown outdoor deck boards and rails (boathouse deck, photos 657b5e3bf8 / 83041367b7, T030)
+  wood: { post: 0x4a3826, door: 0x3d2a1c, bench: 0x6b5236, stain: 0x6a4a2c, natural: 0x9b7b52, weathered: 0x857a6c,
+    roofTimber: 0xc4853a, roofDeckTint: 0xffb070, roofBoardPale: 0xdcbb80 },   // Henry (Dec 12 photoreal focus; T117b, Dec 13): circus roof from the 360 s07: golden truss timber; tint that turns the wood-board texture into the dark orange-brown roof boards   // weathered: grey-brown outdoor deck boards and rails (boathouse deck, photos 657b5e3bf8 / 83041367b7, T030)
   paint: { red: 0xd23b2f, yellow: 0xf2c12e, blue: 0x2f6fd6, green: 0x3fb36b, white: 0xf4f1e6 },
   concrete: 0xbfc4c8, steel: 0x5f6366, glass: 0xcfe3ef,
+  /* Henry (Dec 12: model and 360 "basically the same"; T113c, Dec 13): Rec Hall interior colours read from the real 360 s18 (~2023): slate-blue upper wall band,
+     darker slate-blue steel frames with white posts below the wall split, white panel ceiling and purlins, white window trim. interior.* values in a
+     building config may be these names (core/building.js looks them up). */
+  interior: { recHallBand: '#6f828c', recHallFrame: '#465668', recHallPost: '#eceee8', recHallCeiling: '#eceeea', recHallPurlin: '#fafaf6', recHallTrim: '#f1efe8', recHallTileBlue: '#96c4ff' }   /* recHallTileBlue (T113e): tint over the pale tile photo = the blue tiles of the floor border in 360 s18 */,
   /* Henry (Dec 10 area review, T056): chain-link fences (core/chainlink.js): bare galvanized steel at the skate park (real 360 s37) and pool (s22),
      black vinyl-coated mesh and black posts round the basketball courts (s14). */
   fence: { galvanized: 0xb8bec1, galvanizedPost: 0x9ba2a6, vinyl: 0x263029, vinylPost: 0x151816 },
@@ -113,9 +119,11 @@ export function floorTexture(name) {
 }
 /** Material for a photo floor; glow = emissive share (building interiors use 0.35 so rooms read as lit). */
 export function floorMaterial(name, glow = 0, opts = {}) {
-  const key = `${name}:${glow}:${opts.roughness ?? 0.85}`;
-  if (!FLOOR_MATS.has(key)) { const map = floorTexture(name);
-    FLOOR_MATS.set(key, new THREE.MeshStandardMaterial({ map, roughness: opts.roughness ?? 0.85, metalness: 0, ...(glow ? { emissive: 0xffffff, emissiveMap: map, emissiveIntensity: glow } : {}) })); }
+  /* Henry (Dec 12 photoreal focus; T113e, Dec 13): opts.tint = a colour multiplied into the photo floor (the Rec Hall's blue tile bands are the same
+     12 in tiles in blue). Floors without a tint get the same material as before (same cache key). */
+  const key = `${name}:${glow}:${opts.roughness ?? 0.85}` + (opts.tint ? ':' + opts.tint : '');
+  if (!FLOOR_MATS.has(key)) { const map = floorTexture(name), tint = opts.tint ? new THREE.Color(opts.tint) : null;
+    FLOOR_MATS.set(key, new THREE.MeshStandardMaterial({ map, roughness: opts.roughness ?? 0.85, metalness: 0, ...(tint ? { color: tint } : {}), ...(glow ? { emissive: tint || 0xffffff, emissiveMap: map, emissiveIntensity: glow } : {}) })); }
   return FLOOR_MATS.get(key);
 }
 /** Flat floor piece x0..x1 / z0..z1 at height y in its parent's frame, UVs in metres of that frame (rot 90: texture x along z). */

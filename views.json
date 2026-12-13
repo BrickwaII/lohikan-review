@@ -10115,6 +10115,148 @@
      "task": "T111e"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-13",
+   "date": "Dec 13, 2026",
+   "items": [
+    {
+     "place": "3D model viewer: new Draw button",
+     "title": "The 3D model has a new Draw button. Tap it, pick Line, Free, Oval or Pin and a colour, and draw straight on the model with a finger or the mouse; two fingers still zoom and turn the view, and Move gives normal one-finger moving back. Each drawing stays on the ground as you turn, can carry a short note, and is saved with its exact map position (plus Copy and Link buttons to send it to us directly), so we no longer have to work out positions from a marked-up screenshot.",
+     "before": "img/changes/auto-2026-12-13_301_before.jpg",
+     "after": "img/changes/auto-2026-12-13_302_after.jpg",
+     "notes": [],
+     "task": "T119"
+    },
+    {
+     "place": "Rec Hall stage",
+     "title": "The stage and the wall around it now have the sizes measured in the real Rec Hall 360: the stage is 7.75 m wide and 0.88 m high and sticks out 2.1 m (about 7 ft), and the opening is 6.35 m wide and 4.6 m high with a wood trim and a black valance; before, the stage was almost 12 m wide with a 10 m opening. The two tall windows and the two doorways left of the stage moved to their measured places. Not changed, waiting for you: the whole stage wall still stands about 2 m further west than the 360 says (your '30 ft behind the stage' question), the hall is still too wide, the tech desk side is as you described it, and the graffiti mural is left out until you say whether it was permanent.",
+     "before": "img/changes/auto-2026-12-13_303_before.jpg",
+     "after": "img/changes/auto-2026-12-13_304_after.jpg",
+     "notes": [],
+     "task": "T113b"
+    },
+    {
+     "place": "Rec Hall inside: steel frames, walls, ceiling",
+     "title": "The inside of the Rec Hall now follows the real 360: the steel frames stand 8 m apart where the photo has them, shaped like the real ones (wide at the eave, thinner toward the ridge), slate blue with the posts white below the wall line; the cream lower wall reaches 2.28 m with a slate-blue band above (it was dark grey); the windows are 0.8 m square with white trim; and the ceiling is white with white purlins running along the hall. Still guesses: the exact blues, the frame thickness and the purlin spacing were read by eye; the hanging lamps, the thin X cables on the walls and the green heater are not modelled yet, and the hall is still too wide (waiting for your answer).",
+     "before": "img/changes/auto-2026-12-13_305_before.jpg",
+     "after": "img/changes/auto-2026-12-13_306_after.jpg",
+     "notes": [],
+     "task": "T113c"
+    },
+    {
+     "place": "Rec Hall east end wall and north door",
+     "title": "The far (east) end of the Rec Hall now follows the real 360: the two doors with EXIT signs are about 5.7 m either side of the middle (they were 3.4 m), two bleacher units stand side by side about 2 m off the wall, and the wall has the cream and slate-blue split, six small windows, two posts and the big fan high in the middle. The double door on the north long wall moved to where the 360 shows it, near the middle of the hall. Guesses: the exact window and post spots and the bleacher size were read by eye, the north door is still drawn as a plain brown door (the real one is white with glass), and the south wall door was hidden by people so it did not move.",
+     "before": "img/changes/auto-2026-12-13_307_before.jpg",
+     "after": "img/changes/auto-2026-12-13_308_after.jpg",
+     "notes": [],
+     "task": "T113d"
+    },
+    {
+     "place": "Rec Hall: floor",
+     "title": "The Rec Hall floor now has the border of blue tiles that the real 360 shows: a band two tiles wide along each long side of the hall and across in front of the stage. Seen from where the 360 was taken, the band and its corner sit where they do in the photo. The far (east) end of the floor is hidden in the 360, so the bands simply run on toward the bleachers for now.",
+     "before": "img/changes/auto-2026-12-13_309_before.jpg",
+     "after": "img/changes/auto-2026-12-13_310_after.jpg",
+     "notes": [],
+     "task": "T113e"
+    },
+    {
+     "place": "Circus: wall posts",
+     "title": "The red and yellow posts along the two long circus walls are now as slim as in the real 360: about 0.28 m square instead of 0.42 m, so the star-painted panels between them read wider, like the photo. The number of posts, where they stand and their colours did not change. The rope cleats on the posts moved in with the thinner posts. The 0.28 m figure comes from the posts' width in the 360 (about 0.25 to 0.3 m); the end-wall posts were not touched.",
+     "before": "img/changes/auto-2026-12-13_311_before.jpg",
+     "after": "img/changes/auto-2026-12-13_312_after.jpg",
+     "notes": [],
+     "task": "T117a"
+    },
+    {
+     "place": "Circus: roof",
+     "title": "Looking up in the circus, the roof now has about twice as much timber as before: each truss has eleven webs instead of four, and there are more runners, bracing lines and four diagonal braces where the real 360 shows them. The timber is a warmer golden colour and the roof boards behind it are a dark orange-brown, as in the photo. The trusses themselves (flat bottom, about 0.6 m apart) are where they were.",
+     "before": "img/changes/auto-2026-12-13_313_before.jpg",
+     "after": "img/changes/auto-2026-12-13_314_after.jpg",
+     "notes": [],
+     "task": "T117b"
+    },
+    {
+     "place": "Dining Hall",
+     "title": "The Dining Hall floor is back at about 1.3 m above the plaza (the ~8 porch steps), instead of being lifted to 2.7 m, so the plaza porch is a porch you can stand on under its roof and the doors and windows are full height. The ground under the hall is cut down to the floor, so on the road (north) side the hall now looks set into the slope, with the eaves about 1.8 m above the road. Is that how the north side looked (and how did you get from the road to the kitchen door)?",
+     "before": "img/changes/auto-2026-12-13_315_before.jpg",
+     "after": "img/changes/auto-2026-12-13_316_after.jpg",
+     "notes": [],
+     "task": "T090"
+    },
+    {
+     "place": "Dining Hall",
+     "title": "The two outdoor bathroom sheds at the Dining Hall's north-east corner are no longer solid blocks: each has walls with a real doorway, a door that opens like the others, a floor and a toilet inside. The Art Center's south door that stood on its own in the open covered strip is gone (that side is open, as you said and as the Arts & Crafts 360 shows). Upper-floor doors into rooms the model doesn't have yet stay flat for now.",
+     "before": "img/changes/auto-2026-12-13_317_before.jpg",
+     "after": "img/changes/auto-2026-12-13_318_after.jpg",
+     "notes": [],
+     "task": "T092"
+    },
+    {
+     "place": "Archery",
+     "title": "The archery shed now looks like the one in the archery 360: a front gable over the door wall instead of a pyramid roof, reddish-brown boards with white corner boards and white trim on the gable, the white door left of centre with notices beside it, and the green bench on its side. Its depth is still a guess (the 360 only shows the front).",
+     "before": "img/changes/auto-2026-12-13_319_before.jpg",
+     "after": "img/changes/auto-2026-12-13_320_after.jpg",
+     "notes": [],
+     "task": "T093"
+    },
+    {
+     "place": "Middle & Lower Field",
+     "title": "The Middle Field and the Lower Field are now one mown surface: the two lighter patches in the Middle Field's south half and the hole and notches in the Lower Field (inside the fence, by the east goal) are gone. They came from holes in the traced field outlines, not from the real fields.",
+     "before": "img/changes/auto-2026-12-13_321_before.jpg",
+     "after": "img/changes/auto-2026-12-13_322_after.jpg",
+     "notes": [],
+     "task": "T118"
+    },
+    {
+     "place": "Archery",
+     "title": "Each tree's shade of green now comes from where it stands, not from its place in the list, so moving or adding something no longer recolours trees all over camp (tested: taking 300 trees out left every other tree's colour unchanged; before, every tree changed). The woods look the same overall; individual trees got new shades once.",
+     "before": "img/changes/auto-2026-12-13_323_before.jpg",
+     "after": "img/changes/auto-2026-12-13_324_after.jpg",
+     "notes": [],
+     "task": "T081"
+    },
+    {
+     "place": "Infirmary / Lower Office lawn (360 s31, was listed as 'Flagpole Quad')",
+     "title": "The 360 photo the site calls 'Flagpole Quad' was really taken about 60 m further east, on the lawn between the Infirmary and the Lower Office (it shows the Lower Office dormer wing, the amphitheater stage and the A-Frame, and no flagpole). I moved it in the project data to that spot and filed it under Infirmary; nothing in the model itself changed, and the site shows the move after the next publish. The two pictures are the model looking south from the old listed spot (before) and from the real spot (after), so they are two different places, not one changed view. Still a guess: whether it belongs under 'Infirmary' or 'Lower Office', and the flagpole quad now has no real 360.",
+     "before": "img/changes/auto-2026-12-13_325_before.jpg",
+     "after": "img/changes/auto-2026-12-13_326_after.jpg",
+     "notes": [],
+     "task": "T115a"
+    },
+    {
+     "place": "Whole camp (speed)",
+     "title": "Speed only, nothing up close looks different. Building and object parts more than about 100 m from the camera are now drawn in batches, so the overview needs 58% fewer draw calls (8,248 -> 3,457 on a PC, 6,481 -> 2,710 on a phone), the main thing that makes phones stutter. Near you every part is drawn exactly as before; doors, circus setups and Real photos work as before.",
+     "before": "img/changes/auto-2026-12-13_327_before.jpg",
+     "after": "img/changes/auto-2026-12-13_328_after.jpg",
+     "notes": [],
+     "task": "T042b"
+    },
+    {
+     "place": "Whole camp (speed)",
+     "title": "Nothing looks different on a device that keeps up (these two pictures are the same view before and after). New Quality button: Auto (default) only makes the picture slightly softer on a phone that drops under about 30 frames a second (a Pixel 7 then draws 412x839 instead of 618x1258 pixels, nothing is removed) and goes back up when it is fast again; High never reduces anything (also ?quality=full in the link); Low is for slow phones.",
+     "before": "img/changes/auto-2026-12-13_329_before.jpg",
+     "after": "img/changes/auto-2026-12-13_330_after.jpg",
+     "notes": [],
+     "task": "T042f"
+    },
+    {
+     "place": "Whole camp (speed)",
+     "title": "Nothing looks different (same view before and after). The ground heights now download as two compressed pictures, 2.0 MB instead of 3.4 MB, so a visit downloads about 1.4 MB less (14.0 instead of 15.4 MB, roughly a second less on a slow phone connection); the heights are exactly the same values, checked, with the old files as a fallback.",
+     "before": "img/changes/auto-2026-12-13_331_before.jpg",
+     "after": "img/changes/auto-2026-12-13_332_after.jpg",
+     "notes": [],
+     "task": "T042i"
+    },
+    {
+     "place": "Whole camp (speed)",
+     "title": "Nothing looks different (same view before and after). The wide-area ground that lies hidden 4 m under the detailed camp ground is no longer drawn, so every view draws 0.43 million fewer triangles (7.45 -> 7.02 million in the overview, about 6-7% less). In the comparison renders only 4 of 273 views changed, each by a single far-away ground pixel.",
+     "before": "img/changes/auto-2026-12-13_333_before.jpg",
+     "after": "img/changes/auto-2026-12-13_334_after.jpg",
+     "notes": [],
+     "task": "T042c"
+    }
+   ]
   }
  ],
  "minimap": {

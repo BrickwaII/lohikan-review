@@ -72,6 +72,7 @@
     <button id="wallsBtn" type="button" class="on" title="Walls and closed doors stop you (solid), or walk through them">Walls: solid</button>
     <button id="treesBtn" type="button" class="on">Trees</button>
     <button id="shadowBtn" type="button" class="on" title="Sun shadows near you (buildings and objects on the ground)">Shadows</button>
+    <button id="qualityBtn" type="button" title="Auto: full detail, the picture gets a little softer only if this device cannot keep up. High: never reduces anything. Low: for slow phones">Quality: Auto</button>
     <button id="pinsBtn" type="button" class="on">360° spots</button>
     <button id="namesBtn" type="button" class="on">Names</button>
     <button id="realBtn" type="button" title="Paint the real 2013 360 photos onto the rooms that have them">📷 Real photos</button>
@@ -117,7 +118,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    switched on (the public page has none, so it never downloads it there). Nothing else changes. */
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
-import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors } from './campbuildings.js';
+import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors, batchStatic, HIDDEN_LAYER } from './campbuildings.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -131,12 +132,47 @@ const isTouch = matchMedia('(pointer:coarse)').matches;
 const decode = b64 => { const s = atob(b64); const u = new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return new Uint16Array(u.buffer); };
 
 // ---------- data ----------
-const [outerMeta, coreMeta] = await Promise.all([fetch('height.json').then(r=>r.json()), fetch('core_height.json').then(r=>r.json())]);
-const ON = outerMeta.n, outerH = Float32Array.from(decode(outerMeta.data_b64_u16le), v => outerMeta.zmin + v*outerMeta.scale);
+/* Henry (Dec 5): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown to the viewer."
+   T042i: the terrain heights come from two lossless PNGs (tools/terrain_png.py: the same 16-bit values, R = high byte, G = low byte; 2.0 MB
+   instead of 5.4 MB of base64 JSON / 3.4 MB gzipped, decoded by the browser). The values are checked against the checksum in terrain_png.json;
+   if anything is missing or different (old site copy, a browser that changes colours), the JSON files are used exactly as before. */
+async function heightsFromPNG(){
+  const M = await fetch('terrain_png.json').then(r=>{ if (!r.ok) throw new Error('no terrain_png.json'); return r.json(); });
+  const one = async m => { const blob = await fetch(m.png).then(r=>{ if (!r.ok) throw new Error('no '+m.png); return r.blob(); });
+    const bm = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const cv = document.createElement('canvas'); cv.width = m.w; cv.height = m.h; const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(bm, 0, 0); const px = cx.getImageData(0, 0, m.w, m.h).data; bm.close?.();
+    const u = new Uint16Array(m.w*m.h); let s0 = 0, s1 = 0;
+    for (let i = 0; i < u.length; i++){ const v = (px[i*4] << 8) | px[i*4+1]; u[i] = v; s0 = (s0 + v) >>> 0; s1 = (s1 + v*((i % 65521) + 1)) >>> 0; }
+    if (s0 !== m.sum[0] || s1 !== m.sum[1]) throw new Error('terrain PNG checksum differs: '+m.png);
+    return [m, u]; };
+  return Promise.all([one(M.outer), one(M.core)]); }
+let outerMeta, coreMeta, outerU, coreU;
+try { [[outerMeta, outerU], [coreMeta, coreU]] = await heightsFromPNG(); }
+catch(e){ console.warn('terrain heights from JSON:', e.message||e);
+  [outerMeta, coreMeta] = await Promise.all([fetch('height.json').then(r=>r.json()), fetch('core_height.json').then(r=>r.json())]);
+  outerU = decode(outerMeta.data_b64_u16le); coreU = decode(coreMeta.data_b64_u16le); }
+window.__heightsFrom = outerMeta.png ? 'png' : 'json';
+const ON = outerMeta.n, outerH = Float32Array.from(outerU, v => outerMeta.zmin + v*outerMeta.scale);
 const CNX = coreMeta.nx, CNY = coreMeta.ny, CR = coreMeta.res;
-const coreH = Float32Array.from(decode(coreMeta.data_b64_u16le), v => coreMeta.zmin + v*coreMeta.scale);
+const coreH = Float32Array.from(coreU, v => coreMeta.zmin + v*coreMeta.scale); window.__heights = { outerH, coreH };   // T042i: tests compare these with the JSON
 const CE0 = coreMeta.E0 - TILE_L, CN1 = coreMeta.N1 - TILE_B;       // core NW corner in map coords
 const CE1 = CE0 + (CNX-1)*CR, CN0 = CN1 - (CNY-1)*CR;
+/* Henry (Dec 13, T090, agent): a kit building with `terrainCut` sits in a cut on its uphill side. The 1.5 m terrain under a building is
+   the LiDAR ground interpolated across the roof (from the road down to the plaza for the Dining Hall), so the floor-raise below lifted the
+   Dining Hall's floor from 1.3 m (~8 porch steps, drone frames) to 2.7 m and left only ~1.6 m of wall under the LiDAR eaves. For these
+   buildings the terrain under the body rooms (+ a flat strip just outside the walls) is lowered to just under the floor instead, with a
+   1:1 bank back up to the real ground; groundZ, the terrain mesh and every later check read the cut terrain. */
+for (const b of BUILDINGS){ if (!b.terrainCut) continue;
+  const tc = b.terrainCut === true ? {} : b.terrainCut, flat = tc.flat ?? 0.75, bank = tc.bank ?? 1.0, below = tc.below ?? 0.15;
+  const a = b.angleDeg*Math.PI/180, ca = Math.cos(a), sa = Math.sin(a), R = Math.hypot(b.len, b.wid)/2 + 8, base = b.groundZ + b.floor - below;
+  const body = b.body || [[-b.len/2, b.len/2, -b.wid/2, b.wid/2]];
+  const c0 = Math.max(0, Math.floor((b.map[0]-R-CE0)/CR)), c1 = Math.min(CNX-1, Math.ceil((b.map[0]+R-CE0)/CR));
+  const r0 = Math.max(0, Math.floor((CN1-b.map[1]-R)/CR)), r1 = Math.min(CNY-1, Math.ceil((CN1-b.map[1]+R)/CR));
+  for (let r=r0; r<=r1; r++) for (let c=c0; c<=c1; c++){
+    const dx = CE0 + c*CR - b.map[0], dy = CN1 - r*CR - b.map[1], x = dx*ca + dy*sa, z = dx*sa - dy*ca;
+    let d = 1e9; for (const [x0,x1,z0,z1] of body) d = Math.min(d, Math.hypot(Math.max(x0-x, 0, x-x1), Math.max(z0-z, 0, z-z1)));
+    const i = r*CNX + c; coreH[i] = Math.min(coreH[i], base + Math.max(0, d - flat)*bank); } }
 
 function bilinear(arr, nx, ny, c, r){
   c = Math.min(nx-1, Math.max(0,c)); r = Math.min(ny-1, Math.max(0,r));
@@ -152,7 +188,18 @@ const worldToMap = v => [v.x+W/2, H/2 - v.z];
 
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch?1.5:2));
+/* Henry (Dec 5): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown to the viewer."
+   T042f quality setting (button 'Quality', remembered on this device; the link can force it with ?quality=full|high|low|auto):
+   - Auto (default): the same as before (pixel ratio up to 2, 1.5 on touch devices); only if this device cannot keep up (median frame > 34 ms,
+     under ~30 fps, for 2 s) the pixel ratio steps down 0.25 at a time, never below 1 (a slightly softer picture, nothing removed), and steps back
+     up when frames are fast again (< 18 ms). Never in automated renders (navigator.webdriver), so review/regress pictures never change.
+   - High (?quality=full or high): never reduces anything (pixel ratio up to 2 on every device, no watchdog).
+   - Low: pixel ratio 1, shadows off at start (the Shadows button still works). */
+const QPARAM = (new URLSearchParams(location.search).get('quality') || '').toLowerCase();
+const QMODES = ['auto', 'high', 'low'];
+let QUALITY = QPARAM === 'full' ? 'high' : QMODES.includes(QPARAM) ? QPARAM : (()=>{ try { const v = localStorage.getItem('lohi_quality'); return QMODES.includes(v) ? v : 'auto'; } catch(e){ return 'auto'; } })();
+const PR_MAX = { auto: Math.min(devicePixelRatio, isTouch?1.5:2), high: Math.min(devicePixelRatio, 2), low: Math.min(devicePixelRatio, 1) };
+renderer.setPixelRatio(PR_MAX[QUALITY]);
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
@@ -213,6 +260,16 @@ const og = new THREE.PlaneGeometry(W, H, ON-1, ON-1); og.rotateX(-Math.PI/2);
     if (mx>CE0+6 && mx<CE1-6 && my>CN0+6 && my<CN1-6) y -= 4;   // sink under the detailed core patch
     p.setY(i,y); }
   og.computeVertexNormals(); }
+/* Henry (Dec 5): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown to the viewer."
+   T042c: the outer terrain's middle is sunk 4 m under the detailed core terrain and can never be seen; its triangles are no longer drawn. A triangle
+   is dropped only when all three corners are sunk AND at least 0.5 m below the core surface at that corner (normals were worked out on the full
+   mesh first, so the edge that stays looks exactly the same). ~0.4 M fewer triangles in every view. */
+{ const p = og.attributes.position, idx = og.index.array, hid = new Uint8Array(p.count);
+  for (let i=0;i<p.count;i++){ const mx=p.getX(i)+W/2, my=H/2-p.getZ(i);
+    if (mx>CE0+6 && mx<CE1-6 && my>CN0+6 && my<CN1-6 && p.getY(i) < bilinear(coreH, CNX, CNY, (mx-CE0)/CR, (CN1-my)/CR) - Z_BASE - 0.5) hid[i]=1; }
+  const keep = new (idx.constructor)(idx.length); let n=0;
+  for (let t=0;t<idx.length;t+=3){ const a=idx[t], b=idx[t+1], c=idx[t+2]; if (hid[a] && hid[b] && hid[c]) continue; keep[n++]=a; keep[n++]=b; keep[n++]=c; }
+  og.setIndex(new THREE.BufferAttribute(keep.slice(0,n), 1)); window.__outerCut = (idx.length-n)/3; }
 const outerMat = new THREE.MeshLambertMaterial(); const outer = new THREE.Mesh(og, outerMat); scene.add(outer);
 const skirt = new THREE.Mesh(new THREE.PlaneGeometry(30000,30000), new THREE.MeshBasicMaterial({color:0x4e6b3a}));
 skirt.rotateX(-Math.PI/2); skirt.position.y = -140; scene.add(skirt);
@@ -509,11 +566,13 @@ try {
 
 
 // ---------- detailed buildings ----------
+const staticRoots = [];   /* Henry (Dec 5): quality first; the Sports Center, kit buildings and outdoor objects are batched after the build (T042b, model/core/batch.js) */
 { const mx=SC.E0-TILE_L, my=SC.N0-TILE_B; const sc=buildSportsCenter(renderer); sc.position.copy(mapToWorld(mx,my,groundZ(mx,my)+0.4)); scene.add(sc);
-  sc.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; } }); window.__sc=sc; }
+  sc.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; } }); window.__sc=sc; staticRoots.push(sc); }
 for (const b of BUILDINGS){
   // floors must clear the highest ground under the building (terrain would poke through otherwise)
-  { const a=THREE.MathUtils.degToRad(b.angleDeg), ca=Math.cos(a), sa=Math.sin(a); let top=-1e9;
+  /* Henry (Dec 13, T090): not for terrainCut buildings: their terrain was cut down to the floor above */
+  if (!b.terrainCut) { const a=THREE.MathUtils.degToRad(b.angleDeg), ca=Math.cos(a), sa=Math.sin(a); let top=-1e9;
     for (const [x0,x1,z0,z1] of (b.body||[[-b.len/2,b.len/2,-b.wid/2,b.wid/2]])) for (let i=0;i<=4;i++) for (let j=0;j<=4;j++){ const x=x0+(x1-x0)*i/4, z=z0+(z1-z0)*j/4;
       top=Math.max(top, groundZ(b.map[0]+x*ca+z*sa, b.map[1]+x*sa-z*ca)); }
     const need=top-b.groundZ+0.08; if (need>b.floor){ b.floorRaisedFrom=b.floor; b.floor=need; } } }
@@ -523,11 +582,11 @@ for (const b of BUILDINGS){
 for (const b of BUILDINGS){
   const g=buildCampBuilding(b, renderer); g.position.copy(mapToWorld(b.map[0], b.map[1], b.groundZ)); g.rotation.y=THREE.MathUtils.degToRad(b.angleDeg);
   runUnderframe(g, (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE);   /* Henry (Dec 12, T105): porch stairs reach the terrain (core/building.js underframe) */
-  g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; if (!o.userData.noCollide) colliders.push(o); } }); scene.add(g); }   /* T083: a building's merged copy of its closed door leaves draws them but never blocks; the leaves themselves do */
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; if (!o.userData.noCollide) colliders.push(o); } }); scene.add(g); staticRoots.push(g); }   /* T083: a building's merged copy of its closed door leaves draws them but never blocks; the leaves themselves do */
 /* Henry (Dec 10, physics): things must not hang in the air: after placing each object, its downhill posts, legs and slab edges get a footing
    down to the terrain (model/core/settle.js, T059). */
 const groundY = (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE;   // terrain height in world y at world x, z
-for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; g.userData.kind=e.type; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); }
+for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; g.userData.kind=e.type; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); staticRoots.push(g); }
 /* Henry (Dec 11, T083): doors open and close with a short animation (model/core/doors.js): every door leaf in the scene (kit buildings, circus). */
 const DOORS = makeDoors(); DOORS.add(scene); window.__doors = DOORS;
 
@@ -745,13 +804,18 @@ try {
   if (LIGHT_V2) lambertTint(trunks.material.color);   // T100: same brightness under the lowered hemisphere light
   const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshLambertMaterial({color:0xffffff, flatShading:true}), n);
   if (LIGHT_V2) lambertTint(crowns.material.color);
+  /* Henry (Dec 13, T081): position hash in [0,1) from the tree's map position (0.1 m grid) and a channel number k */
+  const treeHash = (x, y, k) => { let v = Math.imul(Math.round(x*10)|0, 73856093) ^ Math.imul(Math.round(y*10)|0, 19349663) ^ Math.imul(k, 83492791);
+    v = Math.imul(v ^ (v>>>16), 0x45d9f3b); v = Math.imul(v ^ (v>>>16), 0x45d9f3b); v ^= v>>>16; return (v>>>0)/4294967296; };
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color();
   for (let i=0;i<n;i++){
     const [mx,my,gz,h,r] = T[i]; const base = mapToWorld(mx,my,gz);
     const trunkH = h*0.45; s.set(1,trunkH,1); m.compose(base, q, s); trunks.setMatrixAt(i,m);
     const cy = gz + trunkH + (h-trunkH)/2;
     s.set(r, (h-trunkH)/2*1.1, r); m.compose(mapToWorld(mx,my,cy), q, s); crowns.setMatrixAt(i,m);
-    c.setHSL(0.27+Math.random()*0.07, 0.38+Math.random()*0.15, 0.20+Math.random()*0.10); crowns.setColorAt(i,c);
+    /* Henry (Dec 13, T081): each tree's colour comes from a hash of its map position (treeHash), not from Math.random in list order, so
+       taking trees out of the list (a keep-out zone above, a moved object) no longer recolours every tree after them. Same colour ranges. */
+    c.setHSL(0.27+treeHash(mx,my,1)*0.07, 0.38+treeHash(mx,my,2)*0.15, 0.20+treeHash(mx,my,3)*0.10); crowns.setColorAt(i,c);
   }
   treeGroup.add(trunks, crowns); window.__treeInst={T,trunks,crowns}; applySplatHiding();
 } catch(e){ console.warn('no trees', e); }
@@ -816,7 +880,7 @@ addEventListener('pointerup', e=>{ if (e.pointerId===lookId) lookId=null; });
   st.addEventListener('pointermove',e=>{if(e.pointerId===sid)upd(e);});
   st.addEventListener('pointerup',e=>{if(e.pointerId===sid){sid=null;stick.x=stick.y=0;kn.style.left='40px';kn.style.top='40px';}}); }
 
-const ray = new THREE.Raycaster(); const dirV = new THREE.Vector3();
+const ray = new THREE.Raycaster(); ray.layers.enable(HIDDEN_LAYER); const dirV = new THREE.Vector3();
 // WASD / arrows in overview + fly: slide the view over the ground (speed scales with height); Q/E or PageDown/PageUp to sink/rise
 const flyV = new THREE.Vector3(), flyR = new THREE.Vector3();
 function flyStep(dt){
@@ -850,7 +914,7 @@ function surfaceY(mx, my, from, init){   // world y of the highest floor / deck 
    ahead are already ~0.5 m up), so the walker stopped on most porch steps depending on where it stood. A knee-height hit is now a step, not a wall,
    when a flat tread / deck tops it no higher than the walker can climb by the time it gets there (STEP + 0.75 m per metre: steeper than any stair,
    never above 0.85 m, so railings at ~0.95 m and walls still stop you). The head ray still stops you at anything 1.5 m up. */
-const stepDown = new THREE.Raycaster(), stepP = new THREE.Vector3(), stepN = new THREE.Vector3();
+const stepDown = new THREE.Raycaster(), stepP = new THREE.Vector3(), stepN = new THREE.Vector3(); stepDown.layers.enable(HIDDEN_LAYER);   // T042b: the walk colliders are the original (un-batched) meshes
 function climbable(hit, dir, cs){ const top = footY + Math.min(0.85, STEP + 0.75 * hit.distance);
   stepP.copy(hit.point).addScaledVector(dir, 0.03); stepP.y = top + 0.01; stepDown.set(stepP, downV); stepDown.far = top + 0.01 - (footY + 0.4);
   for (const h of stepDown.intersectObjects(cs, false)){ if (!h.face) continue; stepN.copy(h.face.normal).transformDirection(h.object.matrixWorld); if (stepN.y > 0.9) return true; }
@@ -881,14 +945,15 @@ function walkStep(dt){
   walker.foot.set(p.x, footY, p.z); walker.speed = sp;
 }
 /* Henry (Dec 11, T083): tap / click a door to open or shut it (walk mode: the door under the crosshair when the mouse is captured) */
-{ const dr = new THREE.Raycaster(), nd = new THREE.Vector2(); let down = null;
+{ const dr = new THREE.Raycaster(), nd = new THREE.Vector2(); let down = null; dr.layers.enable(HIDDEN_LAYER);
   const tryDoor = (cx, cy) => { const r = renderer.domElement.getBoundingClientRect();
     if (cx === null) nd.set(0, 0); else nd.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     dr.setFromCamera(nd, camera); dr.far = mode === 'walk' ? 6 : 60; const h = dr.intersectObjects(DOORS.meshes, false)[0]; if (!h) return false;
     dr.far = h.distance - 0.03; if (dr.intersectObjects(nearColliders(h.point), false).some(x => !x.object.userData.doorLeaf)) return false;
     return DOORS.toggle(h.object); };
   renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
-  renderer.domElement.addEventListener('pointerup', e => { if (!down || document.body.classList.contains('dropping')) { down = null; return; } const [x, y, t] = down; down = null;
+  renderer.domElement.addEventListener('pointerup', e => { if (!down || document.body.classList.contains('dropping') || document.body.classList.contains('drawing')) { down = null; return; }   /* Henry (Dec 13, T119): a tap while drawing places a point, it does not open a door */
+    const [x, y, t] = down; down = null;
     if (Math.hypot(e.clientX - x, e.clientY - y) > 8 || performance.now() - t > 600) return;
     const locked = document.pointerLockElement === renderer.domElement; tryDoor(locked ? null : e.clientX, locked ? null : e.clientY); }); }
 
@@ -994,12 +1059,14 @@ function showView(v){ if(!v) return; if (v.mode==='walk'){ startFly(); walkPos.s
   else { if (mode!=='fly') startFly(); const t=mapToWorld(v.mx,v.my,groundZ(v.mx,v.my)); orbit.target.copy(t); camera.position.set(t.x+(v.cx||-30),t.y+(v.cy||35),t.z+(v.cz||45)); orbit.update(); } }
 function nearestPlace(mx,my){ let best='', bd=1e9; for (const [n,x,y] of [...PLACES, ...PINS.map(q=>[q[1],q[2],q[3]])]){ const d=Math.hypot(x-mx,y-my); if (d<bd){ bd=d; best=n; } } return bd<80 ? 'near '+best : ''; }
 function localMine(){ try{ return JSON.parse(LS('lrv_data')||'null')||{}; }catch(e){ return {}; } }
-async function pullNotes(){ try{ const r=await fetch(API+'?action=all&t='+Date.now()); const j=await r.json(); const tri=(j.admin||{}).tri||{};
+let lastPull=null;
+async function pullNotes(){ try{ const r=await fetch(API+'?action=all&t='+Date.now()); const j=await r.json(); lastPull=j; const tri=(j.admin||{}).tri||{};
     serverMine=((j.reviews||[]).find(x=>x&&x.id===me.id)||{}).data||null;
     allRows=(j.reviews||[]).flatMap(x=>((x.data||{}).world||[]).filter(n=>n&&n.text&&!['done','invalid'].includes((tri[x.id+'|w|'+n.id]||{}).s)).map(n=>({...n, me:x.id===me.id, who:(x.data||{}).name||'A reviewer'})));
   }catch(e){ console.warn('notes offline', e); }
   const pend=(localMine().world||[]); for (const n of pend) if(!allRows.some(q=>q.id===n.id)) allRows.push({...n, me:true, who:'You'});
-  renderNotes(allRows); paintList(); }
+  renderNotes(allRows); paintList();
+  window.__markup?.setShared(lastPull?.reviews, (lastPull?.admin||{}).tri); }   /* Henry (Dec 13, T119): every pull also hands the reviewers' drawings (`draw` in each document) to the Draw mode, shown there as "Others" */
 document.getElementById('noteBtn').onclick=()=>{ document.exitPointerLock?.(); const v=currentView(); notePanel._view=v;
   document.getElementById('noteWhere').textContent=(nearestPlace(v.mx,v.my)?'You are '+nearestPlace(v.mx,v.my)+'. ':'')+'No login needed; everyone reviewing can see notes.';
   document.getElementById('noteName').value=(serverMine&&serverMine.name)||localMine().name||''; noteMsg.textContent=''; notePanel.style.display='block'; };
@@ -1060,18 +1127,46 @@ function updateSunShadow(){   // T100: the shadow box follows the camera, snappe
   else { _sTick++; if (_sDirty || (_sTick % 3 === 0 && DOORS.doors.some(d=>d.t!==d.target)) ){ _sDirty = false; renderer.shadowMap.needsUpdate = true; } }   // or a door swinging, or a click (circus acts, buttons)
 }
 for (const ev of ['click','keyup','pointerup']) addEventListener(ev, ()=>{ _sDirty = true; }, true);
-scene.onBeforeRender = (r, s, cam) => { if (cam === camera) updateSunShadow(); };   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
+scene.onBeforeRender = (r, s, cam) => { if (cam === camera){ window.__batch?.update(camera); updateSunShadow(); } };   /* T042b: merged copies only far from the camera */   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
 { const sb = document.getElementById('shadowBtn'); if (!LIGHT_V2) sb.style.display = 'none';
   sb.classList.toggle('on', sun.castShadow);
   sb.onclick = () => { sun.castShadow = !sun.castShadow; sb.classList.toggle('on', sun.castShadow); _sKey = ''; scene.traverse(o=>{ if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }; }
 window.__light = { LIGHT_V2, LV2, hemi, sun, envReady, update: updateSunShadow, lambert: [coreMat, outerMat] };   // T100: tools/perf.py and render scripts
+/* Henry (Dec 5): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown to the viewer."
+   T042b: static opaque meshes that look the same are drawn as one merged mesh per 64 m cell (model/core/batch.js): same vertices, same materials,
+   same picture, far fewer draw calls; only for cells > 100 m from the camera, near ones draw their original meshes. Moving parts (doors, circus setups, tennis year surface) are never merged. ?batch=0 turns it off;
+   Real photos turns it off while it is on (it paints each original mesh). */
+window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots);
 if (envReady) await envReady;
 await setYear('2015');
 document.getElementById('loading').remove();
 const clock = new THREE.Clock(); let circusTick = 0;
+/* Henry (Dec 5): quality first (T042f): the Auto watchdog, see the note at the renderer. Only the pixel ratio changes, never what is drawn. */
+const qw = { ms: [], t: 0, hold: 3, fast: 0, pr: renderer.getPixelRatio(), on: QUALITY === 'auto' && (!navigator.webdriver || QPARAM === 'auto') };
+function qualityWatch(dt){
+  if (!qw.on || document.hidden || dt <= 0 || dt > 1) return;   // a hidden tab or a long stall (loading a texture) says nothing about drawing speed
+  qw.ms.push(dt*1000); qw.t += dt; if (qw.t < 2) return;
+  const m = qw.ms.sort((a,b)=>a-b)[qw.ms.length>>1]; qw.ms.length = 0; qw.t = 0;
+  if (qw.hold > 0){ qw.hold--; return; }   // the first seconds compile shaders and upload textures
+  let pr = qw.pr;
+  if (m > 34 && pr > 1){ pr = Math.max(1, pr - 0.25); qw.fast = 0; }
+  else if (m < 18 && pr < PR_MAX.auto){ if (++qw.fast >= 3){ pr = Math.min(PR_MAX.auto, pr + 0.25); qw.fast = 0; } }
+  else qw.fast = 0;
+  if (pr !== qw.pr){ qw.pr = pr; renderer.setPixelRatio(pr); qw.hold = 1; qualityLabel(); }
+}
+const qualityBtn = document.getElementById('qualityBtn');
+function qualityLabel(){ const n = {auto:'Auto', high:'High', low:'Low'}[QUALITY]; const red = QUALITY==='auto' && qw.pr < PR_MAX.auto;
+  qualityBtn.textContent = 'Quality: ' + n + (red ? ' (' + Math.round(100*qw.pr/PR_MAX.auto) + '%)' : ''); qualityBtn.classList.toggle('on', QUALITY==='high'); }
+function setQuality(q){ QUALITY = q; try { localStorage.setItem('lohi_quality', q); } catch(e){}
+  qw.pr = PR_MAX[q]; renderer.setPixelRatio(qw.pr); qw.on = q === 'auto' && (!navigator.webdriver || QPARAM === 'auto'); qw.ms.length = 0; qw.t = 0; qw.hold = 1; qw.fast = 0;
+  if (q === 'low' && sun.castShadow) document.getElementById('shadowBtn').click();
+  qualityLabel(); }
+qualityBtn.onclick = () => setQuality(QMODES[(QMODES.indexOf(QUALITY)+1) % QMODES.length]);
+if (QUALITY === 'low' && sun.castShadow) document.getElementById('shadowBtn').click();
+qualityLabel(); window.__quality = { get mode(){ return QUALITY; }, set: setQuality, watch: qw, max: PR_MAX, feed: qualityWatch };   // feed(dt): tests drive the watchdog with chosen frame times
 renderer.setAnimationLoop(()=>{
   updateSplatFade();
-  const dt = Math.min(0.1, clock.getDelta());
+  const rawDt = clock.getDelta(), dt = Math.min(0.1, rawDt); qualityWatch(rawDt);
   if (window.__fixedCam) {} else if (mode==='walk') walkStep(dt); else { flyStep(dt); orbit.update(); }
   DOORS.update(dt, mode==='walk' && !window.__fixedCam ? walker : null);   /* T083: doors near the walker open, and close after they have gone by */
   renderer.render(scene, camera); labels.render(scene, camera);
@@ -1083,9 +1178,10 @@ renderer.setAnimationLoop(()=>{
 { let rh = null, busy = false; const rb = document.getElementById('realBtn');
   rb.onclick = async () => {
     if (busy) return;
-    if (rh) { rh.restore(); rh = null; rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
+    if (rh) { rh.restore(); rh = null; window.__batch?.on(); rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
     busy = true; rb.textContent = '📷 Loading…';
     try {
+      window.__batch?.off();   // T042b: Real photos paints the original meshes one by one
       const m = await import('./realism/pano_project.js');
       const S = await (await fetch('./realism/spots.json')).json();
       const V = a => new THREE.Vector3(...a);
@@ -1096,7 +1192,7 @@ renderer.setAnimationLoop(()=>{
       rh = await m.projectPanos(THREE, window.__scene, window.__renderer, list,
         { onProgress: (k, n) => { rb.textContent = `📷 Loading ${Math.round(100 * k / n)}%`; } });
       rb.classList.add('on'); rb.textContent = '📷 Real photos';
-    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; }
+    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; if (!rh) window.__batch?.on(); }
     busy = false;
   };
 }
@@ -1142,6 +1238,13 @@ renderer.setAnimationLoop(()=>{
   renderer.domElement.addEventListener('pointerup', e => { if (!dropping || !downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved < 8) dropAt(e.clientX, e.clientY); });
   addEventListener('keydown', e => { if (dropping && e.key === 'Escape') end(); });
 }
+
+/* Henry (Dec 9/13 2026, T119): "Draw on the model": draw lines, ovals and pins straight onto the live model; each is saved as camp-map
+   coordinates with the view it was drawn in. The whole feature is model/core/markup.js (same file for both viewer pages); if it fails to
+   load, the viewer works as before without the Draw button. */
+import('./core/markup.js').then(m => { m.initMarkup({ scene, camera, renderer, orbit, mapToWorld, worldToMap, groundZ, isWalking: () => mode === 'walk', toOverview: startFly,
+  nearestPlace: (x, y) => nearestPlace(x, y),
+  api: API, me, getDoc: () => Object.assign({entries:{},areas:{},gfb:{}}, localMine(), serverMine||{}), onSaved: doc => { serverMine = doc; } }); window.__markup?.setShared(lastPull?.reviews, (lastPull?.admin||{}).tri); }).catch(e => console.warn('draw mode off', e));
 </script>
 </body>
 </html>

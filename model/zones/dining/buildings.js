@@ -6,6 +6,12 @@ export const BUILDINGS = [
     map: [1354.7, 1548.9], angleDeg: -10.1, groundZ: 446.95,
     len: 48.0, wid: 25.0,               // overall roof footprint (raw LiDAR cross-sections + NAIP), porch included
     floor: 1.3,                          // floor above lowest ground (stairs of ~8 steps in the drone frames)
+    /* Henry (Dec 13, T090): the viewer used to raise this floor to ~2.7 m because the terrain under the hall (LiDAR ground interpolated from
+       the road down to the plaza) is ~2.6 m higher on the north side; with the LiDAR eave at 4.4 m that left ~1.6 m of wall and doors cut off.
+       The roof (LiDAR) and the ~8 porch steps (drone) both say floor ~1.3 m, so the hall sits in a cut on its uphill (road) side: the viewer
+       lowers the terrain under the rooms to the floor (viewer/current/index.*.html, terrainCut). OPEN: how the north side really meets the
+       ground (retaining wall, ditch?) is a guess. */
+    terrainCut: { flat: 1.5, bank: 1.0 },
     eave: 4.4, ridge: 7.4,
     // roof cross-section from the raw 2019 LiDAR (1 m bins): [across (m, + = porch side), height above lowest ground]
     profile: [[-12.5, 4.4], [0, 7.4], [8.0, 4.6], [12.0, 3.9]],

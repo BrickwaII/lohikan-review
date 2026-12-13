@@ -17,6 +17,11 @@
   "s32": [
    1513.8,
    1703.0
+  ],
+  "s31": [
+   1456.46,
+   1521.04
   ]
- }
+ },
+ "spots_note": "T115a (Dec 13, 360 evidence): s31 = Infirmary / Lower Office lawn, solved in T114 (5 landmarks, median 0.08 deg): map (1456.46, 1521.04), heading shift 40.68. Until Dec 13 it was listed on the flagpole quad at (1395, 1528.7), shift 62.5 (zones/dining)."
 }

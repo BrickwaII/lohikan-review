@@ -62,6 +62,8 @@ export function tenniscourts(e, g) {   // tennis complex: green surround, blue c
           old = { base: new THREE.MeshStandardMaterial({ map: rt, color: 0xb8867a, roughness: 0.85 }),   // court_red (basketball terracotta grain) darkened to brick red
                   court: new THREE.MeshStandardMaterial({ map: paintedTexture('tennis_old', 2048, Math.round(CW * PPM), ['tennis_green'], (g, w, h, paint) => drawCourt(paint, 'tennis_green')(g, w, h)), roughness: 0.8 }) }; }
         const m = red ? old : blue; base.material = m.base; for (const c of courtMeshes) c.material = m.court; };
+      /* Henry (Dec 5): quality first (T042b): these meshes change material with the year buttons, so the static batcher (core/batch.js) leaves them alone */
+      base.userData.noMerge = true; for (const c of courtMeshes) c.userData.noMerge = true;
       window.addEventListener('campyear', ev => setEra(ev.detail));
       if (window.__campYear) setEra(window.__campYear);
     }

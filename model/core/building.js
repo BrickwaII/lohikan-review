@@ -75,12 +75,14 @@ export function buildCampBuilding(cfg, renderer) {
   // ---- body rooms: skirt, walls (only where they face outside), gable ends
   for (const [x0, x1, z0, z1] of BODY) {
     // long walls (constant z) — split into 1 m pieces so shared walls between rooms disappear
+    /* Henry (Dec 12: model and 360 "basically the same"; T113c, Dec 13): cfg.windows.w = window width (default 1.1 m as before). Rec Hall 360 s18: 0.8 x 0.8 m. */
+    const WW = (cfg.windows || {}).w || 1.1;
     for (const [z, out] of [[z0, -1], [z1, +1]]) { let a = null;
       const flush = (xa, xb) => { if (xb - xa < 0.05) return; for (const op of cfg.openLong || []) if (op.side === out && op.x0 < xb && op.x1 > xa) { flush(xa, Math.max(xa, op.x0)); flush(Math.min(xb, op.x1), xb); return; } const cuts = [xa, ...PARTS.map(q => q.x0).filter(v => v > xa + 0.05 && v < xb - 0.05), xb];
         const wOn = ((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z'), wc0 = cfg.windows || { h: 1.2, sill: 1, spacing: 3 }, WX = [];
         if (wOn) for (const x of winXs(xa, xb, wc0.spacing || 3)) if (!(cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) WX.push(x);
         for (let k = 1; k < cuts.length; k++) { const ca = cuts[k - 1], cb = cuts[k], tp = roofYx((ca + cb) / 2, z), dk = cutsOn(out > 0 ? '+z' : '-z', z, ca, cb).sort((p, q) => p.a0 - q.a0),
-            here = WX.filter(x => x - 0.56 > ca + 0.02 && x + 0.56 < cb - 0.02 && !dk.some(c => x + 0.56 > c.a0 && x - 0.56 < c.a1));
+            here = WX.filter(x => x - WW / 2 - 0.01 > ca + 0.02 && x + WW / 2 + 0.01 < cb - 0.02 && !dk.some(c => x + WW / 2 + 0.01 > c.a0 && x - WW / 2 - 0.01 < c.a1));
           if (!here.length && !dk.length) { quad([[ca, F, z], [cb, F, z], [cb, tp, z], [ca, tp, z]], M.siding((cb - ca) / 3, (tp - F) / 3)); continue; }
           const sh = new THREE.Shape();
           if (!dk.length) { sh.moveTo(ca, F); sh.lineTo(cb, F); sh.lineTo(cb, tp); sh.lineTo(ca, tp); sh.lineTo(ca, F); }   // wall piece with real window holes
@@ -93,16 +95,16 @@ export function buildCampBuilding(cfg, renderer) {
             for (const c of holes) { const n0 = Math.max(ca + 0.02, c.a0), n1 = Math.min(cb - 0.02, c.a1), hl = new THREE.Path(); hl.moveTo(n0, c.y0); hl.lineTo(n0, top(c)); hl.lineTo(n1, top(c)); hl.lineTo(n1, c.y0); hl.lineTo(n0, c.y0); sh.holes.push(hl); }
             for (const c of dk) { c.used = true; c.ytop = Math.min(c.ytop ?? c.y1, top(c)); } }
           for (const x of here) for (const yo of ((cfg.storeys || 1) > 1 && F + 2.7 + wc0.sill + wc0.h < roofYx(x, z) - 0.2 ? [0, 2.7] : [0])) { const y0 = F + wc0.sill + yo, y1 = y0 + wc0.h; if (y1 > tp - 0.1) continue;
-            const hl = new THREE.Path(); hl.moveTo(x - 0.55, y0); hl.lineTo(x - 0.55, y1); hl.lineTo(x + 0.55, y1); hl.lineTo(x + 0.55, y0); hl.lineTo(x - 0.55, y0); sh.holes.push(hl); }
+            const hl = new THREE.Path(); hl.moveTo(x - WW / 2, y0); hl.lineTo(x - WW / 2, y1); hl.lineTo(x + WW / 2, y1); hl.lineTo(x + WW / 2, y0); hl.lineTo(x - WW / 2, y0); sh.holes.push(hl); }
           const sg = new THREE.ShapeGeometry(sh); const uv = sg.attributes.uv, pp = sg.attributes.position, u0 = here.length ? 0 : ca, v0 = here.length ? 0 : F; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) - u0) / 3, (pp.getY(i) - v0) / 3);
           const wm = new THREE.Mesh(sg, M.siding(1, 1)); wm.position.z = z; root.add(wm); }
         const top = roofYx((xa + xb) / 2, z);
         if (!cfg.stilts) quad([[xa, -1.5, z], [xb, -1.5, z], [xb, F, z], [xa, F, z]], cfg.skirt === 'siding' ? M.siding((xb - xa) / 3, (F + 1.5) / 3) : M.skirt); else quad([[xa, F - 0.25, z], [xb, F - 0.25, z], [xb, F, z], [xa, F, z]], M.post);
         if (!((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z')) return;
         for (const x of winXs(xa, xb, (cfg.windows || { spacing: 3 }).spacing)) { if ((cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) continue;
-          const wc = cfg.windows || { h: 1.2, sill: 1 }; const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, wc.h), M.win); w.position.set(x, F + wc.sill + wc.h / 2, z + out * 0.04); root.add(w); OPEN_IN.push({ x, y: F + wc.sill + wc.h / 2, z, w: 1.1, h: wc.h, nx: 0, nz: out });
-          box(1.3, 0.09, 0.06, M.winFrame, x, F + wc.sill, z + out * 0.06); box(1.3, 0.09, 0.06, M.winFrame, x, F + wc.sill + wc.h, z + out * 0.06);
-          if ((cfg.storeys || 1) > 1 && F + 2.7 + wc.sill + wc.h < roofYx(x, z) - 0.2) { const w2 = w.clone(); w2.position.y += 2.7; root.add(w2); box(1.3, 0.09, 0.06, M.winFrame, x, F + 2.7 + wc.sill, z + out * 0.06); } } };
+          const wc = cfg.windows || { h: 1.2, sill: 1 }; const w = new THREE.Mesh(new THREE.PlaneGeometry(WW, wc.h), M.win); w.position.set(x, F + wc.sill + wc.h / 2, z + out * 0.04); root.add(w); OPEN_IN.push({ x, y: F + wc.sill + wc.h / 2, z, w: WW, h: wc.h, nx: 0, nz: out });
+          box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill, z + out * 0.06); box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill + wc.h, z + out * 0.06);
+          if ((cfg.storeys || 1) > 1 && F + 2.7 + wc.sill + wc.h < roofYx(x, z) - 0.2) { const w2 = w.clone(); w2.position.y += 2.7; root.add(w2); box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + 2.7 + wc.sill, z + out * 0.06); } } };
       for (let x = x0; x <= x1 + 1e-6; x += 0.5) { const outside = !inBody(Math.min(x + 0.25, x1 - 0.01), z + out * 0.3); if (outside && a === null) a = x; if ((!outside || x + 0.5 > x1 + 1e-6) && a !== null) { flush(a, outside ? Math.min(x + 0.5, x1) : x); a = null; } } }
     // end walls (constant x) with the roof profile on top
     for (const [x, out] of [[x0, -1], [x1, +1]]) { const P = profAt(x - out * 0.1); const yb = cfg.stilts ? F - 0.25 : (cfg.skirt === 'siding' ? -1.5 : F);
@@ -159,11 +161,31 @@ export function buildCampBuilding(cfg, renderer) {
          staff-room doors in the gable ends), so it gets no inside face: no door hanging in the air on the main room's wall. */
       if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + hl / 2, z: g.position.z, w, h: hl, nx, nz, door: o.kind === 'door', color: o.color, leaf: !!leafy }); } } }
   // ---- small sheds (e.g. outdoor bathrooms): {x0,x1,z0,z1,h,y0, doors:[{wall,at}]}
-  for (const S of cfg.sheds || []) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2;
+  for (const S of (cfg.sheds || []).filter(S => S.solid)) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2;
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.siding(w / 3, h / 3)); b.position.set(sx, y0 + h / 2, sz); root.add(b); box(w + 0.3, 0.12, d + 0.3, M.roof, sx, y0 + h + 0.06, sz);
     for (const o of S.doors || []) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 2.0), M.door); const e = 0.02;
       if (o.wall === '+z') p.position.set(o.at, y0 + 1.0, S.z1 + e); else if (o.wall === '-z') { p.position.set(o.at, y0 + 1.0, S.z0 - e); p.rotation.y = Math.PI; }
       else if (o.wall === '+x') { p.position.set(S.x1 + e, y0 + 1.0, o.at); p.rotation.y = Math.PI / 2; } else { p.position.set(S.x0 - e, y0 + 1.0, o.at); p.rotation.y = -Math.PI / 2; } root.add(p); } }
+  /* Henry (Dec 13, T092; T083a: "have them open and close ... instead of just drifting through walls"): sheds were solid boxes with a flat door
+     panel. Now (unless S.solid) each shed is four board walls (0.08 m) with a real doorway for every door, a hinged leaf like the kit doors
+     (addLeaves: hinge left seen from outside, swing in, the T083 defaults), a concrete floor, a white toilet at the back (outdoor bathrooms)
+     and a dark skirt 0.6 m down from the floor so it never shows a gap over sloping or cut ground. Door 0.8 x 2.0 m as before. */
+  for (const S of (cfg.sheds || []).filter(S => !S.solid)) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2, ST = 0.08, DW = 0.8, DH = 2.0;
+    box(w + 0.3, 0.12, d + 0.3, M.roof, sx, y0 + h + 0.06, sz);
+    box(w, 0.6, d, M.skirt, sx, y0 - 0.3, sz); box(w - 2 * ST, 0.06, d - 2 * ST, mat({ color: PALETTE.concrete }), sx, y0 + 0.03, sz);
+    const back = { '+z': '-z', '-z': '+z', '+x': '-x', '-x': '+x' };
+    for (const [n, c, a0, a1] of [['+z', S.z1, S.x0, S.x1], ['-z', S.z0, S.x0, S.x1], ['+x', S.x1, S.z0, S.z1], ['-x', S.x0, S.z0, S.z1]]) {
+      const ds = (S.doors || []).filter(o => o.wall === n && o.at - DW / 2 > a0 + 0.05 && o.at + DW / 2 < a1 - 0.05).sort((p, q) => p.at - q.at), pcs = []; let a = a0;
+      for (const o of ds) { pcs.push([a, o.at - DW / 2, y0, y0 + h], [o.at - DW / 2, o.at + DW / 2, y0 + DH, y0 + h]); a = o.at + DW / 2; }
+      pcs.push([a, a1, y0, y0 + h]);
+      const inw = (n[0] === '+' ? -1 : 1) * ST / 2;
+      for (const [p0, p1, q0, q1] of pcs) { if (p1 - p0 < 0.01 || q1 - q0 < 0.01) continue; const L2 = p1 - p0, H2 = q1 - q0;
+        if (n[1] === 'z') box(L2, H2, ST, M.siding(L2 / 3, H2 / 3), (p0 + p1) / 2, (q0 + q1) / 2, c + inw); else box(ST, H2, L2, M.siding(L2 / 3, H2 / 3), c + inw, (q0 + q1) / 2, (p0 + p1) / 2); }
+      for (const o of ds) addLeaves(o, n, o.at, c, y0, 0, DW, DH, M.door, M.door);
+      if (ds.length) {   // toilet against the wall opposite the (first) door
+        const o = ds[0], bn = back[n], bc = { '+z': S.z1, '-z': S.z0, '+x': S.x1, '-x': S.x0 }[bn] + (bn[0] === '+' ? -1 : 1) * (ST + 0.3), wt = mat({ color: PALETTE.paint.white });
+        const at = Math.min(Math.max(o.at, a0 + 0.35), a1 - 0.35);
+        if (n[1] === 'z') { box(0.4, 0.42, 0.6, wt, at, y0 + 0.21, bc); } else { box(0.6, 0.42, 0.4, wt, bc, y0 + 0.21, at); } } } }
   // ---- free-standing straight stairways: {from:[x,z], to:[x,z], y0, y1, width} (y relative to the floor F)
   for (const st of cfg.stairways || []) { const [ax, az] = st.from, [bx, bz] = st.to, Y0 = F + st.y0, Y1 = F + st.y1, run = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.round((Y1 - Y0) / 0.19)), ang = Math.atan2(bz - az, bx - ax), wdt = st.width || 1.1;
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const s2 = box(run / n + 0.05, 0.06, wdt, M.deck, ax + (bx - ax) * t, Y0 + (Y1 - Y0) * (i + 1) / n - 0.03, az + (bz - az) * t); s2.rotation.y = -ang; }
@@ -246,7 +268,8 @@ export function buildCampBuilding(cfg, renderer) {
     for (const [x0, x1, z0, z1] of BODY) { box(x1 - x0 - 0.1, 0.05, z1 - z0 - 0.1, um, (x0 + x1) / 2, F + 0.025, (z0 + z1) / 2);
       box(x1 - x0 - 0.1, 0.01, z1 - z0 - 0.1, fm, (x0 + x1) / 2, F + 0.055, (z0 + z1) / 2); } }
   // ---- interior: floor, solid blocks (stages, mezzanines) and partition walls
-  if (cfg.interior) { const I = cfg.interior, cm = {}; const cmat = c => cm[c] || (cm[c] = mat({ color: new THREE.Color(c), emissive: new THREE.Color(c), emissiveIntensity: 0.35 }));   // interiors get soft built-in light
+  /* Henry (T113c, Dec 13): interior colours may be PALETTE.interior names ('recHallBand') instead of raw hex, so shared colours live in core/materials.js */
+  if (cfg.interior) { const I = cfg.interior, cm = {}; const named = c => (typeof c === 'string' && (PALETTE.interior || {})[c]) || c; const cmat = c0 => { const c = named(c0); return cm[c] || (cm[c] = mat({ color: new THREE.Color(c), emissive: new THREE.Color(c), emissiveIntensity: 0.35 })); };   // interiors get soft built-in light
     // finishes: two-tone inner walls and a ceiling under the roof planes
     if (I.wallLower || I.wallUpper) for (const [x0, x1, z0, z1] of BODY) { const e = 0.08, sp = I.split || 1.3;
       const segs = (zz, a, b, side) => { let r = [[a, b]]; for (const op of cfg.openLong || []) if (op.side === side) r = r.flatMap(([u, v]) => (op.x1 <= u || op.x0 >= v) ? [[u, v]] : [[u, op.x0], [op.x1, v]].filter(([p1, p2]) => p2 - p1 > 0.05)); return r.map(([u, v]) => [zz, u, v]); };
@@ -269,7 +292,7 @@ export function buildCampBuilding(cfg, renderer) {
         for (const o of OPEN_IN) if (o.leaf && o.nx === (x < (x0 + x1) / 2 ? -1 : 1) && Math.abs(o.x - (x < (x0 + x1) / 2 ? x0 : x1)) < 0.3 && o.z - o.w / 2 > z0 + e + 0.02 && o.z + o.w / 2 < z1 - e - 0.02) {   /* Henry (Dec 11, T083a): doorway */
           const hl = new THREE.Path(), ya = Math.max(F + 0.01, o.y - o.h / 2), yb = o.y + o.h / 2; hl.moveTo(o.z - o.w / 2, ya); hl.lineTo(o.z - o.w / 2, yb); hl.lineTo(o.z + o.w / 2, yb); hl.lineTo(o.z + o.w / 2, ya); hl.lineTo(o.z - o.w / 2, ya); sh.holes.push(hl); }
         const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), cmat(I.wallEnd || I.wallLower || '#e8e2d0')); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m); } }
-    if (I.wallLower || I.wallUpper) { const glassIn = mat({ color: 0xcfe2ee, transparent: true, opacity: 0.18, depthWrite: false }), trimIn = mat({ color: new THREE.Color(I.trim || '#b07a3c') });
+    if (I.wallLower || I.wallUpper) { const glassIn = mat({ color: 0xcfe2ee, transparent: true, opacity: 0.18, depthWrite: false }), trimIn = mat({ color: new THREE.Color(named(I.trim || '#b07a3c')) });
       for (const o of OPEN_IN) { const d = 0.11, px = o.x - o.nx * d, pz = o.z - o.nz * d, ry = o.nx ? -o.nx * Math.PI / 2 : (o.nz > 0 ? Math.PI : 0);
         if (!o.leaf) { const pane = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), o.door ? mat({ color: new THREE.Color(o.color || '#8a6a4a'), emissive: new THREE.Color(o.color || '#8a6a4a'), emissiveIntensity: 0.35 }) : glassIn); pane.position.set(px, o.y, pz); pane.rotation.y = ry; root.add(pane); }
         else { const jg = new THREE.Group(); jg.position.set(o.x, o.y, o.z); jg.rotation.y = ry; root.add(jg);   /* Henry (Dec 11, T083a): the leaf is the inside face now; trim lines the doorway between the outer wall and the inner finish */
@@ -279,17 +302,36 @@ export function buildCampBuilding(cfg, renderer) {
     if (I.ceiling) for (let i = 1; i < PROF.length; i++) { const [z0, h0] = PROF[i - 1], [z1, h1] = PROF[i]; const [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))];
       quad([[bx0, h0 - 0.18, z0], [bx1, h0 - 0.18, z0], [bx1, h1 - 0.18, z1], [bx0, h1 - 0.18, z1]], cmat(I.ceiling)); }
     if (I.frames) { const fm = cmat(I.frames.color || '#3a3d42'); const [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))]; const zA = BODY[0][2] + 0.25, zB = BODY[0][3] - 0.25;
-      for (let x = bx0 + I.frames.spacing; x < bx1 - 1; x += I.frames.spacing) {
+      /* Henry (Dec 12: model and 360 "basically the same"; T113c, Dec 13; Rec Hall 360 s18): frames.xs = the frames' measured x positions (instead of even
+         spacing); frames.knee = { base, knee, depth, ridge, t } builds each frame as a tapered knee frame (post widening up to the eave, rafter
+         thinning toward the ridge) as in the 360; frames.postColor + frames.split paint the post below the wall split (white in the 360).
+         Without these keys the frames are built exactly as before. */
+      const FX = I.frames.xs || (() => { const r = []; for (let x = bx0 + I.frames.spacing; x < bx1 - 1; x += I.frames.spacing) r.push(x); return r; })();
+      const dmat = c => { const m = cmat(c).clone(); m.side = THREE.DoubleSide; return m; }, kUp = I.frames.knee ? dmat(I.frames.color || '#3a3d42') : null, kLo = I.frames.knee ? dmat(I.frames.postColor || I.frames.color || '#3a3d42') : null;
+      for (const x of FX) {
+        if (I.frames.knee) { const K = I.frames.knee, t = K.t || 0.25, wb = K.base || 0.3, wk = K.knee || 0.8, dk = K.depth || 0.85, dr = K.ridge || 0.45, top = z => roofY(z) - 0.2;
+          let rz = PROF[0][0], rh = -1e9; for (const [pz, ph] of PROF) if (ph > rh) { rh = ph; rz = pz; }
+          for (const [zw, d] of [[zA - 0.1, 1], [zB + 0.1, -1]]) { const zk = zw + d * wk, yk = top(zk) - dk, inner = y => zw + d * (wb + (wk - wb) * (y - F) / (yk - F)), ys = Math.min(F + (I.frames.split ?? 1e9), yk);
+            for (const [pts, m] of [[[[zw, ys], [zw, top(zw)], [rz, top(rz)], [rz, top(rz) - dr], [zk, yk], [inner(ys), ys]], kUp], [[[zw, F], [zw, ys], [inner(ys), ys], [inner(F), F]], kLo]]) {
+              const sh = new THREE.Shape(); sh.moveTo(...pts[0]); for (const q of pts.slice(1)) sh.lineTo(...q); sh.lineTo(...pts[0]);
+              const fr = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }), m); fr.rotation.y = -Math.PI / 2; fr.position.x = x + t / 2; root.add(fr); } }
+          continue; }
         for (const z of [zA, zB]) box(0.3, roofY(z) - F - 0.4, 0.35, fm, x, (F + roofY(z) - 0.4) / 2, z);
         for (let i = 1; i < PROF.length; i++) { const z0 = Math.max(PROF[i - 1][0], zA), z1 = Math.min(PROF[i][0], zB); if (z1 <= z0) continue; const h0 = roofY(z0) - 0.45, h1 = roofY(z1) - 0.45;
           const r = box(0.3, 0.45, Math.hypot(z1 - z0, h1 - h0), fm, x, (h0 + h1) / 2, (z0 + z1) / 2); r.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } } }
+    /* Henry (T113c, Dec 13; Rec Hall 360 s18: white panel ceiling on white purlins that follow the roof): interior.purlins = { spacing, size, color }
+       = square bars along the building under the ceiling, evenly spaced down each roof slope. */
+    if (I.purlins) { const Pu = I.purlins, pm = cmat(Pu.color || '#f2f2ec'), s = Pu.size || 0.1, [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))], [bz0, bz1] = [Math.min(...BODY.map(b => b[2])), Math.max(...BODY.map(b => b[3]))];
+      for (let i = 1; i < PROF.length; i++) { const [z0, h0] = PROF[i - 1], [z1, h1] = PROF[i], n = Math.max(1, Math.round(Math.hypot(z1 - z0, h1 - h0) / (Pu.spacing || 1.5)));
+        for (let k = i > 1 ? 1 : 0; k <= n; k++) { const f = k / n, z = z0 + (z1 - z0) * f; if (z < bz0 + 0.3 || z > bz1 - 0.3) continue; box(bx1 - bx0 - 0.3, s, s, pm, (bx0 + bx1) / 2, h0 + (h1 - h0) * f - 0.18 - s / 2, z); } } }
     for (const [x0, x1, z0, z1] of BODY) box(x1 - x0 - 0.1, 0.06, z1 - z0 - 0.1, cmat(I.floor || '#8a7a66'), (x0 + x1) / 2, F + 0.03, (z0 + z1) / 2);
     /* Henry (Dec 5 2026, T040e): photo floors from the building's 360. interior.floorTex = 'name' | { tex, rot } covers the whole floor;
        interior.floorAreas = [{ x0, x1, z0, z1, tex, rot }] gives one room its own floor. Thin planes 5-10 mm over the coloured floor box (kept, so
        its edges look the same); buildings without these options are built exactly as before. Names: FLOOR_TEX in core/materials.js. */
     if (I.floorTex) { const ft = typeof I.floorTex === 'string' ? { tex: I.floorTex } : I.floorTex;
       for (const [x0, x1, z0, z1] of BODY) root.add(floorPlane(ft.tex, x0 + 0.05, x1 - 0.05, z0 + 0.05, z1 - 0.05, F + 0.065, { rot: ft.rot, glow: 0.35 })); }
-    for (const A of I.floorAreas || []) root.add(floorPlane(A.tex, A.x0, A.x1, A.z0, A.z1, F + 0.07, { rot: A.rot, glow: 0.35 }));
+    /* Henry (Dec 12 photoreal focus; T113e, Dec 13): a floor area may carry tint: a colour or PALETTE.interior name multiplied into its texture (Rec Hall blue tile bands). */
+    for (const A of I.floorAreas || []) root.add(floorPlane(A.tex, A.x0, A.x1, A.z0, A.z1, F + 0.07, { rot: A.rot, glow: 0.35, ...(A.tint ? { tint: named(A.tint) } : {}) }));
     /* Henry Nov 28: cabin interior assets (bunks, cubbies, lights) from core/furniture.js: interior.furniture = [{type, x, z, rot, ...}] */
     /* Henry (Dec 10, form Q13, T069): underRoof: true = a ceiling light hung from the sloped ceiling right above it (staff rooms under the
        senior cabins' roof). Worked out here because the viewer may raise the floor F over the terrain, which a fixed height cannot know. */

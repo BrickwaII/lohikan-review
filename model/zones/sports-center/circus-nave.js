@@ -2,7 +2,8 @@
 // Part of the Sports Center + Circus zone; called in order by ./index.js. Read ./NOTES.md before changing.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { CIRCUS_DOORS } from './data.js';
+import { CIRCUS_DOORS, CIRCUS_POST } from './data.js';
+import { PALETTE } from '../../core/materials.js';
 
 export function buildCircusNave(k) {
   const { S, mat, starWall, clere, woodBoards, tex, quad, inn, cx0, cx1, L, CX, H, NH, POSTS, BANDS } = k;
@@ -57,22 +58,30 @@ export function buildCircusNave(k) {
       for (let i = 0; i <= nb; i++) {
         const red = (i + (POSTS.firstRed[s] ? 1 : 0)) % 2 === 1;
         /* Henry (Dec 11, T084): in s07 the red/yellow paint stops at the window sill (~8.1 m); above it the posts are bare wood up to the top plate */
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.42, BANDS.paintTop, 0.42), mat({ color: red ? 0xd8262b : 0xf2d21f, roughness: 0.6 }));
-        post.position.set(PX[i], BANDS.paintTop / 2, s * (NH - 0.25)); inn.add(post);
-        { const wp = new THREE.Mesh(new THREE.BoxGeometry(0.42, S.clereTop - BANDS.paintTop, 0.42), mat({ color: 0xa7773f, roughness: 0.8 })); wp.position.set(PX[i], (S.clereTop + BANDS.paintTop) / 2, s * (NH - 0.25)); inn.add(wp); }
+        /* Henry (Dec 12: "I want to get to the point where the two are basically the same"; T117a, Dec 13): in the 360 s07 the long-wall posts are ~0.25-0.3 m wide
+           seen from 9.7 m (14-19 px at 1200 px / 95 deg, T116) and stay that slim seen at an angle; the model's were 0.42 x 0.42 m (25-35 px), so the
+           walls read as stripes instead of star panels with slim posts. Section now data.js CIRCUS_POST (0.28 x 0.28), still standing 0.04 m off the
+           wall line. Post positions, count and colours are unchanged (LOCKED, data.js CIRCUS_POSTS). Cleats and wall anchors follow the new face. */
+        const POST_W = CIRCUS_POST.w, POST_D = CIRCUS_POST.d, POST_Z = s * (NH - 0.04 - POST_D / 2);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(POST_W, BANDS.paintTop, POST_D), mat({ color: red ? 0xd8262b : 0xf2d21f, roughness: 0.6 }));
+        post.position.set(PX[i], BANDS.paintTop / 2, POST_Z); inn.add(post);
+        { const wp = new THREE.Mesh(new THREE.BoxGeometry(POST_W, S.clereTop - BANDS.paintTop, POST_D), mat({ color: 0xa7773f, roughness: 0.8 })); wp.position.set(PX[i], (S.clereTop + BANDS.paintTop) / 2, POST_Z); inn.add(wp); }
         const rx = PX[i], inDance = s < 0 && rx > CX - 8.6 && rx < CX + 2.6;   /* rafters hidden above the dance-studio ceiling */
         const raf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, H - NH), mat({ color: 0x7f5326 })); raf.visible = !inDance;
         raf.position.set(PX[i], (S.aisleTop + S.aisleEave) / 2 - 0.25, s * (NH + (H - NH) / 2)); raf.rotation.x = s * Math.atan2(S.aisleTop - S.aisleEave, H - NH); inn.add(raf);
       }
       /* Henry (Dec 11, T084): rope cleats with coiled rope tails on the south-wall posts (s07: posts 3, 5, 9, 10, 11 at x ~19.0, 24.2, 34.4, 37.0, 39.4, ~1.7 m up;
          the stowed lyra/silk lines tie off here in the default setup). OPEN: cleats on the north wall posts (hidden behind the net in s07). */
-      if (s > 0) for (const pi of [3, 5, 9, 10, 11]) { const zf = s * (NH - 0.25 - 0.21);
+      if (s > 0) for (const pi of [3, 5, 9, 10, 11]) { const zf = s * (NH - CIRCUS_POST.face);   /* T117a: post face */
         const cl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.05), mat({ color: 0x4a4038, metalness: 0.3 })); cl.position.set(PX[pi], 1.75, zf - s * 0.03); inn.add(cl);
         const coil = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 6, 16), mat({ color: 0xd9cfb4, roughness: 0.9 })); coil.position.set(PX[pi], 1.52, zf - s * 0.06); inn.add(coil); }
       const beam = new THREE.Mesh(new THREE.BoxGeometry(L, 0.5, 0.5), mat({ color: 0x8e5f30 })); beam.position.set(CX, S.clereTop, s * (NH - 0.25)); inn.add(beam);
     }
     /* Henry Nov 16: no vault — triangular trusses (horizontal bottom chord at the clerestory top, angled top chords to the ridge, webs) under the gable roof */
-    { const tmC = mat({ color: 0xb7793c, emissive: 0x2a1a0c, emissiveIntensity: 0.45 }), yb = S.clereTop - 0.1, top = z => S.clereTop + (S.ridge - S.clereTop) * (1 - Math.abs(z) / NH) - 0.35;
+    { /* Henry (Dec 12: "I want to get to the point where the two are basically the same"; T117b, Dec 13): colours sampled in the 360 s07 looking up:
+         the timber is golden (brightest tenth ~177,126,70; the model's was 142,103,64) and the roof boards between are a dark orange-brown
+         (~55-90, 22-45, 2-8; the model's were an olive 64,43,13). One timber tone and one board tint, named in core/materials.js PALETTE.wood. */
+      const tmC = mat({ color: PALETTE.wood.roofTimber, emissive: 0x2a1a0c, emissiveIntensity: 0.45 }), yb = S.clereTop - 0.1, top = z => S.clereTop + (S.ridge - S.clereTop) * (1 - Math.abs(z) / NH) - 0.35;
       /* Henry (Dec 5 2026): "I don't want the ceiling to feel flat ... the view from the trapeze board (up high) [must] be accurate, including the roof/trusses".
          Real 3D trusses measured in the circus 360 (s07, straight-up view): 55 trusses ~0.605 m (2 ft) apart, the one over the camera at x ~27.5 m, bottom
          chords ~10.9 m up (the camera height check agrees). Each truss is a Fink ("W") truss of 2x6 chords and 2x4 webs: bottom chord wall to wall, top chords
@@ -96,8 +105,36 @@ export function buildCircusNave(k) {
           mem('w2' + sg, x, sg * b3, yb, 0, top(0) - 0.07, 0.04, 0.09);              // third point -> peak
         }
       }
-      for (const zz of [-6.3, -4.2, 4.6, 6.0]) { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, 0.09, 0.04), tmC); r.position.set(CX, yb - 0.11, zz); inn.add(r); }
+      /* Henry (Dec 12, photoreal focus: "... circus ..."; "basically the same"; T117b, Dec 13): the 360 s07 turned into a straight-up plan of the ceiling
+         (rays to the bottom-chord plane, 40 px/m) shows the 55 trusses ~0.61 m apart as built on Dec 5 (layout kept), but about twice the timber:
+         - many more webs per truss than the four of the Dec 5 "W": added a king post, a web from each third point out to the top chord, and a
+           second W in the outer thirds (bottom chord 2/3 point up to the top-chord midpoint and to its 5/6 point). The exact web pattern stays OPEN
+           (the webs overlap in the 360); the count per truss (11) is what makes the far ceiling read as dense as the photo.
+         - runners along the building on the bottom chords at z -8.9, -4.5, 1.75, 2.2, 4.5, 8.05 (thin) and three wide pale boards lying flat at
+           z -6.6, -0.9 and 5.8 (the Dec 5 list -6.3, -4.2, 4.6, 6.0 was the same four read less exactly), +-0.2 m;
+         - lines of bracing higher up on the webs (seen shifted toward the camera in the plan): one on the king posts, one on each inner web (heights GUESS);
+         - four flat diagonal braces on the bottom chords: a V from the north wall at x ~26.2 in to z ~-7.4 at x ~18.2 and ~35, and a V from the wide
+           south board (x ~26.2, z 6.0) out to z ~8.7-8.9 at the same x. The new webs are instanced (one draw call per web line). */
+      { const xs = []; for (let x = TRUSS_X0; x < cx1 - 0.25; x += TRUSS_DX) xs.push(x);
+        const o = new THREE.Object3D(), imem = (za, ya, zb, yb2, w, d) => { const len = Math.hypot(zb - za, yb2 - ya), im = new THREE.InstancedMesh(new THREE.BoxGeometry(w, d, len), tmC, xs.length);
+          xs.forEach((x, i) => { o.position.set(x, (ya + yb2) / 2, (za + zb) / 2); o.rotation.set(-Math.atan2(yb2 - ya, zb - za), 0, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.frustumCulled = false; inn.add(im); };
+        imem(0, yb, 0, top(0) - 0.07, 0.04, 0.09);                                           // king post
+        for (const sg of [-1, 1]) { const b6 = a / 6, b23 = 2 * a / 3, b56 = 5 * a / 6;
+          imem(sg * b3, yb, sg * b6, top(sg * b6) - 0.07, 0.04, 0.09);                       // third point -> top chord at 1/6
+          imem(sg * b23, yb, sg * h2, top(sg * h2) - 0.07, 0.04, 0.09);                      // 2/3 point -> top-chord midpoint
+          imem(sg * b23, yb, sg * b56, top(sg * b56) - 0.07, 0.04, 0.09); }                  // 2/3 point -> top chord at 5/6
+        const paleC = mat({ color: PALETTE.wood.roofBoardPale, emissive: 0x3a2a14, emissiveIntensity: 0.6 });   /* the three wide boards are paler, newer wood in s07 */
+        const run = (zz, y, w, d, m = tmC) => { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, d, w), m); r.position.set(CX, y, zz); inn.add(r); };
+        for (const zz of [-8.9, -4.5, 1.75, 2.2, 4.5, 8.05]) run(zz, yb - 0.11, 0.04, 0.09);     // thin runners under the chords
+        for (const zz of [-6.6, -0.9, 5.8]) run(zz, yb + 0.09, 0.19, 0.04, paleC);                     // wide boards lying on the chords
+        run(0.06, (yb + top(0)) / 2, 0.04, 0.09);                                               // bracing line on the king posts
+        for (const sg of [-1, 1]) run(sg * (b3 / 2 + 0.06), (yb + top(0)) / 2 - 0.035, 0.04, 0.09);   // bracing lines on the inner webs (third point -> peak)
+        for (const [xa, za, xb, zb2] of [[26.2, -NH + 0.3, 18.2, -7.4], [26.2, -NH + 0.3, 35, -7.4], [26.2, 6.0, 18.2, 8.7], [26.2, 6.0, 35, 8.9]]) {
+          const len = Math.hypot(xb - xa, zb2 - za), b = new THREE.Mesh(new THREE.BoxGeometry(len, 0.04, 0.09), tmC);
+          b.position.set((xa + xb) / 2, yb + 0.13, (za + zb2) / 2); b.rotation.y = -Math.atan2(zb2 - za, xb - xa); inn.add(b); } }
+      /* T117b: the Dec 5 runner list (-6.3, -4.2, 4.6, 6.0) is superseded by the measured list above, so this loop is empty now */
+      for (const zz of []) { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, 0.09, 0.04), tmC); r.position.set(CX, yb - 0.11, zz); inn.add(r); }
       { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, 0.14, 0.05), tmC); r.position.set(CX, top(0) - 0.05, 0); inn.add(r); }   // ridge board
-      for (const sg of [-1, 1]) { const zz = sg * (NH - 0.2); inn.add(quad([cx0, top(zz) + 0.3, zz], [cx1, top(zz) + 0.3, zz], [cx1, top(0) + 0.3, 0], [cx0, top(0) + 0.3, 0], mat({ map: tex(woodBoards, 1, 1), emissive: 0x2a1a0c, emissiveIntensity: 0.5, side: THREE.DoubleSide }), [4, 4])); } }
+      for (const sg of [-1, 1]) { const zz = sg * (NH - 0.2); inn.add(quad([cx0, top(zz) + 0.3, zz], [cx1, top(zz) + 0.3, zz], [cx1, top(0) + 0.3, 0], [cx0, top(0) + 0.3, 0], mat({ map: tex(woodBoards, 1, 1), color: PALETTE.wood.roofDeckTint, emissive: 0x2a1203, emissiveIntensity: 0.5, side: THREE.DoubleSide }), [4, 4])); } }   /* T117b: board tint, see the colour note above */
   return { NB, openBays, openH, BR };
 }

@@ -5,6 +5,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { buildCircusTrapeze } from './circus-trapeze.js';
 import { buildCircusAerials } from './circus-aerials.js';
 import { attachCircusModes } from './circus-modes.js';
+import { CIRCUS_POST } from './data.js';   /* T117a (Dec 13): post face from the measured post section */
 
 export function buildCircusEquipment(k) {
   const { S, mat, T, inn, cx0, CX, NH, POSTS } = k;
@@ -41,7 +42,7 @@ export function buildCircusEquipment(k) {
        the top plate, ~10.4-10.5 m up, a conduit running down the post: on the red posts 3, 5, 7, 9 and 11 (x ~17.5-36.5; bearings fit to within 0.7 m).
        None on the south-wall post tops in s07. OPEN: posts 1 and 13 (out of view / unclear), and whether they aim straight down or across. */
     { const hM = mat({ color: 0x8d9296, metalness: 0.4, roughness: 0.5 }), lensM = mat({ color: 0xf4f1e4, emissive: 0xfff6dc, emissiveIntensity: 0.25, roughness: 0.3 }), cM = mat({ color: 0x3a3c3e });
-      const zf = -(NH - 0.25 - 0.21);
+      const zf = -(NH - CIRCUS_POST.face);
       for (const pi of [3, 5, 7, 9, 11]) { const x = POSTS[-1][pi], lg = new THREE.Group(); lg.position.set(x, 10.45, zf + 0.12); lg.rotation.x = 0.45; inn.add(lg);
         const hs = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.12), hM); lg.add(hs);
         const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), lensM); ln.position.z = 0.061; lg.add(ln);

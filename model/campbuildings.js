@@ -7,3 +7,4 @@ export { buildExtra } from './kinds/index.js';
 export { EXTRAS, BUILDINGS } from './zones/index.js';
 export { settleToTerrain, runUnderframe } from './core/settle.js';   // Henry (Dec 10, physics): ground parts meet the terrain (T059)
 export { makeDoors } from './core/doors.js';   // Henry (Dec 11, T083): doors that open and close
+export { batchStatic, HIDDEN_LAYER } from './core/batch.js';   // Henry (Dec 5): quality first; fewer draw calls, same picture (T042b)

@@ -11,7 +11,10 @@ export const BUILDINGS = [
     body: [[-33.2, 33.2, -7.8, 6.8]],
     porches: [],
     windows: { spacing: 3.2, h: 1.3, sill: 1.0, sides: ['+z'] },   /* Henry: no windows on the back (north) wall — it is all closets */
-    doors: [{ side: 1, along: 18, w: 1.8 }, { side: 1, along: 27, w: 1.8 },
+    /* Henry (Dec 13, T092): the 1.8 m door that stood at along 18 on the south side is gone: it was an early guess ('doors facing the road ... are
+       guesses') from before Henry said the Arts & Crafts south side is completely open (openLong below, x -33.2..19.2), so it stood as a flat panel in
+       the open with no wall; real 360 s12 shows that east end of the open side open to the outside, no door. The pottery door (along 27) stays. */
+    doors: [{ side: 1, along: 27, w: 1.8 },
             { side: -1, along: -26, w: 0.9 }, { side: -1, along: -18.5, w: 0.9 }, { side: -1, along: -11, w: 0.9 }, { side: -1, along: -3.5, w: 0.9 }, { side: -1, along: 4, w: 0.9 },   /* closet doors along the back wall (12 Art Center 360) */
             { side: -1, along: 17.6, w: 1.0 }],   /* back-right corner door out to "the shortcut" path behind Arts & Crafts, around the Rec Hall hill to riflery */
     openLong: [{ side: 1, x0: -33.2, x1: 19.2, post: 4 }],   /* Henry Nov 16: the Arts & Crafts south side has no wall — completely open to the covered strip */

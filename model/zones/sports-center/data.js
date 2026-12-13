@@ -23,6 +23,11 @@ export const SC = {
    Positions are along each wall, west->east (long walls) or north->south (end walls), as a share of the wall (0 = first corner, 1 = last).
    North: 14 even bays (15 posts, both corner posts yellow). South: 13 bays, the west bay wider (14 posts, SW corner red, SE yellow).
    East: 8 posts between the corners, symmetric, a wide middle bay between two yellow posts. West: 5 bays (corners yellow N, red S). */
+/* Henry (Dec 12: "I want to get to the point where the two are basically the same"; T117a, Dec 13): long-wall post section from the 360 s07 (T116):
+   ~0.25-0.3 m wide seen head-on from 9.7 m, and just as slim seen at an angle toward the ends of the wall, so the section is about square.
+   w = width along the wall, d = depth into the room, face = distance of the post's room-side face from the wall line NH (0.04 m gap + d).
+   Was 0.42 x 0.42 with the face at 0.46. Positions, count and colours (CIRCUS_POSTS below) are LOCKED and unchanged. */
+export const CIRCUS_POST = { w: 0.28, d: 0.28, face: 0.32 };
 export const CIRCUS_POSTS = {
   north: { at: Array.from({ length: 15 }, (_, i) => i / 14), first: 'Y' },
   south: { at: [0, 0.1066, 0.1913, 0.2617, 0.3385, 0.4158, 0.4922, 0.5689, 0.6462, 0.7206, 0.7988, 0.8702, 0.9484, 1], first: 'R' },

@@ -6,10 +6,6 @@
   "sr-dining",
   "quad"
  ],
- "spots": {
-  "s31": [
-   1395.0,
-   1528.7
-  ]
- }
+ "spots": {},
+ "spots_note": "T115a (Dec 13, 360 evidence): s31 moved to zones/staff/refs.json; it was taken on the Infirmary / Lower Office lawn at map (1456.46, 1521.04), not on the flagpole quad (T114). The flagpole quad has no real 360 yet (T115d)."
 }

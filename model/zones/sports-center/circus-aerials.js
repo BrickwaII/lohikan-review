@@ -8,6 +8,7 @@
 // one in 'stowed' or 'down' (hung low / to the floor, crash mat under it); the aerials group's userData.setState(id, state) swaps one in place
 // (for T087's mode picker). The downrights and the high spreader are permanent (userData.state 'permanent').
 import * as THREE from 'three';
+import { CIRCUS_POST } from './data.js';   /* T117a (Dec 13): post face from the measured post section */
 
 /* Henry (Dec 11, T085): positions from the circus 360 s07 (calibrated camera x 27.52, z 1.40, 2.1 m up, shift 238), with the 2014 show video
    (data/circus/setups.json, T086) where s07 says nothing. High points are taken at the truss bottom chords (10.83 m, as the T082 crane bars):
@@ -154,7 +155,7 @@ function tools(k) {
   /* pulley block under a rigging point (haul lines) */
   const pulley = (g, at) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 12), M.steel); w.rotation.x = Math.PI / 2; w.position.copy(at).add(V(0, -0.05, 0)); g.add(w); return at.clone().add(V(0, -0.08, 0)); };
   /* south-wall post cleat (circus-nave.js: posts 3, 5, 9, 10, 11 at 1.75 m, front face NH - 0.46) */
-  const cleat = (pi) => { const at = k.POSTS[1][pi]; return V(at, 1.7, k.NH - 0.25 - 0.21 - 0.04); };
+  const cleat = (pi) => { const at = k.POSTS[1][pi]; return V(at, 1.7, k.NH - CIRCUS_POST.face - 0.04); };
   /* crash mat under a 'down' apparatus (2014 video: red vinyl crash mats ~0.3-0.5 m thick; GUESS 2.4 x 1.8 x 0.3) */
   const crashMat = (g, x, z, w = 2.4, d = 1.8, h = 0.3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.crash);
     m.position.set(x, h / 2, z); m.userData.crashMat = true; g.add(m); };
@@ -167,7 +168,7 @@ function tools(k) {
      hook (act down) the rope stays rigged and its hook end hangs ~1.2 m under the pulley. */
   M.haul = mat({ color: 0xf4f2ec, roughness: 0.9 });
   const S07_CLEATS = [3, 5, 9, 10, 11];
-  const wallCleat = (g, H) => { const s = H.wall === 'N' ? -1 : 1, x = k.POSTS[s][H.post], zf = s * (k.NH - 0.25 - 0.21);
+  const wallCleat = (g, H) => { const s = H.wall === 'N' ? -1 : 1, x = k.POSTS[s][H.post], zf = s * (k.NH - CIRCUS_POST.face);
     if (s < 0 || !S07_CLEATS.includes(H.post)) {
       const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.05), M.steel); b.position.set(x, 1.75, zf - s * 0.03); g.add(b);
       const coil = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 6, 16), M.haul); coil.position.set(x, 1.52, zf - s * 0.06); g.add(coil); }
