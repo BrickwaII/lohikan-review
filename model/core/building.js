@@ -301,6 +301,11 @@ export function buildCampBuilding(cfg, renderer) {
         for (const [bw, bh, bx, by] of [[o.w + 0.16, 0.08, 0, o.h / 2 + 0.04], [o.w + 0.16, 0.08, 0, -o.h / 2 - 0.04], [0.08, o.h, o.w / 2 + 0.04, 0], [0.08, o.h, -o.w / 2 - 0.04, 0]]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.03), trimIn); bar.position.set(bx, by, 0); fg.add(bar); } } }
     if (I.ceiling) for (let i = 1; i < PROF.length; i++) { const [z0, h0] = PROF[i - 1], [z1, h1] = PROF[i]; const [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))];
       quad([[bx0, h0 - 0.18, z0], [bx1, h0 - 0.18, z0], [bx1, h1 - 0.18, z1], [bx0, h1 - 0.18, z1]], cmat(I.ceiling)); }
+    /* Henry (Dec 5): quality first (T042j distance culling). Interior contents (frames, purlins, furniture, blocks, trusses, ceiling banners,
+       partition walls) are tagged userData.cullIn so the viewer can skip drawing them when the camera is > ~45 m from the building, where the
+       walls hide them. The inner wall finish, window trim, floors and ceiling are NOT tagged: through a door or window they stay exactly as
+       before, so you never see through a building. Buildings with open long sides (openLong) are never tagged (their inside shows from afar). */
+    const cin0 = root.children.length;
     if (I.frames) { const fm = cmat(I.frames.color || '#3a3d42'); const [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))]; const zA = BODY[0][2] + 0.25, zB = BODY[0][3] - 0.25;
       /* Henry (Dec 12: model and 360 "basically the same"; T113c, Dec 13; Rec Hall 360 s18): frames.xs = the frames' measured x positions (instead of even
          spacing); frames.knee = { base, knee, depth, ridge, t } builds each frame as a tapered knee frame (post widening up to the eave, rafter
@@ -324,6 +329,7 @@ export function buildCampBuilding(cfg, renderer) {
     if (I.purlins) { const Pu = I.purlins, pm = cmat(Pu.color || '#f2f2ec'), s = Pu.size || 0.1, [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))], [bz0, bz1] = [Math.min(...BODY.map(b => b[2])), Math.max(...BODY.map(b => b[3]))];
       for (let i = 1; i < PROF.length; i++) { const [z0, h0] = PROF[i - 1], [z1, h1] = PROF[i], n = Math.max(1, Math.round(Math.hypot(z1 - z0, h1 - h0) / (Pu.spacing || 1.5)));
         for (let k = i > 1 ? 1 : 0; k <= n; k++) { const f = k / n, z = z0 + (z1 - z0) * f; if (z < bz0 + 0.3 || z > bz1 - 0.3) continue; box(bx1 - bx0 - 0.3, s, s, pm, (bx0 + bx1) / 2, h0 + (h1 - h0) * f - 0.18 - s / 2, z); } } }
+    const cin1 = root.children.length;   // T042j: end of frames + purlins
     for (const [x0, x1, z0, z1] of BODY) box(x1 - x0 - 0.1, 0.06, z1 - z0 - 0.1, cmat(I.floor || '#8a7a66'), (x0 + x1) / 2, F + 0.03, (z0 + z1) / 2);
     /* Henry (Dec 5 2026, T040e): photo floors from the building's 360. interior.floorTex = 'name' | { tex, rot } covers the whole floor;
        interior.floorAreas = [{ x0, x1, z0, z1, tex, rot }] gives one room its own floor. Thin planes 5-10 mm over the coloured floor box (kept, so
@@ -332,6 +338,7 @@ export function buildCampBuilding(cfg, renderer) {
       for (const [x0, x1, z0, z1] of BODY) root.add(floorPlane(ft.tex, x0 + 0.05, x1 - 0.05, z0 + 0.05, z1 - 0.05, F + 0.065, { rot: ft.rot, glow: 0.35 })); }
     /* Henry (Dec 12 photoreal focus; T113e, Dec 13): a floor area may carry tint: a colour or PALETTE.interior name multiplied into its texture (Rec Hall blue tile bands). */
     for (const A of I.floorAreas || []) root.add(floorPlane(A.tex, A.x0, A.x1, A.z0, A.z1, F + 0.07, { rot: A.rot, glow: 0.35, ...(A.tint ? { tint: named(A.tint) } : {}) }));
+    const cin2 = root.children.length;   // T042j: furniture, blocks, trusses, banners, partition walls start here
     /* Henry Nov 28: cabin interior assets (bunks, cubbies, lights) from core/furniture.js: interior.furniture = [{type, x, z, rot, ...}] */
     /* Henry (Dec 10, form Q13, T069): underRoof: true = a ceiling light hung from the sloped ceiling right above it (staff rooms under the
        senior cabins' roof). Worked out here because the viewer may raise the floor F over the terrain, which a fixed height cannot know. */
@@ -376,6 +383,8 @@ export function buildCampBuilding(cfg, renderer) {
         const m = new THREE.Mesh(g, cmat(w.color || '#cdbf9f')); m.position.set(w.x0, 0, w.z0); m.rotation.y = -ang; root.add(m); continue; }
       const h = w.h || (Math.min(roofY(w.z0), roofY(w.z1)) - F - 0.1 - y0);
       const m = box(len, h, 0.15, cmat(w.color || '#cdbf9f'), (w.x0 + w.x1) / 2, F + y0 + h / 2, (w.z0 + w.z1) / 2); m.rotation.y = -ang; }
+    if (!(cfg.openLong || []).length) { const tag = o => o.traverse(q => { if (q.isMesh) q.userData.cullIn = true; });   // T042j (see cin0 above)
+      for (let i = cin0; i < cin1; i++) tag(root.children[i]); for (let i = cin2; i < root.children.length; i++) tag(root.children[i]); }
     /* Henry (Dec 10, form Q13, T069): inner doors on hinges (T083 convention, core/doors.js opens them in walk mode): interior.doors =
        [{ n: '+x'|'-x'|'+z'|'-z' (the side treated as "outside"; swing 'in' opens away from it), x, z (middle of the doorway on the wall line),
        y0 (above F), w, h, hinge, swing, color }]. The leaf is never taller than the roof allows at that spot. */
@@ -432,8 +441,10 @@ export function mergeByMaterial(root) {
   root.traverse(o => { if (!o.isMesh) return; let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     if (!g.attributes.normal) g.computeVertexNormals(); if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-    const key = o.material.uuid; if (!groups.has(key)) groups.set(key, { m: o.material, gs: [] }); groups.get(key).gs.push(g); });
+    /* Henry (Dec 5): quality first (T042j): interior contents (userData.cullIn) merge into their own mesh per material, so the viewer can hide
+       them far from the building; same geometry and material, so the picture is the same. */
+    const cin = !!o.userData.cullIn, key = (cin ? 'in:' : '') + o.material.uuid; if (!groups.has(key)) groups.set(key, { m: o.material, gs: [], cin }); groups.get(key).gs.push(g); });
   const out = new THREE.Group(); out.name = root.name; out.userData = root.userData;
-  for (const { m, gs } of groups.values()) { const merged = mergeGeometries(gs, false); if (merged) out.add(new THREE.Mesh(merged, m)); }
+  for (const { m, gs, cin } of groups.values()) { const merged = mergeGeometries(gs, false); if (merged) { const mesh = new THREE.Mesh(merged, m); if (cin) mesh.userData.cullIn = true; out.add(mesh); } }
   return out;
 }

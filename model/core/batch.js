@@ -69,13 +69,16 @@ function flipWinding(g) {
 
 export function batchStatic(scene, roots, opts = {}) {
   const cellSize = opts.cell || CELL;
+  /* Henry (Dec 5): quality first (T042j): opts.skipKeys = more userData keys to leave unmerged; the viewer passes ['cullIn'] when distance
+     culling is on, so building interiors stay separate meshes that model/core/cull.js can hide far from their building. */
+  const skipKeys = DYNAMIC_KEYS.concat(opts.skipKeys || []);
   const groups = new Map(), matKeys = new Map(), sphere = new THREE.Sphere();
   for (const root of roots) {
     root.updateMatrixWorld(true);
     const closedCopies = new Set(); root.traverse(o => { if (o.userData && o.userData.closedCopy) closedCopies.add(o.userData.closedCopy); });
     const walk = o => {
       if (o.visible === false || closedCopies.has(o)) return;
-      const u = o.userData; if (u) for (const k of DYNAMIC_KEYS) if (u[k] !== undefined) return;
+      const u = o.userData; if (u) for (const k of skipKeys) if (u[k] !== undefined) return;
       if (mergeable(o)) {
         const lk = layoutKey(o.geometry);
         if (lk) {

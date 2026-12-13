@@ -10255,6 +10255,14 @@
      "after": "img/changes/auto-2026-12-13_334_after.jpg",
      "notes": [],
      "task": "T042c"
+    },
+    {
+     "place": "Whole camp (speed)",
+     "title": "The viewer no longer draws building insides (bunks, furniture, trusses; not the open circus) when you are more than 45 m from the building, or tiny outdoor details beyond 150 m. In the start overview that cuts draw calls from 3,495 to 2,909 (-17%) and triangles from 7.04 M to 6.59 M; walk views next to a cabin and in the circus are pixel-identical. Turn it off with ?cull=0.",
+     "before": "img/changes/auto-2026-12-13_335_before.jpg",
+     "after": "img/changes/auto-2026-12-13_336_after.jpg",
+     "notes": [],
+     "task": "T042j"
     }
    ]
   }

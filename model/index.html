@@ -118,7 +118,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    switched on (the public page has none, so it never downloads it there). Nothing else changes. */
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
-import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors, batchStatic, HIDDEN_LAYER } from './campbuildings.js';
+import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors, batchStatic, HIDDEN_LAYER, distanceCull } from './campbuildings.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -1127,7 +1127,7 @@ function updateSunShadow(){   // T100: the shadow box follows the camera, snappe
   else { _sTick++; if (_sDirty || (_sTick % 3 === 0 && DOORS.doors.some(d=>d.t!==d.target)) ){ _sDirty = false; renderer.shadowMap.needsUpdate = true; } }   // or a door swinging, or a click (circus acts, buttons)
 }
 for (const ev of ['click','keyup','pointerup']) addEventListener(ev, ()=>{ _sDirty = true; }, true);
-scene.onBeforeRender = (r, s, cam) => { if (cam === camera){ window.__batch?.update(camera); updateSunShadow(); } };   /* T042b: merged copies only far from the camera */   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
+scene.onBeforeRender = (r, s, cam) => { if (cam === camera){ window.__batch?.update(camera); window.__cull?.update(camera); updateSunShadow(); } };   /* T042b: merged copies only far from the camera */   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
 { const sb = document.getElementById('shadowBtn'); if (!LIGHT_V2) sb.style.display = 'none';
   sb.classList.toggle('on', sun.castShadow);
   sb.onclick = () => { sun.castShadow = !sun.castShadow; sb.classList.toggle('on', sun.castShadow); _sKey = ''; scene.traverse(o=>{ if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }; }
@@ -1136,7 +1136,13 @@ window.__light = { LIGHT_V2, LV2, hemi, sun, envReady, update: updateSunShadow, 
    T042b: static opaque meshes that look the same are drawn as one merged mesh per 64 m cell (model/core/batch.js): same vertices, same materials,
    same picture, far fewer draw calls; only for cells > 100 m from the camera, near ones draw their original meshes. Moving parts (doors, circus setups, tennis year surface) are never merged. ?batch=0 turns it off;
    Real photos turns it off while it is on (it paints each original mesh). */
-window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots);
+/* Henry (Dec 13): "Let me know if adding culling to the 3d model viewer site would help, and if so add it". Henry (Dec 5): quality first.
+   T042j distance culling (model/core/cull.js): building interiors are not drawn when the camera is > 45 m from the building (its walls hide
+   them; inner wall finish, floors and ceilings always stay, and the open-sided circus is never culled), and small outdoor details (< 0.6 m) not
+   drawn beyond 150 m. Worked out from the camera position alone, so the same camera always gives the same picture. ?cull=0 turns it off. */
+const CULL_ON = new URLSearchParams(location.search).get('cull') !== '0';
+window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots, CULL_ON ? { skipKeys: ['cullIn'] } : {});
+window.__cull = CULL_ON ? distanceCull(staticRoots, { batch: window.__batch }) : null;
 if (envReady) await envReady;
 await setYear('2015');
 document.getElementById('loading').remove();
@@ -1178,10 +1184,11 @@ renderer.setAnimationLoop(()=>{
 { let rh = null, busy = false; const rb = document.getElementById('realBtn');
   rb.onclick = async () => {
     if (busy) return;
-    if (rh) { rh.restore(); rh = null; window.__batch?.on(); rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
+    if (rh) { rh.restore(); rh = null; window.__batch?.on(); window.__cull?.on(); rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
     busy = true; rb.textContent = '📷 Loading…';
     try {
       window.__batch?.off();   // T042b: Real photos paints the original meshes one by one
+      window.__cull?.off();   // T042j: and every mesh is drawn while it paints
       const m = await import('./realism/pano_project.js');
       const S = await (await fetch('./realism/spots.json')).json();
       const V = a => new THREE.Vector3(...a);
@@ -1192,7 +1199,7 @@ renderer.setAnimationLoop(()=>{
       rh = await m.projectPanos(THREE, window.__scene, window.__renderer, list,
         { onProgress: (k, n) => { rb.textContent = `📷 Loading ${Math.round(100 * k / n)}%`; } });
       rb.classList.add('on'); rb.textContent = '📷 Real photos';
-    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; if (!rh) window.__batch?.on(); }
+    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; if (!rh) { window.__batch?.on(); window.__cull?.on(); } }
     busy = false;
   };
 }

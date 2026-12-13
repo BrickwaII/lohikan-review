@@ -22,16 +22,24 @@ export function buildSportsCenter(renderer, opts = {}) {
   const { S, root, mat } = kit;
   { const fd = new THREE.Mesh(new THREE.BoxGeometry(S.circX1 - S.westX0 + 0.4, 1.6, 2 * S.halfW + 0.4), new THREE.MeshStandardMaterial({ color: 0x6f6b64, roughness: 0.95 })); fd.position.set((S.westX0 + S.circX1) / 2, -0.81, 0); root.add(fd); }
   const hall = { ...kit }, circus = { ...kit };
+  const { inn } = kit, n0 = inn.children.length;   // T042j: see the note at the end
   Object.assign(hall, buildHallExterior(hall));
   Object.assign(hall, buildHallInterior(hall));
   Object.assign(hall, buildIndoorCourt(hall));
   Object.assign(hall, buildCanteen(hall));
   Object.assign(hall, buildGymnastics(hall));
+  const n1 = inn.children.length;   // T042j: hall parts end here
   Object.assign(circus, buildCircusFrame(circus));
   Object.assign(circus, buildCircusShell(circus));
   Object.assign(circus, buildCircusAisles(circus));
   Object.assign(circus, buildCircusNave(circus));
   Object.assign(circus, buildCircusEquipment(circus));
+  const n2 = inn.children.length;   // T042j: circus parts end here
   Object.assign(circus, buildDanceStudio(circus));
+  /* Henry (Dec 5): quality first (T042j distance culling). The insides of the hall (court, canteen, gymnastics, hall ceilings) and of the dance
+     studio are tagged userData.cullIn: the viewer skips drawing them when the camera is > ~45 m from the Sports Center, where its walls hide them.
+     The circus inside is never tagged: its north aisle wall and east end are open, so the rig shows from far away. */
+  const tag = o => o.traverse(q => { if (q.isMesh) q.userData.cullIn = true; });
+  for (let i = n0; i < n1; i++) tag(inn.children[i]); for (let i = n2; i < inn.children.length; i++) tag(inn.children[i]);
   return root;
 }
