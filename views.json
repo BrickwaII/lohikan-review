@@ -10273,6 +10273,20 @@
      "task": "T042j"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-14",
+   "date": "Dec 14, 2026",
+   "items": [
+    {
+     "place": "Amphitheater stage",
+     "title": "Henry Dec 14: 'Yes, turn it'. The stage is turned 19 degrees about its centre, so it faces the way the real 360 and photos show (the mural now faces the lawn squarely). Same spot on the map. Deck height, doorways and wing lengths are unchanged for now.",
+     "before": "img/changes/auto-2026-12-14_303_before.jpg",
+     "after": "img/changes/auto-2026-12-14_304_after.jpg",
+     "notes": [],
+     "task": "T110b1"
+    }
+   ]
   }
  ],
  "minimap": {

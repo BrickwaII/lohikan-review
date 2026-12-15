@@ -2,7 +2,7 @@
 // map = position on the camp map; see notes in ./NOTES.md before changing anything here.
 export const EXTRAS = [
   // Amphitheater stage shell (LiDAR b046 crown ~5.3 m above the ground; Ghost photos IMG_8253/IMG_8328 looking SE → it opens to the NW). Sizes estimated from the photos.
-  { type: 'bandshell', name: 'Amphitheater stage', map: [1490.4, 1469.3],   /* Henry: it was already in the right place */ angleDeg: -35, r: 3.0, depth: 5, spring: 2.2, floorH: 0.45, apronR: 3.3, wingL: 4.5, wingR: 2.2, wingH: 2.7, backDepth: 2.2, doorW: 1.0, posts: true },   // Henry: no benches; right wall shorter; half-round apron flush with the stage; open-air backstage behind (no roof) with an open entryway on each side; no fire pit
+  { type: 'bandshell', name: 'Amphitheater stage', map: [1490.4, 1469.3],   /* Henry: it was already in the right place */ angleDeg: -54, r: 3.0, depth: 5, spring: 2.2, floorH: 0.45, apronR: 3.3, wingL: 4.5, wingR: 2.2, wingH: 2.7, backDepth: 2.2, doorW: 1.0, posts: true },   // Henry: no benches; right wall shorter; half-round apron flush with the stage; open-air backstage behind (no roof) with an open entryway on each side; no fire pit
     /* Henry (Dec 11, T075, form Q9: "I don't think any of those buildings had foundations of concrete"): the stage stays put (LOCKED), so the GROUND was fixed:
        the ~2.4 m concrete footing at the backstage's south corner came from the LiDAR DTM, which has no ground returns under the shell/backstage roofs and
        just slopes down to the south there. A level earth terrace at the stage height (440.44 m, the ground at the stage centre) under the whole
@@ -12,6 +12,10 @@ export const EXTRAS = [
        again: level (+-0.1 m) under the apron and the front half of the stage, then falling to ~0.8-2.4 m below the deck along the back wall.
        posts: the back of the stage and the backstage deck stand on a timber frame of posts, beams and X-bracing on small pier blocks
        (model/kinds/bandshell.js). No photo of the back was found; the frame sizes are a guess (OPEN in NOTES.md). The stage did not move. */
+    /* Henry (Dec 14, T110b1): "Yes, turn it". angleDeg -35 -> -54: the stage turned 19 deg about its centre to the bearing measured in
+       T110 phase A (360 s17 + Ghost IMG_8253/IMG_8327 with solved camera poses; mural, both signs and the LiDAR shell top agree). Position
+       unchanged (LOCKED). Edge match vs the real images: s17 0.594 -> 0.613, IMG_8327 0.302 -> 0.369 (IMG_8253 ~same); turning -16 instead was worse.
+       The other phase-A measurements (deck 0.65 m, doorways at the back corners, NE wing ~9.5 m) are NOT applied here: still OPEN. */
     /* Hill benches (T075): not moved. Real 360 s17 shows the 3 red benches end to end along the hedge right where the model has them (within ~1 m; the
        row runs a little more to the SW, bearing ~215 vs 197), and the 2019 LiDAR shows the lawn there really falls ~0.25 m per metre along the row, so
        their downhill concrete ends reach ~0.3-0.4 m lower than the uphill ones (no concrete footing: only the pale ends get longer). Question for Henry. */
