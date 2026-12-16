@@ -23,7 +23,7 @@ export const EXTRAS = [
   { type: 'props', name: 'ATV fleet (parked)', map: [1727.0, 1697.0], angleDeg: 0, items: [
     { asset: 'quad', at: [1720.0, 1696.6], heading: 90, variant: 'red', number: 1 },
     { asset: 'quad', at: [1721.4, 1696.6], heading: 90, variant: 'red', number: 2 },
-    { asset: 'quad', at: [1722.8, 1696.6], heading: 90, variant: 'redblack', number: 3 },
+    { asset: 'quadHD', at: [1722.8, 1696.6], heading: 90, variant: 'redblack', number: 3 },   /* Henry (Dec 12, T099 pilot; Dec 15 "as realistic as possible with blender"): quad 3 is the Blender quad (assets/quad, black nose like e475f4a9b7 / b1f1b1fa96) beside the procedural ones, so the atv area shows both; it falls back to the procedural quad if its files don't load */
     { asset: 'quad', at: [1724.2, 1696.6], heading: 90, variant: 'red', number: 4 },
     { asset: 'quad', at: [1725.6, 1696.6], heading: 90, variant: 'red', number: 5 },
     { asset: 'atvUtility', at: [1731.5, 1696.9], heading: 90 },

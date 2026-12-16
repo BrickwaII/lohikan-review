@@ -7,7 +7,9 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 export function buildCircusAisles(k) {
   const { S, mat, floorTex, woodBoards, starWall, tex, quad, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, POSTS } = k;
     // floor
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(L, 2 * H), mat({ map: tex(floorTex, L / 8, 2 * H / 8), roughness: 0.7 })); fl.rotation.x = -Math.PI / 2; fl.position.set(CX, 0.01, 0); inn.add(fl);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(L, 2 * H), mat({ map: tex(floorTex, L / 8, 2 * H / 8), roughness: 0.55 })); fl.rotation.x = -Math.PI / 2; fl.position.set(CX, 0.01, 0); inn.add(fl);
+    /* Henry (Dec 15, T117d): s07 shows a sealed, slightly polished slab with soft window reflections; roughness 0.55 (was 0.7) gives a faint sheen
+       without mirror glare (the viewer's sky environment is not blocked indoors, so lower would read as wet). Slab extent unchanged (question for Henry, T117). */
     // aisle ceilings (underside of the lean-to roofs) in warm wood
     for (const s of [-1, 1]) inn.add(quad([cx0, S.aisleEave - 0.05, s * (H - 0.05)], [cx1, S.aisleEave - 0.05, s * (H - 0.05)], [cx1, S.aisleTop - 0.05, s * NH], [cx0, S.aisleTop - 0.05, s * NH], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
     // aisle outer walls inside: wood with bright door openings

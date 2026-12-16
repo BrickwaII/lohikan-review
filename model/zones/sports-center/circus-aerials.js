@@ -9,6 +9,8 @@
 // (for T087's mode picker). The downrights and the high spreader are permanent (userData.state 'permanent').
 import * as THREE from 'three';
 import { CIRCUS_POST } from './data.js';   /* T117a (Dec 13): post face from the measured post section */
+import { CIRCUS_RIG_GLTF } from './data.js';   /* Henry (Dec 15, T108): the downrights come from the Blender rig file (assets/circus-rig) */
+import { gltfAsset } from '../../kinds/gltf.js';
 
 /* Henry (Dec 11, T085): positions from the circus 360 s07 (calibrated camera x 27.52, z 1.40, 2.1 m up, shift 238), with the 2014 show video
    (data/circus/setups.json, T086) where s07 says nothing. High points are taken at the truss bottom chords (10.83 m, as the T082 crane bars):
@@ -216,7 +218,10 @@ function buildDownrights(k) {
     if (d.cross) { const h = d.crossLen / 2; rod(g, V(x - h, d.foot, z), V(x + h, d.foot, z), d.spreader ? 0.03 : 0.024, M.galv, 10);
       for (const s of [-1, 1]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), M.steel); cap.position.set(x + s * h, d.foot, z); g.add(cap); } }
   }
-  return g;
+  /* Henry (Dec 15, T108): the Blender rig file's part_downrights (pipes, beam clamps, scaffold couplers, sway wires at the same numbers) replaces these
+     once it is in; this group stays as the stand-in (same root at x = ox as the trapeze, data.js CIRCUS_RIG_GLTF; the file is loaded once). */
+  const hd = new THREE.Group(); hd.name = 'circus-downrights (gltf)'; hd.position.set(X(CIRCUS_RIG_GLTF.ox), 0, 0); g.position.x = -hd.position.x;
+  return gltfAsset(CIRCUS_RIG_GLTF.asset, g, { root: hd, only: { '^part_(trapeze|downrights)$': CIRCUS_RIG_GLTF.part.downrights }, lods: CIRCUS_RIG_GLTF.lods, eager: false, far: CIRCUS_RIG_GLTF.far, castShadow: false, receiveShadow: false });   // like the rest of the interior (T100)
 }
 
 /* ---- one apparatus in a state ---- */

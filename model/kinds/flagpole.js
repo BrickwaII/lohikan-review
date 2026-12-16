@@ -8,4 +8,5 @@ export function flagpole(e, g) { const m = new THREE.MeshStandardMaterial({ colo
     for (let i = 0; i < 13; i++) { x.fillStyle = i % 2 ? '#fff' : '#b22234'; x.fillRect(0, i * 100 / 13, 190, 100 / 13 + 1); } x.fillStyle = '#3c3b6e'; x.fillRect(0, 0, 76, 54);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const f = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.0), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 })); f.position.set(0.97, e.height - 0.6, 0); g.add(f);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0x8d8a83 })); base.position.y = 0.12; g.add(base); }
+    /* Photo p00617 (Oct 2026, T115f): the quad's two poles stand straight in the lawn, no wide concrete pad: e.base = pad radius (default 0.9 as before) */
+    const br = e.base ?? 0.9; const base = new THREE.Mesh(new THREE.CylinderGeometry(br, br, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0x8d8a83 })); base.position.y = 0.12; g.add(base); }

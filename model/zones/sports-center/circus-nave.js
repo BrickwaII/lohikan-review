@@ -6,7 +6,7 @@ import { CIRCUS_DOORS, CIRCUS_POST } from './data.js';
 import { PALETTE } from '../../core/materials.js';
 
 export function buildCircusNave(k) {
-  const { S, mat, starWall, clere, woodBoards, tex, quad, inn, cx0, cx1, L, CX, H, NH, POSTS, BANDS } = k;
+  const { S, mat, starWall, clere, woodBoards, osb, tex, daylit, quad, inn, cx0, cx1, L, CX, H, NH, POSTS, BANDS } = k;
     // nave walls: lower star panels (some bays open to the aisle), upper star band, clerestory window band
     const NB = { '-1': 13, '1': 10 };   /* v8: posts measured in the circus 360: north wall ~2.6 m apart (13 bays), south ~3.4 m (10 bays) */
     const openBays = { '-1': [0, 8, 9, 10, 11, 12], '1': [0] }, openH = { '1': { 0: 2.7 } }, BR = { '1': [[4, 1], [6, -1]], '-1': [[2, -1], [6, 1], [8, -1]] };   /* v8 north: from the post at ~31 m east to the NE corner the lower bays are open (5 bays), blue diagonals in bays 2, 6 and 8 */   /* north: west bay + the east half open to the NE corner; south: only the west bay, a low opening; single blue diagonals where the 360 shows them */   /* Henry (07 Circus pins): south: west bay open, next one closed, backstage + shed bays closed with double doors; north: west bay and the NE corner bay open, middle bays star panels */
@@ -47,7 +47,7 @@ export function buildCircusNave(k) {
       inn.add(quad([cx0, BANDS.starTop, s * (NH - 0.02)], [cx1, BANDS.starTop, s * (NH - 0.02)], [cx1, BANDS.win[0], s * (NH - 0.02)], [cx0, BANDS.win[0], s * (NH - 0.02)], mat({ color: 0x1f3f8c }), [5, 5]));   /* plain blue boards below the windows */
       inn.add(quad([cx0, BANDS.win[1], s * (NH - 0.02)], [cx1, BANDS.win[1], s * (NH - 0.02)], [cx1, S.clereTop, s * (NH - 0.02)], [cx0, S.clereTop, s * (NH - 0.02)], mat({ map: tex(starWall, 1, 1) }), [5, 5]));   /* star band above the windows */   /* Henry: a band of wall between the windows and the rafters; no stars up there */
       inn.add(quad([cx0, BANDS.win[0], s * (NH - 0.03)], [cx1, BANDS.win[0], s * (NH - 0.03)], [cx1, BANDS.win[1], s * (NH - 0.03)], [cx0, BANDS.win[1], s * (NH - 0.03)],
-        mat({ map: tex(clere, nb, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }), [L, BANDS.win[1] - BANDS.win[0]]));
+        daylit(mat({ map: tex(clere, nb, 1), transparent: true, depthWrite: false, side: s > 0 ? THREE.BackSide : THREE.FrontSide })), [L, BANDS.win[1] - BANDS.win[0]]));   /* Henry (Dec 15, T117d): panes glow like s07's daylight (kit.js daylit); drawn on the inside face only, so the glow doesn't show from outside */
       /* Henry (Dec 11, T084): the blue band in s07 is vertical boards: a rail at ~6.6 m and battens ~0.4 m apart up to the window sill */
       { const RAIL = 6.6, bm = mat({ color: 0x24489a }), rail = new THREE.Mesh(new THREE.BoxGeometry(L, 0.12, 0.05), bm); rail.position.set(CX, RAIL, s * (NH - 0.045)); inn.add(rail);
         const n = Math.floor(L / 0.4), bt = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, BANDS.win[0] - RAIL, 0.04), bm, n), o = new THREE.Object3D();
@@ -135,6 +135,7 @@ export function buildCircusNave(k) {
       /* T117b: the Dec 5 runner list (-6.3, -4.2, 4.6, 6.0) is superseded by the measured list above, so this loop is empty now */
       for (const zz of []) { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, 0.09, 0.04), tmC); r.position.set(CX, yb - 0.11, zz); inn.add(r); }
       { const r = new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.5, 0.14, 0.05), tmC); r.position.set(CX, top(0) - 0.05, 0); inn.add(r); }   // ridge board
-      for (const sg of [-1, 1]) { const zz = sg * (NH - 0.2); inn.add(quad([cx0, top(zz) + 0.3, zz], [cx1, top(zz) + 0.3, zz], [cx1, top(0) + 0.3, 0], [cx0, top(0) + 0.3, 0], mat({ map: tex(woodBoards, 1, 1), color: PALETTE.wood.roofDeckTint, emissive: 0x2a1203, emissiveIntensity: 0.5, side: THREE.DoubleSide }), [4, 4])); } }   /* T117b: board tint, see the colour note above */
+      for (const sg of [-1, 1]) { const zz = sg * (NH - 0.2); inn.add(quad([cx0, top(zz) + 0.3, zz], [cx1, top(zz) + 0.3, zz], [cx1, top(0) + 0.3, 0], [cx0, top(0) + 0.3, 0], mat({ map: tex(osb, 1, 1), color: PALETTE.wood.roofDeckTint, emissive: 0x2a1203, emissiveIntensity: 0.5, side: THREE.DoubleSide }), [4, 4])); } }   /* T117b: board tint, see the colour note above */
+      /* Henry (Dec 15, T117d): roof deck = OSB sheathing as in s07 (kit.js osb; was the plain board texture), same tint */
   return { NB, openBays, openH, BR };
 }

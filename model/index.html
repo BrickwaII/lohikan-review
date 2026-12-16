@@ -119,6 +119,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
 import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors, batchStatic, HIDDEN_LAYER, distanceCull } from './campbuildings.js';
+import { gltfUpdate } from './kinds/gltf.js';   /* Henry (Dec 15, T099 phase 2): Blender-built .glb objects load lazily by distance (kinds/gltf.js); ?gltf=0 = procedural only */
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -1127,7 +1128,7 @@ function updateSunShadow(){   // T100: the shadow box follows the camera, snappe
   else { _sTick++; if (_sDirty || (_sTick % 3 === 0 && DOORS.doors.some(d=>d.t!==d.target)) ){ _sDirty = false; renderer.shadowMap.needsUpdate = true; } }   // or a door swinging, or a click (circus acts, buttons)
 }
 for (const ev of ['click','keyup','pointerup']) addEventListener(ev, ()=>{ _sDirty = true; }, true);
-scene.onBeforeRender = (r, s, cam) => { if (cam === camera){ window.__batch?.update(camera); window.__cull?.update(camera); updateSunShadow(); } };   /* T042b: merged copies only far from the camera */   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
+scene.onBeforeRender = (r, s, cam) => { if (cam === camera){ window.__batch?.update(camera); window.__cull?.update(camera); gltfUpdate(camera, r); updateSunShadow(); } };   /* T042b: merged copies only far from the camera */   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
 { const sb = document.getElementById('shadowBtn'); if (!LIGHT_V2) sb.style.display = 'none';
   sb.classList.toggle('on', sun.castShadow);
   sb.onclick = () => { sun.castShadow = !sun.castShadow; sb.classList.toggle('on', sun.castShadow); _sKey = ''; scene.traverse(o=>{ if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }; }

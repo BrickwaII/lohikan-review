@@ -35,6 +35,14 @@ export const CIRCUS_POSTS = {
   west: { at: [0, 0.2097, 0.4087, 0.5935, 0.8065, 1], first: 'Y' },
 };
 
+/* Henry (Dec 15 2026, T108): "continue the work of making the buildings as realistic as possible with blender". The circus rig (flying trapeze +
+   the three downrights) is a Blender asset (assets/circus-rig in lohikan-3d: circus_rig.py + spec.json -> circus-rig_lod{0,1,2}.opt.glb) placed by
+   model/kinds/gltf.js; the procedural rig (circus-trapeze.js, circus-aerials.js buildDownrights) stays as its stand-in (Node checks, first seconds,
+   ?gltf=0, a failed load). The file is the interior frame shifted by ox (spec.json origin_x): its root sits at x = ox (cx0 = 10) so the LOD distances
+   are measured from the middle of the rig. One file, two parts: part_trapeze under the trapeze stand-in, part_downrights under the downrights.
+   LOD0 within 40 m (the whole nave), LOD1 to 90 m, LOD2 beyond; nothing is fetched until the camera is within ~150 m. */
+export const CIRCUS_RIG_GLTF = { asset: 'circus-rig', ox: 27.0, lods: [0, 40, 90], far: 150, part: { trapeze: 'part_trapeze', downrights: 'part_downrights' } };
+
 /* Henry (Dec 11, T084): doors in the circus nave walls, measured in the circus 360 s07 (calibrated pose) and the 2014 show video (T086, data/circus/setups.json).
    x = door centre along the wall (m, local frame), width/height of the doorway, bay = the south-wall bay (between posts bay and bay+1, from the SW corner).
    Each leaf: hinge = the jamb it hangs on ('west'/'east'), swing = 'in' (into the south aisle room behind the wall, away from the nave) or 'out'; T083 animates them.

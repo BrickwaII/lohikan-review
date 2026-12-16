@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { PALETTE } from '../core/materials.js';
 
+/* Henry (Dec 15, T110b4): the parts named 'stage post|beam|brace|pier|wing skirt|mural|sign' stay visible when the Blender stage
+   (assets/amph-stage, gltf option keep in lower-office/extras.js) is loaded over this procedural one; everything else is its stand-in. */
 export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell opening toward local -x, side entryways to a backstage area, half-round apron flush with the stage
     const r = e.r || 3.0, d = e.depth || 5, s = e.spring || 2.2, fh = e.floorH || 0.45, M = o => new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide, ...o });
     const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -27,7 +29,7 @@ export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell ope
       x.fillStyle = '#e2b230'; x.font = 'bold 150px Georgia'; x.textAlign = 'center'; x.fillText('L', cx, cy + 50); x.fillStyle = '#2a3f9a'; x.font = 'bold 40px Georgia'; x.fillText('1957', cx, cy + 100); });
     const sh = new THREE.Shape(); sh.moveTo(-r, 0); sh.lineTo(r, 0); sh.lineTo(r, s); sh.absarc(0, s, r, 0, Math.PI, false); sh.lineTo(-r, 0);
     const bg = new THREE.ShapeGeometry(sh, 24); const uv = bg.attributes.uv, pp = bg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) + r) / (2 * r), pp.getY(i) / (s + r));
-    const back = new THREE.Mesh(bg, M({ map: sun })); back.rotation.y = -Math.PI / 2; back.position.set(d / 2, fh, 0); g.add(back);
+    const back = new THREE.Mesh(bg, M({ map: sun })); back.name = 'stage mural'; back.rotation.y = -Math.PI / 2; back.position.set(d / 2, fh, 0); g.add(back);
     { const bk = new THREE.Mesh(new THREE.BoxGeometry(0.08, s + r, 2 * r), M({ color: 0x5a3e28 })); bk.position.set(d / 2 + 0.07, fh + (s + r) / 2, 0); g.add(bk); }   // Henry: the L isn't visible from behind: plain boards behind the sunburst
     // backstage enclosure: the board wing walls are its front; side walls, back wall and a flat roof around/behind the shell
     const emb = tex(256, 256, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#efefef'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#111'; x.stroke();
@@ -37,7 +39,7 @@ export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell ope
     for (const [sg, wl] of [[-1, wL], [1, wR]]) { const zo = sg * (r + 0.15 + wl);
       wings.push([add(new THREE.BoxGeometry(0.15, wh, wl), dark, xw, wh / 2, sg * (r + 0.15 + wl / 2)), sg * (r + 0.15 + wl / 2), wl]);   // front (wing) wall
       carried.push(add(new THREE.BoxGeometry(xb - xw, wh, 0.15), dark, (xw + xb) / 2, wh / 2, zo));           // side wall
-      const sg2 = add(new THREE.PlaneGeometry(1.2, 1.2), M({ map: emb }), xw - 0.09, 1.7, sg * (r + 0.15 + Math.min(1.2, wl / 2))); sg2.rotation.y = -Math.PI / 2; }
+      const sg2 = add(new THREE.PlaneGeometry(1.2, 1.2), M({ map: emb }), xw - 0.09, 1.7, sg * (r + 0.15 + Math.min(1.2, wl / 2))); sg2.rotation.y = -Math.PI / 2; sg2.name = 'stage sign'; }
     const zl = -(r + 0.15 + wL), zr = r + 0.15 + wR;
     // backstage floor: wooden planks (gappier than the smooth stage), all the way round behind the shell
     const planks = tex(256, 256, (x, w, h) => { x.fillStyle = '#3a2a1e'; x.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { x.fillStyle = `rgb(${120 + (y * 7) % 30},${84 + (y * 5) % 20},${56 + (y * 3) % 14})`; x.fillRect(0, y + 3, w, 26); for (let k = 0; k < 3; k++) { x.fillStyle = 'rgba(30,20,12,.5)'; x.fillRect(((y * 37 + k * 90) % w), y + 3, 3, 26); } } });
@@ -64,7 +66,7 @@ export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell ope
           for (let k = 0; k <= nz; k++) { const z = z0 + (z1 - z0) * k / nz, gr = low(x, z, ps / 2);
             if (yB - gr < MIN) continue;   // the ground is up at the deck here: it carries it
             const foot = gr + 0.06;                                                         // top of the pier block, just above the ground
-            add(new THREE.BoxGeometry(0.35, high(x, z, 0.175) - gr + 0.16, 0.35), pier, x, (gr - 0.1 + high(x, z, 0.175) + 0.06) / 2, z);   // precast pier block, sunk 0.1 m
+            add(new THREE.BoxGeometry(0.35, high(x, z, 0.175) - gr + 0.16, 0.35), pier, x, (gr - 0.1 + high(x, z, 0.175) + 0.06) / 2, z).name = 'stage pier';   // precast pier block, sunk 0.1 m
             const pl = add(new THREE.BoxGeometry(ps, yB - foot, ps), timber, x, (yB + foot) / 2, z); pl.name = 'stage post';
             posts.set(i + ',' + k, { x, z, foot }); any = true; }
           if (any) { const bm = add(new THREE.BoxGeometry(0.12, bd, z1 - z0 + ps), timber, x, yTop - bd / 2, (z0 + z1) / 2); bm.userData.offGround = true; bm.name = 'stage beam'; } });
@@ -76,7 +78,7 @@ export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell ope
         for (let k = 0; k < nz; k++) { const A = posts.get('0,' + k), B = posts.get('0,' + (k + 1)); if (A && B && tall(A) && tall(B)) brace(A, B, { x: ps / 2 + 0.03, z: 0 }); }   // back face
         for (const [k, s] of [[0, -1], [nz, 1]]) for (let i = 0; i < rows.length - 1; i++) { const A = posts.get(i + ',' + k), B = posts.get(i + 1 + ',' + k); if (A && B && tall(A) && tall(B)) brace(A, B, { x: 0, z: s * (ps / 2 + 0.03) }); }   // side faces
         for (const [w, zc, wl] of wings) { let gm = Infinity; for (let t = -0.5; t <= 0.5; t += 0.125) gm = Math.min(gm, gl(xw, zc + t * wl));   // wing walls on the gentle front slope: their boards simply run down to the grass
-          if (gm < -0.03) { add(new THREE.BoxGeometry(0.15, 0.06 - gm, wl), dark, xw, (gm - 0.05) / 2 + 0.005, zc); w.userData.offGround = true; } }
+          if (gm < -0.03) { add(new THREE.BoxGeometry(0.15, 0.06 - gm, wl), dark, xw, (gm - 0.05) / 2 + 0.005, zc).name = 'stage wing skirt'; w.userData.offGround = true; } }
         for (const c of carried) c.userData.offGround = true;   // the frame carries these now: no concrete plinth under them (settle.js)
       };
     }

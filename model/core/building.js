@@ -27,6 +27,8 @@ export function buildCampBuilding(cfg, renderer) {
   const mat = o => new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0, side: THREE.DoubleSide, ...o });
   const T = (w, h, d) => canvasTex(renderer, w, h, d);
   const rep = (t, rx, ry) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); return trackClone(t, c); };   // clones refresh when a photo texture loads (materials.js)
+  /* T115f (photo p00617): the white scalloped valance pattern, shared by the eave trim (cfg.eaveScallop) and gable porch fronts; made once, on demand */
+  let SCALLOP = null; const scallopTex = () => SCALLOP || (SCALLOP = T(256, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ece9e1'; g.fillRect(0, 0, w, h * 0.45); for (let x = 0; x < w; x += 32) { g.beginPath(); g.arc(x + 16, h * 0.45, 14, 0, Math.PI); g.fill(); } }));
   /* Henry: most buildings share the same dark brown board siding outside: siding and roof textures come from the camp-wide core/materials.js */
   const siding = sidingTexture(cfg.siding || STANDARD_SIDING, cfg.sidingStyle || 'board');
   const shingles = roofTexture(cfg.roof || 'grey');
@@ -200,6 +202,10 @@ export function buildCampBuilding(cfg, renderer) {
       for (const x of [a, b]) { if (PARTS.some(o => o !== q && Math.abs((x === a ? o.x1 : o.x0) - (x === a ? q.x0 : q.x1)) < 1e-6 && ry(o.profile, (z0 + z1) / 2) >= ry(P, (z0 + z1) / 2) - 0.05)) continue;
         const len = Math.hypot(z1 - z0, h1 - h0); const t = box(0.12, 0.24, len, M.trim, x, (h0 + h1) / 2 - 0.05, (z0 + z1) / 2); t.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } }
     for (const [z, h] of [P[0], P[P.length - 1]]) box(b - a, 0.28, 0.1, M.trim, cxp, h - 0.1, z);
+    /* Photo p00617 (Oct 2026, T115f): the Senior Dining Hall's eaves carry a white scalloped trim board under the fascia all along the
+       building. cfg.eaveScallop: a scalloped white strip (the porch valance pattern) hangs ~0.3 m under both eave edges of every roof part. */
+    if (cfg.eaveScallop) for (const [z, h] of [P[0], P[P.length - 1]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(b - a, 0.34), mat({ map: rep(scallopTex(), (b - a) / 1.2, 1), transparent: true, alphaTest: 0.5 }));
+      v.position.set(cxp, h - 0.36, z); root.add(v); }
     const tp = P.reduce((u, v) => v[1] > u[1] ? v : u); box(b - a, 0.18, 0.5, mat({ color: 0x3d4043 }), cxp, tp[1] + 0.05, tp[0]); }
   const top = PROF.reduce((a, b) => b[1] > a[1] ? b : a);
   for (const x of [...(cfg.vents || []), ...(cfg.kitchenVents || [])]) { const z = top[0] + 1.2; const v = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.0, 12), M.vent); v.position.set(x, roofY(z) + 0.4, z); root.add(v);
@@ -248,7 +254,29 @@ export function buildCampBuilding(cfg, renderer) {
       const touch = (ax, az, bx, bz) => [0.1, 0.3, 0.5, 0.7, 0.9].some(t => inBody(ax + (bx - ax) * t, az + (bz - az) * t));
       const oxa = touch(x0 - 0.15, z0, x0 - 0.15, z1) ? 0 : 0.3, oxb = touch(x1 + 0.15, z0, x1 + 0.15, z1) ? 0 : 0.3;
       const oza = touch(x0, z0 - 0.15, x1, z0 - 0.15) ? 0 : 0.3, ozb = touch(x0, z1 + 0.15, x1, z1 + 0.15) ? 0 : 0.3;
-      if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + 0.3], [x0 - oxa, h1, z1 + 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + 0.3); }
+      /* Photo p00617 (Oct 2026, T115f) + 2019 LiDAR: the Senior Dining Hall's porches each stand under their own small GABLE roof (white rake
+         boards, a white header with the scalloped valance across the front, scallops under both side eaves), not a lean-to. P.roofType 'gable':
+         the ridge runs out from the wall in the roofDir direction at P.roofH, the eaves sit roofDrop lower over the porch sides (+0.3 m overhang);
+         P.roofBack (porches on a long wall): the porch roof carries on past the wall line over the main roof slope as far as it stays above it,
+         i.e. up to the two valley lines where the planes meet (a triangle each side), so the ridge runs into the main roof as in the photo and
+         nothing shows under the main roof from inside. */
+      if (P.roofType === 'gable') { const sgn = d[0] === '+' ? 1 : -1, alongX = d[1] === 'x', ov = 0.3;
+        const wall = alongX ? (sgn > 0 ? x0 : x1) : (sgn > 0 ? z0 : z1), uE = (alongX ? x1 - x0 : z1 - z0) + ov, hw = (alongX ? z1 - z0 : x1 - x0) / 2 + ov, cv = alongX ? cz : cx;
+        const L = (u, y, v) => alongX ? [wall + sgn * u, y, cv + v] : [cv + v, y, wall + sgn * u];
+        for (const s of [-1, 1]) quad([L(0, h0, 0), L(uE, h0, 0), L(uE, h1, s * hw), L(0, h1, s * hw)], M.roof);
+        if (P.roofBack && !alongX) { const hW = roofYx(cx, wall); let uR = 0; while (uR < 6 && roofYx(cx, wall - sgn * (uR + 0.05)) < h0) uR += 0.05;
+          const vS = hw * Math.max(0, Math.min(1, (h0 - hW) / (h0 - h1)));
+          if (uR > 0 && vS > 0) for (const s of [-1, 1]) { const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([...L(0, h0, 0), ...L(-uR, h0, 0), ...L(0, h0 - (h0 - h1) * vS / hw, s * vS)], 3));
+            tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2)); tri.computeVertexNormals(); root.add(new THREE.Mesh(tri, M.roof)); } }
+        const rl = Math.hypot(hw, h0 - h1), ra = Math.atan2(h0 - h1, hw);
+        for (const s of [-1, 1]) { const [mx, my, mz] = L(uE + 0.03, (h0 + h1) / 2 - 0.08, s * hw / 2);
+          if (alongX) { const t = box(0.08, 0.3, rl, M.trim, mx, my, mz); t.rotation.x = s * ra; } else { const t = box(rl, 0.3, 0.08, M.trim, mx, my, mz); t.rotation.z = -s * ra; } }
+        const val = (len, p, rotY) => { const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(scallopTex(), len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(...p); if (rotY) v.rotation.y = Math.PI / 2; root.add(v); };
+        const uF = uE - ov - 0.2, fw = 2 * hw - 2 * ov; const [hx, hy, hz] = L(uF, h1 - 0.2, 0);
+        box(alongX ? 0.12 : fw, 0.22, alongX ? fw : 0.12, M.trim, hx, hy, hz); val(fw, L(uF + 0.08, h1 - 0.45, 0), alongX);   // header + valance across the front
+        if (white) for (const s of [-1, 1]) val(uE, L(uE / 2, h1 - 0.25, s * hw), !alongX);   // scallops under the side eaves
+      }
+      else if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + 0.3], [x0 - oxa, h1, z1 + 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + 0.3); }
       else if (d === '-z') { quad([[x0 - oxa, h0, z1], [x1 + oxb, h0, z1], [x1 + oxb, h1, z0 - 0.3], [x0 - oxa, h1, z0 - 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z0 - 0.3); }
       else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + 0.3, h1, z1 + ozb], [x1 + 0.3, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + 0.3, h1 - 0.08, cz + (ozb - oza) / 2); }
       else { quad([[x1, h0, z0 - oza], [x1, h0, z1 + ozb], [x0 - 0.3, h1, z1 + ozb], [x0 - 0.3, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x0 - 0.3, h1 - 0.08, cz + (ozb - oza) / 2); } }

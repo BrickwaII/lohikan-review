@@ -2,7 +2,8 @@
 // map = position on the camp map; see notes in ./NOTES.md before changing anything here.
 export const EXTRAS = [
   // Amphitheater stage shell (LiDAR b046 crown ~5.3 m above the ground; Ghost photos IMG_8253/IMG_8328 looking SE → it opens to the NW). Sizes estimated from the photos.
-  { type: 'bandshell', name: 'Amphitheater stage', map: [1490.4, 1469.3],   /* Henry: it was already in the right place */ angleDeg: -54, r: 3.0, depth: 5, spring: 2.2, floorH: 0.45, apronR: 3.3, wingL: 4.5, wingR: 2.2, wingH: 2.7, backDepth: 2.2, doorW: 1.0, posts: true },   // Henry: no benches; right wall shorter; half-round apron flush with the stage; open-air backstage behind (no roof) with an open entryway on each side; no fire pit
+  { type: 'bandshell', name: 'Amphitheater stage', map: [1490.4, 1469.3],   /* Henry: it was already in the right place */ angleDeg: -54, r: 3.0, depth: 5, spring: 2.2, floorH: 0.45, apronR: 3.3, wingL: 4.5, wingR: 2.2, wingH: 2.7, backDepth: 2.2, doorW: 1.0, posts: true,
+    gltf: { asset: 'amph-stage', lods: [0, 35, 110], keep: '^stage (post|beam|brace|pier|wing skirt|mural|sign)$' } },   // Henry: no benches; right wall shorter; half-round apron flush with the stage; open-air backstage behind (no roof) with an open entryway on each side; no fire pit
     /* Henry (Dec 11, T075, form Q9: "I don't think any of those buildings had foundations of concrete"): the stage stays put (LOCKED), so the GROUND was fixed:
        the ~2.4 m concrete footing at the backstage's south corner came from the LiDAR DTM, which has no ground returns under the shell/backstage roofs and
        just slopes down to the south there. A level earth terrace at the stage height (440.44 m, the ground at the stage centre) under the whole
@@ -16,6 +17,12 @@ export const EXTRAS = [
        T110 phase A (360 s17 + Ghost IMG_8253/IMG_8327 with solved camera poses; mural, both signs and the LiDAR shell top agree). Position
        unchanged (LOCKED). Edge match vs the real images: s17 0.594 -> 0.613, IMG_8327 0.302 -> 0.369 (IMG_8253 ~same); turning -16 instead was worse.
        The other phase-A measurements (deck 0.65 m, doorways at the back corners, NE wing ~9.5 m) are NOT applied here: still OPEN. */
+    /* Henry (Dec 12): "i want it to look like you are walking through the real camp all rendered naturally". T110b4: gltf = the Blender
+       build of THIS entry (assets/amph-stage: same shape, read from this line by its build.sh; CC0 wood/shingle detail in the colours
+       measured off the Ghost photos, baked ambient occlusion, 3 levels of detail, meshopt + KTX2). The procedural stage above stays as the
+       stand-in (shown at once, used by the checks, back if the file fails; ?gltf=0 shows only it). Its posts, pier blocks, wing skirts,
+       mural and signs stay visible (keep): the posts fit the viewer terrain, and no photo-made texture goes on the site. The Blender-scene
+       measurements still waiting on Henry (deck 0.65 m, one back doorway, straight front, grass build-up, Lower Office saltbox) are NOT in it. */
     /* Hill benches (T075): not moved. Real 360 s17 shows the 3 red benches end to end along the hedge right where the model has them (within ~1 m; the
        row runs a little more to the SW, bearing ~215 vs 197), and the 2019 LiDAR shows the lawn there really falls ~0.25 m per metre along the row, so
        their downhill concrete ends reach ~0.3-0.4 m lower than the uphill ones (no concrete footing: only the pale ends get longer). Question for Henry. */

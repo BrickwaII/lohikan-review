@@ -5,7 +5,7 @@ import { SIDING_TILE } from '../../core/materials.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildCircusShell(k) {
-  const { S, root, mat, T, siding, greyRoof, starWall, clere, woodBoards, tex, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, POSTS } = k;
+  const { S, root, mat, T, siding, greyRoof, starWall, clere, clereExt, woodBoards, tex, daylit, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, POSTS } = k;
     for (const s of [-1, 1]) {
       // exterior: aisle lean-to roof, clerestory wall with windows, nave gable roof
       ext.add(quad([cx0, S.aisleEave, s * H], [cx1, S.aisleEave, s * H], [cx1, S.aisleTop, s * NH], [cx0, S.aisleTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
@@ -18,7 +18,7 @@ export function buildCircusShell(k) {
       if (s < 0) cw.geometry.scale(1, 1, 1);
       ext.add(cw);
       ext.add(quad([cx0, BANDS.win[1], s * (NH + 0.05)], [cx1, BANDS.win[1], s * (NH + 0.05)], [cx1, S.clereTop, s * (NH + 0.05)], [cx0, S.clereTop, s * (NH + 0.05)], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]));
-      const cwin = quad([cx0, BANDS.win[0], s * (NH + 0.06)], [cx1, BANDS.win[0], s * (NH + 0.06)], [cx1, BANDS.win[1], s * (NH + 0.06)], [cx0, BANDS.win[1], s * (NH + 0.06)], mat({ map: tex(clere, L / 3.4, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }), [L, BANDS.win[1] - BANDS.win[0]]);   /* see-through from outside too */
+      const cwin = quad([cx0, BANDS.win[0], s * (NH + 0.06)], [cx1, BANDS.win[0], s * (NH + 0.06)], [cx1, BANDS.win[1], s * (NH + 0.06)], [cx0, BANDS.win[1], s * (NH + 0.06)], mat({ map: tex(clereExt, L / 3.4, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }), [L, BANDS.win[1] - BANDS.win[0]]);   /* see-through from outside too */   /* T117d: outside glass keeps the old faint tint (kit.js clereExt) */
       ext.add(cwin);
       // big doors in the aisle outer walls (light comes in at ground level in the 360° photo)
       if (s < 0) for (const dx of [-11]) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 0.15), mat({ color: 0x3a2c1e })); d.position.set(CX + dx, 1.3, s * (H + 0.08)); ext.add(d); }
@@ -57,7 +57,7 @@ export function buildCircusShell(k) {
     /* Henry: both end walls have the two rows of clerestory windows and a plain band below the rafters; the star pattern does not continue into the gable */
     /* Henry: both end walls have the two rows of windows (real openings, glass you can see through) and a plain band below the rafters */
     for (const [xw, dir, rows] of [[cx1 - 0.06, -1, WIN_ROWS], [cx0 + 0.12, 1, WIN_ROWS.slice(1)]]) for (const [y0, y1] of rows) {
-      const wb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, y1 - y0), mat({ map: tex(clere, 7, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide })); wb.rotation.y = dir * Math.PI / 2; wb.position.set(xw, (y0 + y1) / 2, 0); inn.add(wb); }
+      const wb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, y1 - y0), daylit(mat({ map: tex(clere, 7, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }))); wb.rotation.y = dir * Math.PI / 2; wb.position.set(xw, (y0 + y1) / 2, 0); inn.add(wb); }   /* Henry (Dec 15, T117d): end-wall panes glow like s07's daylight (kit.js daylit) */
     /* Henry (Dec 5 2026): "the blue doesn't continue into the rafters": the gable above the top wall beam is bare wood like the roof boards (was plain navy). */
     for (const [xw, dir] of [[cx1 - 0.05, -1], [cx0 + 0.07, 1]]) {   /* no stars in the gable: wood boards, flush with the wall (was plain navy boards in the gable) */
       const tri = new THREE.Shape(); tri.moveTo(-NH, S.clereTop); tri.lineTo(NH, S.clereTop); tri.lineTo(0, S.ridge); tri.lineTo(-NH, S.clereTop);

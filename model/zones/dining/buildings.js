@@ -43,21 +43,46 @@ export const BUILDINGS = [
   {
     id: 'senior_dining', name: 'Senior Dining Hall', lidar: 'b036',
     map: [1393.3, 1547.7], angleDeg: -9.5, groundZ: 448.11,
-    len: 22.0, wid: 7.0, floor: 0.9, eave: 3.8, ridge: 5.4,
-    roof: 'green', siding: 'darkbrown', trim: 'brown',
-    body: [[-11, 11, -3.5, 3.5]],
+    len: 22.0, wid: 10.0, floor: 0.9, eave: 3.2, ridge: 5.4,
+    /* T115f (2019 LiDAR cross-sections, 1 m bins in this frame): the ridge (5.4) sits on z 0 and the roof runs down to ~3.2 at z +-5.0 (the old
+       +-3.5 / 3.8 roof was ~1.5 m too narrow); the front (porch-side) wall moves out to z 4.5 under a 0.5 m overhang. The north wall stays at
+       z -3.5 (1.5 m overhang): north of it the LiDAR shows a low lean-to roof (~3.0, out to z -7.3) over ground the viewer has ~1.2-1.7 m
+       higher, which would lift the whole floor; what is there is a question for Henry (OPEN in NOTES.md). */
+    profile: [[-5.0, 3.2], [0, 5.4], [5.0, 3.2]],
+    /* Photo p00617 (Oct 2026, from the Lower Office deck, T115d/T115f): sage-green roof, white scalloped trim under the eaves, white window
+       frames, white porch posts and X railings. Was trim 'brown'. */
+    roof: 'green', siding: 'darkbrown', trim: 'white', eaveScallop: true, railWhite: true,
+    body: [[-11, 11, -3.5, 4.5]],
     // Henry: two small porches with stairs (not a full-length porch); the right one is centred on the flagpole.
+    /* T115f: each porch has its own small gable roof (photo p00617; the LiDAR shows the two ridges running out from the wall): right porch
+       ridge 4.0 at x 4.45, eaves ~3.25 at x 2.7 / 6.2, roof front z ~7.35; left porch (smaller) ridge 3.85 at x -8.6, eaves at x -10.0 / -6.85,
+       front z ~7.5; east porch ridge 4.35 running east at z ~1.9, roof z 0.2..3.4 out to x ~14.6. Posts, rails and stairs white with X
+       railings (p00617). The measured right porch is NOT centred on a flagpole (poles at x -2.1 and 0.8): question for Henry.
+       The decks start 7 cm off the wall (z0 4.57 / x0 11.07) so the X-railing end posts stand outside the wall, not inside the room. */
     porches: [
-      { x0: 2.8, x1: 6.8, z0: 3.5, z1: 5.9, rail: true, roof: true, stairs: [{ edge: '+z', at: 4.8, width: 1.6 }] },
-      { x0: -7.0, x1: -3.6, z0: 3.5, z1: 5.9, rail: true, roof: true, stairs: [{ edge: '+z', at: -5.3, width: 1.4 }] },
-      { x0: 11, x1: 13.4, z0: -2.2, z1: 1.8, rail: true, roof: true, roofDir: '+x', stairs: [{ edge: '+x', at: 0.6, width: 1.3 }] },   // Henry: small extra porch on the east end ("the doctor's residence", senior staff housing)
+      { x0: 2.95, x1: 5.95, z0: 4.57, z1: 7.0, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+z', roofH: 4.0, roofDrop: 0.7, roofBack: true, stairs: [{ edge: '+z', at: 4.45, width: 1.6 }] },
+      { x0: -9.75, x1: -7.15, z0: 4.57, z1: 7.2, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+z', roofH: 3.85, roofDrop: 0.7, roofBack: true, stairs: [{ edge: '+z', at: -8.45, width: 1.4 }] },
+      { x0: 11.07, x1: 14.3, z0: 0.5, z1: 3.2, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+x', roofH: 4.35, roofDrop: 0.8, stairs: [{ edge: '+x', at: 1.85, width: 1.3 }] },   // Henry: small extra porch on the east end ("the doctor's residence", senior staff housing)
     ],
-    winList: [{ wall: '+x', at: -0.9, kind: 'door', w: 0.95 }],
+    winList: [{ wall: '+x', at: 1.85, kind: 'door', w: 0.95 }],   // T115f: the east door moves with its porch (LiDAR, was at -0.9)
     vents: [], windows: { spacing: 2.6, h: 1.2, sill: 1.0 },
-    doors: [{ side: +1, along: 4.8, w: 1.0 }, { side: +1, along: -5.3, w: 1.0 }],
+    doors: [{ side: +1, along: 4.45, w: 1.0 }, { side: +1, along: -8.45, w: 1.0 }],   // T115f: centred on the measured porches (were 4.8 / -5.3)
     assumptions: [
       'Footprint 22 × 7 m, eave 3.8 m and ridge 5.4 m from LiDAR; the outline is not very rectangular (68%), so the true shape probably has a wing or porch I have not modelled yet.',
       'Green shingle roof, dark brown siding (2025 drone video). Henry: two small porches with stairs to the ground; the right one is centred on the Flagpole Quad flagpole. The left porch position and both porch sizes are estimates.',
     ],
   },
+  /* T115e (Zeiger Plaza): the small dark log shed on the plaza lawn west of the Dining Hall's main stairs. Seen in the drone 360 s13 (2025:
+     gable end with the door facing the plaza (south), ridge running back towards the hall, white scalloped trim), in the older summer 360 s24
+     (same shed, gable + door, left of the hedge; the T115 note "s24 shows no shed" came from a crop that cut it off) and as a ~4.1 m ridge in
+     the 2019 LiDAR (roof cells x 1319.5-1327.5, y 1534.5-1540.5 above the viewer ground, ridge along north-south). Position and size from the
+     LiDAR (walls = roof minus ~0.4 m overhang); door position from s13. OPEN: what it is used for and how old it is (question for Henry). */
+  {
+    id: 'plaza_shed', name: 'Zeiger Plaza shed', map: [1323.5, 1537.5], angleDeg: 90, groundZ: 447.05,
+    len: 6.6, wid: 7.6, floor: 0.15, eave: 3.0, ridge: 4.5,
+    roof: 'grey', siding: 'darkbrown', trim: 'white', eaveScallop: true,
+    body: [[-2.9, 2.9, -3.4, 3.4]], porches: [],
+    windows: { spacing: 3, h: 1.0, sill: 1.0, sides: [] },
+    winList: [{ wall: '-x', at: 0.9, kind: 'door', w: 1.0, color: '#3d2a1c' }],   /* '#3d2a1c' = PALETTE.wood.door; -x = south gable, +z = east */
+    assumptions: ['T115e: LiDAR 2019 roof (ridge ~451.5 = 4.5 m over the lowest ground 447.05) + drone 360 s13 (2025) + 360 s24: dark log shed, grey roof, white scalloped trim, door on the south gable a little east of centre. Wall sizes are the LiDAR roof minus a guessed 0.4 m overhang (~0.5 m).'] },
 ];

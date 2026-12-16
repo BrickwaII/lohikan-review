@@ -3,6 +3,8 @@
 // Part of the Sports Center + Circus zone; called from ./circus-equipment.js. Read ./NOTES.md before changing.
 // Local frame (data.js): x = east, y = up from the circus floor, z = south (m). Measured positions are written for cx0 = 10 (X() shifts them).
 import * as THREE from 'three';
+import { gltfAsset } from '../../kinds/gltf.js';   /* Henry (Dec 15, T108): the Blender rig replaces this one once its file is in */
+import { CIRCUS_RIG_GLTF } from './data.js';
 
 export function buildCircusTrapeze(k) {
   const { S, mat, T, inn, cx0 } = k;
@@ -87,10 +89,15 @@ export function buildCircusTrapeze(k) {
 
   // ---- the net: its own group, so Show mode (T087) can take it down ----
   /* Henry (Dec 11): the net is up in the default setup; only for a full circus show was it taken down. */
-  const net = new THREE.Group(); net.name = 'circus-trapeze-net'; net.userData.circusSetup = 'trapezeNet'; net.userData.hideIn = ['show']; rig.add(net);
+  /* Henry (Dec 15, T108): the net hangs straight in the interior (was a child of the rig): the rig below becomes the Blender asset's stand-in and is hidden
+     once the file is in, while the net (not in the file: Show mode squashes it) must stay. Same frame, so nothing moves. */
+  const net = new THREE.Group(); net.name = 'circus-trapeze-net'; net.userData.circusSetup = 'trapezeNet'; net.userData.hideIn = ['show']; inn.add(net);
   {
     const nx0 = X(15.0), nx1 = X(35.0), nz0 = -6.0, nz1 = -2.0, sag = 0.22, edgeY = netH + 0.1, sideY = netH + 0.65;
-    const netTex = T(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#0d0d0d'; g.lineWidth = 7; for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 26, 6);
+    const netTex = T(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#0d0d0d'; g.lineWidth = 5; for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 26, 6);
+    /* Henry (Dec 15, T117d): s07 north view: the bed reads as a fine dark mesh you see the wall and posts through; the model's was a coarse grid of
+       thick black lines (7 px every 32 = a 10 cm mesh drawn as 3 cm cords). Now a ~5 cm mesh (5 px every 16): finer, and a little denser (~53 % cover,
+       was ~39 %) because at the 360's grazing angle the real bed reads as an almost solid dark band (a first try at ~30 % vanished from s07's view). Mesh size is a GUESS from the 360 (cords not resolvable); OPEN. */
     const netM = new THREE.MeshStandardMaterial({ map: netTex, transparent: true, side: THREE.DoubleSide, roughness: 1 });
     /* Henry (Dec 11, T082): the bed sags between its edge ropes (s07: the black band is thicker in the middle; photos 2015-2016 show a slack bed),
        ~2.7 m at the edges, ~2.5 m mid-width, so ~2.6 m on average as measured on Dec 5. */
@@ -229,5 +236,13 @@ export function buildCircusTrapeze(k) {
     for (const dz of [-0.18, 0.18]) line(V(a.x, a.y, a.z + dz), V(b2.x, b2.y, b2.z + dz), rM);
     for (let t = 0.04; t < 1; t += 0.04) { const q = a.clone().lerp(b2, t); line(V(q.x, q.y, q.z - 0.18), V(q.x, q.y, q.z + 0.18), rM); } }
 
-  return { trapeze: rig, trapezeNet: net };
+  /* Henry (Dec 15, T108): "continue the work of making the buildings as realistic as possible with blender". Everything above except the net is
+     rebuilt in Blender at the same numbers (assets/circus-rig/circus_rig.py: piped crane bars with slings and beam clamps, turnbuckles, foam noodles
+     with tape bands, the canvas sleeve + woven sling on the near post's guy (s07), the board's plywood deck on a steel angle frame, C-channel ladder
+     rails with D rungs, pulley blocks...). This procedural rig is its stand-in: it is moved into a root at x = ox (data.js CIRCUS_RIG_GLTF) and
+     hidden when the file arrives (still there for walk collisions and as the fallback). */
+  inn.remove(rig);
+  const hd = new THREE.Group(); hd.name = 'circus-rig (gltf)'; hd.position.set(X(CIRCUS_RIG_GLTF.ox), 0, 0); inn.add(hd); rig.position.x = -hd.position.x;
+  gltfAsset(CIRCUS_RIG_GLTF.asset, rig, { root: hd, only: { '^part_(trapeze|downrights)$': CIRCUS_RIG_GLTF.part.trapeze }, lods: CIRCUS_RIG_GLTF.lods, eager: false, far: CIRCUS_RIG_GLTF.far, castShadow: false, receiveShadow: false });   // like the rest of the interior (T100)
+  return { trapeze: hd, trapezeNet: net };
 }

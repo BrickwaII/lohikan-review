@@ -1,8 +1,38 @@
 // dining: outdoor objects (built by model/kinds/<type>.js)
 // map = position on the camp map; see notes in ./NOTES.md before changing anything here.
 export const EXTRAS = [
-  { type: 'flagpole', name: 'Flagpole (left)', map: [1390.6, 1541.3], height: 8 },
-  { type: 'flagpole', name: 'Flagpole (right)', map: [1393.8, 1540.7], height: 8 },
+  { type: 'flagpole', name: 'Flagpole (left)', map: [1389.95, 1540.46], height: 5.4, base: 0.15 },
+  { type: 'flagpole', name: 'Flagpole (right)', map: [1392.74, 1539.44], height: 5.4, base: 0.15 },
+  /* Photo p00617 (Oct 2026, T115d/T115f; camera solved on the Lower Office deck, rays.py): both poles ~5.4 m (left 5.4 with its finial in view,
+     right ~5.2 with a blurred top), feet 2.97 m apart at the points above (was 8 m at 1390.6,1541.3 / 1393.8,1540.7); straight in the lawn, no
+     concrete pad. Which flags fly (US, or the coloured ones in the photo) is a question for Henry: the flags are unchanged. */
+  { type: 'noticeboard', name: 'Notice board (left, quad)', map: [1387.18, 1541.12], angleDeg: -9.5 },
+  { type: 'noticeboard', name: 'Notice board (right, quad)', map: [1393.13, 1540.33], angleDeg: -9.5 },
+  /* Photo p00617 (Oct 2026, T115f): two little roofed notice boards between the Senior Dining Hall porches and the flagpoles, the left one left of
+     the left pole, the right one just behind/right of the right pole. Placed on their 2019 LiDAR roofs (ridges ~2.5 m at SDH-frame x -4.95 /
+     +1.05, z ~7.4), facing the lawn like the building (-9.5 deg). */
+  { type: 'walk', name: 'Senior Dining Hall front walk', map: [1380.83, 1539.85], lines: [[[0, 0], [18.74, -3.14]]] },
+  /* Photo p00617 (Oct 2026, T115f): a pale paved walk runs along the Senior Dining Hall front at the foot of the porch stairs, in front of the
+     flagpoles (SDH frame z ~9.8, x -11..8, 1.2 m wide). Its width, its west end towards the Dining Hall and where it goes east (it bends towards
+     the camera, i.e. the Lower Office) are guesses: OPEN. */
+  { type: 'benches', style: 'plazarow', name: 'Zeiger Plaza table rows', map: [1309.6, 1514.0], list: [[8.20, -2.60, 8, 0, 14.00], [8.20, -1.00, 8, 0, 14.00], [8.20, 0.50, 8, 0, 14.00], [8.20, 2.10, 8, 0, 14.00], [8.20, 3.60, 8, 0, 14.00], [-9.60, 0.40, 0, 0, 16.00], [-9.60, 2.00, 0, 0, 16.00], [-9.35, 3.50, 0, 0, 15.50], [-6.35, 5.10, 0, 0, 9.50], [-7.50, 6.70, 0, 0, 2.44, false]] },
+  /* Henry (Nov 25, LOCKED): Zeiger Plaza is the lawn outside the Dining Hall overlooking the lake, with rows of benches. T115e, drone 360 s13
+     (2025, solved camera, rays.py): two blocks either side of a ~3 m aisle at x ~1309: east block 5 rows x ~1311-1325 (rows at -8 deg),
+     west block 4 rows x ~1292-1308 (the back one shorter) + one single table behind it; white folding-table tops with loose wooden benches
+     on the south side. The s13 ground rays land 4-9 m too far south (rough pose; the 2019 LiDAR puts the stone wall and the shed further
+     north), so the rows keep their s13 layout but are placed between the LiDAR wall and the LiDAR shed (y scaled 0.92 from fence->shed);
+     ~2 m. Row ends, the west block's angle (0 deg here; rays gave +4..-12) and whether the tables stay out all summer are OPEN. */
+  { type: 'fence', name: 'Zeiger Plaza rail fence (lake side)', map: [1319.9, 1507.4], color: 'wood.weathered', rails: 2, h: 1.1, lines: [[[-33.8, 14.8, 0.43], [-33.3, 10.2, 0.32], [-31.1, 5.4, -0.04], [-29.0, 3.8, -0.17], [-23.5, 2.1, -0.25], [-14.7, 1.0, -0.11], [-5.8, 0.4, -0.02], [0.0, 0.0, 0.00], [5.6, 0.7, 0.09], [8.3, 1.7, 0.03], [14.0, 3.5, -0.13], [16.7, 6.1, 0.18], [20.0, 8.3, 0.28], [25.2, 10.9, 0.11], [29.4, 12.2, -0.10]]] },
+  /* Henry (Nov 25, LOCKED): a split-rail fence along the lake side of Zeiger Plaza. T115e: line from s13 ground rays (west part, this run;
+     east part, T115 Blender rays) shows it just inside the stone wall: grey weathered posts with two rails, curving north at the west end
+     towards the spruces and north-east at the east end towards the tent. Placed 2.2 m inside the LiDAR wall line (below) so it stands on
+     the viewer's plaza level; dz = viewer ground (core_height.json) at each point above the map point. */
+  { type: 'fence', stone: true, name: 'Zeiger Plaza dry-stone wall', map: [1320.0, 1505.2], h: 1.4, w: 1.6, out: 1, lines: [[[-36.0, 16.8, 1.28], [-35.5, 11.8, 1.03], [-33.0, 6.3, 0.11], [-30.0, 4.0, -0.30], [-24.0, 2.1, -0.42], [-15.0, 1.0, -0.36], [-6.0, 0.4, -0.10], [0.0, 0.0, 0.00], [6.0, 0.7, -0.12], [9.0, 1.8, 0.01], [15.0, 3.8, -0.20], [18.0, 6.6, 0.33], [21.0, 8.6, 0.48], [26.0, 11.1, 0.42], [30.0, 12.3, 0.63]]] },
+  /* Drone 360 s13 (2025), T115e: a curved dry-stone retaining wall of big flat grey stones just outside (downhill of) the split-rail fence,
+     the long-grass slope to the lake below it. Position from the 2019 LiDAR ground: a ~2 m step (plaza flat at ~446.6, the slope below)
+     runs (1284,1522)-(1287,1511.5)-(1296,1507.3)-(1320,1505.2)-(1329,1507)-(1341,1513.8)-(1350,1517.5), fading east of x ~1344; the s13 rays
+     put it 6-14 m further south (rough pose). The viewer terrain smooths the step over ~3-4 m: the stones stand 1.4 m over the ground at the
+     line and step out downhill to cover the ramp. */
   { type: 'tent', name: 'Dining Hall tent', map: [1353.75, 1527.5], angleDeg: -10.1, len: 19, dep: 12, w: 20, d: 13, stripes: true },   /* Henry Nov 16: frame tent south of the Dining Hall over a stone patio, white or red/white striped; NAIP 2010/2015 show a ~19 x 12 m red/white striped tent here, 2019 just the patio with red tables */
   { type: 'woodstairs', name: 'Stairs from the road down to the Dining Hall', map: [1378.0, 1553.8], angleDeg: -118, len: 9.0, w: 1.6, dzTop: 1.24, dzBot: -0.73, lift: 0.3 },   /* Henry Nov 25 (road tour stop 12): a stairway from the road down the bank to the Dining Hall. Line follows the pin (SSW from the road); look is a guess */
 ];

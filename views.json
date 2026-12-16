@@ -10287,6 +10287,76 @@
      "task": "T110b1"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-15",
+   "date": "Dec 15, 2026",
+   "items": [
+    {
+     "place": "Infirmary",
+     "title": "The Infirmary now looks like the real 360 from the lawn (s31) and the 2015 photo you labelled: the ground floor sits at lawn level with white-trimmed windows and a wooden double door in the middle, the upper floor is set back behind a balcony with white posts and white X railing under the main roof, and two wooden benches stand by the door. Before, the floor was lifted to ~1.7 m (the ground rises to the back) behind a tall blank wall. Size and roof from the raw LiDAR. The balcony runs round the west end as an open deck with your short stair from the back. Guesses: balcony depth, upper-floor window/door bays, how the back meets the higher ground. Not done yet: the concrete patio and the two round flower beds.",
+     "before": "img/changes/auto-2026-12-15_305_before.jpg",
+     "after": "img/changes/auto-2026-12-15_306_after.jpg",
+     "notes": [],
+     "task": "T115b"
+    },
+    {
+     "place": "Flagpole quad + Senior Dining Hall",
+     "title": "Matched to your Oct 2026 photo from the Lower Office deck (and the 2019 laser scan). Flagpoles 5.4 m tall instead of 8 m, 3 m apart, standing straight in the lawn (flags unchanged: which flags fly is still a question). Two small roofed notice boards between the poles and the porches. A paved walk along the front at the foot of the porch stairs. Senior Dining Hall: roof 1.5 m wider to the front (laser scan), white scalloped eave trim and white window frames, the two front porches and the east porch each under their own small gable roof with white posts and X railings, moved to where the scan puts them. Guesses: the walk's ends, the board sizes, the north side (the scan shows a low lean-to roof there).",
+     "before": "img/changes/auto-2026-12-15_307_before.jpg",
+     "after": "img/changes/auto-2026-12-15_308_after.jpg",
+     "notes": [],
+     "task": "T115f"
+    },
+    {
+     "place": "Circus",
+     "title": "Circus look carried over from the Blender test scene (Henry Dec 15: as realistic as possible), materials only: the concrete floor is cloudy and slightly polished like the 360 instead of flat grey; the window bands inside are bright white daylight with white frames (still see-through); the roof boards are OSB like the 360; the trapeze net is a finer mesh that reads as a dark see-through band. No walls, posts or floor size changed (west wall and floor edge still wait for you). Net mesh size is a guess.",
+     "before": "img/changes/auto-2026-12-15_309_before.jpg",
+     "after": "img/changes/auto-2026-12-15_310_after.jpg",
+     "notes": [],
+     "task": "T117d"
+    },
+    {
+     "place": "ATV pad (quad 3)",
+     "title": "Quad number 3 in the parked row is now the detailed quad built in Blender (the quad pilot you asked for on Dec 12), next to four of the simple ones so you can compare. The web model loads it in three levels of detail as you come closer, and shows the simple quad if the file can't load. Its black nose follows photos from 2010 and 2016; the make is still unknown. Does it look like the camp's quads? If yes, should all of them switch?",
+     "before": "img/changes/auto-2026-12-15_311_before.jpg",
+     "after": "img/changes/auto-2026-12-15_312_after.jpg",
+     "notes": [],
+     "task": "T099"
+    },
+    {
+     "place": "Zeiger Plaza (Dining Hall)",
+     "title": "Zeiger Plaza is no longer plain grass (your Nov 25 note: rows of benches, split-rail fence on the lake side). From the 2025 drone 360: two blocks of long white tables with wooden benches either side of an aisle, the split-rail fence, and the curved dry-stone wall below it. The wall sits on the 2 m ground step in the 2019 laser scan. Also added the small dark log shed west of the main stairs (drone 360 2025, older summer 360, 2019 scan). Guesses: exact row ends and angles, the shed's orientation; whether the tables stay out all summer.",
+     "before": "img/changes/auto-2026-12-15_313_before.jpg",
+     "after": "img/changes/auto-2026-12-15_314_after.jpg",
+     "notes": [],
+     "task": "T115e"
+    },
+    {
+     "place": "Amphitheater",
+     "title": "The stage is now a Blender build of the same stage (same spot, same turn, same size): real wood board and shingle surfaces in the colours measured off the photos, board lines in the ceiling, grooved plywood walls, black skirt round the deck, baked shading inside the shell. The deck height, single back doorway, straight front and the Lower Office roof you have not answered yet are NOT in it. If it fails to load, the old stage shows.",
+     "before": "img/changes/auto-2026-12-15_315_before.jpg",
+     "after": "img/changes/auto-2026-12-15_316_after.jpg",
+     "notes": [],
+     "task": "T110b4"
+    },
+    {
+     "place": "Rec Hall",
+     "title": "Henry's Dec 15 drawing of the first floor: bathroom between the stage and the south wall (behind the RESTROOMS doorway), music studio (the black-foam band room from the 360) moved to the south-west of the back stage, a soundproof recording studio next to it with the lit window (place and size a guess), a back-stage door in the north wall, and from Henry's black box note: closets each side upstairs and a doorway in the back wall with stairs down outside (door place and stair direction are guesses). Back stage, inside the music studio, outside the west end.",
+     "before": "img/changes/auto-2026-12-15_317_before.jpg",
+     "after": "img/changes/auto-2026-12-15_318_after.jpg",
+     "notes": [],
+     "task": "T121"
+    },
+    {
+     "place": "Circus",
+     "title": "Henry (Dec 15): 'continue making the buildings as realistic as possible with blender'. The flying trapeze rig and the three downrights are now one Blender model at the same measured spots: real pipes with clamps and slings, turnbuckles and shackles on the noodle cables, noodles with tape bands, the grey canvas sleeve and white sling on the near post's cable (seen in the circus 360), the board as plywood on a steel frame, a proper extension ladder, pulley blocks. The net and the hanging aerials are unchanged (the setups switch them). Clamps, turnbuckles and the board frame are standard rigging, not seen close up (guesses). Question: the floor anchor in the 360 has four padded lines, the model three: where does the fourth go?",
+     "before": "img/changes/auto-2026-12-15_319_before.jpg",
+     "after": "img/changes/auto-2026-12-15_320_after.jpg",
+     "notes": [],
+     "task": "T108"
+    }
+   ]
   }
  ],
  "minimap": {

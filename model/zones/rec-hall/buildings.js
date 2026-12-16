@@ -11,12 +11,20 @@ export const BUILDINGS = [
        0.8 x 0.8 m with the sill 1.15 m up and white trim (were 1.1 x 0.7 m, sill 1.0). Spacing unchanged (not measured). */
     roof: 'metal', siding: 'corrugated', sidingStyle: 'corrugated', trim: 'white', windows: { spacing: 2.6, w: 0.8, h: 0.8, sill: 1.15 },
     body: [[-19.1, 19.1, -11.2, 11.2]],
-    porches: [],
     vents: [],
     /* Henry (Dec 12: "I want to get to the point where the two are basically the same"; T113d, Dec 13): 360 s18 (T112 row 8) shows the north long wall's white
        double glass door at x -5.7..-7.7, ~2.0 m wide (was a 1.8 m door at x +10, a guess). The south wall door could not be seen from s18 (people in
        front of it): left at x -10. */
-    doors: [{ side: +1, along: -6.7, w: 2.0 }, { side: -1, along: -10, w: 1.8 }],
+    /* Henry (Dec 15, drawing data/feedback/henry_rec_hall_floor1_2026-12-15.png): one door in the north wall into the back stage, about 2/3 of the way
+       from the stage line to the west end. Width drawn ~2.7 m, but the drawing draws every door ~2.5x too wide (the hall double door, measured 2.0 m, is
+       drawn ~5 m): 1.1 m is a GUESS (T121). */
+    doors: [{ side: +1, along: -6.7, w: 2.0 }, { side: -1, along: -10, w: 1.8 }, { side: +1, along: 15.1, w: 1.1 }],
+    /* Henry (Dec 15): "the black box theater is on the second floor in the back, i believe it has a door way with stairs leading down to the ground at the
+       back of the building". A doorway in the west (back) end wall at the black box floor (4.4 m), in the middle of the width (the only place with head
+       room under the low gable), onto a small landing with a straight stair down along the wall to the south. Middle of the wall, landing size and
+       the stair running south are GUESSES (T121; question rec-bb-back-stair). */
+    winList: [{ wall: '+x', at: 0, y: 4.4, w: 1.0, h: 2.0, kind: 'door', opens: true, color: '#55595e' }],
+    porches: [{ x0: 19.1, x1: 20.6, z0: -0.9, z1: 0.9, level: 4.4, open: true, rail: true, stairs: [{ edge: '-z', at: 19.85, width: 1.0 }] }],
     assumptions: [
       'Size 38.8 × 23.2 m, low-pitched gable (eaves 5.1 m, ridge 6.8 m) from raw 2019 LiDAR inside the building outline (b024).',
       'Light-coloured metal roof with the ridge along the long side (NAIP 2010, 2015, 2019); a loop driveway circles it.',
@@ -43,7 +51,11 @@ export const BUILDINGS = [
          the bands lie ~3.3 m off the model's long walls instead of the real ~1.2 m. East of x ~-6 the floor is hidden by people and glare: the bands are
          run on to x -17 as a GUESS and no east cross band is drawn. Not modelled: the checkerboard patch of tiles at the north door (x ~-7.3..-5.7,
          z ~7.5..8.5) and single odd tiles. The numbers below are those spots snapped to the model's tile joints (0.305 m grid, moves <= 0.15 m). Same tile photo, tinted (PALETTE.interior.recHallTileBlue). */
-      floorAreas: [{ x0: 13.08, x1: 19.15, z0: -2.92, z1: 2.92, tex: 'band_carpet' },
+      /* Henry (Dec 15, drawing): the music studio (the rock band room of 360 s21) is the room in the south-west of the back stage, so its carpet moved with it
+         (was x 13.08..19.15, z -2.92..2.92). The recording studio next to it gets the same carpet (GUESS). */
+      /* Henry (Dec 15: "the drawing i made isn't too scale, just a rough floorplan"; T123): the studio carpet shrinks with the room to the s21 360 size
+         (inside ~4.45 m square, x 10.45-14.9, z -11.0..-6.55; was x 10.53-15.82, z -11.05..-3.08); the recording studio's carpet starts at the moved shared wall. */
+      floorAreas: [{ x0: 10.53, x1: 14.82, z0: -11.05, z1: -6.63, tex: 'band_carpet' }, { x0: 14.98, x1: 19.0, z0: -11.05, z1: -6.88, tex: 'band_carpet' },
         { x0: -17.08, x1: 3.355, z0: -7.93, z1: -7.32, tex: 'rechall_vct', tint: 'recHallTileBlue' },      // south band
         { x0: -17.08, x1: 3.355, z0: 7.015, z1: 7.625, tex: 'rechall_vct', tint: 'recHallTileBlue' },        // north band
         { x0: 2.745, x1: 3.355, z0: -7.32, z1: 7.015, tex: 'rechall_vct', tint: 'recHallTileBlue' }],     // across in front of the stage
@@ -117,9 +129,20 @@ export const BUILDINGS = [
                 { x0: 9.69, x1: 10.3, z0: 8.2, z1: 9.6, y0: 3.30, y1: 3.60, color: '#6b5a48' },
                 { x0: 9.88, x1: 10.3, z0: 8.2, z1: 9.6, y0: 3.60, y1: 3.90, color: '#6b5a48' },
                 { x0: 10.07, x1: 10.3, z0: 8.2, z1: 9.6, y0: 3.90, y1: 4.20, color: '#6b5a48' },
-                { x0: 13.0, x1: 19.2, z0: -3.0, z1: 3.0, y0: 0, y1: 0.03, color: '#b98a6a' },        // music room carpet (placeholder layout)
-                { x0: 13.0, x1: 19.2, z0: -3.0, z1: 3.0, y0: 2.7, y1: 2.76, color: '#a07a50' },      // acoustic ceiling
-                { x0: 13.06, x1: 13.12, z0: -0.7, z1: 0.7, y0: 1.2, y1: 2.0, color: '#d9c49a' },     // window into the sound booth
+                /* Henry (Dec 15, drawing + "the sound proof recording studio area is in the backstage somewhere, idk its exact location or dimensions"; T121):
+                   the placeholder band room (x 13-19.2, z -3..3) and sound booth (x 10.3-13, z -2..2) in the middle of the back stage are replaced by
+                   the music studio in the south-west of the back stage (x 10.3-15.9, z -11.1..-3.0: ~1/3 of the width as drawn, depth scaled to the
+                   LOCKED ~30 ft behind the stage) and a closed soundproof recording studio west of it in the corner (x 15.9-19.0, z -11.1..-6.8). The
+                   recording studio's place and size are a GUESS: next to the band room because 360 s21 shows a lit sound-booth window in one band-room
+                   wall (Henry LOCKED: "a small sound-booth room"). s21 also shows a ~4.5 m square room; the drawing's studio is larger (question). */
+                /* Henry (Dec 15: "the drawing i made isn't too scale, just a rough floorplan"; T123, T113 follow-up 1): only the place comes from the drawing
+                   (south-west of the back stage, west of the bathroom, next to the recording studio); the size comes from 360 s21, as in the Blender scene
+                   assets/area-rec-hall (T113): ~4.5 m square inside (foam faces x 10.45-14.9, z -11.0..-6.55) under the 2.7 m ceiling. Was x 10.3-15.9,
+                   z -11.1..-3.0 (~5.4 x 7.9 m inside, the drawing's size). The recording studio stays west of it: its east wall (the shared wall with the lit
+                   window) moves from x 15.9 to 14.9, so it grows to ~4.0 x 4.2 m (still a GUESS). The strip x 10.3-14.9, z -6.55..-3.0 is open back stage again. */
+                { x0: 10.3, x1: 14.9, z0: -11.1, z1: -6.55, y0: 2.7, y1: 2.76, color: '#a07a50' },    // music studio acoustic ceiling (s21: ~2.7 m)
+                { x0: 14.9, x1: 19.0, z0: -11.1, z1: -6.8, y0: 2.7, y1: 2.76, color: '#a07a50' },    // recording studio ceiling
+                { x0: 14.8, x1: 15.0, z0: -9.6, z1: -8.4, y0: 1.2, y1: 2.0, color: '#d9c49a' },      // lit window between the band room and the recording studio (s21)
                 /* Photo 277e840ea7 (2008) + s18 360 (~2023): the cream proscenium wall runs from long wall to long wall and right up to the ceiling
                    (it was only eave-high at the sides and 5 m over the opening, so the black box showed above it). Filled to the ceiling in ~0.12 m pieces
                    that follow the gable. Right of the stage only the part above 2.9 m is filled: the 360 shows a closed wall there with a doorway near
@@ -145,8 +168,28 @@ export const BUILDINGS = [
       /* Henry (T113b, Dec 13; 360 s18): proscenium wall pieces follow the measured opening z -3.4..+2.95 (were -5.2 / +5.2) */
       walls: [ { x0: 7.4, z0: -11.1, x1: 7.4, z1: -3.4, color: '#ebe6d6' }, { x0: 7.4, z0: 2.95, x1: 7.4, z1: 5.6, color: '#ebe6d6' },   // proscenium wall
                { x0: 7.4, z0: -3.4, x1: 7.4, z1: 2.95, h: 5.0, color: '#ebe6d6' },
-               { x0: 10.3, z0: -11.1, x1: 10.3, z1: 8.0, h: 4.2, color: '#1c1c1c' },   // back of the stage
-               { x0: 13.0, z0: -3.0, x1: 13.0, z1: 3.0, h: 2.7, color: '#141414' }, { x0: 13.0, z0: -3.0, x1: 19.2, z1: -3.0, h: 2.7, color: '#141414' }, { x0: 13.0, z0: 3.0, x1: 19.2, z1: 3.0, h: 2.7, color: '#141414' },   // rock band room (black foam), placeholder
-               { x0: 10.3, z0: -2.0, x1: 13.0, z1: -2.0, h: 2.7, color: '#d8d2c2' }, { x0: 10.3, z0: 2.0, x1: 13.0, z1: 2.0, h: 2.7, color: '#d8d2c2' } ] },   // sound booth, placeholder
+               /* Henry (Dec 15, drawing; T121): the back-of-stage wall south of the stage is now the bathroom's west wall (cream; was all black) */
+               { x0: 10.3, z0: -11.1, x1: 10.3, z1: -3.5, h: 4.2, color: '#ebe6d6' },
+               { x0: 10.3, z0: -3.5, x1: 10.3, z1: 8.0, h: 4.2, color: '#1c1c1c' },   // back of the stage
+               /* Henry (Dec 15, drawing): the bathroom sits between the stage and the south wall, behind the proscenium wall's RESTROOMS doorway (360 s18):
+                  x 7.4-10.3, z -11.1..-3.5. One room; whether the corner doorway (z -7.65) is a second bathroom or a passage is a question. */
+               { x0: 7.4, z0: -3.5, x1: 10.3, z1: -3.5, h: 4.2, color: '#ebe6d6' },
+               /* Henry (Dec 15, drawing; T121): music studio (black foam, 360 s21) with a door from the back stage in its north wall; recording studio west of it */
+               /* Henry (Dec 15: "the drawing i made isn't too scale"; T123): studio walls moved in to the s21 size (north wall z -3.0 -> -6.55, shared wall x 15.9 -> 14.9); door stays at x 12.1 */
+               { x0: 10.45, z0: -11.1, x1: 10.45, z1: -6.625, h: 2.7, color: '#141414' },                                                      // foam lining on the bathroom side
+               { x0: 10.3, z0: -6.55, x1: 11.65, z1: -6.55, h: 2.7, color: '#141414' }, { x0: 12.55, z0: -6.55, x1: 14.975, z1: -6.55, h: 2.7, color: '#141414' },   // music studio north wall (door at x 12.1)
+               { x0: 14.9, z0: -11.1, x1: 14.9, z1: -6.55, h: 2.7, color: '#141414' },                                                          // music studio / recording studio wall
+               /* Henry (Dec 15; 360 s21: black foam on every band-room wall): foam lining on the outer south wall in both rooms and the west wall of the recording studio */
+               { x0: 10.45, z0: -11.0, x1: 14.825, z1: -11.0, h: 2.7, color: '#141414' }, { x0: 14.975, z0: -11.0, x1: 18.95, z1: -11.0, h: 2.7, color: '#262626' },
+               { x0: 18.95, z0: -11.0, x1: 18.95, z1: -6.875, h: 2.7, color: '#262626' },
+               { x0: 14.9, z0: -6.8, x1: 16.6, z1: -6.8, h: 2.7, color: '#262626' }, { x0: 17.5, z0: -6.8, x1: 19.0, z1: -6.8, h: 2.7, color: '#262626' },      // recording studio north wall (door at x 17.05)
+               /* Henry (Dec 15): "on the sides of [the black box] are big closets". Upstairs (on the black box floor, 4.4 m) the low strips under the
+                  sloping roof each side become closets: partitions at z +-3.6 from x 10.8 to the back wall, closet fronts at x 10.8, one closet door
+                  opening each (x 14.4-15.4). Partition places and sizes are GUESSES (T121); the black box keeps the middle 7.2 m where the roof is highest. */
+               ...[-3.6, 3.6].flatMap(z => [{ x0: 10.8, z0: z, x1: 14.4, z1: z, y0: 4.4, toRoof: true, color: '#1c1c1c' }, { x0: 15.4, z0: z, x1: 19.0, z1: z, y0: 4.4, toRoof: true, color: '#1c1c1c' }]),
+               { x0: 10.8, z0: -11.1, x1: 10.8, z1: -3.6, y0: 4.4, toRoof: true, color: '#1c1c1c' }, { x0: 10.8, z0: 3.6, x1: 10.8, z1: 11.1, y0: 4.4, toRoof: true, color: '#1c1c1c' } ],
+      /* Henry (Dec 15, drawing; T121): hinged doors into the music studio and the recording studio from the back stage */
+      /* Henry (Dec 15: "the drawing i made isn't too scale"; T123): the studio door moves with the studio's north wall to z -6.55 (same x 12.1) */
+      doors: [{ n: '+z', x: 12.1, z: -6.55, w: 0.9, h: 2.0, color: '#2a2a2a' }, { n: '+z', x: 17.05, z: -6.8, w: 0.9, h: 2.0, color: '#2a2a2a' }] },
   },
 ];
