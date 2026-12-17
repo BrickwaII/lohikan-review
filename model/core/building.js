@@ -40,6 +40,10 @@ export function buildCampBuilding(cfg, renderer) {
     winFrame: mat({ color: white ? 0xe8e4da : 0x6a5a48 }), door: mat({ color: 0x2c2118 }), deck: mat({ map: rep(deck, 4, 1) }), skirt: mat({ map: rep(lattice, 8, 1) }),
     vent: mat({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.4 }), rail: mat({ color: cfg.railWhite ? 0xe6e2d8 : 0x9c958a }), siding: (rx, ry) => mat({ map: rep(siding, rx, ry) }) };
   M.railW = cfg.railWhite ? M.rail : mat({ color: 0xe6e2d8 });   /* T115c (Dining Hall 360 s24/s13): a stair with s.railWhite gets white hand rails on its own */
+  /* T137 (Henry Dec 17; Ghost IMG_8254, concrete Lower Office step): porch-stair material by PALETTE name; none = M.deck (unchanged) */
+  const STEPM = {}; const stepMat = name => { if (!name) return M.deck; if (STEPM[name]) return STEPM[name];
+    const c = name.split('.').reduce((o, k) => (o == null ? o : o[k]), PALETTE); if (typeof c !== 'number') throw new Error(`stair material '${name}' is not a PALETTE colour`);
+    return (STEPM[name] = mat({ color: c, roughness: 0.95 })); };
   const root = new THREE.Group(); root.name = cfg.name;
   const L = cfg.len, W2 = cfg.wid / 2, F = cfg.floor;
   const PROF = cfg.profile || [[-W2, cfg.eave], [0, cfg.ridge], [W2, cfg.eave]];
@@ -265,8 +269,13 @@ export function buildCampBuilding(cfg, renderer) {
       for (const s of (P.stairs || []).filter(s => s.edge === e)) { const sg = e[0] === '+' ? 1 : -1; const D = Math.min(F, s.drop ?? F), y0 = F - D;   // drop = height down to the local ground
         const steps = Math.max(1, Math.round(D / 0.18)), rise = D / steps;
         const srM = s.railWhite ? M.railW : (P.railColor ? M.rail : M.post);
-        FLIGHTS.push({ horiz, sg, at: s.at, edge: horiz ? a[1] : a[0], width: s.width, rise, run, steps, y0, F, railM: srM });   /* T105: extended to the terrain by userData.underframe below */
-        for (let i = 0; i < steps; i++) { const d = run * (steps - i), ext = i === 0 ? 1.0 : 0, h = rise + ext, yc = y0 + rise * (i + 0.5) - ext / 2; if (horiz) box(s.width, h, d, M.deck, s.at, yc, a[1] + sg * d / 2); else box(d, h, s.width, M.deck, a[0] + sg * d / 2, yc, s.at); }   // Henry Nov 25 (road tour stop 34): the bottom step runs 1 m into the ground so stairs always reach it on sloping ground
+        /* Henry (Dec 17, T137): "many missing stairs, or ones that are the wrong size ... Identify images that capture each to lock onto the real values".
+           Ghost IMG_8254 (Oct 2026) shows the Lower Office east step in concrete, but every porch step was drawn in deck wood. s.material = a
+           core/materials.js PALETTE name ('concrete', or a dotted one like 'stone.dry') draws that flight (and its terrain extension) in that
+           colour; without it the steps stay deck wood exactly as before. */
+        const stM = stepMat(s.material);
+        FLIGHTS.push({ horiz, sg, at: s.at, edge: horiz ? a[1] : a[0], width: s.width, rise, run, steps, y0, F, railM: srM, stepM: stM });   /* T105: extended to the terrain by userData.underframe below */
+        for (let i = 0; i < steps; i++) { const d = run * (steps - i), ext = i === 0 ? 1.0 : 0, h = rise + ext, yc = y0 + rise * (i + 0.5) - ext / 2; if (horiz) box(s.width, h, d, stM, s.at, yc, a[1] + sg * d / 2); else box(d, h, s.width, stM, a[0] + sg * d / 2, yc, s.at); }   // Henry Nov 25 (road tour stop 34): the bottom step runs 1 m into the ground so stairs always reach it on sloping ground
         if (D > 0.5) for (const side of [-1, 1]) { const ln = Math.hypot(run * steps, D); const r = horiz ? box(0.08, 0.08, ln, srM, s.at + side * s.width / 2, y0 + D / 2 + 0.9, a[1] + sg * run * steps / 2) : box(ln, 0.08, 0.08, srM, a[0] + sg * run * steps / 2, y0 + D / 2 + 0.9, s.at + side * s.width / 2);
           if (horiz) r.rotation.x = sg * Math.atan2(D, run * steps); else r.rotation.z = -sg * Math.atan2(D, run * steps); } } }
     if (P.roof && !(P.level && F + 2.8 > roofY(cz) - 0.2)) { const h0 = P.roofH ?? F + 2.8, h1 = h0 - (P.roofDrop ?? 0.4); const d = P.roofDir || '+z';
@@ -474,7 +483,7 @@ export function buildCampBuilding(cfg, renderer) {
       const N = steps + k, yb = y0 - rise * k; let low = Infinity; for (let i = 0; i <= 6; i++) low = Math.min(low, tAt(run * N * i / 6 + (i === 6 ? 0.1 : 0)));
       const bottom = Math.min(yb - 1.0, low - 0.3);
       // the new lowest layers (full depth of the longer flight), the lowest one reaching down to `bottom`; the old flight above is unchanged
-      const layer = (d, top, b0) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(horiz ? width : d, top - b0, horiz ? d : width), M.deck), [cx, cz] = P(d / 2, 0); mesh.position.set(cx, (top + b0) / 2, cz); ext.add(mesh); };
+      const layer = (d, top, b0) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(horiz ? width : d, top - b0, horiz ? d : width), S.stepM || M.deck), [cx, cz] = P(d / 2, 0); mesh.position.set(cx, (top + b0) / 2, cz); ext.add(mesh); };
       for (let j = 0; j < k; j++) layer(run * (N - j), yb + rise * (j + 1), j === 0 ? bottom : yb + rise * j);   // the new lowest steps
       if (!k && bottom < y0 - 1.0 - 1e-3) layer(run * steps, y0 - 1.0, bottom);                                 // no new step, but the ground under the flight falls away: carry it down
       if (k) for (const side of [-1, 1]) { const ln = Math.hypot(run * k, rise * k), [cx, cz] = P(run * (steps + k / 2), side * width / 2);

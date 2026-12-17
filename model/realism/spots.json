@@ -49,13 +49,14 @@
   {
    "id": "s21",
    "name": "Rec Hall music room",
-   "x": 1468.6,
-   "y": 1649.4,
+   "x": 1470.8,
+   "y": 1640.85,
    "h": 1.6,
-   "shift": 258.0,
+   "shift": 87.0,
    "pitch": 0,
    "roll": 0,
    "range": 15,
+   "note": "T122 (Dec 16): moved to the centre of the music studio (T123, sized from the s21 360 after Henry Dec 15 'the drawing i made isn't too scale'); was 1468.6, 1649.4 in open back stage. 'shift' 258 not re-fitted to the room's walls/window yet (check at the next build_site.py rebuild). T138 (Dec 17): 'shift' re-fitted 258 -> 87 at the new spot: the real lit window (to the recording studio) now lands on the model's west-wall window (centre within ~0.5 deg); the old 258 put it on the east wall",
    "url": "tex/s21.jpg"
   },
   {

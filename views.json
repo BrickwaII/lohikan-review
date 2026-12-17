@@ -477,7 +477,7 @@
        "realPano": "pano/s21_real.jpg",
        "modelPano": "pano/s21_model.jpg",
        "cap": "Real: 360\u00b0 tour photo (2023\u20132025). The model was rendered from about the same spot; if it's turned, use the turn buttons.",
-       "yaw0": 266.3
+       "yaw0": 63.6
       }
      ]
     },
@@ -2227,14 +2227,6 @@
        "label": "From the southwest",
        "model": "img/quad_sw_model.jpg",
        "cap": "Model only, trees hidden. No matching real photo yet; if you have one, attach it."
-      },
-      {
-       "id": "s31-360",
-       "type": "pano",
-       "label": "Flagpole Quad in 360\u00b0",
-       "realPano": "pano/s31_real.jpg",
-       "modelPano": "pano/s31_model.jpg",
-       "cap": "Real: 360\u00b0 tour photo (2023\u20132025). The model was rendered from about the same spot; if it's turned, use the turn buttons."
       }
      ]
     }
@@ -2411,6 +2403,15 @@
        "label": "From the southwest",
        "model": "img/infirmary_sw_model.jpg",
        "cap": "Model only, trees hidden. No matching real photo yet; if you have one, attach it."
+      },
+      {
+       "id": "s31-360",
+       "type": "pano",
+       "label": "Infirmary & Lower Office lawn in 360\u00b0",
+       "realPano": "pano/s31_real.jpg",
+       "modelPano": "pano/s31_model.jpg",
+       "cap": "Real: 360\u00b0 tour photo (2023\u20132025). The model was rendered from about the same spot; if it's turned, use the turn buttons.",
+       "yaw0": 316.1
       }
      ]
     },
@@ -10639,6 +10640,30 @@
      "after": "img/changes/auto-2026-12-17_388_after.jpg",
      "notes": [],
      "task": "T135"
+    },
+    {
+     "place": "Bungee gazebo",
+     "title": "The ground under the bungee gazebo is now level, so the deck is one step up all the way round (your 'Correct on the bungee gazebo'; 360 s29). Before, the ground fell away on the west side and the deck edge stood about half a metre up there. A short grass bank meets the slope just outside it.",
+     "before": "img/changes/auto-2026-12-17_389_before.jpg",
+     "after": "img/changes/auto-2026-12-17_390_after.jpg",
+     "notes": [],
+     "task": "T137"
+    },
+    {
+     "place": "ATV shed",
+     "title": "The ATV shed has a gable roof now, ridge running along the front, and the front slope carries on down over the porch, as in the 2013 drone 360 s08 (it had a flat roof). The roof pitch is my estimate from that 360.",
+     "before": "img/changes/auto-2026-12-17_391_before.jpg",
+     "after": "img/changes/auto-2026-12-17_392_after.jpg",
+     "notes": [],
+     "task": "T137"
+    },
+    {
+     "place": "Lower Office",
+     "title": "The step at the east porch corner is concrete now, as in the Oct 2026 photo IMG_8254 (it was drawn in wood). All other stairs are unchanged.",
+     "before": "img/changes/auto-2026-12-17_393_before.jpg",
+     "after": "img/changes/auto-2026-12-17_394_after.jpg",
+     "notes": [],
+     "task": "T137"
     }
    ]
   }
