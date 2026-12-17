@@ -16,18 +16,32 @@ export const BUILDINGS = [
     // roof cross-section from the raw 2019 LiDAR (1 m bins): [across (m, + = porch side), height above lowest ground]
     profile: [[-12.5, 4.4], [0, 7.4], [8.0, 4.6], [12.0, 3.9]],
     roof: 'grey', siding: 'darkbrown', trim: 'white',
+    /* T115c (360 s24, summer tour before 2025; drone 360 s13, 2025): the walls are horizontal wavy-edge (waney) boards like the Lower Office,
+       not vertical board and batten, and the dark boards run down to the grass: no lattice skirt under the kitchen front or the west gable
+       (the kitchen front stands flush under the porch-roof eave, as the model has it; s24/s13 show bushes against it, not a skirt). White
+       scalloped trim under the eaves (porch valance pattern, like the Senior Dining Hall) and along both gable rakes (s24: the west rake). */
+    sidingStyle: 'liveedge', skirt: 'siding', eaveScallop: true, eaveScallopOff: 0.05, gableScallop: true,
     // body = enclosed rooms (x along the ridge, z across; +z = plaza side). Kitchen at the west end fills out to the porch line.
-    body: [[-24, 12.5, -12.0, 8.0], [12.5, 21, -7.5, 8.0], [-24, -9.1, 8.0, 11.5]],
+    /* T115c (2019 LiDAR, T115 A2 OPEN line in NOTES.md; spec assets/area-dining walls.west -25.0): the roof ends at lx -25.6 (solved s24/s13
+       west gable peak lx -24.6 + ~1 m verge), so the west gable wall moves from -24 to -25 (roof edge -25.5 with the 0.5 m overhang). */
+    body: [[-25, 12.5, -12.0, 8.0], [12.5, 21, -7.5, 8.0], [-25, -9.1, 8.0, 11.5]],
     // LiDAR: east of x≈12.5 the north wall steps in to z≈-7.5 and that roof section is steeper/lower; the cut-back corner is open,
     // except a low flat overhang (~3.9 m) at x 18–21 over two outdoor bathrooms (Henry).
-    roofParts: [{ x0: -24, x1: 12.5 }, { x0: 12.5, x1: 21.5, profile: [[-7.5, 4.4], [0, 7.25], [8.0, 4.6], [12.0, 3.9]] }],
+    roofParts: [{ x0: -25, x1: 12.5 }, { x0: 12.5, x1: 21.5, profile: [[-7.5, 4.4], [0, 7.25], [8.0, 4.6], [12.0, 3.9]] }],
     sheds: [{ x0: 17.9, x1: 19.5, z0: -10.9, z1: -8.6, y0: 1.45, h: 2.3, doors: [{ wall: '-x', at: -9.75 }] }, { x0: 19.6, x1: 21.0, z0: -10.9, z1: -8.6, y0: 1.45, h: 2.3, doors: [{ wall: '-z', at: 20.3 }] }],
     porches: [
-      { x0: -9.1, x1: 21, z0: 8.0, z1: 12.0, rail: true, stairs: [{ edge: '+z', at: -7.5, width: 3.2 }] },          // plaza porch, starts at the main stairs
+      { x0: -9.1, x1: 21, z0: 8.0, z1: 12.0, rail: true, stairs: [{ edge: '+z', at: -7.5, width: 3.2, railWhite: true }] },          // plaza porch, starts at the main stairs
+      /* T115c (360 s24 + drone 360 s13, 2025): the main stair's hand rails are white (porch rails stay brown: their look is T115h). Position and
+         width unchanged (Henry confirmed the main stair position). */
       { x0: 21, x1: 24, z0: -7.5, z1: 12.0, rail: true, roof: true, roofDir: '+x', roofH: 4.3, roofDrop: 0.25, stairs: [{ edge: '-z', at: 22.5, width: 2.0 }] },   // wraps the east end, stairs down to the road (LiDAR: its own flat roof ~4.1 m)
       { x0: 17.5, x1: 21, z0: -11.5, z1: -7.5, noDeck: true, rail: false, roof: true, roofDir: '-z', roofH: 4.0, roofDrop: 0.3, stairs: [] },   // NE corner overhang over the outdoor bathrooms
     ],
-    vents: [-4, 3], kitchenVents: [-20, -16],
+    vents: [-4, 3],
+    /* T115c (360 s24 + drone 360 s13, 2025): over the kitchen the roof carries three tall thin metal stacks close to the plaza-side eave, the
+       westmost with a mushroom (turbine) cap, ~1.3-1.5 m apart, about a third of the way from the west gable to the stairs (s13 px scale on the
+       kitchen front: lx -17.3 / -15.9 / -14.6; s24's rough pose puts them ~2 m further west), ~2 m above the roof. They replace the two short
+       ridge vents guessed at x -20 / -16 (kitchenVents), which neither 360 shows. Heights and exact positions are read off rough poses (~1 m). */
+    stacks: [{ x: -17.3, z: 10.9, h: 2.0, r: 0.11, cap: 'mushroom' }, { x: -15.9, z: 10.9, h: 2.1, r: 0.1 }, { x: -14.6, z: 10.9, h: 1.9, r: 0.1 }],
     windows: { spacing: 3.0, h: 1.3, sill: 1.0 },
     doors: [{ side: +1, along: -7.5, w: 1.8 }, { side: +1, along: 8, w: 1.0 }, { side: -1, along: 14, w: 1.0 }, { side: -1, along: -18, w: 1.4 }],
     assumptions: [
@@ -38,6 +52,7 @@ export const BUILDINGS = [
       'Floor raised ~1.3 m on the downhill side (stairs visible); foundation shown as a dark lattice skirt.',
       'Two small metal roof vents on the ridge (drone video). Window count and spacing are guesses until close-up photos are matched.',
       'Colours: very dark brown board siding, grey asphalt shingles (2025). Earlier years may differ; check with 2001–2015 photos.',
+      'T115c (360 s24 + drone 360 s13): horizontal wavy-edge boards down to the grass (no lattice skirt), white scalloped eave and gable trim, white main-stair rails, three kitchen stacks (one mushroom cap); west gable at the LiDAR roof end (-25).',
     ],
   },
   {

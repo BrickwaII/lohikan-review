@@ -19,9 +19,9 @@
    1703.0
   ],
   "s31": [
-   1456.46,
-   1521.04
+   1452.82,
+   1517.98
   ]
  },
- "spots_note": "T115a (Dec 13, 360 evidence): s31 = Infirmary / Lower Office lawn, solved in T114 (5 landmarks, median 0.08 deg): map (1456.46, 1521.04), heading shift 40.68. Until Dec 13 it was listed on the flagpole quad at (1395, 1528.7), shift 62.5 (zones/dining)."
+ "spots_note": "T115a (Dec 13, 360 evidence): s31 = Infirmary / Lower Office lawn, solved in T114 (5 landmarks, median 0.08 deg): map (1456.46, 1521.04), heading shift 40.68. Until Dec 13 it was listed on the flagpole quad at (1395, 1528.7), shift 62.5 (zones/dining). T115i (Dec 16): re-solved with the LiDAR Infirmary (door, front eave line, balcony fascia) + the T114 landmarks (bundle.py dining, median 0.16 deg, s31 all < 0.55 deg): map (1452.82, 1517.98), heading shift 45.49, pitch 1.31, roll -0.68. The T114 pose (1456.46, 1521.04, shift 40.68) leaned on an Infirmary corner pixel that was really where the eave goes behind a tree."
 }

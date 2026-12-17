@@ -10357,6 +10357,52 @@
      "task": "T108"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-16",
+   "date": "Dec 16, 2026",
+   "items": [
+    {
+     "place": "Dining Hall / flagpole quad trees",
+     "title": "Trees by the Dining Hall from the 2019 LiDAR tree finder and the drone 360 (2025): the tall conifer stand south-east of the Dining Hall tent now has its measured crown widths (5.5-6.6 m, was ~4.3 m) so it reads as one closed stand, plus a 16.6 m conifer the old list missed at its west end; a small blue spruce in front of the plaza porch west of the main stairs (height ~3.8 m is a guess). The web viewer still draws every tree as a round crown on a bare trunk, so the conifers don't have their real cone shape yet. The lawn trees in the flagpole photo were left: in that photo they are hidden behind the person, and the drone 360 still shows them.",
+     "before": "img/changes/auto-2026-12-16_321_before.jpg",
+     "after": "img/changes/auto-2026-12-16_322_after.jpg",
+     "notes": [],
+     "task": "T115g"
+    },
+    {
+     "place": "Infirmary",
+     "title": "Infirmary front, from the real 360 at the Infirmary (s31): a concrete walk along the front (about 4 ft wide, Henry Nov 25: sidewalks are ~4 ft of concrete) and concrete from the wall to the walk where the benches stand, instead of the grey strip that ran through the flower beds; the walk to the Lower Office redrawn where the 360 shows it, and a walk that is not in the 360 taken out. Two round stone-edged flower beds with white daisies either side of the door. Guesses: the bit of walk along the Lower Office porch, the backs of the beds, the plants. Window frames still to come.",
+     "before": "img/changes/auto-2026-12-16_323_before.jpg",
+     "after": "img/changes/auto-2026-12-16_324_after.jpg",
+     "notes": [],
+     "task": "T115j"
+    },
+    {
+     "place": "Rec Hall music studio (360 s21)",
+     "title": "The real 360 s21 (rock band room) now stands in the middle of the music studio rebuilt at the 360's size after Henry (Dec 15): 'the drawing i made isn't too scale'. Before, its review views stood in open back stage. Views facing N/E/S/W from the spot. Still to do: the public 'Real photos' s21 is rebuilt at the next publish, and its heading may need a small re-fit to the foam walls and the lit window.",
+     "before": "img/changes/auto-2026-12-16_325_before.jpg",
+     "after": "img/changes/auto-2026-12-16_326_after.jpg",
+     "notes": [],
+     "task": "T122"
+    },
+    {
+     "place": "Dining Hall (west end + plaza side)",
+     "title": "From the laser-tag-lawn 360 (s24) and the 2025 drone 360 (s13): the Dining Hall walls are now horizontal wavy-edge boards running down to the grass (no lattice skirt under the kitchen front or the gables), white scalloped trim under the eaves and along the gable rakes, three tall kitchen stacks near the west end (one with a mushroom cap) instead of two short ridge vents, white hand rails on the main stair, and the west gable 1 m further west where the 2019 LiDAR roof ends. Stair position unchanged (you confirmed it). Guesses: exact stack spots (~1 m), whether all four walls have the wavy boards. Tent unchanged until you pick white or red/white.",
+     "before": "img/changes/auto-2026-12-16_327_before.jpg",
+     "after": "img/changes/auto-2026-12-16_328_after.jpg",
+     "notes": [],
+     "task": "T115c"
+    },
+    {
+     "place": "Sidewalks (flagpole quad, Arts & Crafts, cabin 1, Lower Office)",
+     "title": "Sidewalks are now pale concrete instead of grey asphalt: Henry Nov 25 said sidewalks are about 4 ft of smooth concrete (the walk to Arts & Crafts 'a concrete sidewalk', cabin 1's 'concrete sidewalk'); 360 s17 shows the walks pale concrete. Changed: the walk from the Dining Hall to the quad and the patio by the Senior Dining Hall, the walk to Arts & Crafts, cabin 1's walk, the walk east of the road to the cabins. The road up the hill, the main road behind the Infirmary and the Infirmary lot stay asphalt. Guess: the patio by the Senior Dining Hall is concrete (no photo of it: could it be flagstone?).",
+     "before": "img/changes/auto-2026-12-16_329_before.jpg",
+     "after": "img/changes/auto-2026-12-16_330_after.jpg",
+     "notes": [],
+     "task": "T127"
+    }
+   ]
   }
  ],
  "minimap": {

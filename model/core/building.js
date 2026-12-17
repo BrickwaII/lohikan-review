@@ -39,6 +39,7 @@ export function buildCampBuilding(cfg, renderer) {
   const M = { roof: mat({ map: rep(shingles, cfg.len / 4, cfg.wid / 4) }), trim: mat({ color: trimC }), post: mat({ color: postC }), win: mat({ color: 0xbfd8e6, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false }),   /* Henry: windows you can see through (the walls have real holes) */
     winFrame: mat({ color: white ? 0xe8e4da : 0x6a5a48 }), door: mat({ color: 0x2c2118 }), deck: mat({ map: rep(deck, 4, 1) }), skirt: mat({ map: rep(lattice, 8, 1) }),
     vent: mat({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.4 }), rail: mat({ color: cfg.railWhite ? 0xe6e2d8 : 0x9c958a }), siding: (rx, ry) => mat({ map: rep(siding, rx, ry) }) };
+  M.railW = cfg.railWhite ? M.rail : mat({ color: 0xe6e2d8 });   /* T115c (Dining Hall 360 s24/s13): a stair with s.railWhite gets white hand rails on its own */
   const root = new THREE.Group(); root.name = cfg.name;
   const L = cfg.len, W2 = cfg.wid / 2, F = cfg.floor;
   const PROF = cfg.profile || [[-W2, cfg.eave], [0, cfg.ridge], [W2, cfg.eave]];
@@ -205,11 +206,20 @@ export function buildCampBuilding(cfg, renderer) {
     /* Photo p00617 (Oct 2026, T115f): the Senior Dining Hall's eaves carry a white scalloped trim board under the fascia all along the
        building. cfg.eaveScallop: a scalloped white strip (the porch valance pattern) hangs ~0.3 m under both eave edges of every roof part. */
     if (cfg.eaveScallop) for (const [z, h] of [P[0], P[P.length - 1]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(b - a, 0.34), mat({ map: rep(scallopTex(), (b - a) / 1.2, 1), transparent: true, alphaTest: 0.5 }));
-      v.position.set(cxp, h - 0.36, z); root.add(v); }
+      v.position.set(cxp, h - 0.36, z + Math.sign(z) * (cfg.eaveScallopOff || 0)); root.add(v); }   /* T115c: eaveScallopOff moves it out past a porch valance on the same line (Dining Hall) */
+    /* T115c (Dining Hall 360 s24): cfg.gableScallop: the same white scalloped strip under the rake trim of both outer gable ends. */
+    if (cfg.gableScallop) for (const x of [a, b]) { if (x > xMin - oh + 1e-6 && x < xMax + oh - 1e-6) continue;
+      for (let i = 1; i < P.length; i++) { const [z0, h0] = P[i - 1], [z1, h1] = P[i], al = Math.atan2(h1 - h0, z1 - z0), len = Math.hypot(z1 - z0, h1 - h0);
+        const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(scallopTex(), len / 1.2, 1), transparent: true, alphaTest: 0.5 }));
+        v.rotation.set(0, -Math.PI / 2, al, 'YZX'); v.position.set(x + (x < cxp ? -0.08 : 0.08), (h0 + h1) / 2 - 0.05 - 0.27 * Math.cos(al), (z0 + z1) / 2 + 0.27 * Math.sin(al)); root.add(v); } }
     const tp = P.reduce((u, v) => v[1] > u[1] ? v : u); box(b - a, 0.18, 0.5, mat({ color: 0x3d4043 }), cxp, tp[1] + 0.05, tp[0]); }
   const top = PROF.reduce((a, b) => b[1] > a[1] ? b : a);
   for (const x of [...(cfg.vents || []), ...(cfg.kitchenVents || [])]) { const z = top[0] + 1.2; const v = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.0, 12), M.vent); v.position.set(x, roofY(z) + 0.4, z); root.add(v);
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 12), M.vent); c.position.set(x, roofY(z) + 0.95, z); root.add(c); }
+  /* T115c (Dining Hall 360 s24 + drone 360 s13): cfg.stacks = tall thin metal pipes through the roof: {x, z, h above the roof, r, cap 'mushroom'} */
+  for (const s of cfg.stacks || []) { const y = roofYx(s.x, s.z), r = s.r || 0.1, p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, s.h + 0.3, 10), M.vent); p.position.set(s.x, y - 0.15 + (s.h + 0.3) / 2, s.z); root.add(p);
+    if (s.cap === 'mushroom') { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.32, 14), M.vent); k.position.set(s.x, y + s.h + 0.16, s.z); root.add(k);
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.vent); d.position.set(s.x, y + s.h + 0.32, s.z); root.add(d); } }
   // ---- porches: deck, skirt, posts + railing on the outer edges, white valance, small roof if not under the main roof, stairs
   const FLIGHTS = [];
   const steps = Math.max(2, Math.round(F / 0.18)), rise = F / steps, run = 0.28;
@@ -243,9 +253,10 @@ export function buildCampBuilding(cfg, renderer) {
         const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.55), mat({ map: rep(val, len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(horiz ? mx : a[0], vy, horiz ? a[1] : mz); if (!horiz) v.rotation.y = Math.PI / 2; root.add(v); }
       for (const s of (P.stairs || []).filter(s => s.edge === e)) { const sg = e[0] === '+' ? 1 : -1; const D = Math.min(F, s.drop ?? F), y0 = F - D;   // drop = height down to the local ground
         const steps = Math.max(1, Math.round(D / 0.18)), rise = D / steps;
-        FLIGHTS.push({ horiz, sg, at: s.at, edge: horiz ? a[1] : a[0], width: s.width, rise, run, steps, y0, F, railM: P.railColor ? M.rail : M.post });   /* T105: extended to the terrain by userData.underframe below */
+        const srM = s.railWhite ? M.railW : (P.railColor ? M.rail : M.post);
+        FLIGHTS.push({ horiz, sg, at: s.at, edge: horiz ? a[1] : a[0], width: s.width, rise, run, steps, y0, F, railM: srM });   /* T105: extended to the terrain by userData.underframe below */
         for (let i = 0; i < steps; i++) { const d = run * (steps - i), ext = i === 0 ? 1.0 : 0, h = rise + ext, yc = y0 + rise * (i + 0.5) - ext / 2; if (horiz) box(s.width, h, d, M.deck, s.at, yc, a[1] + sg * d / 2); else box(d, h, s.width, M.deck, a[0] + sg * d / 2, yc, s.at); }   // Henry Nov 25 (road tour stop 34): the bottom step runs 1 m into the ground so stairs always reach it on sloping ground
-        if (D > 0.5) for (const side of [-1, 1]) { const ln = Math.hypot(run * steps, D); const r = horiz ? box(0.08, 0.08, ln, P.railColor ? M.rail : M.post, s.at + side * s.width / 2, y0 + D / 2 + 0.9, a[1] + sg * run * steps / 2) : box(ln, 0.08, 0.08, P.railColor ? M.rail : M.post, a[0] + sg * run * steps / 2, y0 + D / 2 + 0.9, s.at + side * s.width / 2);
+        if (D > 0.5) for (const side of [-1, 1]) { const ln = Math.hypot(run * steps, D); const r = horiz ? box(0.08, 0.08, ln, srM, s.at + side * s.width / 2, y0 + D / 2 + 0.9, a[1] + sg * run * steps / 2) : box(ln, 0.08, 0.08, srM, a[0] + sg * run * steps / 2, y0 + D / 2 + 0.9, s.at + side * s.width / 2);
           if (horiz) r.rotation.x = sg * Math.atan2(D, run * steps); else r.rotation.z = -sg * Math.atan2(D, run * steps); } } }
     if (P.roof && !(P.level && F + 2.8 > roofY(cz) - 0.2)) { const h0 = P.roofH ?? F + 2.8, h1 = h0 - (P.roofDrop ?? 0.4); const d = P.roofDir || '+z';
       /* Henry (Dec 10 area review, T057): the porch roof's 0.3 m side overhang reached through the wall into the room wherever the porch
