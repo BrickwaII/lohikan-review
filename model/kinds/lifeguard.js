@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { PALETTE } from '../core/materials.js';
 
 export function lifeguard(e, g) {   // e.list: [dx, dy, facingDeg (compass bearing the guard looks toward), dz = ground above the entry's map point, seat height]
-  const M = new THREE.MeshStandardMaterial({ color: PALETTE.paint.white, roughness: 0.6 });
+  /* T136 (Ghost IMG_8303 / IMG_8306, Oct 2026): e.color (optional, default white): the chair on the swim dock's outer arm is a grey steel frame. */
+  const M = new THREE.MeshStandardMaterial({ color: e.color ?? PALETTE.paint.white, roughness: 0.6 });
   const beam = (b, a, c, t = 0.09) => { const v = new THREE.Vector3().subVectors(c, a), m = new THREE.Mesh(new THREE.BoxGeometry(t, v.length(), t), M);
     m.position.copy(a).addScaledVector(v, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); b.add(m); };
   const box = (b, w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M); m.position.set(x, y, z); b.add(m); };

@@ -14,7 +14,10 @@ export const EXTRAS = [
     /* Henry (Dec 5, T040d): better ground textures everywhere. photo: real sand grain (from the 27 Baseball 360 infield; no 360 shows the volleyball sand) in the same approved colour, so the gaga pits stay a touch darker */
   { type: 'gaga', name: 'Gaga court', map: [1660.5, 1600.5], angleDeg: 0, r: 3.6, h: 0.8 },   // Henry: octagonal gaga court at the end of the volleyball area (round feature in NAIP)
   { type: 'bungee', name: 'Bungee Trampoline', map: [1641.0, 1569.0], angleDeg: 0, h: 8, r: 4.2 },
-  { type: 'pavilion', name: 'Bungee pavilion', map: [1649.6, 1555.6], angleDeg: 22.5, w: 8.1, d: 9.3, eave: 2.6, top: 4.8, octagon: true, r: 4.4, openSides: [2, 5] },   /* Henry (v6): turned so a corner faces the bungee 360; the bench side toward the trampolines is open */
+  { type: 'pavilion', name: 'Bungee pavilion', map: [1649.6, 1555.6], angleDeg: 22.5, w: 8.1, d: 9.3, eave: 2.92, top: 5.12, octagon: true, r: 4.4, openSides: [2, 5], deckH: 0.18, rail: false },   /* Henry (v6): turned so a corner faces the bungee 360; the bench side toward the trampolines is open */
+    /* Henry (Dec 17): "Correct on the bungee gazebo" (LOCKED), answering "is the deck just one step up, with benches round the edge and no top rail?"; 360 s29 (2013), T136:
+       deck top 0.18 m above the grass (was 0.5), no top rail, free-standing plank benches on the closed sides (kinds/pavilion.js deckH / rail).
+       eave 2.6 -> 2.92 and top 4.8 -> 5.12 keep the roof, fascia and cupola at the same height above the ground as before (only the deck moved down). */
   { type: 'closet', name: 'Bungee storage closet', map: [1654.53, 1557.2], angleDeg: 270, w: 1.1, d: 0.9, h: 2.2 },   /* v8 (Henry): right at the gazebo's edge between the basketball fence and the gazebo, door opening toward the gazebo */   /* Henry (29 Bungee 360): the brown storage closet by the fence */
   /* Henry (v8 redo, T007): "the closet should be touching the fence/wall of the basketball courts, the back of it should be perfectly parallel with the fence."
      The fence it backs onto is the courts' WEST fence: 'Basketball courts' map x 1682.5 - w/2 27.5 = x 1655.0, running due north-south (angleDeg 0) from y 1555 to 1586.

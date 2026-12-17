@@ -4,6 +4,14 @@ import { PALETTE } from '../core/materials.js';
 
 /* Henry (Dec 15, T110b4): the parts named 'stage post|beam|brace|pier|wing skirt|mural|sign' stay visible when the Blender stage
    (assets/amph-stage, gltf option keep in lower-office/extras.js) is loaded over this procedural one; everything else is its stand-in. */
+/* Henry (Dec 17, T135): the apron outline in the stage frame (x toward the back, z lateral): from the shell front (x = -d/2) out to a
+   straight front at x = -d/2 - apronD, half-width apronW, rounded corners of radius apronCR. Same numbers as assets/amph-stage/stage.py. */
+export function apronShape(e, d) {
+  const x0 = -d / 2, x1 = x0 - e.apronD, w = e.apronW ?? 3.45, c = Math.min(e.apronCR ?? 1.2, e.apronD, w), sh = new THREE.Shape();
+  // shape (u, v) = stage (x, z); the caller turns it with rotation.x = +90 deg, which maps (u, v, w) -> (u, -w, v)
+  sh.moveTo(x0, -w); sh.lineTo(x1 + c, -w); sh.absarc(x1 + c, -w + c, c, -Math.PI / 2, -Math.PI, true); sh.lineTo(x1, w - c);
+  sh.absarc(x1 + c, w - c, c, Math.PI, Math.PI / 2, true); sh.lineTo(x0, w); sh.lineTo(x0, -w); return sh;
+}
 export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell opening toward local -x, side entryways to a backstage area, half-round apron flush with the stage
     const r = e.r || 3.0, d = e.depth || 5, s = e.spring || 2.2, fh = e.floorH || 0.45, M = o => new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide, ...o });
     const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -11,7 +19,13 @@ export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell ope
     const wood = M({ color: 0xb59468 }), dark = M({ color: 0x2b231d }), deck = M({ color: 0x7a4a30 }), inside = M({ color: 0x1c1714 });
     const carried = [];   // parts the timber under-frame holds up over the slope (e.posts, T075b)
     carried.push(add(new THREE.BoxGeometry(d, fh, 2 * r), deck, 0, fh / 2, 0));                              // stage floor inside the shell
-    const apR = e.apronR || r + 0.3; add(new THREE.CylinderGeometry(apR, apR, fh, 40, 1, false, Math.PI, Math.PI), deck, -d / 2, fh / 2, 0);   // half-round apron, flush with the stage
+    /* Henry (Dec 17, T135): "The amphitheater stage is not high off the ground, maybe 8 inches?" With e.apronD the apron is the
+       measured one: a STRAIGHT front e.apronD in front of the shell, e.apronW either side of the centre line, corners rounded to
+       e.apronCR (Ghost IMG_8253 from the road + IMG_8327/8328 at the stage, Oct 2026, solved poses; numbers in lower-office/extras.js).
+       Without it, the old half-round apron of radius apronR. */
+    if (e.apronD) { const ap = apronShape(e, d); const geo = new THREE.ExtrudeGeometry(ap, { depth: fh, bevelEnabled: false, curveSegments: 10 });
+      const m = add(geo, deck, 0, fh, 0); m.rotation.x = Math.PI / 2; m.name = 'stage apron'; }   // shape (x, z) lifted to the deck top, extruded down fh
+    else { const apR = e.apronR || r + 0.3; add(new THREE.CylinderGeometry(apR, apR, fh, 40, 1, false, Math.PI, Math.PI), deck, -d / 2, fh / 2, 0); }   // half-round apron, flush with the stage
     const slats = tex(512, 256, (x, w, h) => { x.fillStyle = '#9a7650'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 16) { x.fillStyle = 'rgba(40,25,15,.55)'; x.fillRect(i, 0, 3, h); } });
     const vault = add(new THREE.CylinderGeometry(r, r, d, 32, 1, true, 0, Math.PI), M({ map: slats, side: THREE.BackSide }), 0, fh + s, 0); vault.rotation.z = Math.PI / 2;
     const outer = add(new THREE.CylinderGeometry(r + 0.15, r + 0.15, d, 32, 1, true, 0, Math.PI), M({ color: 0x241d18, side: THREE.FrontSide }), 0, fh + s, 0); outer.rotation.z = Math.PI / 2;

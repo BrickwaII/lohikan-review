@@ -16,6 +16,7 @@ export const PALETTE = {
     roofTimber: 0xc4853a, roofDeckTint: 0xffb070, roofBoardPale: 0xdcbb80 },   // Henry (Dec 12 photoreal focus; T117b, Dec 13): circus roof from the 360 s07: golden truss timber; tint that turns the wood-board texture into the dark orange-brown roof boards   // weathered: grey-brown outdoor deck boards and rails (boathouse deck, photos 657b5e3bf8 / 83041367b7, T030)
   paint: { red: 0xd23b2f, yellow: 0xf2c12e, blue: 0x2f6fd6, green: 0x3fb36b, white: 0xf4f1e6 },
   concrete: 0xbfc4c8, steel: 0x5f6366, glass: 0xcfe3ef,
+  stainless: 0xc9cdd0,   // T136 (Ghost IMG_8306, Oct 2026): bright stainless swim-dock ladders
   stone: { dry: 0x8b8781, dryDark: 0x6d6964, dryLight: 0xa39e96 },   // T115e (drone 360 s13, 2025): grey flat fieldstone of the Zeiger Plaza dry-stone wall
   /* Henry (Dec 12: model and 360 "basically the same"; T113c, Dec 13): Rec Hall interior colours read from the real 360 s18 (~2023): slate-blue upper wall band,
      darker slate-blue steel frames with white posts below the wall split, white panel ceiling and purlins, white window trim. interior.* values in a
