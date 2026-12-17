@@ -11,10 +11,13 @@ export const EXTRAS = [
   /* Photo p00617 (Oct 2026, T115f): two little roofed notice boards between the Senior Dining Hall porches and the flagpoles, the left one left of
      the left pole, the right one just behind/right of the right pole. Placed on their 2019 LiDAR roofs (ridges ~2.5 m at SDH-frame x -4.95 /
      +1.05, z ~7.4), facing the lawn like the building (-9.5 deg). */
-  { type: 'walk', name: 'Senior Dining Hall front walk', map: [1380.83, 1539.85], lines: [[[0, 0], [18.74, -3.14]]] },
   /* Photo p00617 (Oct 2026, T115f): a pale paved walk runs along the Senior Dining Hall front at the foot of the porch stairs, in front of the
      flagpoles (SDH frame z ~9.8, x -11..8, 1.2 m wide). Its width, its west end towards the Dining Hall and where it goes east (it bends towards
      the camera, i.e. the Lower Office) are guesses: OPEN. */
+  /* Henry (Dec 16, T128, LOCKED): "there is not supposed to be a patio in front of the the senior dining hall at all, it is just a sidewalk and a
+     grassy patch ... so its dirt, so remove it all". The 'Senior Dining Hall front walk' object (kinds/walk.js, on top of the paths.json patio)
+     is gone: the one sidewalk is now the paths.json concrete walk 'Senior Dining Hall sidewalk (T128)' on this same line (p00617 + NAIP 2019/2022,
+     tools/roads/sdh_no_patio_t128.py), from the Dining Hall's east porch to the quad diagonal walk. */
   { type: 'benches', style: 'plazarow', name: 'Zeiger Plaza table rows', map: [1309.6, 1514.0], list: [[8.20, -2.60, 8, 0, 14.00], [8.20, -1.00, 8, 0, 14.00], [8.20, 0.50, 8, 0, 14.00], [8.20, 2.10, 8, 0, 14.00], [8.20, 3.60, 8, 0, 14.00], [-9.60, 0.40, 0, 0, 16.00], [-9.60, 2.00, 0, 0, 16.00], [-9.35, 3.50, 0, 0, 15.50], [-6.35, 5.10, 0, 0, 9.50], [-7.50, 6.70, 0, 0, 2.44, false]] },
   /* Henry (Nov 25, LOCKED): Zeiger Plaza is the lawn outside the Dining Hall overlooking the lake, with rows of benches. T115e, drone 360 s13
      (2025, solved camera, rays.py): two blocks either side of a ~3 m aisle at x ~1309: east block 5 rows x ~1311-1325 (rows at -8 deg),
