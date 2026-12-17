@@ -36,7 +36,9 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
       { const da = dz - dw / 2, db = dz + dw / 2, yb = -0.1, sh = new THREE.Shape();   // shape x = local z, shape y = height; door is a notch from the ground up
         sh.moveTo(-HW, yb); sh.lineTo(da, yb); sh.lineTo(da, dh); sh.lineTo(db, dh); sh.lineTo(db, yb); sh.lineTo(HW, yb); sh.lineTo(HW, EH); sh.lineTo(0, EH + RISE); sh.lineTo(-HW, EH); sh.lineTo(-HW, yb);
         const ew = new THREE.Mesh(new THREE.ShapeGeometry(sh), rafterWall); ew.rotation.y = -Math.PI / 2; ew.position.x = x1 - 0.25; g.add(ew); }
-      if (e.endDoor.aisle) { const LA = e.endDoor.aisle, HA = dh + 0.6, Y0 = 0.16, xa = x1 - 0.24, xb = x1 + LA - 0.15, AX = (xa + xb) / 2;   // the barn aisle seen through the door
+      /* T134a (Dec 17; Henry Dec 17: "porches that are elevated too high"; 360 s11 2013: the aisle is level with the ring): e.endDoor.aisleY (m over the ring's
+         centre ground) puts the aisle floor seen through the door on the stall barn's floor when that floor is no longer lifted by the viewer. */
+      if (e.endDoor.aisle) { const LA = e.endDoor.aisle, HA = dh + 0.6, Y0 = e.endDoor.aisleY ?? 0.16, xa = x1 - 0.24, xb = x1 + LA - 0.15, AX = (xa + xb) / 2;   // the barn aisle seen through the door
         const am = (c, ei) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, emissive: c, emissiveIntensity: ei, side: THREE.DoubleSide });
         const add = m => { m.renderOrder = -2; g.add(m); return m; };
         add(new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.05, dw), am(0x7a6250, 0.15))).position.set(AX, Y0, dz);   // aisle floor (Y0: kept just above the barn's floor so nothing peeks under its walls from outside)

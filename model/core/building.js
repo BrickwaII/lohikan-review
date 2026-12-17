@@ -202,11 +202,17 @@ export function buildCampBuilding(cfg, renderer) {
       quad([[a, h0, z0], [b, h0, z0], [b, h1, z1], [a, h1, z1]], M.roof);
       for (const x of [a, b]) { if (PARTS.some(o => o !== q && Math.abs((x === a ? o.x1 : o.x0) - (x === a ? q.x0 : q.x1)) < 1e-6 && ry(o.profile, (z0 + z1) / 2) >= ry(P, (z0 + z1) / 2) - 0.05)) continue;
         const len = Math.hypot(z1 - z0, h1 - h0); const t = box(0.12, 0.24, len, M.trim, x, (h0 + h1) / 2 - 0.05, (z0 + z1) / 2); t.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } }
-    for (const [z, h] of [P[0], P[P.length - 1]]) box(b - a, 0.28, 0.1, M.trim, cxp, h - 0.1, z);
+    /* Henry (Dec 17, T130f): "roofs too low ... you can't walk under it". Photo p00617 (Oct 2026): at the Senior Dining Hall's porches the
+       porch's own gable roof takes over the eave: no main eave board or scallops cross the porch opening, you walk straight in to the door.
+       Here the main fascia and eave scallops ran on through every gable porch with roofBack, ~0.25-0.5 m under the eave, i.e. ~1.5 m over
+       the porch deck in the viewer. They now stop at the porch roof's sides (the porch roof's span along the eave, 0.3 m overhang). */
+    const eaveRuns = z => { const gaps = (cfg.porches || []).filter(Q => Q.roof && Q.roofType === 'gable' && Q.roofBack && (Q.roofDir || '+z')[1] === 'z' && ((Q.roofDir || '+z')[0] === '+') === (z > 0)).map(Q => [Q.x0 - 0.3, Q.x1 + 0.3]).sort((u, w) => u[0] - w[0]);
+      const out = []; let s0 = a; for (const [g0, g1] of gaps) { if (g1 <= s0 || g0 >= b) continue; if (g0 > s0 + 0.05) out.push([s0, g0]); s0 = Math.max(s0, g1); } if (b > s0 + 0.05) out.push([s0, b]); return out; };
+    for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) box(rb - ra, 0.28, 0.1, M.trim, (ra + rb) / 2, h - 0.1, z);
     /* Photo p00617 (Oct 2026, T115f): the Senior Dining Hall's eaves carry a white scalloped trim board under the fascia all along the
        building. cfg.eaveScallop: a scalloped white strip (the porch valance pattern) hangs ~0.3 m under both eave edges of every roof part. */
-    if (cfg.eaveScallop) for (const [z, h] of [P[0], P[P.length - 1]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(b - a, 0.34), mat({ map: rep(scallopTex(), (b - a) / 1.2, 1), transparent: true, alphaTest: 0.5 }));
-      v.position.set(cxp, h - 0.36, z + Math.sign(z) * (cfg.eaveScallopOff || 0)); root.add(v); }   /* T115c: eaveScallopOff moves it out past a porch valance on the same line (Dining Hall) */
+    if (cfg.eaveScallop) for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) { const v = new THREE.Mesh(new THREE.PlaneGeometry(rb - ra, 0.34), mat({ map: rep(scallopTex(), (rb - ra) / 1.2, 1), transparent: true, alphaTest: 0.5 }));
+      v.position.set((ra + rb) / 2, h - 0.36, z + Math.sign(z) * (cfg.eaveScallopOff || 0)); root.add(v); }   /* T115c: eaveScallopOff moves it out past a porch valance on the same line (Dining Hall) */
     /* T115c (Dining Hall 360 s24): cfg.gableScallop: the same white scalloped strip under the rake trim of both outer gable ends. */
     if (cfg.gableScallop) for (const x of [a, b]) { if (x > xMin - oh + 1e-6 && x < xMax + oh - 1e-6) continue;
       for (let i = 1; i < P.length; i++) { const [z0, h0] = P[i - 1], [z1, h1] = P[i], al = Math.atan2(h1 - h0, z1 - z0), len = Math.hypot(z1 - z0, h1 - h0);
@@ -248,9 +254,14 @@ export function buildCampBuilding(cfg, renderer) {
             for (const sg of [1, -1]) { const d = box(horiz ? dl : 0.06, 0.07, horiz ? 0.06 : dl, M.rail, cx2, F + 0.52, cz2); if (horiz) d.rotation.z = sg * ang; else d.rotation.x = sg * ang; }
             const [ex, ez] = at(sa + sl * k); box(0.1, 0.9, 0.1, M.rail, ex, F + 0.5, ez); } }
         else for (let t = sa + 0.12; t < sb; t += 0.14) { const [bx, bz] = at(t); box(0.035, 0.85, 0.035, M.post, bx, F + 0.52, bz); } } }
+      /* Henry (Dec 17, T130f): "porches that are elevated too high or roofs too low ... you can't walk under it". Photo p00617 (Oct 2026,
+         Senior Dining Hall): the scalloped trim sits right at the eave line and you walk under it freely. The valance under a main-roof
+         porch edge was 0.55 m tall from 0.03 m under the roof down to its scallop tips ~0.39 m under it, so the clear height at the porch
+         front was ~0.4 m less than the roof. Now it is the same 0.3 m strip as the gable porches (the p00617 valance): top at the roof line,
+         scallop tips 0.2 m under it. P.valanceDrop (m, default 0) hangs it lower where a photo shows a deeper header (none so far). */
       if (white && under && !P.open) { const val = T(256, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ece9e1'; g.fillRect(0, 0, w, h * 0.45); for (let x = 0; x < w; x += 32) { g.beginPath(); g.arc(x + 16, h * 0.45, 14, 0, Math.PI); g.fill(); } });
-        const [mx, mz] = at((t0 + t1) / 2); const [ox, oz] = horiz ? [0, a[1] - inset] : [a[0] - inset, 0]; const vy = ceilAt(horiz ? mx : a[0], horiz ? a[1] : mz) - 0.3;
-        const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.55), mat({ map: rep(val, len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(horiz ? mx : a[0], vy, horiz ? a[1] : mz); if (!horiz) v.rotation.y = Math.PI / 2; root.add(v); }
+        const [mx, mz] = at((t0 + t1) / 2); const [ox, oz] = horiz ? [0, a[1] - inset] : [a[0] - inset, 0]; const vy = ceilAt(horiz ? mx : a[0], horiz ? a[1] : mz) - 0.16 - (P.valanceDrop || 0);
+        const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(val, len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(horiz ? mx : a[0], vy, horiz ? a[1] : mz); if (!horiz) v.rotation.y = Math.PI / 2; root.add(v); }
       for (const s of (P.stairs || []).filter(s => s.edge === e)) { const sg = e[0] === '+' ? 1 : -1; const D = Math.min(F, s.drop ?? F), y0 = F - D;   // drop = height down to the local ground
         const steps = Math.max(1, Math.round(D / 0.18)), rise = D / steps;
         const srM = s.railWhite ? M.railW : (P.railColor ? M.rail : M.post);
@@ -283,9 +294,16 @@ export function buildCampBuilding(cfg, renderer) {
         for (const s of [-1, 1]) { const [mx, my, mz] = L(uE + 0.03, (h0 + h1) / 2 - 0.08, s * hw / 2);
           if (alongX) { const t = box(0.08, 0.3, rl, M.trim, mx, my, mz); t.rotation.x = s * ra; } else { const t = box(rl, 0.3, 0.08, M.trim, mx, my, mz); t.rotation.z = -s * ra; } }
         const val = (len, p, rotY) => { const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(scallopTex(), len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(...p); if (rotY) v.rotation.y = Math.PI / 2; root.add(v); };
-        const uF = uE - ov - 0.2, fw = 2 * hw - 2 * ov; const [hx, hy, hz] = L(uF, h1 - 0.2, 0);
-        box(alongX ? 0.12 : fw, 0.22, alongX ? fw : 0.12, M.trim, hx, hy, hz); val(fw, L(uF + 0.08, h1 - 0.45, 0), alongX);   // header + valance across the front
-        if (white) for (const s of [-1, 1]) val(uE, L(uE / 2, h1 - 0.25, s * hw), !alongX);   // scallops under the side eaves
+        /* Henry (Dec 17, T130f): "roofs too low ... you can't walk under it"; photo p00617 (Oct 2026): the SDH porch fronts' white header and
+           scallops sit at the eave line and people walk under them freely. The header hung from 0.09 to 0.31 m under the eave and the
+           valance's scallop tips ~0.5 m under it, leaving ~1.5 m at the stair tops. Now the header runs from 0.08 m above to 0.14 m under the
+           eave line (its top hides in the gable) and the valances hang from the eave line, scallop tips 0.2 m under it (side scallops too).
+           P.valanceDrop (m, default 0): hang header + valances lower where a photo shows a deeper header (none so far). */
+        const vd = P.valanceDrop || 0, uF = uE - ov - 0.2, fw = 2 * hw - 2 * ov; const [hx, hy, hz] = L(uF, h1 - 0.03 - vd, 0);
+        box(alongX ? 0.12 : fw, 0.22, alongX ? fw : 0.12, M.trim, hx, hy, hz);   // header across the front
+        /* T130a (360 s09 2013, Ghost IMG_8273 Oct 2026): the cabins' small entry gables have plain white trim, no scalloped valance: P.plainGable */
+        if (!P.plainGable) { val(fw, L(uF + 0.08, h1 - 0.15 - vd, 0), alongX);   // valance across the front
+          if (white) for (const s of [-1, 1]) val(uE, L(uE / 2, h1 - 0.15 - vd, s * hw), !alongX); }   // scallops under the side eaves
       }
       else if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + 0.3], [x0 - oxa, h1, z1 + 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + 0.3); }
       else if (d === '-z') { quad([[x0 - oxa, h0, z1], [x1 + oxb, h0, z1], [x1 + oxb, h1, z0 - 0.3], [x0 - oxa, h1, z0 - 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z0 - 0.3); }

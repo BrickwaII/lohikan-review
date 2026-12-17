@@ -9,7 +9,11 @@ export const BUILDINGS = [
      T026: whether there was a second shed (1e545d3ebf shows two) is a question for Henry (pool-house-sheds).
      In the 360 the pool house floor is level with the deck. The model's deck stands 0.7 m above the LiDAR ground (pool extra lift: 0.7), so floor,
      eave and ridge are raised by the same 0.7 m (LiDAR eave 2.5 / ridge 3.8 above ground = walls 2.5 m and ridge 3.8 m above the deck). */
-  { id: 'pool_house', name: 'Pool house', lidar: 'b025', map: [1625.3, 1625.4], angleDeg: 90, groundZ: 458.07, len: 4.5, wid: 5.2, floor: 0.74, eave: 3.24, ridge: 4.54,
+  /* Henry (Dec 17, T134b): "porches that are elevated too high". The deck is back at the lawn (458.14, s22 2013: deck flush with the lawn),
+     so the pool house drops 0.67 m with it: floor 0.07 over groundZ 458.07 = the deck top, walls still 2.5 m and ridge 3.8 m over the floor
+     (was floor 0.74, eave 3.24, ridge 4.54). terrainCut (as the Dining Hall/Art Center, T090) keeps the viewer from raising the floor to
+     the highest LiDAR ground under the shed (458.18 + 0.08), which would leave a 0.1 m sill over the deck; s22 shows none. */
+  { id: 'pool_house', name: 'Pool house', lidar: 'b025', map: [1625.3, 1625.4], angleDeg: 90, groundZ: 458.07, len: 4.5, wid: 5.2, floor: 0.07, eave: 2.57, ridge: 3.87, terrainCut: { flat: 0, bank: 1.0, below: 0.03 },
     roof: 'grey', siding: 'darkbrown', trim: 'white', body: [[-2.25, 2.25, -2.6, 2.6]], porches: [],
     windows: { spacing: 3, h: 1.0, sill: 1.0, sides: [] },
     winList: [{ wall: '-x', at: -1.95, kind: 'door', w: 0.7, color: '#231a14' }, { wall: '-x', at: -0.95, kind: 'door', y: 1.1, w: 0.5, h: 0.6, color: '#f1efe8' },

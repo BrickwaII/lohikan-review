@@ -33,7 +33,17 @@ export const BUILDINGS = [
       { x0: -9.1, x1: 21, z0: 8.0, z1: 12.0, rail: true, stairs: [{ edge: '+z', at: -7.5, width: 3.2, railWhite: true }] },          // plaza porch, starts at the main stairs
       /* T115c (360 s24 + drone 360 s13, 2025): the main stair's hand rails are white (porch rails stay brown: their look is T115h). Position and
          width unchanged (Henry confirmed the main stair position). */
-      { x0: 21, x1: 24, z0: -7.5, z1: 12.0, rail: true, roof: true, roofDir: '+x', roofH: 4.3, roofDrop: 0.25, stairs: [{ edge: '-z', at: 22.5, width: 2.0 }] },   // wraps the east end, stairs down to the road (LiDAR: its own flat roof ~4.1 m)
+      { x0: 21, x1: 24, z0: -7.5, z1: 12.0, rail: true, roof: true, roofDir: '+x', roofH: 4.3, roofDrop: 0.25, stairs: [{ edge: '-z', at: 22.5, width: 2.0 },
+        { edge: '+x', at: 3.0, width: 2.5, drop: 0.65, railWhite: true }] },   // wraps the east end, stairs down to the road (LiDAR: its own flat roof ~4.1 m)
+      /* Henry (Dec 17, T131): "the dining hall needs stairs down to the sidewalk infront of the flagpoles". Ghost photo p00617 (catalog
+         a2719e6fad, Oct 3 2026, solved pose T115d, ~62 m away, from the Cabin 4 deck) shows it under the east gable: one straight flight off
+         the east-end porch running EAST (+x, towards the flagpoles) down to the concrete sidewalk, no landing, a hand rail on both sides
+         (weathered white/grey like the porch posts). Measured on the photo with the solved camera (rays onto the porch edge plane x 24):
+         rail to rail z ~1.75..4.4 -> centre z 3.0, width ~2.5 m (+-0.5; pose good to ~1 m); the flight projected back into the photo lines up
+         with the real rails within ~0.3 m. Steps: 4 treads + the deck, 5 risers, deck ~1.15 m over the sidewalk (~75 px at 64 px/m). The
+         model's deck here is 448.25 over the viewer terrain 447.6 at the foot, so the flight gets drop 0.65 (4 risers of ~0.16): projected
+         into the photo the model deck sits ~0.6 m under the real one (question for Henry, NOTES.md; the hall floor is not changed here).
+         Not seen in s13 (drone 360, 2025: looks at the south side) or s24/s31 (too far / trees). */
       { x0: 17.5, x1: 21, z0: -11.5, z1: -7.5, noDeck: true, rail: false, roof: true, roofDir: '-z', roofH: 4.0, roofDrop: 0.3, stairs: [] },   // NE corner overhang over the outdoor bathrooms
     ],
     vents: [-4, 3],
@@ -74,9 +84,20 @@ export const BUILDINGS = [
        front z ~7.5; east porch ridge 4.35 running east at z ~1.9, roof z 0.2..3.4 out to x ~14.6. Posts, rails and stairs white with X
        railings (p00617). The measured right porch is NOT centred on a flagpole (poles at x -2.1 and 0.8): question for Henry.
        The decks start 7 cm off the wall (z0 4.57 / x0 11.07) so the X-railing end posts stand outside the wall, not inside the room. */
+    /* Henry (Dec 17, T130d): "There are also porches that are elevated too high or roofs too low. Identify images that capture each to lock
+       onto the real values." Photo p00617 (Ghost, Oct 3 2026, catalog a2719e6fad / 6ac990be10, solved pose; heights read against the model's
+       own projected deck/eave points for the pixel scale, ~90 px/m at the right porch, ~71 px/m at the left one):
+       - left porch: eave ~2.05 m and ridge ~2.6-2.8 m over its deck; the model had 1.88 / 2.58 (the lowest porch roof in the T130 audit).
+         roofH 3.85 -> 4.0 (eave 2.03 m over the deck, ridge 2.73 m, the same as the right porch). Was roofH 3.85. The 2019 LiDAR has
+         ~3.8-3.87 there (the maple's crown hangs over it); the photo's low deck (below) suggests the real deck, not the roof, is lower.
+       - right porch: eave ~1.9-2.0 m, ridge ~2.8 m over the deck: the model (2.03 / 2.73) already fits, unchanged.
+       - both stairs come straight out south toward the lawn (as modelled) and fill the whole front between the two porch posts, the hand rails
+         starting at the posts: ~2.2 m wide (post spacing ~2.3 m at both porches). Widths 1.6 -> 2.2 (right) and 1.4 -> 2.0 (left; 2.6 m deck).
+       Not changed (OPEN in NOTES.md): the photo shows ~7 risers (~1.45 m) at the right stair and ~6 (~1.1 m) at the left one, the model builds
+       ~10 (the viewer lifts the floor 0.9 -> 1.27 for the north ground and the flights reach the terrain at the foot). */
     porches: [
-      { x0: 2.95, x1: 5.95, z0: 4.57, z1: 7.0, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+z', roofH: 4.0, roofDrop: 0.7, roofBack: true, stairs: [{ edge: '+z', at: 4.45, width: 1.6 }] },
-      { x0: -9.75, x1: -7.15, z0: 4.57, z1: 7.2, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+z', roofH: 3.85, roofDrop: 0.7, roofBack: true, stairs: [{ edge: '+z', at: -8.45, width: 1.4 }] },
+      { x0: 2.95, x1: 5.95, z0: 4.57, z1: 7.0, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+z', roofH: 4.0, roofDrop: 0.7, roofBack: true, stairs: [{ edge: '+z', at: 4.45, width: 2.2 }] },
+      { x0: -9.75, x1: -7.15, z0: 4.57, z1: 7.2, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+z', roofH: 4.0, roofDrop: 0.7, roofBack: true, stairs: [{ edge: '+z', at: -8.45, width: 2.0 }] },
       { x0: 11.07, x1: 14.3, z0: 0.5, z1: 3.2, rail: true, railColor: true, railStyle: 'x', roof: true, roofType: 'gable', roofDir: '+x', roofH: 4.35, roofDrop: 0.8, stairs: [{ edge: '+x', at: 1.85, width: 1.3 }] },   // Henry: small extra porch on the east end ("the doctor's residence", senior staff housing)
     ],
     winList: [{ wall: '+x', at: 1.85, kind: 'door', w: 0.95 }],   // T115f: the east door moves with its porch (LiDAR, was at -0.9)

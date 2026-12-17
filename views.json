@@ -10419,6 +10419,204 @@
      "task": "T129"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-17",
+   "date": "Dec 17, 2026",
+   "items": [
+    {
+     "place": "Dining Hall east end (flagpole side)",
+     "title": "New stair from the Dining Hall's east-end porch down to the sidewalk in front of the flagpoles (Henry Dec 17: \"the dining hall needs stairs down to the sidewalk infront of the flagpoles\"). Placed from the Oct 2026 Ghost photo taken from the Cabin 4 deck: one straight flight running east, about 2.5 m wide, rails on both sides, no landing. Guess: the photo shows the porch ~0.6 m higher than the model has it there (5 steps, the model has 4); asked as a question.",
+     "before": "img/changes/auto-2026-12-17_335_before.jpg",
+     "after": "img/changes/auto-2026-12-17_336_after.jpg",
+     "notes": [],
+     "task": "T131"
+    },
+    {
+     "place": "Infirmary",
+     "title": "Henry Dec 17: the Infirmary porch was too high. I measured the upper balcony against the ground-floor double door and the roof edge in the 2015 photo you labelled (4774612204) and in the 360 s31. The deck is about 2.8 m above the door sill. The model was about 0.15 m too high, so the balcony, its upper doors and windows, and the west-end deck came down 0.15 m. If it still looks too high, tell me where you see it. The west-end deck and its stair are still a guess.",
+     "before": "img/changes/auto-2026-12-17_337_before.jpg",
+     "after": "img/changes/auto-2026-12-17_338_after.jpg",
+     "notes": [],
+     "task": "T132"
+    },
+    {
+     "place": "Lower Office",
+     "title": "Porch roofs raised so you can walk under them (your Dec 17 note: the north-west porch roof was too low). The north-west porch and the porch along the north wing (360 s31, 2018 photo) now have about 2.1 m clear under the edge; the east entry porch roof sits above the door (Ghost IMG_8254). Guess: which porch you meant by 'north west corner', so both were raised.",
+     "before": "img/changes/auto-2026-12-17_339_before.jpg",
+     "after": "img/changes/auto-2026-12-17_340_after.jpg",
+     "notes": [],
+     "task": "T133"
+    },
+    {
+     "place": "Upper Office and Condo",
+     "title": "Upper Office front deck lowered 0.7 m (your Dec 17/Dec 10 notes: porch too high, sticks out too far), measured on the tennis-court 360 s23 and the LiDAR: deck ~2.35 m under the eave, pulled in 1.2 m; a stair now goes down west from it (s23). The bridge and Condo balcony stay at their measured level. The Condo balcony stair now runs down south from a landing past the east end to the patio (Ghost IMG_8274/8275), not off the east end. Guess: the 4 steps between the deck and the bridge.",
+     "before": "img/changes/auto-2026-12-17_341_before.jpg",
+     "after": "img/changes/auto-2026-12-17_342_after.jpg",
+     "notes": [],
+     "task": "T133"
+    },
+    {
+     "place": "Cabins 12-15 (junior hill)",
+     "title": "Your Dec 17 note on stairs/porches: from the 2013 Boys Campus 360, cabins 12-15 now have a small porch under its own gable roof (the main roof stops at the wall) and the stair runs along the front wall (12, 13, 15 down to the right, 14 to the left) instead of straight out; 8, 7, 9 and 13 steps (were 13, 12, 10, 14). Your Nov 29 lock keeps doors A and B apart, so the porch is wider than the real one (in the photo the two doors sit side by side). Cabin 15 is a guess.",
+     "before": "img/changes/auto-2026-12-17_343_before.jpg",
+     "after": "img/changes/auto-2026-12-17_344_after.jpg",
+     "notes": [],
+     "task": "T130a"
+    },
+    {
+     "place": "Cabin 22 (senior girls)",
+     "title": "Your Dec 17 note on porch roofs: from the Ghost photos IMG_8273/8271, the main roof now stops at the front wall, so the front deck is open to the sky, with a small gable roof only over the centre entry stair. The other senior cabins (16-21, 23, 24) are unchanged until you confirm they look the same.",
+     "before": "img/changes/auto-2026-12-17_345_before.jpg",
+     "after": "img/changes/auto-2026-12-17_346_after.jpg",
+     "notes": [],
+     "task": "T130a"
+    },
+    {
+     "place": "Cabins 6, 8, 10",
+     "title": "Your Dec 17 note on stairs: cabin 6 (2013 Girls Campus 360) has no flight of stairs any more, just one low step where a concrete walk meets the porch. Cabin 8 (same 360) and cabin 10 (Ghost photo, Oct 2) now have their stair at the WEST end of the porch running along the wall, with the porch lower: cabin 8 1.76 to 1.35 m, cabin 10 1.58 to 1.24 m (about 6 steps, as in the photos), and a short concrete walk at cabin 10's stair.",
+     "before": "img/changes/auto-2026-12-17_347_before.jpg",
+     "after": "img/changes/auto-2026-12-17_348_after.jpg",
+     "notes": [],
+     "task": "T130a"
+    },
+    {
+     "place": "Rec Hall south side",
+     "title": "The door in the middle of the Rec Hall's south wall was 0.75 m off the ground with no steps. The real 360 s18 shows only windows along that wall (a window where the door was), and your Dec 15 floor plan has no south door either, so the door is gone instead of getting steps. Question: is there any outside door on the south side further west (back stage)?",
+     "before": "img/changes/auto-2026-12-17_349_before.jpg",
+     "after": "img/changes/auto-2026-12-17_350_after.jpg",
+     "notes": [],
+     "task": "T130c"
+    },
+    {
+     "place": "Art Center floor and doors",
+     "title": "The Art Center floor was ~0.4 m above the flagstone patio and its back doors stood 0.4-0.6 m off the ground with no steps. The real 360 s12 shows the concrete running out flush onto the patio, so the floor is lowered to patio level (0.25 m) and the ground under the building cut to match; the back doors and the pottery door now meet the ground (the pottery door has about one step, 0.25 m: a guess).",
+     "before": "img/changes/auto-2026-12-17_351_before.jpg",
+     "after": "img/changes/auto-2026-12-17_352_after.jpg",
+     "notes": [],
+     "task": "T130c"
+    },
+    {
+     "place": "Senior Dining Hall porches + Dining Hall east stair",
+     "title": "Your Dec 17 note on porch roofs and stairs. Measured from the Oct 2026 Ghost photo taken from the Cabin 4 deck: the SDH's left porch roof is 0.15 m higher (2 m headroom, like the right one). Both front stairs are wider (about 2.2 m, they fill the space between the porch posts). The sidewalk now runs along the foot of the new Dining Hall east stair. The red maple stands between the two stairs, as in the photo. Still open: the photo shows fewer steps (about 7 and 6) than the model's 10, so the SDH floor may be too high.",
+     "before": "img/changes/auto-2026-12-17_353_before.jpg",
+     "after": "img/changes/auto-2026-12-17_354_after.jpg",
+     "notes": [],
+     "task": "T130d"
+    },
+    {
+     "place": "Art Center back wall",
+     "title": "You said the back wall doors are only closet doors and that there is an opening with no door on the east side by the woodshop, out to the back and the shortcut. The outside doors on the back wall are gone; the five closet doors now show only from inside. A gap with no door is now in the back wall at the Arts & Crafts corner next to the woodshop wall, where the shortcut leaves. Guesses: the gap's width and that it goes up to the roof.",
+     "before": "img/changes/auto-2026-12-17_355_before.jpg",
+     "after": "img/changes/auto-2026-12-17_356_after.jpg",
+     "notes": [],
+     "task": "T130e"
+    },
+    {
+     "place": "Cooking",
+     "title": "Henry Dec 17 (missing stairs): the real Archery 360 (s25) shows Cooking's south-west wall: a white door with a small 4-step wooden stair near its east end, and a railed deck off the east end. Added that door and stair; the east deck reaches the corner and its buried stair is gone. The west double doors were 1 m up with nothing: a landing and stair now (a guess, no picture of that end).",
+     "before": "img/changes/auto-2026-12-17_357_before.jpg",
+     "after": "img/changes/auto-2026-12-17_358_after.jpg",
+     "notes": [],
+     "task": "T130b"
+    },
+    {
+     "place": "Laundry, boathouse, sheds",
+     "title": "Henry Dec 17 (missing stairs): doors that hung 1-1.5 m above the ground with no way up. Laundry: a landing and 4 steps. Boathouse land side: a short railed walkway out to the road bank. 13 outlying unnamed buildings: floors lowered to the ground where the old height was only a guess, small stairs where a door is still high, and two hillside buildings got their door on the uphill side. No photos of any of these doors: all from the 2019 LiDAR ground; questions for Henry in the task.",
+     "before": "img/changes/auto-2026-12-17_359_before.jpg",
+     "after": "img/changes/auto-2026-12-17_360_after.jpg",
+     "notes": [],
+     "task": "T130b"
+    },
+    {
+     "place": "Art Center shortcut path",
+     "title": "The shortcut path behind the Art Center now starts at the doorless opening by the woodshop (your Dec 17 note: 'an opening ... in front of the wood shop, that goes to the back and the short cut'), instead of meeting the back wall about 5 m west of it. The path north of the building is unchanged; the bend to the opening is a guess.",
+     "before": "img/changes/auto-2026-12-17_361_before.jpg",
+     "after": "img/changes/auto-2026-12-17_362_after.jpg",
+     "notes": [],
+     "task": "T130g"
+    },
+    {
+     "place": "Cooking SW wall windows",
+     "title": "Cooking's long south-west wall (the side with the small door and stair) had five generic windows; the real 360 from Archery (s25, 2013) shows only two small windows there, one near the east corner above the propane tanks and one just east of the middle. Now two small windows at those spots. Sizes are estimates; the window trim is still brown (the 360 shows white trim).",
+     "before": "img/changes/auto-2026-12-17_363_before.jpg",
+     "after": "img/changes/auto-2026-12-17_364_after.jpg",
+     "notes": [],
+     "task": "T130g"
+    },
+    {
+     "place": "Porch fronts camp-wide (Senior Dining Hall, cabins, Infirmary)",
+     "title": "You said some porch roofs are too low to walk under. The white header and scalloped trim on porch fronts hung 0.3-0.5 m under the porch roof, so at the Senior Dining Hall stair tops there was only ~1.5 m of headroom. As in your Oct 2026 photo of the SDH (trim right at the eave line), the header and scallops now hang from the eave (at most 0.2 m below it), and the main eave trim stops at the SDH porch roofs. SDH porches now 1.83 m clear (was 1.51), cabins 12/13/15/22 2.16 m (was 1.99), Infirmary balcony 2.12 m (was 1.94). The SDH is still under 2 m because the model's SDH floor sits ~0.4 m higher than its porch roofs allow: is the real SDH floor lower (the photo shows ~7 steps, the model ~10)?",
+     "before": "img/changes/auto-2026-12-17_365_before.jpg",
+     "after": "img/changes/auto-2026-12-17_366_after.jpg",
+     "notes": [],
+     "task": "T130f"
+    },
+    {
+     "place": "Boathouse",
+     "title": "Your note 'the ramp and porch to the boat house seem missing': the land end now has the white garage door, a railed plank deck across it and a plank ramp down to the lawn, as in the Oct 2026 Ghost photos IMG_8302/8304. The guessed walkway on the long side is gone (no photo shows a door there). Guess: deck depth and ramp size; the ramp is steeper than real because the model floor sits higher than the photos show (question).",
+     "before": "img/changes/auto-2026-12-17_367_before.jpg",
+     "after": "img/changes/auto-2026-12-17_368_after.jpg",
+     "notes": [],
+     "task": "T134a"
+    },
+    {
+     "place": "Horse barn (stall barn)",
+     "title": "The stall barn's big side door was half a metre up on a lattice skirt; the 2013 barn 360 shows the aisle level with the ring. The floor now stays at ground level and the boards run to the ground.",
+     "before": "img/changes/auto-2026-12-17_369_before.jpg",
+     "after": "img/changes/auto-2026-12-17_370_after.jpg",
+     "notes": [],
+     "task": "T134a"
+    },
+    {
+     "place": "Lower Office",
+     "title": "Front (east) porch: Ghost photo IMG_8254 (Oct 2026) shows one concrete step at the left front corner; the 3-step flight is now a single step (plus the slab) against that corner. Still drawn in wood.",
+     "before": "img/changes/auto-2026-12-17_371_before.jpg",
+     "after": "img/changes/auto-2026-12-17_372_after.jpg",
+     "notes": [],
+     "task": "T134a"
+    },
+    {
+     "place": "A-Frame",
+     "title": "The stoop was 0.4 m up with no step; Ghost photo IMG_8255 (Oct 2026) shows a step board in front of it, just right of the door. Step added.",
+     "before": "img/changes/auto-2026-12-17_373_before.jpg",
+     "after": "img/changes/auto-2026-12-17_374_after.jpg",
+     "notes": [],
+     "task": "T134a"
+    },
+    {
+     "place": "ATV shed",
+     "title": "The door was half a metre up with no step. The 2013 drone 360 over the quad track shows an open roofed porch across the front on a slab at ground level: floor lowered and the porch added. Not changed: the real roof is a gable, the model's is flat (question).",
+     "before": "img/changes/auto-2026-12-17_375_before.jpg",
+     "after": "img/changes/auto-2026-12-17_376_after.jpg",
+     "notes": [],
+     "task": "T134a"
+    },
+    {
+     "place": "Pool",
+     "title": "The pool deck no longer stands 0.7 m up on a wall with no way in: it now meets the mown lawn (5 cm lip) all round, as the 2013 pool 360 shows, and the pool house came down with it so its doors still open at deck level. The ground under the pool was levelled; a small grass slope at the east end where the lawn falls away is a guess. No gate added yet: where was it?",
+     "before": "img/changes/auto-2026-12-17_377_before.jpg",
+     "after": "img/changes/auto-2026-12-17_378_after.jpg",
+     "notes": [],
+     "task": "T134b"
+    },
+    {
+     "place": "Arts & Crafts hill stairs",
+     "title": "Your Nov 25 wooden stairs from Arts & Crafts down to the road no longer float: the top and bottom steps were ~0.4-0.5 m in the air. The flight is now cut into the bank, with the top step level with the lawn by the pavilion and the bottom step on the road verge. Same place and line as before; the line is still a guess, and no photo of these stairs has turned up.",
+     "before": "img/changes/auto-2026-12-17_379_before.jpg",
+     "after": "img/changes/auto-2026-12-17_380_after.jpg",
+     "notes": [],
+     "task": "T134c"
+    },
+    {
+     "place": "Stairs from the road down to the Dining Hall",
+     "title": "Your Nov 25 stairway from the road down the bank to the Dining Hall no longer floats (the top step was 0.33 m up). It is cut into the bank now, with both ends on the ground. In the model the bank is steep only in its top half, so the lower half is two long gravel steps. Does the real stair stop at the foot of the bank? No photo found.",
+     "before": "img/changes/auto-2026-12-17_381_before.jpg",
+     "after": "img/changes/auto-2026-12-17_382_after.jpg",
+     "notes": [],
+     "task": "T134c"
+    }
+   ]
   }
  ],
  "minimap": {

@@ -28,19 +28,28 @@ export const BUILDINGS = [
     doors: [],
     /* T115b: upper-floor windows and two doors onto the balcony (360 s31 shows rooms opening onto it; the exact bays are a guess, the two
        doors keep the old estimate at x = -6 / +6); a door from the west deck into the upper floor (old estimate). */
+    /* T132 (Dec 17): Henry: "the ... infirmary porch [is] too high". Measured the balcony against the ground-floor double door and the LiDAR
+       eave (~5.0 m over the door sill; raw 2019 LiDAR ground at the door only ~0.08 m over groundZ): photo 4774612204 (2015, Henry-labelled
+       'infirmary / Outside') gives the deck top ~2.8 m over the door sill, the rail ~0.95 m, the fascia bottom ~2.5 m; real 360 s31 (T115i
+       pose, model rendered from the same camera) puts the real deck ~0.15 m and the rail top ~0.2 m lower than the model's (s31 alone:
+       deck ~2.7-2.85 m over the sill). So the balcony drops 0.15 m: level 2.75 -> 2.6 (deck top 3.0 -> 2.85 m over groundZ); the upper-floor
+       doors/windows and the west deck drop with it; the roof stays on the LiDAR eave (clearance under it at the balcony edge ~2.2 m). */
     winList: [
-      ...[-12.3, -9.2, -3.0, 0, 3.0, 9.2, 12.3].map(at => ({ wall: '+z', at, y: 3.65, w: 1.1, h: 1.2 })),
-      { wall: '+z', at: -6.0, y: 2.75, kind: 'door', w: 0.95, h: 2.0, color: '#c9b48a' },
-      { wall: '+z', at: 6.0, y: 2.75, kind: 'door', w: 0.95, h: 2.0, color: '#c9b48a' },
-      { wall: '-x', at: 1.5, y: 2.75, kind: 'door', w: 0.95, h: 2.0 },
+      ...[-12.3, -9.2, -3.0, 0, 3.0, 9.2, 12.3].map(at => ({ wall: '+z', at, y: 3.5, w: 1.1, h: 1.2 })),   // T132: was y 3.65 (balcony 0.15 m lower)
+      { wall: '+z', at: -6.0, y: 2.6, kind: 'door', w: 0.95, h: 2.0, color: '#c9b48a' },   // T132: was y 2.75 (on the lowered deck)
+      { wall: '+z', at: 6.0, y: 2.6, kind: 'door', w: 0.95, h: 2.0, color: '#c9b48a' },
+      { wall: '-x', at: 1.5, y: 2.6, kind: 'door', w: 0.95, h: 2.0 },
     ],
     porches: [
       /* T115b: the front balcony, under the main roof (LiDAR eave at z 5.6), white posts and X railing (360 s31, photo 4774612204) */
-      { x0: -14.1, x1: 14.1, z0: 2.9, z1: 5.1, level: 2.75, rail: true, railStyle: 'x', railColor: true, roof: false, stairs: [] },
+      { x0: -14.1, x1: 14.1, z0: 2.9, z1: 5.1, level: 2.6, rail: true, railStyle: 'x', railColor: true, roof: false, stairs: [] },
       /* T115b: LiDAR shows a strip at ~3.0-3.5 m west of the main roof (x -15.9..-14.5): the balcony continues round the west end as an
          uncovered deck; Henry: reached by a short stairway from the back (north) of the west end (drop to the higher back ground). */
-      { x0: -15.9, x1: -14.1, z0: -5.5, z1: 5.1, level: 2.75, open: true, rail: true, railStyle: 'x', railColor: true, roof: false,
-        stairs: [{ edge: '-z', at: -15.0, width: 1.2, drop: 1.3 }] },
+      /* T132 (Dec 17): lowered with the front balcony (level 2.75 -> 2.6); the stair's drop 1.3 -> 1.1 m (raw 2019 LiDAR ground at the back
+         of the west end is ~1.7-1.75 m over groundZ, deck top now 2.85). Whether this deck exists at all is OPEN (360 s31 shows something
+         narrower at the west end, mostly behind the tree): question for Henry. */
+      { x0: -15.9, x1: -14.1, z0: -5.5, z1: 5.1, level: 2.6, open: true, rail: true, railStyle: 'x', railColor: true, roof: false,
+        stairs: [{ edge: '-z', at: -15.0, width: 1.2, drop: 1.1 }] },
     ],
     assumptions: [
       'T115b (Dec 15): size, roof and eaves from raw 2019 LiDAR (b039); balcony, white X railing, ground floor at lawn level from 360 s31 and photo 4774612204 (2015).',
@@ -54,9 +63,11 @@ export const BUILDINGS = [
        its white front trim is the balcony's fascia. */
     id: 'staff_infirmary_front', name: 'Infirmary (ground floor under the balcony)',
     map: [1453.16, 1535.81], angleDeg: -11.3, groundZ: 447.68,
-    len: 28.2, wid: 2.2, floor: 0.25, eave: 2.82, ridge: 2.83,
+    /* T132 (Dec 17): top lowered 0.15 m with the balcony deck (eave 2.82 -> 2.67): the white fascia under the deck now sits ~2.4 m over the
+       door sill, where 360 s31 and photo 4774612204 (2015) show it (~2.4-2.5 m). */
+    len: 28.2, wid: 2.2, floor: 0.25, eave: 2.67, ridge: 2.68,
     terrainCut: { flat: 0, bank: 1.5 },
-    profile: [[2.92, 2.82], [4.0, 2.83], [5.1, 2.82]],
+    profile: [[2.92, 2.67], [4.0, 2.68], [5.1, 2.67]],
     roofParts: [{ x0: -13.6, x1: 13.6 }],   // + the kit's 0.5 m overhang = flush with the end walls (no ledge)
     roof: 'grey', siding: 'darkbrown', trim: 'white', skirt: 'siding',
     body: [[-14.1, 14.1, 2.92, 5.1]],

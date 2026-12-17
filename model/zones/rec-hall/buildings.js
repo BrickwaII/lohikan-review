@@ -18,7 +18,14 @@ export const BUILDINGS = [
     /* Henry (Dec 15, drawing data/feedback/henry_rec_hall_floor1_2026-12-15.png): one door in the north wall into the back stage, about 2/3 of the way
        from the stage line to the west end. Width drawn ~2.7 m, but the drawing draws every door ~2.5x too wide (the hall double door, measured 2.0 m, is
        drawn ~5 m): 1.1 m is a GUESS (T121). */
-    doors: [{ side: +1, along: -6.7, w: 2.0 }, { side: -1, along: -10, w: 1.8 }, { side: +1, along: 15.1, w: 1.1 }],
+    /* Henry (Dec 17: "There are many missing stairs, or ones that are the wrong size, angle, or direction"; T130c, audit T130 #8): the south
+       long-wall door at x -10 (1.8 m, a guess kept since T113d) stood 0.75 m above the ground with no steps. The evidence says it is not there:
+       (1) the real 360 s18 (~2023) rectified south wall elevation (review_runs/t113/el_south.jpg, assets/area-rec-hall/spec.json south_note)
+       shows windows only from x -19.3 to 5.2, with a window right at x -10.0; (2) Henry's Dec 15 drawing (data/feedback/
+       henry_rec_hall_floor1_2026-12-15.png) has no south door (doors: north wall back stage, a pair on the north wall of the hall, the two
+       east-end corners). So the door is removed instead of given steps. Was { side: -1, along: -10, w: 1.8 }. A south door west of x 5.2
+       (back stage, not seen in s18) is not known: question for Henry. */
+    doors: [{ side: +1, along: -6.7, w: 2.0 }, { side: +1, along: 15.1, w: 1.1 }],
     /* Henry (Dec 15): "the black box theater is on the second floor in the back, i believe it has a door way with stairs leading down to the ground at the
        back of the building". A doorway in the west (back) end wall at the black box floor (4.4 m), in the middle of the width (the only place with head
        room under the low gable), onto a small landing with a straight stair down along the wall to the south. Middle of the wall, landing size and

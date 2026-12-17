@@ -14,4 +14,10 @@ export const EXTRAS = [
   { type: 'gateway', name: 'Sr Girls Hill sign', map: [1812.5, 1636.0], angleDeg: -18, text: 'SR GIRLS HILL', fence: [9, 7] },   /* Ghost IMG_8267 (heading 18 deg from 1805,1613): timber gateway sign + split-rail fence at the top of the bank; position estimated ~25 m along the heading */
   { type: 'footbridge', name: 'Footbridge behind cabins 10 & 11', map: [1578.0, 1570.8], angleDeg: -3, len: 7.0, w: 1.5, dz0: 1.0, dz1: 1.0, base: -1.2 },   /* Henry Nov 25: wooden bridge behind cabins 10 and 11 over the little stream/divot, on the way up the hill to the road and Sports Center. Spot = head of the gully in the 2019 LiDAR (bottom ~450.0 at x 1612); length and look are guesses, check on the road tour */
   { type: 'culvert', name: 'Creek culvert under the main road', map: [1497.5, 1599.3], angleDeg: -35.0, len: 12, d: 0.9 },   /* Henry Nov 25: the creek from the Rec Hall goes under the road through a corrugated metal pipe, then runs straight behind cabins 10 & 11. Spot = where his drawn creek crosses the road */
+  /* T130a (360 s10 Girls Campus, 2013): a concrete walk meets cabin 6's porch at the opening in its rail by the doors (no flight of stairs) and runs
+     out to the dirt road. Length/width read off the 360 (~1.4 m wide, ~4 m to the road). */
+  { type: 'walk', name: 'Cabin 6 walk', map: [1528.1, 1499.75], w: 1.4, lines: [[[0, 0], [0, 4.0]]] },
+  /* T130a (Ghost 'Photo Oct 02 2026, 5 47 21 PM', catalog 7ff6f7d4d0): cabin 10's porch stair (west end) comes down onto a concrete walk. Only its
+     first ~3 m is seen (it runs on toward the camera, west); where it goes after that is a guess left out. */
+  { type: 'walk', name: 'Cabin 10 walk', map: [1551.4, 1548.67], w: 1.8, lines: [[[0, 0], [-3.0, 0]]] },
 ];
