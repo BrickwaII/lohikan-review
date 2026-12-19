@@ -10674,6 +10674,42 @@
      "task": "T139"
     }
    ]
+  },
+  {
+   "version": "manual-2026-12-19",
+   "date": "Dec 19, 2026",
+   "items": [
+    {
+     "place": "Infirmary",
+     "title": "Your Dec 19 map note: the two flower beds by the Infirmary door are plain green now (the white daisy dots read as snow), and the two benches against the front wall now run parallel to it (they were turned about 23 degrees off). Bench places along the wall are unchanged estimates from the s31 360.",
+     "before": "img/changes/manual-2026-12-19_397_before.jpg",
+     "after": "img/changes/manual-2026-12-19_398_after.jpg",
+     "notes": [],
+     "task": "T142"
+    }
+   ]
+  },
+  {
+   "version": "auto-2026-12-19",
+   "date": "Dec 19, 2026",
+   "items": [
+    {
+     "place": "Pool",
+     "title": "Your map note: the pool house is now inside the pool fence. The north fence moved out onto the lawn (the real 360 from the pool shows a grass strip between the deck and the fence) and runs into the pool house on each side, at its back corners; the west and east fences now reach out to it. Guesses: how far the back sticks out past the fence (here flush on the west, 0.4 m on the east), and the west fence is still at the deck end (the 360 hints it is ~5 m further west).",
+     "before": "img/changes/auto-2026-12-19_399_before.jpg",
+     "after": "img/changes/auto-2026-12-19_400_after.jpg",
+     "notes": [],
+     "task": "T143"
+    },
+    {
+     "place": "Dining Hall",
+     "title": "Your map note: the stairs from the road now run straight down to the Dining Hall, square to the building, and land at the east-end porch's north step (before they ran at an angle and their foot ended inside the hall, so walking down them showed the inside). The east-end porch no longer sinks into the bank at its north end: the ground under it is cut down like under the rooms. The roof is not changed yet: it already has a steep main roof and flatter parts (see the question).",
+     "before": "img/changes/auto-2026-12-19_401_before.jpg",
+     "after": "img/changes/auto-2026-12-19_402_after.jpg",
+     "notes": [],
+     "task": "T140"
+    }
+   ]
   }
  ],
  "minimap": {

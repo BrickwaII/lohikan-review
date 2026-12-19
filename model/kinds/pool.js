@@ -74,7 +74,12 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
        whose top rail stays below the camera's eye level: about 4 ft (1.22 m). The model's fence was a 1.8 m translucent grey sheet that rose
        above eye height. Same place as before (deck edge; the real south fence stands further out on the lawn, question pool-south-fence, not moved).
        Posts reach down to the deck's underside, like the deck itself. Shared builder core/chainlink.js. */
-    chainLink(P0, [[-W / 2, -D / 2, W / 2, -D / 2], [-W / 2, D / 2, W / 2, D / 2], [-W / 2, -D / 2, -W / 2, D / 2], [W / 2, -D / 2, W / 2, D / 2]], { h: 1.22, y0: 0.05, base: -0.55, style: 'galvanized' });
+    /* Henry (Dec 19 map note, T143): "the pool house/bathroom should be within the fence, but it might stick out from it? (like the fence on each
+       side of it". e.fence = { north: local z of the north run, gap: [x0, x1] where the run stops at the pool house's side walls }: the north run
+       moves out onto the lawn and meets the house on each side, and the west/east runs are carried out to it. Without e.fence: the deck edge. */
+    const FN = (e.fence && e.fence.north) ?? -D / 2, FG = e.fence && e.fence.gap;
+    const northRuns = FG ? [[-W / 2, FN, FG[0], FN], [FG[1], FN, W / 2, FN]] : [[-W / 2, FN, W / 2, FN]];
+    chainLink(P0, [...northRuns, [-W / 2, D / 2, W / 2, D / 2], [-W / 2, FN, -W / 2, D / 2], [W / 2, FN, W / 2, D / 2]], { h: 1.22, y0: 0.05, base: -0.55, style: 'galvanized' });
       /* v8 (Henry, pool 360): the 4 benches stand on the far (east) end deck past the end of the pool, in a row, facing back along the lanes toward the pool */
     for (const bz of [-7.2, -2.4, 2.4, 7.2]) { const bw = M(PALETTE.wood.bench), bx = PX + PW / 2 + 3.4;
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 2.4), bw); seat.position.set(bx, 0.45, bz); P0.add(seat);

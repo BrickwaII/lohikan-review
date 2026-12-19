@@ -167,7 +167,10 @@ const CE1 = CE0 + (CNX-1)*CR, CN0 = CN1 - (CNY-1)*CR;
 for (const b of BUILDINGS){ if (!b.terrainCut) continue;
   const tc = b.terrainCut === true ? {} : b.terrainCut, flat = tc.flat ?? 0.75, bank = tc.bank ?? 1.0, below = tc.below ?? 0.15;
   const a = b.angleDeg*Math.PI/180, ca = Math.cos(a), sa = Math.sin(a), R = Math.hypot(b.len, b.wid)/2 + 8, base = b.groundZ + b.floor - below;
-  const body = b.body || [[-b.len/2, b.len/2, -b.wid/2, b.wid/2]];
+  const body = [...(b.body || [[-b.len/2, b.len/2, -b.wid/2, b.wid/2]])];
+  /* Henry (Dec 19, T140): "the porch breaks into the gound": with terrainCut.porches the decked porches are cut like the rooms (the Dining
+     Hall's east-end porch ran 0.3 m into the bank at its north end; the cut only lowers ground that is higher than the floor). */
+  if (tc.porches) for (const p of (b.porches || [])) if (!p.noDeck) body.push([p.x0, p.x1, p.z0, p.z1]);
   const c0 = Math.max(0, Math.floor((b.map[0]-R-CE0)/CR)), c1 = Math.min(CNX-1, Math.ceil((b.map[0]+R-CE0)/CR));
   const r0 = Math.max(0, Math.floor((CN1-b.map[1]-R)/CR)), r1 = Math.min(CNY-1, Math.ceil((CN1-b.map[1]+R)/CR));
   for (let r=r0; r<=r1; r++) for (let c=c0; c<=c1; c++){

@@ -2,7 +2,7 @@
 /* T115j (Dec 16; Henry Dec 12: "i want it to look like you are walking through the real camp"): real 360 s31 shows two beds either side of
    the Infirmary's centre door: a ring of grey-brown fieldstones laid on the concrete, dark mulch, and one dense mass of leafy perennials
    ~1.0-1.4 m high covered on top with white daisies. Local frame: e.rx = half length along local x, e.rz = half depth along local z
-   (an ellipse), e.h = top of the plants above the ground (with the flowers), e.flowers = flower colour ('white' default).
+   (an ellipse), e.h = top of the plants above the ground (with the flowers), e.flowers = flower colour ('white' | 'pink'; none by default since Henry Dec 19).
    The plants are three strongly overlapping squashed domes (one mesh per lobe, cheap); flowers are drawn into their canvas texture,
    thicker on top. Stones: one InstancedMesh. Everything stands on y = 0; the mulch disc is sunk 0.1 m so a sloping ground leaves no gap. */
 import * as THREE from 'three';
@@ -15,14 +15,16 @@ function plantTex(flower, r) {
   c.fillStyle = '#2f4a1f'; c.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 700; i++) { const v = r(); c.fillStyle = v < 0.5 ? '#3d5e27' : (v < 0.8 ? '#263d18' : '#4f7331'); c.fillRect(r() * 256, r() * 256, 3 + r() * 5, 2 + r() * 4); }   // leaves
   // sphere UVs: v = 1 at the top; daisies thick over the top ~third, fewer down the sides
-  for (let i = 0; i < 2600; i++) { const y = Math.pow(r(), 1.5) * 150; c.fillStyle = flower; c.beginPath(); c.arc(r() * 256, y, 1.8 + r() * 2.0, 0, 7); c.fill();
+  if (flower) for (let i = 0; i < 2600; i++) { const y = Math.pow(r(), 1.5) * 150; c.fillStyle = flower; c.beginPath(); c.arc(r() * 256, y, 1.8 + r() * 2.0, 0, 7); c.fill();
     if (r() < 0.5) { c.fillStyle = '#d9b13a'; c.fillRect(r() * 256, y, 1, 1); } }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
 export function flowerbed(e, g) {
   const RX = e.rx ?? 1.5, RZ = e.rz ?? 1.2, H = e.h ?? 1.1, r = rng(Math.round((e.map?.[0] || 0) * 10) * 7919 + Math.round((e.map?.[1] || 0) * 10));
-  const flower = e.flowers === 'pink' ? '#e9a7c4' : '#f4f3ee';
+  /* Henry (Dec 19, map note at the Infirmary): "remove the white/snow from the bushes". The white daisy dots read as snow, so a bed is
+     plain green leaves by default; e.flowers 'white' or 'pink' still draws flowers if Henry wants them somewhere. */
+  const flower = e.flowers === 'pink' ? '#e9a7c4' : (e.flowers === 'white' ? '#f4f3ee' : null);
   // mulch: flat elliptic disc 0.12 m over the ground, 0.1 m below it
   const mulch = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.22, 40), new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 1 }));
   mulch.scale.set(RX - 0.1, 1, RZ - 0.1); mulch.position.y = 0.01; mulch.receiveShadow = true; g.add(mulch);

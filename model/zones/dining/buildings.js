@@ -11,7 +11,11 @@ export const BUILDINGS = [
        The roof (LiDAR) and the ~8 porch steps (drone) both say floor ~1.3 m, so the hall sits in a cut on its uphill (road) side: the viewer
        lowers the terrain under the rooms to the floor (viewer/current/index.*.html, terrainCut). OPEN: how the north side really meets the
        ground (retaining wall, ditch?) is a guess. */
-    terrainCut: { flat: 1.5, bank: 1.0 },
+    /* Henry (Dec 19, T140 map note): "the porch breaks into the gound": the east-end porch (x 21-24) stood outside the cut, and at its north
+       end the bank was up to 0.3 m over the deck (448.25). porches: true makes the viewer cut under the decked porches too (flat 1.5 m strip,
+       1:1 bank), so the deck stands clear and the road stairs land on level ground at the porch's north step. The floor height is unchanged
+       (T131 question: the photo p00617 deck may be ~0.6 m higher). */
+    terrainCut: { flat: 1.5, bank: 1.0, porches: true },
     eave: 4.4, ridge: 7.4,
     // roof cross-section from the raw 2019 LiDAR (1 m bins): [across (m, + = porch side), height above lowest ground]
     profile: [[-12.5, 4.4], [0, 7.4], [8.0, 4.6], [12.0, 3.9]],
