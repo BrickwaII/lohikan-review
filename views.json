@@ -10718,6 +10718,76 @@
      "task": "T146"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-22",
+   "date": "Dec 22, 2026",
+   "items": [
+    {
+     "place": "Swimming pool",
+     "title": "Pool house: the bathroom is now its own room on the left side (facing the house from the pool), as you said on Dec 22. A full wall separates it from the main house and you get in by the dark door on the pool side (the 2013 360 shows a restroom sign on that door). The picture shows the house cut open. One toilet, one sink and the light inside are guesses; the outside did not change.",
+     "before": "img/changes/auto-2026-12-22_405_before.jpg",
+     "after": "img/changes/auto-2026-12-22_406_after.jpg",
+     "notes": [],
+     "task": "T147"
+    },
+    {
+     "place": "Dining Hall",
+     "title": "Roof set to the laser scan, from your Dec 19 map note: the plaza side is now clearly steep, then a flatter strip over the porch; the low, nearly flat roof across the flagpole end has its real size and white scalloped edge (your Oct 2026 photo), level with the porch edge. A long gap between the two roof heights, where you could look inside from the road, is closed. The small roof over the outdoor bathrooms is shorter. Stairs not moved. Still a guess: whether 'the flatter area on the side' is the flagpole end.",
+     "before": "img/changes/auto-2026-12-22_407_before.jpg",
+     "after": "img/changes/auto-2026-12-22_408_after.jpg",
+     "notes": [],
+     "task": "T115h"
+    },
+    {
+     "place": "Swimming pool",
+     "title": "Pool house finishing touches, read off the real pool 360 (2013): the POOL RULES board has its real size and no longer sticks through the low roof on the left; white corner posts on the front; no more grass showing through the bathroom floor. The small restroom sign on the bathroom door is not in yet.",
+     "before": "img/changes/auto-2026-12-22_409_before.jpg",
+     "after": "img/changes/auto-2026-12-22_410_after.jpg",
+     "notes": [],
+     "task": "T148"
+    },
+    {
+     "place": "Cabins 7 and 8",
+     "title": "Your map note: cabins 7 and 8 closer together, and remove some giant trees for now. Cabin 8 moved about 10 m toward cabin 7 (gap now ~7 m, was ~16 m); three 22-24 m spruces between and in front of them are gone. The exact distance is a guess (the 2019 aerial roof shows cabin 8 at the old spot).",
+     "before": "img/changes/auto-2026-12-22_411_before.jpg",
+     "after": "img/changes/auto-2026-12-22_412_after.jpg",
+     "notes": [],
+     "task": "T141"
+    },
+    {
+     "place": "Cabin 4",
+     "title": "Your map note: cabin 4 parallel to the other buildings there. Turned 10 degrees to line up with the Senior Dining Hall and the Infirmary.",
+     "before": "img/changes/auto-2026-12-22_413_before.jpg",
+     "after": "img/changes/auto-2026-12-22_414_after.jpg",
+     "notes": [],
+     "task": "T141"
+    },
+    {
+     "place": "Cabin 9",
+     "title": "Your map note: cabin 9's stairs on the left and the porch across the whole cabin. The porch now runs the full front; the stairs come down its left end (facing the doors from outside) along the wall. Stair width is a guess.",
+     "before": "img/changes/auto-2026-12-22_415_before.jpg",
+     "after": "img/changes/auto-2026-12-22_416_after.jpg",
+     "notes": [],
+     "task": "T141"
+    },
+    {
+     "place": "Cabin 12",
+     "title": "Your map note: cabin 12's stairs go to the left. The stairs now leave the porch's left end (facing the doors). The ground falls that way, so it is a long flight (~13 steps): is the porch too high?",
+     "before": "img/changes/auto-2026-12-22_417_before.jpg",
+     "after": "img/changes/auto-2026-12-22_418_after.jpg",
+     "notes": [],
+     "task": "T141"
+    },
+    {
+     "place": "Cabins 10 and 11",
+     "title": "Your map note: 10 and 11 more lined up. Cabin 11 moved 1 m south so both fronts are on one line. Cabin 11 still stands ~1.4 m higher than cabin 10: did you mean the heights?",
+     "before": "img/changes/auto-2026-12-22_419_before.jpg",
+     "after": "img/changes/auto-2026-12-22_420_after.jpg",
+     "notes": [],
+     "task": "T141"
+    }
+   ]
   }
  ],
  "minimap": {

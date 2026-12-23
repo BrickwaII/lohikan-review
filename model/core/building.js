@@ -204,7 +204,8 @@ export function buildCampBuilding(cfg, renderer) {
   for (const q of PARTS) { const P = q.profile, a = q.x0 - (q.x0 <= xMin + 1e-6 ? oh : 0), b = q.x1 + (q.x1 >= xMax - 1e-6 ? oh : 0), cxp = (a + b) / 2;
     for (let i = 1; i < P.length; i++) { const [z0, h0] = P[i - 1], [z1, h1] = P[i];
       quad([[a, h0, z0], [b, h0, z0], [b, h1, z1], [a, h1, z1]], M.roof);
-      for (const x of [a, b]) { if (PARTS.some(o => o !== q && Math.abs((x === a ? o.x1 : o.x0) - (x === a ? q.x0 : q.x1)) < 1e-6 && ry(o.profile, (z0 + z1) / 2) >= ry(P, (z0 + z1) / 2) - 0.05)) continue;
+      for (const x of [a, b]) { if (x === b && q.rakeMaxZ != null && z0 >= q.rakeMaxZ - 1e-6) continue;   /* T115h (photo p00617): the east rake board stops where the flat end roof takes over */
+        if (PARTS.some(o => o !== q && Math.abs((x === a ? o.x1 : o.x0) - (x === a ? q.x0 : q.x1)) < 1e-6 && ry(o.profile, (z0 + z1) / 2) >= ry(P, (z0 + z1) / 2) - 0.05)) continue;
         const len = Math.hypot(z1 - z0, h1 - h0); const t = box(0.12, 0.24, len, M.trim, x, (h0 + h1) / 2 - 0.05, (z0 + z1) / 2); t.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } }
     /* Henry (Dec 17, T130f): "roofs too low ... you can't walk under it". Photo p00617 (Oct 2026): at the Senior Dining Hall's porches the
        porch's own gable roof takes over the eave: no main eave board or scallops cross the porch opening, you walk straight in to the door.
@@ -219,10 +220,19 @@ export function buildCampBuilding(cfg, renderer) {
       v.position.set((ra + rb) / 2, h - 0.36, z + Math.sign(z) * (cfg.eaveScallopOff || 0)); root.add(v); }   /* T115c: eaveScallopOff moves it out past a porch valance on the same line (Dining Hall) */
     /* T115c (Dining Hall 360 s24): cfg.gableScallop: the same white scalloped strip under the rake trim of both outer gable ends. */
     if (cfg.gableScallop) for (const x of [a, b]) { if (x > xMin - oh + 1e-6 && x < xMax + oh - 1e-6) continue;
-      for (let i = 1; i < P.length; i++) { const [z0, h0] = P[i - 1], [z1, h1] = P[i], al = Math.atan2(h1 - h0, z1 - z0), len = Math.hypot(z1 - z0, h1 - h0);
+      for (let i = 1; i < P.length; i++) { if (x === b && q.rakeMaxZ != null && P[i - 1][0] >= q.rakeMaxZ - 1e-6) continue; const [z0, h0] = P[i - 1], [z1, h1] = P[i], al = Math.atan2(h1 - h0, z1 - z0), len = Math.hypot(z1 - z0, h1 - h0);
         const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(scallopTex(), len / 1.2, 1), transparent: true, alphaTest: 0.5 }));
         v.rotation.set(0, -Math.PI / 2, al, 'YZX'); v.position.set(x + (x < cxp ? -0.08 : 0.08), (h0 + h1) / 2 - 0.05 - 0.27 * Math.cos(al), (z0 + z1) / 2 + 0.27 * Math.sin(al)); root.add(v); } }
     const tp = P.reduce((u, v) => v[1] > u[1] ? v : u); box(b - a, 0.18, 0.5, mat({ color: 0x3d4043 }), cxp, tp[1] + 0.05, tp[0]); }
+  /* Henry (Dec 19 map note, T115h): "i can see the inside if the dinning hall from here". Where two roof parts of different height meet over
+     connected rooms (Dining Hall x 12.5) nothing closed the upright gap between the two roofs, so from the road and from above you looked
+     in through a long triangle up to ~1.3 m high. cfg.roofStepWall (opt-in) closes it with the outside siding. */
+  if (cfg.roofStepWall) for (const q of PARTS) for (const o of PARTS) { if (Math.abs(q.x1 - o.x0) > 1e-6) continue; const x = q.x1;
+    const hi = z => Math.max(ry(q.profile, z), ry(o.profile, z)), lo = z => Math.min(ry(q.profile, z), ry(o.profile, z)), zs = [];
+    const cand = BODY.flatMap(r => [r[2] + 0.012, r[3] - 0.012]); for (let z = zLo; z <= zHi; z += 0.25) cand.push(z);   // room corners too, so no slit is left beside the end walls
+    for (const z of cand.sort((u, w) => u - w)) if (inBody(x - 0.1, z) && inBody(x + 0.1, z)) zs.push(z);
+    for (let i = 1; i < zs.length; i++) { const u = zs[i - 1], w = zs[i]; if (w - u > 0.26 || Math.max(hi(u) - lo(u), hi(w) - lo(w)) < 0.02) continue;
+      quad([[x, lo(u) - 0.05, u], [x, lo(w) - 0.05, w], [x, hi(w), w], [x, hi(u), u]], M.siding(0.08, Math.max(0.05, (hi(u) - lo(u)) / 3))); } }
   const top = PROF.reduce((a, b) => b[1] > a[1] ? b : a);
   for (const x of [...(cfg.vents || []), ...(cfg.kitchenVents || [])]) { const z = top[0] + 1.2; const v = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.0, 12), M.vent); v.position.set(x, roofY(z) + 0.4, z); root.add(v);
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 12), M.vent); c.position.set(x, roofY(z) + 0.95, z); root.add(c); }
@@ -233,13 +243,17 @@ export function buildCampBuilding(cfg, renderer) {
   // ---- porches: deck, skirt, posts + railing on the outer edges, white valance, small roof if not under the main roof, stairs
   const FLIGHTS = [];
   const steps = Math.max(2, Math.round(F / 0.18)), rise = F / steps, run = 0.28;
+  /* T115h: height of an east-end porch roof with P.roofBlend (= x of the main roof's edge): its own nearly flat plane, but never above the main
+     porch roof where that slopes down to the shared plaza eave, and tucked just under the main roof up to its edge. */
+  const blendY = (P, x, z) => { const y = P.roofH - (P.roofDrop ?? 0.4) * (x - P.x0) / (P.x1 + (P.roofOut ?? 0.3) - P.x0), m = roofYx(P.x0, z);
+    return x < P.roofBlend - 1e-6 ? Math.min(y, m - 0.04) : z > 0 ? Math.min(y, m) : y; };
   for (const P of cfg.porches || []) { const { x0, x1, z0, z1 } = P; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; const F = cfg.floor + (P.level || 0);
     const steps = Math.max(2, Math.round(F / 0.18)), rise = F / steps, run = 0.28;
     if (!P.noDeck) box(x1 - x0, 0.15, z1 - z0, M.deck, cx, F - 0.07, cz);
     if (P.stilts) for (let x = x0 + 0.15; x <= x1 - 0.1; x += Math.max(1.6, (x1 - x0 - 0.3) / Math.max(1, Math.round((x1 - x0) / 2.4)))) for (let z = z0 + 0.15; z <= z1 - 0.1; z += Math.max(1.6, (z1 - z0 - 0.3) / Math.max(1, Math.round((z1 - z0) / 2.4)))) {
       box(0.18, F + 1.5, 0.18, M.post, x, (F - 1.5) / 2, z); for (const sx of [-1, 1]) { const b = box(0.08, 0.08, 1.0, M.post, x + sx * 0.34, F - 0.42, z); b.rotation.y = Math.PI / 2; b.rotation.z = sx * Math.PI / 4; } }
     if (P.level) for (const [px, pz] of [[x0 + 0.2, z0 + 0.2], [x1 - 0.2, z0 + 0.2], [x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2]]) box(0.2, F + 1.5, 0.2, M.post, px, (F - 1.5) / 2, pz);
-    const under = !P.roof; const ceilAt = (x, z) => under ? roofY(z) : (P.roofH ? P.roofH - (P.roofDrop ?? 0.4) - 0.05 : F + 2.7);
+    const under = !P.roof; const ceilAt = (x, z) => under ? roofY(z) : P.roofBlend != null ? blendY(P, x, z) - 0.05 : (P.roofH ? P.roofH - (P.roofDrop ?? 0.4) - 0.05 : F + 2.7);
     // outer edges = edges not touching the body
     const edges = [['+z', [x0, z1], [x1, z1]], ['-z', [x0, z0], [x1, z0]], ['+x', [x1, z0], [x1, z1]], ['-x', [x0, z0], [x0, z1]]]
       .filter(([e, a, b]) => { const mx = (a[0] + b[0]) / 2 + (e === '+x' ? .3 : e === '-x' ? -.3 : 0), mz = (a[1] + b[1]) / 2 + (e === '+z' ? .3 : e === '-z' ? -.3 : 0); return !inBody(mx, mz) && !(cfg.porches || []).some(Q => Q !== P && mx > Q.x0 && mx < Q.x1 && mz > Q.z0 && mz < Q.z1); });
@@ -283,8 +297,11 @@ export function buildCampBuilding(cfg, renderer) {
          side touches the body (senior cabins 16-24: the end porches' roofs crossed the main room at ~2.5 m as a thin black line, seen in
          every in_ view). An overhang only sticks out on a side that is open air; a side against the body stops at the wall. */
       const touch = (ax, az, bx, bz) => [0.1, 0.3, 0.5, 0.7, 0.9].some(t => inBody(ax + (bx - ax) * t, az + (bz - az) * t));
-      const oxa = touch(x0 - 0.15, z0, x0 - 0.15, z1) ? 0 : 0.3, oxb = touch(x1 + 0.15, z0, x1 + 0.15, z1) ? 0 : 0.3;
-      const oza = touch(x0, z0 - 0.15, x1, z0 - 0.15) ? 0 : 0.3, ozb = touch(x0, z1 + 0.15, x1, z1 + 0.15) ? 0 : 0.3;
+      /* Henry (Dec 19 map note on the Dining Hall roof, T115h): opt-in for flat porch roofs whose edges are measured (2019 LiDAR):
+         P.roofOut = overhang past the outer porch edge, P.roofSide = [low side, high side] overhang along the porch. Default 0.3 m as before. */
+      const RO = P.roofOut ?? 0.3, [sa, sb] = P.roofSide || [0.3, 0.3];
+      const oxa = touch(x0 - 0.15, z0, x0 - 0.15, z1) ? 0 : sa, oxb = touch(x1 + 0.15, z0, x1 + 0.15, z1) ? 0 : sb;
+      const oza = touch(x0, z0 - 0.15, x1, z0 - 0.15) ? 0 : sa, ozb = touch(x0, z1 + 0.15, x1, z1 + 0.15) ? 0 : sb;
       /* Photo p00617 (Oct 2026, T115f) + 2019 LiDAR: the Senior Dining Hall's porches each stand under their own small GABLE roof (white rake
          boards, a white header with the scalloped valance across the front, scallops under both side eaves), not a lean-to. P.roofType 'gable':
          the ridge runs out from the wall in the roofDir direction at P.roofH, the eaves sit roofDrop lower over the porch sides (+0.3 m overhang);
@@ -314,10 +331,22 @@ export function buildCampBuilding(cfg, renderer) {
         if (!P.plainGable) { val(fw, L(uF + 0.08, h1 - 0.15 - vd, 0), alongX);   // valance across the front
           if (white) for (const s of [-1, 1]) val(uE, L(uE / 2, h1 - 0.15 - vd, s * hw), !alongX); }   // scallops under the side eaves
       }
-      else if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + 0.3], [x0 - oxa, h1, z1 + 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + 0.3); }
-      else if (d === '-z') { quad([[x0 - oxa, h0, z1], [x1 + oxb, h0, z1], [x1 + oxb, h1, z0 - 0.3], [x0 - oxa, h1, z0 - 0.3]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z0 - 0.3); }
-      else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + 0.3, h1, z1 + ozb], [x1 + 0.3, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + 0.3, h1 - 0.08, cz + (ozb - oza) / 2); }
-      else { quad([[x1, h0, z0 - oza], [x1, h0, z1 + ozb], [x0 - 0.3, h1, z1 + ozb], [x0 - 0.3, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x0 - 0.3, h1 - 0.08, cz + (ozb - oza) / 2); } }
+      else if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + RO], [x0 - oxa, h1, z1 + RO]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + RO); }
+      else if (d === '-z') { quad([[x0 - oxa, h0, z1], [x1 + oxb, h0, z1], [x1 + oxb, h1, z0 - RO], [x0 - oxa, h1, z0 - RO]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z0 - RO); }
+      /* Photo p00617 (Oct 2026) + drone 360 s13 (2025) + 2019 LiDAR, T115h: the Dining Hall's flat east-end roof runs out from under the gable,
+         meets the plaza eave without a step and carries the same white scallops along its outer edge and round both corners (opt-in). */
+      else if (P.roofBlend != null && d === '+x') { const X1 = x1 + RO, Z0 = z0 - oza, Z1 = z1 + ozb, n = Math.ceil((Z1 - Z0) / 0.25), zs = Array.from({ length: n + 1 }, (_, i) => Z0 + (Z1 - Z0) * i / n), xe = P.roofBlend;
+        for (const [xa, xb] of [[x0, xe - 1e-3], [xe, (xe + X1) / 2], [(xe + X1) / 2, X1]]) { const pos = [], uv = [], ix = [];
+          for (const z of zs) for (const x of [xa, xb]) { pos.push(x, blendY(P, x, z), z); uv.push((z - Z0) / (Z1 - Z0) * 0.5, (x - x0) / (X1 - x0) * 0.15); }
+          for (let i = 0; i < n; i++) { const k = 2 * i; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const gn = g.toNonIndexed(); gn.computeVertexNormals(); root.add(new THREE.Mesh(gn, M.roof)); }
+        const edge = (ax, az, bx, bz, ox, oz) => { const ya = blendY(P, ax, az), yb = blendY(P, bx, bz), ln = Math.hypot(bx - ax, bz - az), ym = (ya + yb) / 2, along = Math.abs(bx - ax) > 0.01, al = Math.atan2(yb - ya, ln);
+          const t = box(along ? ln : 0.1, 0.2, along ? 0.1 : ln, M.trim, (ax + bx) / 2, ym - 0.08, (az + bz) / 2), v = new THREE.Mesh(new THREE.PlaneGeometry(ln, 0.34), mat({ map: rep(scallopTex(), ln / 1.2, 1), transparent: true, alphaTest: 0.5 }));
+          v.position.set((ax + bx) / 2 + ox, ym - 0.3, (az + bz) / 2 + oz); if (along) { t.rotation.z = al; v.rotation.z = al; } else { t.rotation.x = -al; v.rotation.set(0, -Math.PI / 2, al, 'YZX'); } root.add(v); };
+        const zc = zs.find(z => z > 0 && blendY(P, X1, z) < blendY(P, X1, 0) - 1e-6) ?? Z1 - 1;   // where the plaza eave slope takes over
+        edge(X1, Z0, X1, zc, 0.06, 0); edge(X1, zc, X1, Z1, 0.06, 0); edge(xe, Z0, X1, Z0, 0, -0.06); edge(xe, Z1, X1, Z1, 0, 0.06); }
+      else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + RO, h1, z1 + ozb], [x1 + RO, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + RO, h1 - 0.08, cz + (ozb - oza) / 2); }
+      else { quad([[x1, h0, z0 - oza], [x1, h0, z1 + ozb], [x0 - RO, h1, z1 + ozb], [x0 - RO, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x0 - RO, h1 - 0.08, cz + (ozb - oza) / 2); } }
   }
   /* Henry (Dec 10 area review, T054): buildings without an `interior` block had no floor at all, so through a door, a window or an
      in_ review view you saw grass and joists. Every such building gets a plain floor slab over its BODY rooms at the floor height F,

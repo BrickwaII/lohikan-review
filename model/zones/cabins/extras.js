@@ -16,7 +16,10 @@ export const EXTRAS = [
   { type: 'culvert', name: 'Creek culvert under the main road', map: [1497.5, 1599.3], angleDeg: -35.0, len: 12, d: 0.9 },   /* Henry Nov 25: the creek from the Rec Hall goes under the road through a corrugated metal pipe, then runs straight behind cabins 10 & 11. Spot = where his drawn creek crosses the road */
   /* T130a (360 s10 Girls Campus, 2013): a concrete walk meets cabin 6's porch at the opening in its rail by the doors (no flight of stairs) and runs
      out to the dirt road. Length/width read off the 360 (~1.4 m wide, ~4 m to the road). */
-  { type: 'walk', name: 'Cabin 6 walk', map: [1528.1, 1499.75], w: 1.4, lines: [[[0, 0], [0, 4.0]]] },
+  { type: 'walk', name: 'Cabin 6 walk', map: [1528.1, 1499.75], w: 1.4, lines: [[[0, 0], [0, 4.0]]], replaces: [[1542.0, 1515.6]] },
+  /* Henry (Dec 19, T141: "Cabin 7 and 8 ... closer together"): cabin 8 moved ~10 m west (tools/gen_cabins.py), so the viewer no longer hid the
+     plain 2019 LiDAR block b041 at its old spot (it hides blocks within 7 m of a building). 'replaces' (any extra can carry it, viewer
+     index.*.html) hides that block; it sits on this walk entry only because it is the nearest cabin extra, the walk itself is unchanged. */
   /* T130a (Ghost 'Photo Oct 02 2026, 5 47 21 PM', catalog 7ff6f7d4d0): cabin 10's porch stair (west end) comes down onto a concrete walk. Only its
      first ~3 m is seen (it runs on toward the camera, west); where it goes after that is a guess left out. */
   { type: 'walk', name: 'Cabin 10 walk', map: [1551.4, 1548.67], w: 1.8, lines: [[[0, 0], [-3.0, 0]]] },

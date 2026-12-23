@@ -18,7 +18,13 @@ export const BUILDINGS = [
     terrainCut: { flat: 1.5, bank: 1.0, porches: true },
     eave: 4.4, ridge: 7.4,
     // roof cross-section from the raw 2019 LiDAR (1 m bins): [across (m, + = porch side), height above lowest ground]
-    profile: [[-12.5, 4.4], [0, 7.4], [8.0, 4.6], [12.0, 3.9]],
+    /* Henry (Dec 19 map note, T115h): "i believe the dinning hall roof had 2 different angled sections, the main roof which is lined up with how
+       you managed the front, and then the flatter area on the side". Planes fitted to the raw 2019 LiDAR (rms ~0.02 m): plaza side steep 0.39
+       down to a break at z ~8.7 / 4.33 m, then a clearly flatter porch roof 0.13 to 3.9 m; road side one flatter plane 0.24 out to z -12.9 /
+       4.13 m; ridge 7.42 m at z ~0.8. Was [[-12.5, 4.4], [0, 7.4], [8.0, 4.6], [12.0, 3.9]] (plaza 0.35 then 0.175: the two pitches were too
+       alike, ridge 0.8 m too far north). OPEN: the LiDAR roof is turned ~1.2 deg against this frame, so these are mid-length values (the
+       ridge drifts z 0.3 -> 1.15 from west to east); turning the hall would move the main stair Henry confirmed. */
+    profile: [[-12.9, 4.13], [0.8, 7.42], [8.7, 4.33], [12.0, 3.9]],
     roof: 'grey', siding: 'darkbrown', trim: 'white',
     /* T115c (360 s24, summer tour before 2025; drone 360 s13, 2025): the walls are horizontal wavy-edge (waney) boards like the Lower Office,
        not vertical board and batten, and the dark boards run down to the grass: no lattice skirt under the kitchen front or the west gable
@@ -31,13 +37,25 @@ export const BUILDINGS = [
     body: [[-25, 12.5, -12.0, 8.0], [12.5, 21, -7.5, 8.0], [-25, -9.1, 8.0, 11.5]],
     // LiDAR: east of x≈12.5 the north wall steps in to z≈-7.5 and that roof section is steeper/lower; the cut-back corner is open,
     // except a low flat overhang (~3.9 m) at x 18–21 over two outdoor bathrooms (Henry).
-    roofParts: [{ x0: -25, x1: 12.5 }, { x0: 12.5, x1: 21.5, profile: [[-7.5, 4.4], [0, 7.25], [8.0, 4.6], [12.0, 3.9]] }],
-    sheds: [{ x0: 17.9, x1: 19.5, z0: -10.9, z1: -8.6, y0: 1.45, h: 2.3, doors: [{ wall: '-x', at: -9.75 }] }, { x0: 19.6, x1: 21.0, z0: -10.9, z1: -8.6, y0: 1.45, h: 2.3, doors: [{ wall: '-z', at: 20.3 }] }],
+    /* Henry (Dec 19 map note, T115h), 2019 LiDAR: the east block's road side is steep like the front (0.39) down to 4.1 m at z -7.5; its ridge and
+       plaza side run straight on from the main block; its east roof edge is at x 22.35 (x1 + 0.5 overhang; was 21.5 -> 22.0). Profile was
+       [[-7.5, 4.4], [0, 7.25], [8.0, 4.6], [12.0, 3.9]]. */
+    /* Henry (Dec 19 map note): "i can see the inside if the dinning hall from here": the gap between the two roof heights at x 12.5 was open. */
+    roofStepWall: true,
+    roofParts: [{ x0: -25, x1: 12.5 }, { x0: 12.5, x1: 21.85, rakeMaxZ: 8.7, profile: [[-7.5, 4.1], [0.8, 7.42], [8.7, 4.33], [12.0, 3.9]] }],
+    /* T115h (2019 LiDAR): the overhang over the bathrooms ends at z ~-10.4, 3.82 m up (it was drawn 1.4 m too deep), so the two sheds (sizes are
+       guesses) move under it: z -10.9..-8.6 -> -10.05..-8.3, h 2.3 -> 2.2 (their tops used to stick through the overhang). */
+    sheds: [{ x0: 17.9, x1: 19.5, z0: -10.05, z1: -8.3, y0: 1.45, h: 2.2, doors: [{ wall: '-x', at: -9.2 }] }, { x0: 19.6, x1: 21.0, z0: -10.05, z1: -8.3, y0: 1.45, h: 2.2, doors: [{ wall: '-z', at: 20.3 }] }],
     porches: [
       { x0: -9.1, x1: 21, z0: 8.0, z1: 12.0, rail: true, stairs: [{ edge: '+z', at: -7.5, width: 3.2, railWhite: true }] },          // plaza porch, starts at the main stairs
       /* T115c (360 s24 + drone 360 s13, 2025): the main stair's hand rails are white (porch rails stay brown: their look is T115h). Position and
          width unchanged (Henry confirmed the main stair position). */
-      { x0: 21, x1: 24, z0: -7.5, z1: 12.0, rail: true, roof: true, roofDir: '+x', roofH: 4.3, roofDrop: 0.25, stairs: [{ edge: '-z', at: 22.5, width: 2.0 },
+      /* Henry (Dec 19 map note, T115h: "the flatter area on the side"), 2019 LiDAR: the nearly flat roof across the east end falls from 4.25 m at
+         the gable (x 22.35) to 3.96 m at its outer edge x 24.95 (slope 0.11) and its south edge is flush with the main eave. roofH 4.3 -> 4.4 (at the
+         wall x 21), roofDrop 0.25 -> 0.44, outer edge 24.3 -> 24.95 (roofOut), end overhangs 0.3 -> 0; it meets
+         the plaza eave without a step and carries the same white scallops (photo p00617, Oct 2026). Deck, rails and stairs unchanged: whether
+         the porch really wraps the end is a question for Henry. */
+      { x0: 21, x1: 24, z0: -7.5, z1: 12.0, rail: true, roof: true, roofDir: '+x', roofH: 4.4, roofDrop: 0.44, roofOut: 0.95, roofSide: [0, 0], roofBlend: 22.35, stairs: [{ edge: '-z', at: 22.5, width: 2.0 },
         { edge: '+x', at: 3.0, width: 2.5, drop: 0.65, railWhite: true }] },   // wraps the east end, stairs down to the road (LiDAR: its own flat roof ~4.1 m)
       /* Henry (Dec 17, T131): "the dining hall needs stairs down to the sidewalk infront of the flagpoles". Ghost photo p00617 (catalog
          a2719e6fad, Oct 3 2026, solved pose T115d, ~62 m away, from the Cabin 4 deck) shows it under the east gable: one straight flight off
@@ -48,7 +66,9 @@ export const BUILDINGS = [
          model's deck here is 448.25 over the viewer terrain 447.6 at the foot, so the flight gets drop 0.65 (4 risers of ~0.16): projected
          into the photo the model deck sits ~0.6 m under the real one (question for Henry, NOTES.md; the hall floor is not changed here).
          Not seen in s13 (drone 360, 2025: looks at the south side) or s24/s31 (too far / trees). */
-      { x0: 17.5, x1: 21, z0: -11.5, z1: -7.5, noDeck: true, rail: false, roof: true, roofDir: '-z', roofH: 4.0, roofDrop: 0.3, stairs: [] },   // NE corner overhang over the outdoor bathrooms
+      /* T115h (2019 LiDAR): the bathroom overhang covers x 17.9-22.0, from 4.2 m at the wall down to 3.82 m at z -10.4 (was x 17.2-21.3, z -11.8,
+         4.0 -> 3.7). */
+      { x0: 17.5, x1: 21.4, z0: -10.4, z1: -7.5, noDeck: true, rail: false, roof: true, roofDir: '-z', roofH: 4.15, roofDrop: 0.33, roofOut: 0, roofSide: [-0.4, 0.6], stairs: [] },   // NE corner overhang over the outdoor bathrooms
     ],
     vents: [-4, 3],
     /* T115c (360 s24 + drone 360 s13, 2025): over the kitchen the roof carries three tall thin metal stacks close to the plaza-side eave, the
