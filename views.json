@@ -10802,6 +10802,28 @@
      "after": "img/changes/auto-2026-12-22_424_after.jpg",
      "notes": [],
      "task": "T145"
+    },
+    {
+     "place": "Cabins 10 & 11 (footbridge)",
+     "title": "Your note: \"there should be a rough dirt patch for where people walkted up the hill from the bridge\". The dirt patch is now about 5 m wide with rough edges and runs into the road, as on the aerials (2019, 2022) and your October 2026 photos. The bridge looks like the photo: grey wood, crossed braces, sloping handrails, pale planks. The worn path behind cabins 10 and 11 is about 3 m closer to the cabins, where the aerials show it, with a short branch between the two cabins. The bridge stands where you drew it. Rail height and board sizes are estimates.",
+     "before": "img/changes/auto-2026-12-22_425_before.jpg",
+     "after": "img/changes/auto-2026-12-22_426_after.jpg",
+     "notes": [],
+     "task": "T149"
+    }
+   ]
+  },
+  {
+   "version": "manual-2026-12-22",
+   "date": "Dec 22, 2026",
+   "items": [
+    {
+     "place": "Camp entrance",
+     "title": "The CAMP LOHIKAN sign is now the real one in detail, built from your photos: two stone pillars (brick top and lantern on the left one), the green board with raised gold letters, the emblem and the red ribbon, the timber beam and the hedge. It replaces the plain placeholder board. It still stands on the left side going up, a bit further off the road because the real sign is 5.5 m long. Your Oct 2026 photos and the 2019 laser scan seem to show it on the right side: please tell us which is right.",
+     "before": "img/changes/manual-2026-12-22_427_before.jpg",
+     "after": "img/changes/manual-2026-12-22_428_after.jpg",
+     "notes": [],
+     "task": "T103"
     }
    ]
   }

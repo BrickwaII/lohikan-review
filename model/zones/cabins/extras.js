@@ -12,11 +12,13 @@ export const EXTRAS = [
   { type: 'tetherball', name: 'Tetherball site by the pool (middle)', map: [1611.7, 1593.8], padR: 1.5, padColor: 0xa89070, padSlope: [0, 0.06] },
   { type: 'tetherball', name: 'Tetherball site by the pool (west)', map: [1604.9, 1593.5], padR: 1.5, padColor: 0xa89070, padSlope: [-0.009, 0.061] },
   { type: 'gateway', name: 'Sr Girls Hill sign', map: [1812.5, 1636.0], angleDeg: -18, text: 'SR GIRLS HILL', fence: [9, 7] },   /* Ghost IMG_8267 (heading 18 deg from 1805,1613): timber gateway sign + split-rail fence at the top of the bank; position estimated ~25 m along the heading */
-  { type: 'footbridge', name: 'Footbridge behind cabins 10 & 11', map: [1579.3, 1569.6], angleDeg: 52, len: 6.4, w: 1.5, dz0: 1.12, dz1: 1.35, base: -1.2 },   /* Henry Nov 25: wooden bridge behind cabins 10 and 11 over the little stream/divot, on the way up the hill to the road and Sports Center. Spot = head of the gully in the 2019 LiDAR (bottom ~450.0 at x 1612); length and look are guesses, check on the road tour */
+  { type: 'footbridge', name: 'Footbridge behind cabins 10 & 11', map: [1579.3, 1569.6], angleDeg: 52, len: 6.4, w: 1.5, dz0: 1.12, dz1: 1.35 },   /* Henry Nov 25: wooden bridge behind cabins 10 and 11 over the little stream/divot, on the way up the hill to the road and Sports Center. Spot = head of the gully in the 2019 LiDAR (bottom ~450.0 at x 1612); length and look are guesses, check on the road tour */
   /* Henry (Dec 19, T144): "the bridge is facing the wrong direction, and there should be a rough dirt patch for where people walkted up the hill from
      the bridge" + his drawing (1578,1568)-(1582,1573): it lay along the creek (angleDeg -3); now it crosses it on his line (52 deg, ~70 deg to the
      creek), as NAIP 2019/2022 and Ghost photo IMG_8257 (Oct 2026) show. Both deck ends rest on the banks (dz0 cabin side, dz1 hill side; origin = creek
      bed under the middle). Length 6.4 m = drawing + NAIP. The worn track is in paths.json (tools/roads/footbridge_track_t144.py). */
+  /* Henry's bridge, T149 (Dec 22): look from Ghost photo IMG_8257 (Oct 2026), grey timber with crossed braces, see kinds/footbridge.js. Place, angle and
+     length unchanged. 'base' (-1.2, legs down into the creek) dropped: in the photo the bridge spans from bank to bank without legs. */
   { type: 'culvert', name: 'Creek culvert under the main road', map: [1497.5, 1599.3], angleDeg: -35.0, len: 12, d: 0.9 },   /* Henry Nov 25: the creek from the Rec Hall goes under the road through a corrugated metal pipe, then runs straight behind cabins 10 & 11. Spot = where his drawn creek crosses the road */
   /* T130a (360 s10 Girls Campus, 2013): a concrete walk meets cabin 6's porch at the opening in its rail by the doors (no flight of stairs) and runs
      out to the dirt road. Length/width read off the 360 (~1.4 m wide, ~4 m to the road). */

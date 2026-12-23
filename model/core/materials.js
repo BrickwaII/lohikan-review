@@ -13,6 +13,7 @@ export const PALETTE = {
   roof: { grey: ['#7a7c7e', '#68696b'], green: ['#4a6553', '#3c5444'], metal: ['#d4d6d6', '#b9bcbd'] },
   trim: { white: 0xf1efe8, brown: 0x4a3426, dark: 0x2e241c },
   wood: { post: 0x4a3826, door: 0x3d2a1c, bench: 0x6b5236, stain: 0x6a4a2c, natural: 0x9b7b52, weathered: 0x857a6c,
+    bridgeDeck: 0xb8a699, bridgeTimber: 0x88857f,   // T149 (Ghost IMG_8257, Oct 2026): footbridge behind cabins 10/11 (Henry's map note Dec 19): pale pinkish, foot-worn planks; grey posts, rails and braces
     roofTimber: 0xc4853a, roofDeckTint: 0xffb070, roofBoardPale: 0xdcbb80 },   // Henry (Dec 12 photoreal focus; T117b, Dec 13): circus roof from the 360 s07: golden truss timber; tint that turns the wood-board texture into the dark orange-brown roof boards   // weathered: grey-brown outdoor deck boards and rails (boathouse deck, photos 657b5e3bf8 / 83041367b7, T030)
   paint: { red: 0xd23b2f, yellow: 0xf2c12e, blue: 0x2f6fd6, green: 0x3fb36b, white: 0xf4f1e6 },
   concrete: 0xbfc4c8, steel: 0x5f6366, glass: 0xcfe3ef,
