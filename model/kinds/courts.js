@@ -1,6 +1,6 @@
 // Outdoor object kind 'courts' (used by EXTRAS entries with type: 'courts').
 import * as THREE from 'three';
-import { groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
+import { PALETTE, groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
 import { chainLink } from '../core/chainlink.js';
 import { skateRamp } from './skateramps.js';
 import { gltfAsset } from './gltf.js';
@@ -9,36 +9,40 @@ export function courts(e, g) {   // outdoor basketball courts (colours from the 
     const W = e.w, D = e.d, n = e.n || 3, pad = e.pad || 0.15, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
     /* Henry (Dec 5, T040d): better ground textures everywhere. e.photo: terracotta surround = real acrylic from the 14 Basketball 360 (ground/court_red.jpg, 1.8 m per tile) */
     const base = new THREE.Mesh(scaleUV(new THREE.BoxGeometry(W, pad + 1, D), W / 1.8, D / 1.8), e.photo ? groundMaterial('court_red', { roughness: 0.85 }) : M(e.surround || 0xc0735f)); base.position.y = pad / 2 - 0.5; g.add(base);
+    if (e.tint) {   // T107b: same paint as the red strips and keys (linear factors on the photo grain) on the top only; the slab's sides are bare concrete, not red walls on the downhill sides
+      const top = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(W, D), W / 1.8, D / 1.8), base.material.clone()); top.material.color.setRGB(...e.tint.base); top.rotation.x = -Math.PI / 2; top.position.y = pad; top.userData.offGround = true; g.add(top);
+      base.material = M(PALETTE.concrete); base.position.y -= 0.02; }
     const cw = W / n; let pw = Math.min(15, cw - 2.4), pl = Math.min(28, D - 2.4);
     /* Henry (Dec 5, T040d): the top-down view under the 14 Basketball 360 measures the court against its 6 ft centre circle: 12 ft key,
        free-throw semicircle and 19 ft 9 in three-point arc meeting at the same point, and that point is 5.2 m from the half-court line, so
        the court is 84 ft (25.6 m) long, a high-school court (50 ft = 15.24 m wide). Hoops: post just behind the baseline, rim 1.575 m inside it
        (the 360 shows the posts behind the baselines), so the lines centre on the rims. */
     if (e.photo) { pw = Math.min(15.24, cw - 2.4); pl = Math.min(25.6, D - 2.4); }
-    if (e.lanes) { const lc = document.createElement('canvas'); lc.width = 1024; lc.height = Math.round(1024 * D / W); const l2 = lc.getContext('2d'); const sx = lc.width / W;   /* 37 Skate Park 360: red lane arcs wrapping around each court on the green surround */
-      l2.clearRect(0, 0, lc.width, lc.height); l2.strokeStyle = '#c0605a'; l2.lineWidth = 2.2 * sx;
-      for (let i = 0; i < n; i++) { const cx = (cw * (i + 0.5)) * sx, cy = lc.height / 2; for (const sg of [-1, 1]) { l2.beginPath(); l2.ellipse(cx, cy + sg * (pl / 2 - 3) * sx, (pw / 2 + 0.6) * sx, 6.5 * sx, 0, sg < 0 ? Math.PI : 0, sg < 0 ? 2 * Math.PI : Math.PI); l2.stroke(); } }
-      l2.strokeStyle = '#ffffff'; l2.lineWidth = 0.12 * sx; for (let i = 0; i < n; i++) { const cx = (cw * (i + 0.5)) * sx, cy = lc.height / 2; for (const sg of [-1, 1]) { l2.beginPath(); l2.ellipse(cx, cy + sg * (pl / 2 - 3) * sx, (pw / 2 + 1.7) * sx, 7.6 * sx, 0, sg < 0 ? Math.PI : 0, sg < 0 ? 2 * Math.PI : Math.PI); l2.stroke(); } }
-      const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace; const lp = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -1 })); lp.rotation.x = -Math.PI / 2; lp.position.y = pad + 0.005; g.add(lp); }
+    /* T107b (Dec 22, Henry: "Three courts"): e.court = measured court size, spacing, middle and line sizes (skate park). Replaces the old e.lanes option
+       (red lane arcs on a green surround), a misreading of the red strips between the courts in 360 s37. */
+    const C = e.court || {}, pitch = C.pitch || cw, ox = C.x || 0, oz = C.z || 0; if (C.w) { pw = C.w; pl = C.l; }
     const lines = document.createElement('canvas'); lines.width = 256; lines.height = 480; const x = lines.getContext('2d');
     x.fillStyle = '#6f8f6c'; x.fillRect(0, 0, 256, 480); x.strokeStyle = '#f4f4f0'; x.lineWidth = 4; x.strokeRect(4, 4, 248, 472); x.beginPath(); x.moveTo(4, 240); x.lineTo(252, 240); x.stroke();
     x.beginPath(); x.arc(128, 240, 30, 0, 7); x.stroke(); for (const [yy, sg] of [[4, 1], [476, -1]]) { x.fillStyle = '#c0735f'; x.fillRect(98, yy, 60, sg * 97); x.strokeRect(98, Math.min(yy, yy + sg * 97), 60, 97); x.beginPath(); x.arc(128, yy + sg * 97, 30, 0, 7); x.stroke(); x.beginPath(); x.arc(128, yy + sg * 26, 112, sg > 0 ? 0 : Math.PI, sg > 0 ? Math.PI : 2 * Math.PI); x.stroke(); }
     const t0 = new THREE.CanvasTexture(lines); t0.colorSpace = THREE.SRGBColorSpace;
     /* Henry (Dec 5, T040d): e.photo: the court painted with the real green and terracotta acrylic grain from the 14 Basketball 360 (ground/court_green.jpg,
        court_red.jpg): terracotta keys, free-throw semicircles (toward mid-court) and centre circle as in the 360; white lines 5 cm wide at high-school positions. */
-    const PPM = 1024 / pw, t = e.photo ? paintedTexture(`bball:${pw}:${pl}`, 1024, Math.round(pl * PPM), ['court_green', 'court_red'], (g, w, h, paint) => {
-      const P = v => v * PPM, cx = w / 2; g.fillStyle = paint('court_green', PPM); g.fillRect(0, 0, w, h);
-      const kw = 3.66, kl = 5.79, rr = 1.83, r3 = 6.02, hb = 1.575, lw = 0.05;
-      g.fillStyle = paint('court_red', PPM); g.beginPath(); g.arc(cx, h / 2, P(rr), 0, 2 * Math.PI); g.fill();
-      for (const [y0, sg] of [[0, 1], [h, -1]]) { g.fillRect(cx - P(kw / 2), Math.min(y0, y0 + sg * P(kl)), P(kw), P(kl)); g.beginPath(); g.arc(cx, y0 + sg * P(kl), P(rr), sg > 0 ? 0 : Math.PI, sg > 0 ? Math.PI : 2 * Math.PI); g.fill(); }
+    const PPM = 1024 / pw, t = e.photo ? paintedTexture(`bball:${pw}:${pl}${e.court ? ':own' : ''}`, 1024, Math.round(pl * PPM), ['court_green', 'court_red'], (g, w, h, paint) => {
+      const P = v => v * PPM, cx = w / 2;
+      /* T107b: e.tint = this court's own paint colours (the grain and brightness stay the acrylic photo's); without it F is a plain grain fill */
+      const F = (name, f) => { g.fillStyle = paint(name, PPM); f(); if (e.tint) { g.globalCompositeOperation = 'color'; g.fillStyle = e.tint[name]; f(); g.globalCompositeOperation = 'source-over'; } };
+      F('court_green', () => g.fillRect(0, 0, w, h));
+      const { kw = 3.66, kl = 5.79, rr = 1.83, r3 = 6.02, hb = 1.575 } = C, lw = 0.05;
+      F('court_red', () => { g.beginPath(); g.arc(cx, h / 2, P(rr), 0, 2 * Math.PI); g.fill(); });
+      for (const [y0, sg] of [[0, 1], [h, -1]]) F('court_red', () => { g.beginPath(); g.rect(cx - P(kw / 2), Math.min(y0, y0 + sg * P(kl)), P(kw), P(kl)); g.fill(); g.beginPath(); g.arc(cx, y0 + sg * P(kl), P(rr), sg > 0 ? 0 : Math.PI, sg > 0 ? Math.PI : 2 * Math.PI); g.fill(); });
       g.strokeStyle = '#efebe2'; g.lineWidth = P(lw); const S = (f) => { g.beginPath(); f(); g.stroke(); };
       S(() => g.rect(P(lw / 2), P(lw / 2), w - P(lw), h - P(lw))); S(() => { g.moveTo(0, h / 2); g.lineTo(w, h / 2); }); S(() => g.arc(cx, h / 2, P(rr - lw / 2), 0, 2 * Math.PI));
       for (const [y0, sg] of [[0, 1], [h, -1]]) { const yb = y0 + sg * P(hb), yf = y0 + sg * P(kl - lw / 2);
         S(() => g.rect(cx - P(kw / 2 - lw / 2), Math.min(y0, yf), P(kw - lw), Math.abs(yf - y0)));
         S(() => g.arc(cx, yf, P(rr - lw / 2), sg > 0 ? 0 : Math.PI, sg > 0 ? Math.PI : 2 * Math.PI));
         S(() => { g.moveTo(cx - P(r3), y0); g.lineTo(cx - P(r3), yb); g.arc(cx, yb, P(r3), sg > 0 ? Math.PI : Math.PI, sg > 0 ? 0 : 2 * Math.PI, sg > 0); g.lineTo(cx + P(r3), y0); }); } }) : t0;
-    for (let i = 0; i < n; i++) { const cx = -W / 2 + cw * (i + 0.5);
-      const c = new THREE.Mesh(new THREE.PlaneGeometry(pw, pl), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); c.rotation.x = -Math.PI / 2; c.position.set(cx, pad + 0.01, 0); g.add(c);
+    for (let i = 0; i < n; i++) { const cx = ox + pitch * (i - (n - 1) / 2);
+      const c = new THREE.Mesh(new THREE.PlaneGeometry(pw, pl), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); c.rotation.x = -Math.PI / 2; c.position.set(cx, pad + 0.01, oz); g.add(c);
       if (e.hoops !== false) for (const sg of [-1, 1]) { const z = sg * (pl / 2 + (e.photo ? 0.6 : 0.4)), ho = e.photo ? 1.275 : 0;   // Henry (Dec 5, T040d): photo courts reach the rim out 1.575 m inside the baseline
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.3, 8), M(0x2c3e50)); post.position.set(cx, pad + 1.65, z); g.add(post);
         const bb = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.05, 0.05), M(0xf2f2f2)); bb.position.set(cx, pad + 3.35, z - sg * (0.55 + ho)); g.add(bb);
@@ -52,7 +56,15 @@ export function courts(e, g) {   // outdoor basketball courts (colours from the 
        e.gates = [[x0, x1], ...]: openings in the north (local -z) fence between local x0 and x1; the fence runs stop at a post on each side. */
     const north = []; let gx = -W / 2; for (const [a, b] of [...(e.gates || [])].sort((p, q) => p[0] - q[0])) { if (a > gx) north.push([gx, -D / 2, a, -D / 2]); gx = b; }
     if (gx < W / 2) north.push([gx, -D / 2, W / 2, -D / 2]);
-    chainLink(g, [...north, [-W / 2, D / 2, W / 2, D / 2], [-W / 2, -D / 2, -W / 2, D / 2], [W / 2, -D / 2, W / 2, D / 2]], { h: 3.05, y0: pad, base: 0, style: e.fence || 'galvanized', mid: true });
+    /* T107b: e.fenceN = the north fence stands this far outside the paving, on the grass (skate park: LiDAR 2019, 2015 video) */
+    const fN = e.fenceN || 0, fence = { h: 3.05, y0: pad, base: 0, style: e.fence || 'galvanized', mid: true }, side = [[-W / 2, D / 2, W / 2, D / 2], [-W / 2, -D / 2 - fN, -W / 2, D / 2], [W / 2, -D / 2 - fN, W / 2, D / 2]];
+    if (fN) for (const r of north) { r[1] -= fN; r[3] -= fN; }
+    chainLink(g, [...north, ...side], fence);
+    /* T107b: bare hoop posts [x, z, sign text?] (skate park: 2015 video, 360 s37, Ghost photos Oct 2026) */
+    for (const [px, pz, sign] of e.posts || []) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.15, pad + 3.5, 0.15), M(0x1d1e20)); p.position.set(px, (pad + 3.5) / 2, pz); g.add(p);
+      if (sign) { const sc = document.createElement('canvas'); sc.width = 256; sc.height = 128; const q = sc.getContext('2d'); q.fillStyle = '#3f6b45'; q.fillRect(0, 0, 256, 128); q.fillStyle = '#f4f4f0'; q.font = 'bold 58px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(sign, 128, 68, 236);
+        const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; const b = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 0.03), M(0x3f6b45)); b.position.set(px, pad + 3.3, pz + 0.1); b.userData.offGround = true; g.add(b);
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshStandardMaterial({ map: st, roughness: 0.8 })); f.position.set(px, pad + 3.3, pz + 0.12); f.userData.offGround = true; g.add(f); } }
     /* light poles with twin flood heads at two fence corners (14 Basketball 360) */
     for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, D / 2]]) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 9, 8), M(0x8c949a)); lp.position.set(lx, pad + 4.5, lz); g.add(lp);
       for (const sg of [-1, 1]) { const hd = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.3), M(0xd8dadb)); hd.position.set(lx + sg * 0.35, pad + 9.0, lz); g.add(hd); } }
