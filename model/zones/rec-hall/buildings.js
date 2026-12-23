@@ -66,7 +66,11 @@ export const BUILDINGS = [
          line (z -11.05..-10.4, widening upward): it stood 0.3-0.55 m inside the studio in front of the foam. The real s21 360 shows flat foam walls and no post,
          so the studio's foam is built in front of the steel: the studio moves 0.55 m north (foam faces z -10.375..-5.925, still ~4.45 m square as s21 shows).
          The room carpet follows it. */
-      floorAreas: [{ x0: 10.53, x1: 14.82, z0: -10.375, z1: -6.08, tex: 'band_carpet' }, { x0: 14.98, x1: 19.0, z0: -11.05, z1: -6.88, tex: 'band_carpet' },
+      /* Henry (Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"; T153): the hall floor reads neutral white in the clean 360 s18 east view and Henry
+         called it a "white floor"; the tile photo has an orange cast from the stage light. Same tiles, tinted back to neutral round the blue bands. */
+      floorAreas: [...[[-19.05, 7.32, -11.1, -7.93], [-19.05, 7.32, 7.625, 11.1], [-19.05, -17.08, -7.93, 7.625], [-17.08, 2.745, -7.32, 7.015], [3.355, 7.32, -7.93, 7.625]]
+          .map(([x0, x1, z0, z1]) => ({ x0, x1, z0, z1, tex: 'rechall_vct', tint: '#dbe4f2' })),
+        { x0: 10.53, x1: 14.82, z0: -10.375, z1: -6.08, tex: 'band_carpet' }, { x0: 14.98, x1: 19.0, z0: -11.05, z1: -6.88, tex: 'band_carpet' },
         { x0: -17.08, x1: 3.355, z0: -7.93, z1: -7.32, tex: 'rechall_vct', tint: 'recHallTileBlue' },      // south band
         { x0: -17.08, x1: 3.355, z0: 7.015, z1: 7.625, tex: 'rechall_vct', tint: 'recHallTileBlue' },        // north band
         { x0: 2.745, x1: 3.355, z0: -7.32, z1: 7.015, tex: 'rechall_vct', tint: 'recHallTileBlue' }],     // across in front of the stage
@@ -85,12 +89,16 @@ export const BUILDINGS = [
       blocks: [ { x0: 5.3, x1: 10.3, z0: -3.4, z1: 4.35, y0: 0, y1: 0.88, color: '#b98b55' },          // stage (wood front)
                 { x0: 5.35, x1: 10.3, z0: -3.35, z1: 4.3, y0: 0.88, y1: 0.91, color: '#161616' },     // black stage deck
                 { x0: 7.4, x1: 19.0, z0: -11.1, z1: 11.1, y0: 4.2, y1: 4.4, color: '#2a2a2a' },      // black box theater floor (above stage + back area)
-                { x0: 7.2, x1: 7.5, z0: -3.4, z1: 2.95, y0: 0.71, y1: 4.6, color: '#0d0d0d' },       // black curtain (T113b: fills the measured opening)
+                /* Henry (Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"; T153): the 360 s18 looks into a deep black stage, not at a flat curtain.
+                   The flat black block that filled the opening is gone: the inside of the stage is lined black (south side, a masking flat on the north side, OPEN)
+                   and two thin navy legs stand at the opening's edges. assets/rec-hall-gear (zones/rec-hall/extras.js) dresses them with draped cloth. */
+                { x0: 7.48, x1: 10.22, z0: -3.42, z1: -3.38, y0: 0.91, y1: 4.2, color: '#1c1c1c' }, { x0: 7.48, x1: 10.22, z0: 4.26, z1: 4.3, y0: 0.91, y1: 4.2, color: '#1c1c1c' },
+                { x0: 7.72, x1: 7.74, z0: -3.36, z1: -2.9, y0: 0.93, y1: 4.18, color: '#14224c' }, { x0: 7.72, x1: 7.74, z0: 2.45, z1: 2.91, y0: 0.93, y1: 4.18, color: '#14224c' },
                 /* Henry (T113b, Dec 13; 360 s18): wood trim round the opening (posts + head) and the black valance hanging across its top (~0.75 m deep in the 360) */
                 { x0: 7.17, x1: 7.33, z0: -3.52, z1: -3.4, y0: 0.88, y1: 4.72, color: '#8a5a32' },
                 { x0: 7.17, x1: 7.33, z0: 2.95, z1: 3.07, y0: 0.88, y1: 4.72, color: '#8a5a32' },
                 { x0: 7.17, x1: 7.33, z0: -3.52, z1: 3.07, y0: 4.6, y1: 4.72, color: '#8a5a32' },
-                { x0: 7.12, x1: 7.2, z0: -3.4, z1: 2.95, y0: 3.85, y1: 4.6, color: '#1b1b1d' },       // valance
+                { x0: 7.14, x1: 7.2, z0: -3.4, z1: 2.95, y0: 3.8, y1: 4.6, color: '#1b1b1d' },       // valance
                 /* Henry (v9 auto): s18 pin: "There should be two doors to bathrooms on the wall and a water fountain between them". In the s18 360 the
                    east end wall (behind the camera) has two single doors with EXIT signs, ~3.4 m either side of the centre (under the big fan), and the
                    bleachers stand between them, a little off the wall. So the bleachers are narrowed to fit between the doors (were 14 m wide, covering them). */
@@ -99,22 +107,29 @@ export const BUILDINGS = [
                    wall (was one 4.8 m block 1.3 m off it); the end wall has the same cream / slate-blue split as the long walls, six small windows, two
                    inner posts and a 1.3 m wall fan centred 4.3 m up. Window and post positions (z +-1.5, +-4.4, +-7.4; posts +-3.2) and the bleacher
                    size (two 5.1 m units, 3 rows) are read by eye from the 360. The water fountain stays between the doors (Henry's s18 pin). */
-                ...[[-5.3, -0.15], [0.15, 5.3]].flatMap(([za, zb]) => [                               // two bleacher units (3 rows each), ~2 m off the east end wall
-                  { x0: -17.1, x1: -15.3, z0: za, z1: zb, y0: 0, y1: 0.45, color: '#9ea3a6' },
-                  { x0: -17.1, x1: -15.9, z0: za, z1: zb, y0: 0.45, y1: 0.9, color: '#9ea3a6' },
-                  { x0: -17.1, x1: -16.5, z0: za, z1: zb, y0: 0.9, y1: 1.35, color: '#9ea3a6' } ]),
+                /* Henry (Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"; T153): the 360 s18 shows open aluminium bleachers (planks on frames), not solid blocks:
+                   same two units, rows and heights, now as seat and foot planks on legs; the frames, braces and back rail come from assets/rec-hall-gear. */
+                ...[[-5.3, -0.15], [0.15, 5.3]].flatMap(([za, zb]) => [0, 1, 2].flatMap(r => [                 // two bleacher units (3 rows each), ~2 m off the east end wall
+                  { x0: -17.06 + r * 0.6, x1: -16.83 + r * 0.6, z0: za, z1: zb, y0: 1.31 - r * 0.45, y1: 1.35 - r * 0.45, color: '#c3c7ca' },
+                  ...(r < 2 ? [{ x0: -16.75 + r * 0.6, x1: -16.55 + r * 0.6, z0: za + 0.02, z1: zb - 0.02, y0: 1.02 - r * 0.45, y1: 1.05 - r * 0.45, color: '#8f9498' }] : []),
+                  ...[za + 0.35, (za + zb) / 2, zb - 0.35].map(z => ({ x0: -16.965 + r * 0.6, x1: -16.935 + r * 0.6, z0: z - 0.015, z1: z + 0.015, y0: 0, y1: 1.31 - r * 0.45, color: '#8f9498' })) ])),
                 ...Array.from({ length: 176 }, (_, i) => ({ x0: -19.015, x1: -18.99, z0: -11.0 + i * 0.125, z1: -11.0 + (i + 1) * 0.125, y0: 2.28, y1: 3.3, toCeiling: true, color: 'recHallBand' })),   // slate-blue band on the east end wall, following the gable
                 ...[-7.4, -4.4, -1.5, 1.5, 4.4, 7.4].flatMap(z => [                                   // six small windows on the east end wall (inside face only: trim + pane)
                   { x0: -19.02, x1: -18.97, z0: z - 0.48, z1: z + 0.48, y0: 1.07, y1: 2.03, color: 'recHallTrim' },
                   { x0: -19.02, x1: -18.96, z0: z - 0.4, z1: z + 0.4, y0: 1.15, y1: 1.95, color: '#cfe0ea' } ]),
                 ...[-3.2, 3.2].flatMap(z => [                                                         // two inner posts on the east end wall: white below the split, slate blue above
                   { x0: -19.0, x1: -18.85, z0: z - 0.1, z1: z + 0.1, y0: 0, y1: 2.28, color: 'recHallPost' },
-                  { x0: -19.0, x1: -18.85, z0: z - 0.1, z1: z + 0.1, y0: 2.28, y1: 3.3, toCeiling: true, color: 'recHallFrame' } ]),
-                { x0: -19.0, x1: -18.9, z0: -0.72, z1: 0.72, y0: 3.58, y1: 5.02, color: '#d9dcdc' },   // wall fan: 1.3 m opening in a light metal frame, centre 4.3 m up
-                { x0: -19.0, x1: -18.88, z0: -0.65, z1: 0.65, y0: 3.65, y1: 4.95, color: '#3b4046' },   //   dark opening
-                { x0: -19.0, x1: -18.86, z0: -0.6, z1: 0.6, y0: 4.26, y1: 4.34, color: '#c9cdcf' },     //   blades (cross)
-                { x0: -19.0, x1: -18.86, z0: -0.04, z1: 0.04, y0: 3.7, y1: 4.9, color: '#c9cdcf' },
-                { x0: -19.0, x1: -18.84, z0: -0.12, z1: 0.12, y0: 4.18, y1: 4.42, color: '#8c9094' },   //   hub
+                  { x0: -19.0, x1: -18.85, z0: z - 0.1, z1: z + 0.1, y0: 2.28, y1: 3.3, toCeiling: true, color: 'recHallPost' } ]),   // T153: white to the top (360 s18 east view, T113 elevation; was slate blue above the split)
+                /* Henry (Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"; T153): fan centre 4.02 m up (T113 elevation of the end wall: 3.4-4.65 m; was 4.3).
+                   Plain stand-in; the housing with six blades and daylight behind them comes from assets/rec-hall-gear. */
+                { x0: -19.0, x1: -18.9, z0: -0.66, z1: 0.66, y0: 3.36, y1: 4.68, color: '#d9dcdc' },   // wall fan: light metal frame
+                { x0: -19.0, x1: -18.88, z0: -0.6, z1: 0.6, y0: 3.42, y1: 4.62, color: '#3b4046' },     //   dark opening
+                { x0: -19.0, x1: -18.87, z0: -0.56, z1: 0.56, y0: 3.98, y1: 4.06, color: '#c9cdcf' },   //   blades (cross)
+                { x0: -19.0, x1: -18.87, z0: -0.04, z1: 0.04, y0: 3.46, y1: 4.58, color: '#c9cdcf' },
+                /* T153: white ledge along the wall split on the long walls and the end wall (s18: a white cap where the cream wall meets the slate-blue band) */
+                ...[-1, 1].map(q => ({ x0: -19.0, x1: 7.32, z0: q > 0 ? 11.07 : -11.13, z1: q > 0 ? 11.13 : -11.07, y0: 2.25, y1: 2.31, color: 'recHallTrim' })),
+                { x0: -19.02, x1: -18.97, z0: -11.1, z1: 11.1, y0: 2.25, y1: 2.31, color: 'recHallTrim' },
+                { x0: -6.85, x1: -6.55, z0: 11.02, z1: 11.1, y0: 2.4, y1: 2.57, color: '#c8352d' },      // EXIT sign over the north double door (T113 north elevation)
                 ...[-5.8, 5.6].flatMap(z => [                                                         // two bathroom doors on the east end wall (Henry, s18)
                   { x0: -19.02, x1: -18.97, z0: z - 0.55, z1: z + 0.55, y0: 0, y1: 2.25, color: '#55595e' },   // dark door frame
                   { x0: -19.0, x1: -18.94, z0: z - 0.45, z1: z + 0.45, y0: 0, y1: 2.1, color: '#e4e1d6' },     // door
@@ -123,7 +138,9 @@ export const BUILDINGS = [
                 { x0: -19.02, x1: -18.98, z0: -0.25, z1: 0.25, y0: 0.4, y1: 1.1, color: '#b9bdc0' },   // water fountain between the doors (Henry, s18): back plate
                 { x0: -19.0, x1: -18.62, z0: -0.25, z1: 0.25, y0: 0.8, y1: 1.0, color: '#b9bdc0' },     //   basin
                 { x0: -19.0, x1: -18.8, z0: -0.14, z1: 0.14, y0: 0.4, y1: 0.8, color: '#a3a7aa' },      //   skirt
-                { x0: 5.7, x1: 5.9, z0: -5.5, z1: 5.5, y0: 4.6, y1: 4.75, color: '#222222' },       // lighting truss
+                /* Henry (Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"; T153): the 11 m black truss at x 5.7-5.9 is not in the clean 360 s18. What hangs there is
+                   a thin pipe across the hall at x ~-2.9 with five spots aimed at the stage (T113, OPEN: always there or only for shows?). Lamps: assets/rec-hall-gear. */
+                { x0: -2.91, x1: -2.89, z0: -4.2, z1: 4.3, y0: 4.84, y1: 4.86, color: '#25272a' },       // front-of-house lighting pipe
                 { x0: 7.6, x1: 9.4, z0: 6.0, z1: 7.2, y0: 0, y1: 1.0, color: '#2e2e2e' },          // light/sound tech desk, right of the stage
                 { x0: 7.4, x1: 7.5, z0: 5.6, z1: 7.8, y0: 0, y1: 1.1, color: '#d8d2c2' },          // tech area low wall
                 { x0: 7.60, x1: 10.3, z0: 8.2, z1: 9.6, y0: 0.00, y1: 0.30, color: '#6b5a48' },
@@ -180,7 +197,7 @@ export const BUILDINGS = [
                   { x0: 7.28, x1: 7.33, z0: z - 0.25, z1: z + 0.25, y0: 2.3, y1: 2.45, color: '#f2f2ee' } ]) ], // small sign above
       /* Henry (T113b, Dec 13; 360 s18): proscenium wall pieces follow the measured opening z -3.4..+2.95 (were -5.2 / +5.2) */
       walls: [ { x0: 7.4, z0: -11.1, x1: 7.4, z1: -3.4, color: '#ebe6d6' }, { x0: 7.4, z0: 2.95, x1: 7.4, z1: 5.6, color: '#ebe6d6' },   // proscenium wall
-               { x0: 7.4, z0: -3.4, x1: 7.4, z1: 2.95, h: 5.0, color: '#ebe6d6' },
+               { x0: 7.4, z0: -3.4, x1: 7.4, z1: 2.95, y0: 4.4, h: 0.6, color: '#ebe6d6' },   // T153: only above the opening (it stood right behind the old flat curtain and closed the stage)
                /* Henry (Dec 15, drawing; T121): the back-of-stage wall south of the stage is now the bathroom's west wall (cream; was all black) */
                { x0: 10.3, z0: -11.1, x1: 10.3, z1: -3.5, h: 4.2, color: '#ebe6d6' },
                { x0: 10.3, z0: -3.5, x1: 10.3, z1: 8.0, h: 4.2, color: '#1c1c1c' },   // back of the stage

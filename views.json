@@ -10910,6 +10910,22 @@
      "after": "img/changes/auto-2026-12-23_451_after.jpg",
      "notes": [],
      "task": "T096a"
+    },
+    {
+     "place": "Ropes & rock climbing",
+     "title": "Ropes course rebuilt in Blender and moved to its measured place, about 105 m north of the old guess: the climbing tower with its plywood overhangs and roof, seven poles with platforms and hanging elements, red benches, the gear shed, the tall launch platform up the lane and two low decks. Places and heights come from the 2019 laser scan and the two real 360s (2013). The zip line cable is left out until you say where it ended.",
+     "before": "img/changes/auto-2026-12-23_454_before.jpg",
+     "after": "img/changes/auto-2026-12-23_455_after.jpg",
+     "notes": [],
+     "task": "T157"
+    },
+    {
+     "place": "Rec Hall inside",
+     "title": "The inside of the Rec Hall now has the detail of your real 360 from the middle of the hall: an open black stage with curtains instead of a flat black wall, open metal bleachers, the big fan, hanging lamps, cross cables, a lined ceiling and a whiter floor. The thin pipe with five spotlights and the black wall closing the stage's right side are guesses. The hall's width has not changed.",
+     "before": "img/changes/auto-2026-12-23_456_before.jpg",
+     "after": "img/changes/auto-2026-12-23_457_after.jpg",
+     "notes": [],
+     "task": "T153"
     }
    ]
   },
