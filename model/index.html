@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Camp Lohikan — 3D</title>
+<link rel="icon" href="../img/icon/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../img/icon/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="../img/icon/apple-touch-icon.png"><!-- Henry (Dec 23, T177): the big gold L -->
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#9fc3e0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
   canvas{display:block;touch-action:none}
@@ -119,6 +120,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
 import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors, batchStatic, HIDDEN_LAYER, distanceCull } from './campbuildings.js';
+import { groundTiles, surfaceTiles } from './core/groundtiles.js';   /* Henry (Dec 5): quality first; T164: terrain in tiles, fewer triangles only where it cannot be seen */
 import { gltfUpdate } from './kinds/gltf.js';   /* Henry (Dec 15, T099 phase 2): Blender-built .glb objects load lazily by distance (kinds/gltf.js); ?gltf=0 = procedural only */
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
@@ -273,7 +275,7 @@ const og = new THREE.PlaneGeometry(W, H, ON-1, ON-1); og.rotateX(-Math.PI/2);
     if (mx>CE0+6 && mx<CE1-6 && my>CN0+6 && my<CN1-6 && p.getY(i) < bilinear(coreH, CNX, CNY, (mx-CE0)/CR, (CN1-my)/CR) - Z_BASE - 0.5) hid[i]=1; }
   const keep = new (idx.constructor)(idx.length); let n=0;
   for (let t=0;t<idx.length;t+=3){ const a=idx[t], b=idx[t+1], c=idx[t+2]; if (hid[a] && hid[b] && hid[c]) continue; keep[n++]=a; keep[n++]=b; keep[n++]=c; }
-  og.setIndex(new THREE.BufferAttribute(keep.slice(0,n), 1)); window.__outerCut = (idx.length-n)/3; }
+  og.setIndex(new THREE.BufferAttribute(keep.slice(0,n), 1)); og.userData.hid = hid; window.__outerCut = (idx.length-n)/3; }
 const outerMat = new THREE.MeshLambertMaterial(); const outer = new THREE.Mesh(og, outerMat); scene.add(outer);
 const skirt = new THREE.Mesh(new THREE.PlaneGeometry(30000,30000), new THREE.MeshBasicMaterial({color:0x4e6b3a}));
 skirt.rotateX(-Math.PI/2); skirt.position.y = -140; scene.add(skirt);
@@ -1208,7 +1210,7 @@ function updateSunShadow(){   // T100: the shadow box follows the camera, snappe
   else { _sTick++; if (_sDirty || (_sTick % 3 === 0 && DOORS.doors.some(d=>d.t!==d.target)) ){ _sDirty = false; renderer.shadowMap.needsUpdate = true; } }   // or a door swinging, or a click (circus acts, buttons)
 }
 for (const ev of ['click','keyup','pointerup']) addEventListener(ev, ()=>{ _sDirty = true; }, true);
-scene.onBeforeRender = (r, s, cam) => { if (cam === camera){ window.__batch?.update(camera); window.__cull?.update(camera); gltfUpdate(camera, r); updateSunShadow(); } };   /* T042b: merged copies only far from the camera */   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
+scene.onBeforeRender = (r, s, cam) => { if (cam === camera){ window.__batch?.update(camera); window.__cull?.update(camera); window.__ground?.update(camera, r.domElement.height); gltfUpdate(camera, r); updateSunShadow(); } };   /* T042b: merged copies only far from the camera */   // T100: every render of the main camera (the loop, and render/regress/perf scripts that call renderer.render themselves)
 { const sb = document.getElementById('shadowBtn'); if (!LIGHT_V2) sb.style.display = 'none';
   sb.classList.toggle('on', sun.castShadow);
   sb.onclick = () => { sun.castShadow = !sun.castShadow; sb.classList.toggle('on', sun.castShadow); _sKey = ''; scene.traverse(o=>{ if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }; }
@@ -1222,8 +1224,26 @@ window.__light = { LIGHT_V2, LV2, hemi, sun, envReady, update: updateSunShadow, 
    them; inner wall finish, floors and ceilings always stay, and the open-sided circus is never culled), and small outdoor details (< 0.6 m) not
    drawn beyond 150 m. Worked out from the camera position alone, so the same camera always gives the same picture. ?cull=0 turns it off. */
 const CULL_ON = new URLSearchParams(location.search).get('cull') !== '0';
-window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots, CULL_ON ? { skipKeys: ['cullIn'] } : {});
+window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots, { ...(CULL_ON ? { skipKeys: ['cullIn'] } : {}), nearRoots: new Map([[window.__sc, 55]]) });   /* Henry (Dec 5): quality first; T164: the Sports Center (2,400 parts) is drawn merged from 55 m instead of 100 m, so it no longer costs ~900 draw calls at the ATV shed */
 window.__cull = CULL_ON ? distanceCull(staticRoots, { batch: window.__batch }) : null;
+/* Henry (Dec 5): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown to the viewer."
+   T164: the two terrain meshes (3.6 M triangles in every view) are drawn as tiles (model/core/groundtiles.js): tiles behind the camera are skipped, and
+   far tiles use fewer triangles, only where the difference stays under half a pixel. Near the camera: the same triangles as before. groundZ,
+   walking and every object keep reading the height arrays. `pin` = ground with something on it (roads, lawns, courts, buildings, objects) and the
+   lake shore (T111h dip): there the far levels stay within 4 cm. ?ground=0 = the two whole meshes, for a comparison. */
+window.__ground = new URLSearchParams(location.search).get('ground') === '0' ? null : (()=>{
+  const boxes = staticRoots.map(o => new THREE.Box3().setFromObject(o));
+  const grid = (geo, nx, ny, x0, z0, dx, dz) => { const pin = new Uint8Array(nx*ny), ys = geo.attributes.position.array;
+    const rect = (ax, az, bx, bz) => { const c0=Math.max(0,Math.floor((ax-x0)/dx)), c1=Math.min(nx-1,Math.ceil((bx-x0)/dx)), r0=Math.max(0,Math.floor((az-z0)/dz)), r1=Math.min(ny-1,Math.ceil((bz-z0)/dz));
+      for (let r=r0;r<=r1;r++) for (let c=c0;c<=c1;c++) pin[r*nx+c]=1; };
+    for (const o of scene.children) if (o.name.startsWith('paths_')){ const q=o.geometry.attributes.position.array; const e=dx+1.3; for (let i=0;i<q.length;i+=9) rect(q[i]-e, q[i+2]-e, q[i]+e, q[i+2]+e); }   // one corner per triangle: their sides are <= 1.2 m
+    for (const b of boxes) if (!b.isEmpty()) rect(b.min.x-2, b.min.z-2, b.max.x+2, b.max.z+2);
+    if (LAKE) for (let i=0;i<pin.length;i++) if (Math.abs(ys[3*i+1]+Z_BASE-LAKE.z) < 0.6) pin[i]=1;
+    return { pin, rect }; };
+  const c = grid(cg, CNX, CNY, core.position.x-(CE1-CE0)/2, core.position.z-(CN1-CN0)/2, CR, CR), o = grid(og, ON, ON, -W/2, -H/2, W/(ON-1), H/(ON-1));
+  const a = groundTiles(scene, core, CNX, CNY, { tol:[0.06,0.12,0.25,0.5,1], pin:c.pin, sun:SUN_DIR }), b = groundTiles(scene, outer, ON, ON, { tol:[0.06,0.12,0.25,0.5,1,2], pin:o.pin, hidden:og.userData.hid, sun:SUN_DIR });
+  const p = surfaceTiles(scene, scene.children.filter(o => o.name.startsWith('paths_')));   // roads, lawns and fields: cells, so what is behind the camera is skipped
+  return { core:a, outer:b, paths:p, update(cam, h){ a.update(cam, h); b.update(cam, h); p.update(cam); }, on(){ a.on(); b.on(); }, off(){ a.off(); b.off(); } }; })();
 if (envReady) await envReady;
 await setYear('2015');
 document.getElementById('loading').remove();
@@ -1265,10 +1285,10 @@ renderer.setAnimationLoop(()=>{
 { let rh = null, busy = false; const rb = document.getElementById('realBtn');
   rb.onclick = async () => {
     if (busy) return;
-    if (rh) { rh.restore(); rh = null; window.__batch?.on(); window.__cull?.on(); rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
+    if (rh) { rh.restore(); rh = null; window.__batch?.on(); window.__cull?.on(); window.__ground?.on(); rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
     busy = true; rb.textContent = '📷 Loading…';
     try {
-      window.__batch?.off();   // T042b: Real photos paints the original meshes one by one
+      window.__ground?.off(); window.__batch?.off();   // T042b: Real photos paints the original meshes one by one
       window.__cull?.off();   // T042j: and every mesh is drawn while it paints
       const m = await import('./realism/pano_project.js');
       const S = await (await fetch('./realism/spots.json')).json();
@@ -1280,7 +1300,7 @@ renderer.setAnimationLoop(()=>{
       rh = await m.projectPanos(THREE, window.__scene, window.__renderer, list,
         { onProgress: (k, n) => { rb.textContent = `📷 Loading ${Math.round(100 * k / n)}%`; } });
       rb.classList.add('on'); rb.textContent = '📷 Real photos';
-    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; if (!rh) { window.__batch?.on(); window.__cull?.on(); } }
+    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; if (!rh) { window.__batch?.on(); window.__cull?.on(); window.__ground?.on(); } }
     busy = false;
   };
 }

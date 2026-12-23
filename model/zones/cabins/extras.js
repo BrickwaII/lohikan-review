@@ -29,4 +29,15 @@ export const EXTRAS = [
   /* T130a (Ghost 'Photo Oct 02 2026, 5 47 21 PM', catalog 7ff6f7d4d0): cabin 10's porch stair (west end) comes down onto a concrete walk. Only its
      first ~3 m is seen (it runs on toward the camera, west); where it goes after that is a guess left out. */
   { type: 'walk', name: 'Cabin 10 walk', map: [1551.4, 1548.67], w: 1.8, lines: [[[0, 0], [-3.0, 0]]] },
+  /* Henry (Dec 23, T163): "I'd like to see some work done on cabin 1 with the two teatherball courts and gaga pit in front of it" and "The tether ball
+     courts are in front of the porch, in a row parallel to the cabin, the gag pit is off to the side closer to the dinning hall on the way around the
+     corner to the tent and dining hall stairs".
+     Places: NAIP 2019 and 2022 both show two pale round pads and the octagon exactly there (2015 the east pad and the pit; mean of the years, +-0.5 m;
+     the row is set parallel to the cabin's long side, 355.2 deg). Ghost photos IMG_8289-8293 and Henry's own of Oct 3 2026 show all three close up
+     (concrete pads, 3 in black pipes; brown board octagon, 4 bays a side, grey inside); 37da83a988 (2014) the east pad in front of the porch.
+     Pads 3.8 m across (NAIP 3.7-4.2, photos 3.4-4.1). The pit is ~6 m wide (camera fit 5.5-6.4, NAIP 5.4 for the sand), wall ~0.7 m, turned like the
+     Dining Hall (camera fits 165 +-10 deg). Blender detail: assets/cabin1-games; the plain kinds are the stand-in. */
+  { type: 'tetherball', name: 'Tetherball court at Cabin 1 (west)', map: [1309.16, 1552.39], angleDeg: 0, padR: 1.9, padColor: 0xb3aca0, padSlope: [0, 0.075], padTop: 0.06, gltf: { asset: 'cabin1-games', files: ['cabin1-games_lod0_tetherball.opt.glb', 'cabin1-games_lod1_tetherball.opt.glb'], lods: [0, 25] } },
+  { type: 'tetherball', name: 'Tetherball court at Cabin 1 (east)', map: [1316.14, 1551.81], angleDeg: 0, padR: 1.9, padColor: 0xb3aca0, padSlope: [0, 0.075], padTop: 0.06, gltf: { asset: 'cabin1-games', files: ['cabin1-games_lod0_tetherball.opt.glb', 'cabin1-games_lod1_tetherball.opt.glb'], lods: [0, 25] } },
+  { type: 'gaga', name: 'Gaga pit at Cabin 1', map: [1321.8, 1547.1], angleDeg: -10, r: 3.24, h: 0.7, sink: 0.35, gltf: { asset: 'cabin1-games', files: ['cabin1-games_lod0_pit.opt.glb', 'cabin1-games_lod1_pit.opt.glb'], lods: [0, 30] } },
 ];

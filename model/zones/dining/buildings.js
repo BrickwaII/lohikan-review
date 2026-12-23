@@ -75,7 +75,10 @@ export const BUILDINGS = [
        westmost with a mushroom (turbine) cap, ~1.3-1.5 m apart, about a third of the way from the west gable to the stairs (s13 px scale on the
        kitchen front: lx -17.3 / -15.9 / -14.6; s24's rough pose puts them ~2 m further west), ~2 m above the roof. They replace the two short
        ridge vents guessed at x -20 / -16 (kitchenVents), which neither 360 shows. Heights and exact positions are read off rough poses (~1 m). */
-    stacks: [{ x: -17.3, z: 10.9, h: 2.0, r: 0.11, cap: 'mushroom' }, { x: -15.9, z: 10.9, h: 2.1, r: 0.1 }, { x: -14.6, z: 10.9, h: 1.9, r: 0.1 }],
+    /* T154 (Dec 23; s13 again, 8 deg cut at 83 px/m): the pipes stand in front of the white trim, not behind the eave: they come out of the kitchen wall under it and
+       end ~1.55 / 1.2 / 1.6 m above it; no cap dome in 2025 (s24, older, shows a round exhaust fan behind the west one). Was x -17.3 / -15.9 / -14.6, z 10.9,
+       h 2.0 (mushroom) / 2.1 / 1.9. The detailed pipes (elbows, bands) are in assets/dining-plaza and wrap these. */
+    stacks: [{ x: -17.4, z: 12.245, h: 1.5, r: 0.1 }, { x: -15.8, z: 12.245, h: 1.15, r: 0.1 }, { x: -14.85, z: 12.245, h: 1.55, r: 0.1 }],
     windows: { spacing: 3.0, h: 1.3, sill: 1.0 },
     doors: [{ side: +1, along: -7.5, w: 1.8 }, { side: +1, along: 8, w: 1.0 }, { side: -1, along: 14, w: 1.0 }, { side: -1, along: -18, w: 1.4 }],
     assumptions: [
@@ -141,6 +144,9 @@ export const BUILDINGS = [
     id: 'plaza_shed', name: 'Zeiger Plaza shed', map: [1323.5, 1537.5], angleDeg: 90, groundZ: 447.05,
     len: 6.6, wid: 7.6, floor: 0.15, eave: 3.0, ridge: 4.5,
     roof: 'grey', siding: 'darkbrown', trim: 'white', eaveScallop: true,
+    /* T154 (360 s24, a clear view of the south gable; s13): the shed has the same horizontal wavy-edge boards as the Dining Hall, down to the grass, and scallops
+       along the gable; it was drawn with upright boards on a lattice skirt. */
+    sidingStyle: 'liveedge', skirt: 'siding', gableScallop: true,
     body: [[-2.9, 2.9, -3.4, 3.4]], porches: [],
     windows: { spacing: 3, h: 1.0, sill: 1.0, sides: [] },
     winList: [{ wall: '-x', at: 0.9, kind: 'door', w: 1.0, color: '#3d2a1c' }],   /* '#3d2a1c' = PALETTE.wood.door; -x = south gable, +z = east */

@@ -21,7 +21,8 @@ const GLYPHS = {
 
 export function boathouse(e, g) {
   const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
-  const white = M(PALETTE.trim.white), wood = M(PALETTE.wood.weathered), dark = M(PALETTE.wood.stain), conc = M(PALETTE.concrete), horn = M(PALETTE.steel);
+  /* Henry (Dec 23, T171): "Make all the railings white." railM = every railing piece on the lake deck, land porch and ramp (was the weathered deck wood of 83041367b7) */
+  const railM = M(PALETTE.paint.railing), white = M(PALETTE.trim.white), wood = M(PALETTE.wood.weathered), dark = M(PALETTE.wood.stain), conc = M(PALETTE.concrete), horn = M(PALETTE.steel);
   const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
   const { x0, x1, zLake, zLand, floor: F } = e, water = e.water ?? 0;
 
@@ -49,7 +50,7 @@ export function boathouse(e, g) {
     box(len, 0.28, 0.08, dark, cx, F - 0.22, zo + 0.04);                                 // rim board
     const cb = water - 0.6, ct = F - 0.36;                                               // concrete from below the water up to under the rim
     box(len, ct - cb, 0.35, conc, cx, (cb + ct) / 2, zo + 0.3); box(0.35, ct - cb, dw - 0.3, conc, xb - 0.18, (cb + ct) / 2, zLake - (dw - 0.3) / 2);
-    const post = (x, z) => box(0.11, 1.28, 0.11, wood, x, F + 0.36, z), rail = (x, z, lx, lz) => { box(lx, 0.06, lz, wood, x, F + 1.0, z); box(lx, 0.09, lz, wood, x, F + 0.5, z); };
+    const post = (x, z) => box(0.11, 1.28, 0.11, railM, x, F + 0.36, z), rail = (x, z, lx, lz) => { box(lx, 0.06, lz, railM, x, F + 1.0, z); box(lx, 0.09, lz, railM, x, F + 0.5, z); };
     const n = Math.max(1, Math.round(len / 1.8)), zr = zo + 0.07; for (let k = 0; k <= n; k++) post(xa + 0.06 + (len - 0.12) * k / n, zr);
     rail(cx, zr, len, 0.12);
     const m = Math.max(1, Math.round((dw - 0.1) / 1.8)); for (let k = 1; k <= m; k++) post(xb - 0.06, zr + (dw - 0.1) * k / m);   // return at the +x end
@@ -66,8 +67,8 @@ export function boathouse(e, g) {
     box(dw, 0.08, len, wood, xc, F - 0.04, cz);                                          // deck boards (run along x, out from the wall)
     for (let z = za + 0.14; z < zb; z += 0.14) box(dw, 0.081, 0.012, dark, xc, F - 0.04, z);
     box(0.08, 0.28, len, dark, xa + 0.04, F - 0.22, cz);                                 // rim board
-    const yb = L.postBottom ?? -0.6, post = (x, z) => box(0.11, F + 1.0 - yb + 0.06, 0.11, wood, x, (F + 1.06 + yb) / 2, z);
-    const rail = (x, z, lx, lz) => { box(lx, 0.06, lz, wood, x, F + 1.0, z); box(lx, 0.09, lz, wood, x, F + 0.5, z); };
+    const yb = L.postBottom ?? -0.6, post = (x, z) => { box(0.11, F - yb, 0.11, wood, x, (F + yb) / 2, z); box(0.11, 1.06, 0.11, railM, x, F + 0.53, z); };   // T171: wood leg under the deck, white rail post above
+    const rail = (x, z, lx, lz) => { box(lx, 0.06, lz, railM, x, F + 1.0, z); box(lx, 0.09, lz, railM, x, F + 0.5, z); };
     const R = L.ramp || null, g0 = R ? R.at - R.w / 2 : 0, g1 = R ? R.at + R.w / 2 : 0, xr = xa + 0.07;
     for (const [s0, s1] of R ? [[za, g0], [g1, zb]] : [[za, zb]]) { const n = Math.max(1, Math.round((s1 - s0) / 1.8));   // outer railing, gap at the ramp
       for (let k = 0; k <= n; k++) post(xr, s0 + 0.06 + (s1 - s0 - 0.12) * k / n); rail(xr, (s0 + s1) / 2, 0.12, s1 - s0); }
@@ -77,8 +78,8 @@ export function boathouse(e, g) {
     if (R) { const run = R.len, drop = R.drop, ang = Math.atan2(drop, run), sl = Math.hypot(run, drop), rx = xa - run / 2;   // plank ramp, top at the deck edge
       const rp = box(sl, 0.07, R.w, wood, rx, F - drop / 2 - 0.035, R.at); rp.rotation.z = ang;
       for (let t = 0.3; t < sl; t += 0.45) { const c = box(0.04, 0.03, R.w, dark, xa - t * Math.cos(ang), F - t * Math.sin(ang) + 0.005, R.at); c.rotation.z = ang; }   // cleats
-      const hr = box(sl, 0.06, 0.06, wood, rx, F - drop / 2 + 0.9, g1 + 0.04); hr.rotation.z = ang;   // sloping handrail on the NE side
-      for (const t of [0.05, 0.5, 0.95]) { const px = xa - run * t, py = F - drop * t; box(0.09, 0.95, 0.09, wood, px, py + 0.45, g1 + 0.04); } } }
+      const hr = box(sl, 0.06, 0.06, railM, rx, F - drop / 2 + 0.9, g1 + 0.04); hr.rotation.z = ang;   // sloping handrail on the NE side
+      for (const t of [0.05, 0.5, 0.95]) { const px = xa - run * t, py = F - drop * t; box(0.09, 0.95, 0.09, railM, px, py + 0.45, g1 + 0.04); } } }
 
   /* Photo 83041367b7 (Henry label, 2023) + 657b5e3bf8 (2025), T030: a grey PA horn on a short bracket high on the lake wall, just under the eave,
      toward the beach (-x) end, to the right of the letters seen from the lake. */

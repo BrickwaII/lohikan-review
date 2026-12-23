@@ -58,6 +58,16 @@ export function buildCircusShell(k) {
     /* Henry: both end walls have the two rows of windows (real openings, glass you can see through) and a plain band below the rafters */
     for (const [xw, dir, rows] of [[cx1 - 0.06, -1, WIN_ROWS], [cx0 + 0.12, 1, WIN_ROWS.slice(1)]]) for (const [y0, y1] of rows) {
       const wb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, y1 - y0), daylit(mat({ map: tex(clere, 7, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }))); wb.rotation.y = dir * Math.PI / 2; wb.position.set(xw, (y0 + y1) / 2, 0); inn.add(wb); }   /* Henry (Dec 15, T117d): end-wall panes glow like s07's daylight (kit.js daylit) */
+    /* Henry (Dec 23, T173): no gaps: the east wall's panes sit 8 cm behind the outside face, so at a slant you looked in past their edges: wood strips close the window sides */
+    for (const [y0, y1] of WIN_ROWS) { const e = NH - 0.4, wm = mat({ color: 0x7f5326 });
+      for (const y of [y0, y1]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 2 * e), wm); r.rotation.x = -Math.PI / 2; r.position.set(cx1 - 0.02, y, 0); ext.add(r); }
+      for (const z of [-e, e]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.09, y1 - y0), wm); r.position.set(cx1 - 0.02, (y0 + y1) / 2, z); ext.add(r); } }
+    /* Henry (Dec 23, T173): the same at the circus west end above the hall roof: its panes sit 16 cm behind the outside face, and the end wall stopped 5 cm short of the
+       clerestory walls (an open upright slit at both corners) */
+    { const [y0, y1] = WIN_ROWS[1], e = NH - 0.4, wm = mat({ color: 0x7f5326 });
+      for (const y of [y0, y1]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2 * e), wm); r.rotation.x = -Math.PI / 2; r.position.set(cx0 + 0.04, y, 0); ext.add(r); }
+      for (const z of [-e, e]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.18, y1 - y0), wm); r.position.set(cx0 + 0.04, (y0 + y1) / 2, z); ext.add(r); }
+      for (const s2 of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.1, S.clereTop - S.aisleTop, 0.1), mat({ map: tex(siding, 0.1 / SIDING_TILE, 1) })); r.position.set(cx0 + 0.02, (S.clereTop + S.aisleTop) / 2, s2 * (NH + 0.01)); ext.add(r); } }
     /* Henry (Dec 5 2026): "the blue doesn't continue into the rafters": the gable above the top wall beam is bare wood like the roof boards (was plain navy). */
     for (const [xw, dir] of [[cx1 - 0.05, -1], [cx0 + 0.07, 1]]) {   /* no stars in the gable: wood boards, flush with the wall (was plain navy boards in the gable) */
       const tri = new THREE.Shape(); tri.moveTo(-NH, S.clereTop); tri.lineTo(NH, S.clereTop); tri.lineTo(0, S.ridge); tri.lineTo(-NH, S.clereTop);
@@ -89,6 +99,14 @@ export function buildCircusShell(k) {
             br.position.set(cx0, 1.1 + (OPEN_TOP - 1.1) / 2, z + bw / 2); br.rotation.x = (k === 0 ? 1 : -1) * Math.atan2(OPEN_TOP - 1.1, bw); root.add(br); }
         }
       }
+      /* Henry (Dec 23, T173): "make sure their aren't gaps that you can see the inside from ... between the wall and ceilings". The hall's roof is higher than the circus
+         aisle roofs, and nothing closed the hall's east gable above them: from the soccer field side you looked in over the aisle roofs, 55 m through the hall.
+         Now the outside siding runs from the aisle roof up to the hall roof (inside the nave the gable is behind the shared wall, unchanged). */
+      { const hallY = z => S.westEave + (S.westRidge - S.westEave) * (1 - Math.abs(z) / H), aisleY = z => S.aisleTop + (S.aisleEave - S.aisleTop) * (Math.abs(z) - NH) / (H - NH);
+        const zE = (() => { for (let z = H; z > NH; z -= 0.01) if (hallY(z) > aisleY(z)) return z; return NH; })();
+        for (const s2 of [-1, 1]) { const g = new THREE.Shape(); g.moveTo(s2 * NH, aisleY(NH) - 0.08); g.lineTo(s2 * zE, aisleY(zE) - 0.08); g.lineTo(s2 * zE, hallY(zE)); g.lineTo(s2 * NH, hallY(NH)); g.lineTo(s2 * NH, aisleY(NH) - 0.08);
+          const gm = new THREE.ExtrudeGeometry(g, { depth: 0.04, bevelEnabled: false }), uv = gm.attributes.uv, p = gm.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 4, p.getY(i) / 4);
+          const w = new THREE.Mesh(gm, mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) })); w.rotation.y = -Math.PI / 2; w.position.set(cx0 + 0.02, -0.004, 0); ext.add(w); } }   // 4 cm thick across the line where both roofs end, so no 2 cm slit is left beside it
       // the aisles beside the nave stay closed at the shared wall (boards both sides)
       for (const s2 of [-1, 1]) inn.add(quad([cx0 + 0.05, 0, s2 * NH], [cx0 + 0.05, 0, s2 * (H - 0.1)], [cx0 + 0.05, S.aisleEave, s2 * (H - 0.1)], [cx0 + 0.05, S.aisleTop, s2 * NH], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
     }

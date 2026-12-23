@@ -10926,6 +10926,30 @@
      "after": "img/changes/auto-2026-12-23_457_after.jpg",
      "notes": [],
      "task": "T153"
+    },
+    {
+     "place": "Benches, notice boards and flagpoles",
+     "title": "The outdoor furniture is now built in Blender (you asked to use Blender for realism), copied from your October 2026 photos and the 360s: the red benches with their curved concrete ends, and the two notice boards and flagpoles on the quad. The grey benches at the beach and the Infirmary now have the same concrete ends, as the photos show. Places, directions, counts and sizes did not change. Still open: which flags fly on the two poles.",
+     "before": "img/changes/auto-2026-12-23_464_before.jpg",
+     "after": "img/changes/auto-2026-12-23_465_after.jpg",
+     "notes": [],
+     "task": "T156"
+    },
+    {
+     "place": "Cabin 1",
+     "title": "You asked for the two tetherball courts and the gaga pit in front of Cabin 1. The two courts now stand in a row in front of the porch, and the gaga pit is off to the side by the Dining Hall corner, on the way round to the tent. Their places come from the 2019 and 2022 aerial photos and the October 2026 visit photos. Cabin 1's front now has four doors with wide sliding windows, like a 2014 photo; that photo shows only the half by the stairs (doors C and D), so the other half is a mirrored guess.",
+     "before": "img/changes/auto-2026-12-23_478_before.jpg",
+     "after": "img/changes/auto-2026-12-23_479_after.jpg",
+     "notes": [],
+     "task": "T163"
+    },
+    {
+     "place": "Cabin 1 front",
+     "title": "Cabin 1 seen from the lawn: the two tetherball courts in front of the porch, and the new doors and windows.",
+     "before": "img/changes/auto-2026-12-23_480_before.jpg",
+     "after": "img/changes/auto-2026-12-23_481_after.jpg",
+     "notes": [],
+     "task": "T163"
     }
    ]
   },
@@ -10948,6 +10972,124 @@
      "after": "img/changes/manual-2026-12-23_453_after.jpg",
      "notes": [],
      "task": "T152"
+    },
+    {
+     "place": "Cabins 1, 6, 9 and 12-24",
+     "title": "Orange strips on the outside walls beside the windows are gone. They were the ends of the inside walls showing through the siding. Rooms, doors and beds are unchanged.",
+     "before": "img/changes/manual-2026-12-23_458_before.jpg",
+     "after": "img/changes/manual-2026-12-23_459_after.jpg",
+     "notes": [],
+     "task": "T159"
+    },
+    {
+     "place": "Cabin 22",
+     "title": "You said no cabin is grey, 22 isn't, they are all brown: Cabin 22's porch posts and supports are dark brown like the others, and its railings are white.",
+     "before": "img/changes/manual-2026-12-23_t171c22_before.jpg",
+     "after": "img/changes/manual-2026-12-23_t171c22_after.jpg",
+     "notes": [],
+     "task": "T171"
+    },
+    {
+     "place": "Lower Office",
+     "title": "The entry porch on the east side has white X-shaped rails, as in your October 2026 photo (it had thin dark upright bars). The other Lower Office porches are not in that photo and are unchanged.",
+     "before": "img/changes/manual-2026-12-23_462_before.jpg",
+     "after": "img/changes/manual-2026-12-23_463_after.jpg",
+     "notes": [],
+     "task": "T159"
+    },
+    {
+     "place": "Upper Office and the Condo",
+     "title": "Rebuilt from measurements (your note: \"seem very off still and need a lot of support\"; earlier: porches too high and too far out, on top of the road). Sizes, turn, floors and roofs come from the 2019 laser scan, and doors, decks and stairs from the real 360s and the October photos. Both buildings were modelled too big and not turned; they now stand off the road, with a lower and shallower front porch, one bridge you can walk and drive under, porch roofs over the front doors, outside stairs to the top floors, and decks held up by posts with braces. The Cooler's green doors are now on the side facing away from the Upper Office, with the stone patio and walls. The Upper Office roof is green. Still guesses: back and alley windows, and what is under the two small roofs on the Upper Office's west side.",
+     "before": "img/changes/manual-2026-12-23_466_before.jpg",
+     "after": "img/changes/manual-2026-12-23_467_after.jpg",
+     "notes": [],
+     "task": "T172"
+    },
+    {
+     "place": "The Cooler (ground floor of the Condo)",
+     "title": "Moved to the side it is really on, from the October photos: green double doors, stone patio, stone walls, the balcony above with its stair to the top door, and stone steps up the hill.",
+     "before": "img/changes/manual-2026-12-23_468_before.jpg",
+     "after": "img/changes/manual-2026-12-23_469_after.jpg",
+     "notes": [],
+     "task": "T172"
+    },
+    {
+     "place": "Railings on every building",
+     "title": "You asked to make all the railings white: every porch, deck and stair railing on every building is white now, with its posts and hand rails. That includes the hand rails of the hill stairs at the Dining Hall and Arts & Crafts. Posts that hold up a roof, the supports and the floors stay brown, and the footbridge stays grey as you had it. The Boathouse railings are white too.",
+     "before": "img/changes/manual-2026-12-23_470_before.jpg",
+     "after": "img/changes/manual-2026-12-23_471_after.jpg",
+     "notes": [],
+     "task": "T171"
+    },
+    {
+     "place": "All buildings",
+     "title": "You said there must be no gaps where you can see the inside between wall and ground or wall and ceiling. A new check looks at all 62 buildings from every side: it found 133 open places on 36 buildings, and now none. The biggest one is in the picture: over the circus side roofs you looked in through the end of the Sports Center hall. Most others were the end walls, which had no skirt down to the ground. The check now runs before every publish.",
+     "before": "img/changes/manual-2026-12-23_472_before.jpg",
+     "after": "img/changes/manual-2026-12-23_473_after.jpg",
+     "notes": [],
+     "task": "T173"
+    },
+    {
+     "place": "Rocks and Ropes",
+     "title": "The trail from Cabin 19 now runs on to the climbing course at its measured place (traced in the 2019 laser scan), the old empty ring is gone, and the clearing has its wood-chip ground as in the 2013 360s.",
+     "before": "img/changes/manual-2026-12-23_488_before.jpg",
+     "after": "img/changes/manual-2026-12-23_489_after.jpg",
+     "notes": [],
+     "task": "T162"
+    },
+    {
+     "place": "Skate park",
+     "title": "The grass now meets the court on every side; before, the south and west edges stood up to 1 m above it like a grey wall.",
+     "before": "img/changes/manual-2026-12-23_490_before.jpg",
+     "after": "img/changes/manual-2026-12-23_491_after.jpg",
+     "notes": [],
+     "task": "T161"
+    },
+    {
+     "place": "Road by the Lower Office and the A-frame",
+     "title": "The paved road was drawn 1.5-2.5 m too far toward the Lower Office. It now lies where the 2019 laser scan shows it (Henry: \"Yes, move the road to where the laser scan shows it\").",
+     "before": "img/changes/manual-2026-12-23_492_before.jpg",
+     "after": "img/changes/manual-2026-12-23_493_after.jpg",
+     "notes": [],
+     "task": "T179"
+    },
+    {
+     "place": "Road in front of the Condo and Upper Office",
+     "title": "The dirt road no longer runs under the Condo's deck and has no gap any more; no railing, post or stair stands over it (Henry Dec 23).",
+     "before": "img/changes/manual-2026-12-23_494_before.jpg",
+     "after": "img/changes/manual-2026-12-23_495_after.jpg",
+     "notes": [],
+     "task": "T172"
+    }
+   ]
+  },
+  {
+   "version": "manual-2026-12-23b",
+   "date": "Dec 23, 2026",
+   "items": [
+    {
+     "place": "Dining Hall and Zeiger Plaza",
+     "title": "You said no tables on Zeiger Plaza: it is an open lawn again, and a check keeps it that way. The stone wall, the rail fence, the striped tent with its cut-stone patio, the hedge behind the kitchen and the small plaza shed are now built in Blender from your photos and the 360s. Guesses: the kitchen and porch windows, and the tent's red and white stripes.",
+     "before": "img/changes/manual-2026-12-23b_482_before.jpg",
+     "after": "img/changes/manual-2026-12-23b_483_after.jpg",
+     "notes": [],
+     "task": "T154"
+    },
+    {
+     "place": "Lower Office lawn and Amphitheater",
+     "title": "You said the benches by the Lower Office are in the wrong place, and that they must not look like they are falling off the hill. They now stand level on the flat lawn along the hedge, about 35 feet from where they were, with one more bench by the road fence. The two curved rows at the top of the Amphitheater hill are in as well. The places come from the 2026 photos and the 360. The number of benches in the back row (8) and its far end are a guess.",
+     "before": "img/changes/manual-2026-12-23b_484_before.jpg",
+     "after": "img/changes/manual-2026-12-23b_485_after.jpg",
+     "notes": [],
+     "task": "T175"
+    },
+    {
+     "place": "Lower Office road",
+     "title": "You asked for the stone walls by the road next to the Lower Office, and fences along the road that never touch it. The stone wall and the wooden rail fences are in on both sides, in line with the road. The road itself moved to where the laser scan shows it, and the stone steps moved to their real place. The height of the wall and what its low part is made of are guesses.",
+     "before": "img/changes/manual-2026-12-23b_486_before.jpg",
+     "after": "img/changes/manual-2026-12-23b_487_after.jpg",
+     "notes": [],
+     "task": "T179"
     }
    ]
   }

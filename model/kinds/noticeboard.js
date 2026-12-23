@@ -6,6 +6,7 @@
    e.d = roof depth (1.6), e.h = ridge (2.5), e.eave = eave height (2.15). The board's real size and colour are read from one photo. */
 import * as THREE from 'three';
 import { PALETTE } from '../core/materials.js';
+import { furnitureItem } from './benches.js';
 
 export function noticeboard(e, g) {
   const W = e.w ?? 2.1, D = e.d ?? 1.6, H = e.h ?? 2.5, EA = e.eave ?? 2.15, PW = W - 0.5;   // PW: post to post
@@ -20,5 +21,8 @@ export function noticeboard(e, g) {
   for (const s of [-1, 1]) { const p = box(W, 0.04, rl, roof, 0, (H + EA) / 2, s * hd / 2); p.rotation.x = s * ang;
     box(W + 0.02, 0.1, 0.04, white, 0, EA - 0.03, s * hd); }                                  // roof planes + white fascia at the eaves
   for (const s of [-1, 1]) for (const t of [-1, 1]) { const r = box(0.04, 0.12, rl + 0.04, white, s * (W / 2 + 0.01), (H + EA) / 2 - 0.02, t * hd / 2); r.rotation.x = t * ang; }   // rake trim at both gable ends
+  /* T156 (Henry Dec 23: "prioritize the use of blender ... more realistic"): near the camera the Blender board (assets/furniture-camp, built at these
+     default sizes from p00617) is drawn instead; a board with its own sizes keeps this one. */
+  if (W === 2.1 && D === 1.6 && H === 2.5 && EA === 2.15) furnitureItem(g, 'noticeboard');
   return g;
 }

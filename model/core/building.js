@@ -36,11 +36,14 @@ export function buildCampBuilding(cfg, renderer) {
   const deck = T(256, 256, (g, w, h) => { g.fillStyle = '#6b5440'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 20) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, w, 2); } });
   const lattice = T(128, 128, (g, w, h) => { g.fillStyle = '#141110'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2c241d'; g.lineWidth = 6;
     for (let i = -w; i < 2 * w; i += 24) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke(); } });
+  /* T159 (Dec 23) made cabin 22's porch wood weathered grey after Ghost IMG_8271/8273 through an option cfg.timber. Henry (Dec 23, T171) corrected it: "No cabins
+     are grey, 22 isn't, they are all brown. Make all the railings white." So there is no grey-wood option any more (a leftover cfg.timber is ignored): posts, stilts
+     and braces are dark brown everywhere, and every railing (M.rail: rail posts, top and bottom rails, X's, bars, hand rails) is white on every building. */
   const white = cfg.trim === 'white', trimC = white ? 0xece9e1 : 0x3a2a1c, postC = PALETTE.wood.post;
   const M = { roof: mat({ map: rep(shingles, cfg.len / 4, cfg.wid / 4) }), trim: mat({ color: trimC }), post: mat({ color: postC }), win: mat({ color: 0xbfd8e6, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false }),   /* Henry: windows you can see through (the walls have real holes) */
     winFrame: mat({ color: white ? 0xe8e4da : 0x6a5a48 }), door: mat({ color: 0x2c2118 }), deck: mat({ map: rep(deck, 4, 1) }), skirt: mat({ map: rep(lattice, 8, 1) }),
-    vent: mat({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.4 }), rail: mat({ color: cfg.railWhite ? 0xe6e2d8 : 0x9c958a }), siding: (rx, ry) => mat({ map: rep(siding, rx, ry) }) };
-  M.railW = cfg.railWhite ? M.rail : mat({ color: 0xe6e2d8 });   /* T115c (Dining Hall 360 s24/s13): a stair with s.railWhite gets white hand rails on its own */
+    vent: mat({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.4 }), rail: mat({ color: PALETTE.paint.railing }), siding: (rx, ry) => mat({ map: rep(siding, rx, ry) }) };
+  M.railW = M.rail;   /* T171: every rail is white now; T115c was: */ /* T115c (Dining Hall 360 s24/s13): a stair with s.railWhite gets white hand rails on its own */
   /* T137 (Henry Dec 17; Ghost IMG_8254, concrete Lower Office step): porch-stair material by PALETTE name; none = M.deck (unchanged) */
   const STEPM = {}; const stepMat = name => { if (!name) return M.deck; if (STEPM[name]) return STEPM[name];
     const c = name.split('.').reduce((o, k) => (o == null ? o : o[k]), PALETTE); if (typeof c !== 'number') throw new Error(`stair material '${name}' is not a PALETTE colour`);
@@ -112,6 +115,9 @@ export function buildCampBuilding(cfg, renderer) {
   const cutsOn = (n, c, a, b) => DCUT.filter(k => k.n === n && Math.abs(k.c - c) < 0.02 && k.a0 < b - 0.01 && k.a1 > a + 0.01);
   for (const op of cfg.openLong || []) { const zz = op.side > 0 ? BODY[0][3] - 0.12 : BODY[0][2] + 0.12; for (let x = op.x0 + 0.15; x <= op.x1; x += (op.post || 4)) beam(0.22, roofYx(x, zz) - F, 0.22, M.post, Math.min(x, op.x1 - 0.15), (F + roofYx(x, zz)) / 2, zz); }
   // ---- body rooms: skirt, walls (only where they face outside), gable ends
+  /* Henry (Dec 23, T173): no gaps. The glass sits 4 cm in front of the hole in the wall, so along the wall you looked in past its edge: four narrow strips close the 4 cm all round. */
+  const reveal = (x, y, w, h, z, out) => { const a = x - w / 2, b = x + w / 2, c = y + h, q = z + out * 0.04;
+    for (const [p0, p1] of [[[a, y], [b, y]], [[b, y], [b, c]], [[b, c], [a, c]], [[a, c], [a, y]]]) quad([[...p0, z], [...p1, z], [...p1, q], [...p0, q]], M.winFrame); };
   for (const [x0, x1, z0, z1] of BODY) {
     // long walls (constant z) — split into 1 m pieces so shared walls between rooms disappear
     /* Henry (Dec 12: model and 360 "basically the same"; T113c, Dec 13): cfg.windows.w = window width (default 1.1 m as before). Rec Hall 360 s18: 0.8 x 0.8 m. */
@@ -141,10 +147,10 @@ export function buildCampBuilding(cfg, renderer) {
         if (!cfg.stilts) quad([[xa, -1.5, z], [xb, -1.5, z], [xb, F, z], [xa, F, z]], cfg.skirt === 'siding' ? M.siding((xb - xa) / 3, (F + 1.5) / 3) : M.skirt); else quad([[xa, F - 0.25, z], [xb, F - 0.25, z], [xb, F, z], [xa, F, z]], M.post);
         if (!((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z')) return;
         for (const x of winXs(xa, xb, (cfg.windows || { spacing: 3 }).spacing)) { if ((cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) continue;
-          const wc = cfg.windows || { h: 1.2, sill: 1 }; const w = new THREE.Mesh(new THREE.PlaneGeometry(WW, wc.h), M.win); w.position.set(x, F + wc.sill + wc.h / 2, z + out * 0.04); root.add(w); OPEN_IN.push({ x, y: F + wc.sill + wc.h / 2, z, w: WW, h: wc.h, nx: 0, nz: out });
+          const wc = cfg.windows || { h: 1.2, sill: 1 }; const w = new THREE.Mesh(new THREE.PlaneGeometry(WW, wc.h), M.win); w.position.set(x, F + wc.sill + wc.h / 2, z + out * 0.04); root.add(w); OPEN_IN.push({ x, y: F + wc.sill + wc.h / 2, z, w: WW, h: wc.h, nx: 0, nz: out }); reveal(x, F + wc.sill, WW, wc.h, z, out);
           asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill, z + out * 0.06)); asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill + wc.h, z + out * 0.06));
           winParts(pm4(x, F + wc.sill + wc.h / 2, z, 0, out > 0 ? 0 : Math.PI), WW, wc.h);
-          if ((cfg.storeys || 1) > 1 && F + 2.7 + wc.sill + wc.h < roofYx(x, z) - 0.2) { const w2 = w.clone(); w2.position.y += 2.7; root.add(w2); asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + 2.7 + wc.sill, z + out * 0.06)); winParts(pm4(x, F + 2.7 + wc.sill + wc.h / 2, z, 0, out > 0 ? 0 : Math.PI), WW, wc.h); } } };
+          if ((cfg.storeys || 1) > 1 && F + 2.7 + wc.sill + wc.h < roofYx(x, z) - 0.2) { const w2 = w.clone(); w2.position.y += 2.7; root.add(w2); reveal(x, F + 2.7 + wc.sill, WW, wc.h, z, out); asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + 2.7 + wc.sill, z + out * 0.06)); winParts(pm4(x, F + 2.7 + wc.sill + wc.h / 2, z, 0, out > 0 ? 0 : Math.PI), WW, wc.h); } } };
       for (let x = x0; x <= x1 + 1e-6; x += 0.5) { const outside = !inBody(Math.min(x + 0.25, x1 - 0.01), z + out * 0.3); if (outside && a === null) a = x; if ((!outside || x + 0.5 > x1 + 1e-6) && a !== null) { flush(a, outside ? Math.min(x + 0.5, x1) : x); a = null; } } }
     // end walls (constant x) with the roof profile on top
     for (const [x, out] of [[x0, -1], [x1, +1]]) { const P = profAt(x - out * 0.1); const yb = cfg.stilts ? F - 0.25 : (cfg.skirt === 'siding' ? -1.5 : F);
@@ -155,7 +161,16 @@ export function buildCampBuilding(cfg, renderer) {
         for (const c of cutsOn(out > 0 ? '+x' : '-x', x, za, zb)) { if (c.a0 < za + 0.02 || c.a1 > zb - 0.02) continue;   /* Henry (Dec 11, T083a): doorway through the end wall */
           const y0 = Math.max(c.y0, yb + 0.02), y1 = Math.min(c.y1, ry(P, c.a0) - 0.03, ry(P, c.a1) - 0.03), hl = new THREE.Path(); hl.moveTo(c.a0, y0); hl.lineTo(c.a0, y1); hl.lineTo(c.a1, y1); hl.lineTo(c.a1, y0); hl.lineTo(c.a0, y0); sh.holes.push(hl); c.used = true; c.ytop = Math.min(c.ytop ?? c.y1, y1); }
         const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, p.getY(i) / 3);
-        const m = new THREE.Mesh(g, M.siding(1, 1)); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m); } }
+        const m = new THREE.Mesh(g, M.siding(1, 1)); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m);
+        /* Henry (Dec 23, T173): "make sure their aren't gaps that you can see the inside from between the wall and ground". Only the two long walls had the lattice
+           skirt from the floor down into the ground; under the end walls you looked in under the floor. Now all four sides have it. */
+        if (!cfg.stilts && yb === F) quad([[x, -1.5, za], [x, -1.5, zb], [x, F, zb], [x, F, za]], M.skirt); } }
+    /* Henry (Dec 23, T173): no gaps. The outside parts of a wall are found in 0.5 m steps, which left a slit up to 0.5 m wide beside a room that starts between two
+       steps (Dining Hall, the corner at x -9.1). The leftover strips are closed exactly here; the wall pieces and their windows stay where they were. */
+    for (const [z, out] of [[z0, -1], [z1, +1]]) { const es = [x0, x1, ...BODY.flatMap(r => [r[0], r[1]])].filter(v => v >= x0 && v <= x1).sort((p, q) => p - q);
+      for (let i = 1; i < es.length; i++) { const ea = es[i - 1], eb = es[i], zo = z + out * 0.3; if (eb - ea < 0.02 || inBody((ea + eb) / 2, zo)) continue;
+        for (const [n, v] of [[1, ea], [-1, eb]]) { if (Math.abs(v - x0) < 1e-6 || Math.abs(v - x1) < 1e-6) continue; const g = x0 + Math.floor((v - x0) / 0.5 + 1e-6) * 0.5; if (v - g < 0.005 || !inBody(g + 0.25, zo)) continue; const sa = n > 0 ? v : g, sb = n > 0 ? Math.min(g + 0.5, x1) : v;   // that whole step counted as inside
+          if (sb - sa > 0.005 && !(cfg.openLong || []).some(o => o.side === out && o.x0 < sb && o.x1 > sa)) quad([[sa, cfg.stilts ? F - 0.25 : -1.5, z], [sb, cfg.stilts ? F - 0.25 : -1.5, z], [sb, roofYx(sb, z), z], [sa, roofYx(sa, z), z]], M.siding((sb - sa) / 3, (roofYx(v, z) + 1.5) / 3)); } } }
   }
   /* T152 (Ghost IMG_8271/8273, Oct 2026, cabin 22; 360 s09 cabin 13): every deck post carries two diagonal knee braces up to the floor beam. They were meant to be
      diagonal here too, but the two rotations cancelled and they lay flat like cross bars; same length and place, now leaning out and up; end posts brace inward only (nothing sticks out past the deck). */
@@ -185,7 +200,10 @@ export function buildCampBuilding(cfg, renderer) {
   // doors on the outer long walls
   for (const d of cfg.doors || []) { const zs = BODY.filter(([a, b]) => d.along > a && d.along < b).map(r => d.side > 0 ? r[3] : r[2]); if (!zs.length) continue;
     const z = d.side > 0 ? Math.max(...zs) : Math.min(...zs);
-    if ((cutOf.get(d) || {}).used) { const hh = Math.min(2.1, cutOf.get(d).ytop - F); addLeaves(d, d.side > 0 ? '+z' : '-z', d.along, z, F, 0.05, d.w, hh, M.door, backMat() || M.door); part('door_casing', pm4(d.along, F + hh / 2, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, hh, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + hh / 2, z, w: d.w, h: hh, nx: 0, nz: Math.sign(d.side), door: true, leaf: true }); continue; }
+    /* Henry (Dec 23, T173): no gaps: the shut leaf stands 5 mm clear of the wall, an upright hairline of daylight at both sides from close by; a jamb closes sides and top */
+    if ((cutOf.get(d) || {}).used) { const hh = Math.min(2.1, cutOf.get(d).ytop - F), jz = z + d.side * 0.024;
+      for (const sx of [-1, 1]) box(0.012, hh, 0.052, M.winFrame, d.along + sx * (d.w / 2 + 0.006), F + hh / 2, jz); box(d.w + 0.024, 0.012, 0.052, M.winFrame, d.along, F + hh + 0.006, jz);
+      addLeaves(d, d.side > 0 ? '+z' : '-z', d.along, z, F, 0.05, d.w, hh, M.door, backMat() || M.door); part('door_casing', pm4(d.along, F + hh / 2, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, hh, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + hh / 2, z, w: d.w, h: hh, nx: 0, nz: Math.sign(d.side), door: true, leaf: true }); continue; }
     const p = new THREE.Mesh(new THREE.PlaneGeometry(d.w, 2.1), M.door); p.position.set(d.along, F + 1.05, z + d.side * 0.05); root.add(p); part('door_casing', pm4(d.along, F + 1.05, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, 2.1, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + 1.05, z, w: d.w, h: 2.1, nx: 0, nz: Math.sign(d.side), door: true }); }
   // ---- explicit windows / doors on any wall: {wall:'+x'|'-x'|'+z'|'-z', at, y (sill above floor), w, h, grid:[cols,rows], kind:'door', color}
   if (cfg.winList) { const ex = { x0: Math.min(...BODY.map(b => b[0])), x1: Math.max(...BODY.map(b => b[1])), z0: Math.min(...BODY.map(b => b[2])), z1: Math.max(...BODY.map(b => b[3])) };
@@ -238,9 +256,9 @@ export function buildCampBuilding(cfg, renderer) {
   for (const st of cfg.stairways || []) { const [ax, az] = st.from, [bx, bz] = st.to, Y0 = F + st.y0, Y1 = F + st.y1, run = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.round((Y1 - Y0) / 0.19)), ang = Math.atan2(bz - az, bx - ax), wdt = st.width || 1.1;
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; part('tread', pm4(ax + (bx - ax) * t, Y0 + (Y1 - Y0) * (i + 1) / n - 0.0225, az + (bz - az) * t, 0, -ang + Math.PI / 2), [wdt, 0.045, run / n + 0.04], PALETTE.wood.bench, { jitter: true }); const s2 = asPlain(box(run / n + 0.05, 0.06, wdt, M.deck, ax + (bx - ax) * t, Y0 + (Y1 - Y0) * (i + 1) / n - 0.03, az + (bz - az) * t)); s2.rotation.y = -ang; }
     for (const sd of [-1, 1]) { const ox = -Math.sin(ang) * sd * wdt / 2, oz = Math.cos(ang) * sd * wdt / 2, ln = Math.hypot(run, Y1 - Y0);
-      for (const hy of [0.0, 0.95]) { const r = beam(ln, hy ? 0.07 : 0.22, hy ? 0.07 : 0.06, hy ? (st.railColor ? M.rail : M.post) : M.post, (ax + bx) / 2 + ox, (Y0 + Y1) / 2 + hy, (az + bz) / 2 + oz); r.rotation.order = 'YZX'; r.rotation.y = -ang; r.rotation.z = Math.atan2(Y1 - Y0, run); }
+      for (const hy of [0.0, 0.95]) { const r = beam(ln, hy ? 0.07 : 0.22, hy ? 0.07 : 0.06, hy ? M.rail : M.post, (ax + bx) / 2 + ox, (Y0 + Y1) / 2 + hy, (az + bz) / 2 + oz); r.rotation.order = 'YZX'; r.rotation.y = -ang; r.rotation.z = Math.atan2(Y1 - Y0, run); }
       /* IMG_8274/8275 (Oct 2026, the Condo's stairs): a middle rail under the hand rail and a post at both ends of each side */
-      const rM = st.railColor ? M.rail : M.post; tim(ln, 0.09, 0.04, rM, (ax + bx) / 2 + ox, (Y0 + Y1) / 2 + 0.5, (az + bz) / 2 + oz, 0, -ang, Math.atan2(Y1 - Y0, run));
+      const rM = M.rail; tim(ln, 0.09, 0.04, rM, (ax + bx) / 2 + ox, (Y0 + Y1) / 2 + 0.5, (az + bz) / 2 + oz, 0, -ang, Math.atan2(Y1 - Y0, run));
       for (const t of [0.04, 0.96]) tim(0.09, 1.0, 0.09, rM, ax + (bx - ax) * t + ox, Y0 + (Y1 - Y0) * t + 0.42, az + (bz - az) * t + oz, 0, -ang);
       if (st.y0 > 0.3) beam(0.15, Y0 + 1.5, 0.15, M.post, ax + ox, (Y0 - 1.5) / 2, az + oz); } }
   // ---- roof: one plane per profile segment, full length + overhang; gable trim at both ends; eave trim; ridge cap
@@ -308,21 +326,21 @@ export function buildCampBuilding(cfg, renderer) {
          (junior cabins' centred stairs, senior front stairs) and blocked the way up. A post that would fall in a stair opening moves to its nearer side. */
       const sgap = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]);
       const offGap = t => { for (const [g0, g1] of sgap) if (t > g0 - 0.12 && t < g1 + 0.12) return t - g0 < g1 - t ? g0 - 0.12 : g1 + 0.12; return t; };
-      const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor ? M.rail : M.post, px, (pb + pt) / 2, pz); }
+      const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor || P.open ? M.rail : M.post, px, (pb + pt) / 2, pz); }   /* Henry (Dec 23, T171): rail posts white (also the ~1 m posts of a small landing without a rail between them); posts that carry a roof stay brown unless railColor */
       const gaps = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]).sort((p, q) => p[0] - q[0]);
       if (P.rail) { let s0 = t0; for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue;
-        const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; asPlain(box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, P.railColor ? M.rail : M.post, mx, F + 0.95, mz));
+        const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; asPlain(box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, M.rail, mx, F + 0.95, mz));
         const on = t => { const [ax, az] = at(t); return (cfg.porches || []).some(Q => Q !== P && (Q.level || 0) === (P.level || 0) && Q.rail && ax > Q.x0 - 0.01 && ax < Q.x1 + 0.01 && az > Q.z0 - 0.01 && az < Q.z1 + 0.01); };
         const RA = sa === t0 && on(t0 - 0.05) ? 0 : 0.12, RB = sb === t1 && on(t1 + 0.05) ? 0 : 0.12, la = L2 - RA - RB, [mx1, mz1] = at(sa + RA + la / 2);   /* T152: the detailed rails end inside the corner posts (0.15 m from the corner) instead of poking out past them; where the next porch carries the rail on, they run through */
-        { const rM = P.railColor ? M.rail : M.post; tim(horiz ? la : 0.13, 0.035, horiz ? 0.13 : la, rM, mx1, F + 0.9775, mz1); tim(horiz ? la : 0.04, 0.09, horiz ? 0.04 : la, rM, mx1, F + 0.915, mz1); tim(horiz ? la : 0.05, 0.07, horiz ? 0.05 : la, rM, mx1, F + 0.1, mz1); }   /* IMG_8273: the top rail is a board on edge under a flat cap (top at the same height as the plain rail) */
-        asPlain(box(horiz ? L2 : 0.06, 0.06, horiz ? 0.06 : L2, P.railColor ? M.rail : M.post, mx, F + 0.1, mz));
+        { const rM = M.rail; tim(horiz ? la : 0.13, 0.035, horiz ? 0.13 : la, rM, mx1, F + 0.9775, mz1); tim(horiz ? la : 0.04, 0.09, horiz ? 0.04 : la, rM, mx1, F + 0.915, mz1); tim(horiz ? la : 0.05, 0.07, horiz ? 0.05 : la, rM, mx1, F + 0.1, mz1); }   /* IMG_8273: the top rail is a board on edge under a flat cap (top at the same height as the plain rail) */
+        asPlain(box(horiz ? L2 : 0.06, 0.06, horiz ? 0.06 : L2, M.rail, mx, F + 0.1, mz));
         if (P.railStyle === 'x') { const nseg = Math.max(1, Math.round(L2 / 1.6)), sl = L2 / nseg; for (let k = 0; k < nseg; k++) { const [cx2, cz2] = at(sa + sl * (k + 0.5)); const dl = Math.hypot(sl, 0.85), ang = Math.atan2(0.85, sl);
             for (const sg of [1, -1]) { const lap = sg * 0.018, s2 = la / nseg, a2 = Math.atan2(0.72, s2), d2 = Math.hypot(s2, 0.72), [px2, pz2] = at(sa + RA + s2 * (k + 0.5)); tim(horiz ? d2 : 0.036, 0.085, horiz ? 0.036 : d2, M.rail, px2 + (horiz ? 0 : lap), F + 0.5, pz2 + (horiz ? lap : 0), horiz ? 0 : sg * a2, 0, horiz ? sg * a2 : 0);   /* IMG_8273: 2x4 braces lapped at the crossing */
               const d = asPlain(box(horiz ? dl : 0.06, 0.07, horiz ? 0.06 : dl, M.rail, cx2, F + 0.52, cz2)); if (horiz) d.rotation.z = sg * ang; else d.rotation.x = sg * ang; }
             const [ex, ez] = at(sa + sl * k); asPlain(box(0.1, 0.9, 0.1, M.rail, ex, F + 0.5, ez));
             const ends = k === 0 ? (sa > t0 + 0.01 ? [0] : []) : [k]; if (k === nseg - 1 && sb < t1 - 0.01) ends.push(nseg);   /* a post at the stair opening; at a corner the porch post is already there */
             for (const e2 of ends) { const [qx, qz] = at(sa + RA + la * e2 / nseg); tim(0.09, 0.9, 0.09, M.rail, qx, F + 0.47, qz); } } }
-        else for (let t = sa + 0.12; t < sb; t += 0.14) { const [bx, bz] = at(t); asPlain(box(0.035, 0.85, 0.035, M.post, bx, F + 0.52, bz)); if (t > sa + RA && t < sb - RB) tim(0.035, 0.85, 0.035, M.post, bx, F + 0.52, bz); } } }
+        else for (let t = sa + 0.12; t < sb; t += 0.14) { const [bx, bz] = at(t); asPlain(box(0.035, 0.85, 0.035, M.rail, bx, F + 0.52, bz)); if (t > sa + RA && t < sb - RB) tim(0.035, 0.85, 0.035, M.rail, bx, F + 0.52, bz); } } }
       /* Henry (Dec 17, T130f): "porches that are elevated too high or roofs too low ... you can't walk under it". Photo p00617 (Oct 2026,
          Senior Dining Hall): the scalloped trim sits right at the eave line and you walk under it freely. The valance under a main-roof
          porch edge was 0.55 m tall from 0.03 m under the roof down to its scallop tips ~0.39 m under it, so the clear height at the porch
@@ -333,7 +351,7 @@ export function buildCampBuilding(cfg, renderer) {
         const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(val, len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(horiz ? mx : a[0], vy, horiz ? a[1] : mz); if (!horiz) v.rotation.y = Math.PI / 2; root.add(asPlain(v)); v.updateMatrix(); scallops(v.matrix.clone().multiply(pm4(0, 0.15, 0)), len); }
       for (const s of (P.stairs || []).filter(s => s.edge === e)) { const sg = e[0] === '+' ? 1 : -1; const D = Math.min(F, s.drop ?? F), y0 = F - D;   // drop = height down to the local ground
         const steps = Math.max(1, Math.round(D / 0.18)), rise = D / steps;
-        const srM = s.railWhite ? M.railW : (P.railColor ? M.rail : M.post);
+        const srM = M.rail;   /* T171 */
         /* Henry (Dec 17, T137): "many missing stairs, or ones that are the wrong size ... Identify images that capture each to lock onto the real values".
            Ghost IMG_8254 (Oct 2026) shows the Lower Office east step in concrete, but every porch step was drawn in deck wood. s.material = a
            core/materials.js PALETTE name ('concrete', or a dotted one like 'stone.dry') draws that flight (and its terrain extension) in that
@@ -411,8 +429,9 @@ export function buildCampBuilding(cfg, renderer) {
   const FLOOR_FINISH = { concrete: PALETTE.concrete, dirt: 0x7a6250 };
   if (!cfg.interior) { const fc = new THREE.Color(FLOOR_FINISH[cfg.floorFinish] ?? PALETTE.wood.weathered);
     const fm = mat({ color: fc, emissive: fc, emissiveIntensity: 0.35 }), um = mat({ color: PALETTE.wood.post, roughness: 1 });
-    for (const [x0, x1, z0, z1] of BODY) { box(x1 - x0 - 0.1, 0.05, z1 - z0 - 0.1, um, (x0 + x1) / 2, F + 0.025, (z0 + z1) / 2);
-      box(x1 - x0 - 0.1, 0.01, z1 - z0 - 0.1, fm, (x0 + x1) / 2, F + 0.055, (z0 + z1) / 2); } }
+    /* Henry (Dec 23, T173): no gaps: the slab runs to the walls (it stopped 5 cm short all round, an open slit seen from under the cabins on stilts) */
+    for (const [x0, x1, z0, z1] of BODY) { box(x1 - x0 - 0.01, 0.05, z1 - z0 - 0.01, um, (x0 + x1) / 2, F + 0.025, (z0 + z1) / 2);
+      box(x1 - x0 - 0.01, 0.01, z1 - z0 - 0.01, fm, (x0 + x1) / 2, F + 0.055, (z0 + z1) / 2); } }
   // ---- interior: floor, solid blocks (stages, mezzanines) and partition walls
   /* Henry (T113c, Dec 13): interior colours may be PALETTE.interior names ('recHallBand') instead of raw hex, so shared colours live in core/materials.js */
   if (cfg.interior) { const I = cfg.interior, cm = {}; const named = c => (typeof c === 'string' && (PALETTE.interior || {})[c]) || c; const cmat = c0 => { const c = named(c0); return cm[c] || (cm[c] = mat({ color: new THREE.Color(c), emissive: new THREE.Color(c), emissiveIntensity: 0.35 })); };   // interiors get soft built-in light
@@ -476,7 +495,8 @@ export function buildCampBuilding(cfg, renderer) {
       for (let i = 1; i < PROF.length; i++) { const [z0, h0] = PROF[i - 1], [z1, h1] = PROF[i], n = Math.max(1, Math.round(Math.hypot(z1 - z0, h1 - h0) / (Pu.spacing || 1.5)));
         for (let k = i > 1 ? 1 : 0; k <= n; k++) { const f = k / n, z = z0 + (z1 - z0) * f; if (z < bz0 + 0.3 || z > bz1 - 0.3) continue; box(bx1 - bx0 - 0.3, s, s, pm, (bx0 + bx1) / 2, h0 + (h1 - h0) * f - 0.18 - s / 2, z); } } }
     const cin1 = root.children.length;   // T042j: end of frames + purlins
-    for (const [x0, x1, z0, z1] of BODY) box(x1 - x0 - 0.1, 0.06, z1 - z0 - 0.1, cmat(I.floor || '#8a7a66'), (x0 + x1) / 2, F + 0.03, (z0 + z1) / 2);
+    /* Henry (Dec 23, T173): the floor runs to the walls, as above (it stopped 5 cm short: an open slit seen from under the cabins on stilts) */
+    for (const [x0, x1, z0, z1] of BODY) box(x1 - x0 - 0.01, 0.06, z1 - z0 - 0.01, cmat(I.floor || '#8a7a66'), (x0 + x1) / 2, F + 0.03, (z0 + z1) / 2);
     /* Henry (Dec 5 2026, T040e): photo floors from the building's 360. interior.floorTex = 'name' | { tex, rot } covers the whole floor;
        interior.floorAreas = [{ x0, x1, z0, z1, tex, rot }] gives one room its own floor. Thin planes 5-10 mm over the coloured floor box (kept, so
        its edges look the same); buildings without these options are built exactly as before. Names: FLOOR_TEX in core/materials.js. */

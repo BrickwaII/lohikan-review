@@ -12,6 +12,7 @@
    follows the treads. e.lift is no longer used. Without terrain (node checks) the ground is the straight dzTop..dzBot line.
    g.userData.stairEnds / stairTreads (this frame) let tools/review/terrain_check.py check the ends against the terrain. */
 import * as THREE from 'three';
+import { PALETTE } from '../core/materials.js';
 
 export const MIN_RUN = 0.3;   // shortest tread (m)
 
@@ -46,14 +47,16 @@ export function woodstairs(e, g) {
       const riser = new THREE.Mesh(new THREE.BoxGeometry(0.14, up - t.h + dep, W + 0.1), timber); riser.position.set(t.x0 + 0.07, (up + t.h - dep) / 2, 0); g.add(riser);
     });
     const zAt = x => (T.find(t => x <= t.x1 + 1e-6) || T[T.length - 1]).h;
+    /* Henry (Dec 23, T171): "Make all the railings white." The hand rail and its posts; the timber risers stay wood. */
+    const railM = new THREE.MeshStandardMaterial({ color: PALETTE.paint.railing, roughness: 0.88 });
     if (e.rail !== false) for (const s of (e.rails || [1])) {
       const np = Math.max(2, Math.round(L / 1.8) + 1), P = [];
       for (let k = 0; k < np; k++) {
         const x = -L / 2 + 0.2 + k * (L - 0.4) / (np - 1), z = zAt(x); P.push([x, z + 0.95]);
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), timber); p.position.set(x, z + 0.35, s * (W / 2 + 0.1)); g.add(p);
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), railM); p.position.set(x, z + 0.35, s * (W / 2 + 0.1)); g.add(p);
       }
       for (let k = 1; k < np; k++) { const [xa, ya] = P[k - 1], [xb, yb] = P[k];
-        const r = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(xb - xa, yb - ya) + 0.06, 0.07, 0.07), timber);
+        const r = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(xb - xa, yb - ya) + 0.06, 0.07, 0.07), railM);
         r.position.set((xa + xb) / 2, (ya + yb) / 2, s * (W / 2 + 0.1)); r.rotation.z = Math.atan2(yb - ya, xb - xa); r.userData.offGround = true; g.add(r); }
     }
     g.userData.stairEnds = [{ x: -L / 2, z: 0, y: T[0].h }, { x: L / 2, z: 0, y: T[T.length - 1].h }];
