@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { PALETTE, sidingTexture, roofTexture, STANDARD_SIDING, trackClone, floorPlane } from './materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeFurniture } from './furniture.js';
+import { registerParts } from './parts.js';
 
 export function canvasTex(renderer, w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -56,6 +57,37 @@ export function buildCampBuilding(cfg, renderer) {
   const profAt = x => (PARTS.find(q => x >= q.x0 - 1e-6 && x <= q.x1 + 1e-6) || { profile: PROF }).profile;
   const roofYx = (x, z) => ry(profAt(x), z);
   const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); root.add(b); return b; };
+  /* Henry (Dec 23, T152): "it would probably be good to prioritize the use of blender to update the models to be more realistic." Every plain box
+     below that has a detailed Blender version (assets/parts-kit) also notes a part in REC, with the box's own position, size and colour; core/parts.js
+     draws the parts near the camera and the plain boxes everywhere else. Nothing about where or how big things are is decided here.
+     beam() = box() that is a sawn timber; part() = any other part (rot = Euler angles or a Matrix4 already placed). */
+  const REC = [], hexOf = m => m.color.getHex(), glowOf = m => (m.emissive && m.emissive.getHex() ? m.emissiveIntensity : 0);
+  const asPlain = o => { o.traverse(q => { if (q.isMesh) q.userData.partPlain = true; }); return o; };
+  const beam = (w, h, d, m, x, y, z) => { const b = asPlain(box(w, h, d, m, x, y, z)); REC.push({ p: 'beam', of: b, s: [w, h, d], c: hexOf(m), jitter: true }); return b; };   // `of`: turned after it is made, so its matrix is read at the end
+  const pm4 = (x, y, z, rx = 0, ry2 = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry2, rz, 'YXZ')), new THREE.Vector3(1, 1, 1));
+  const part = (p, m, s, c, o = {}) => { REC.push({ p, m, s, c, ...o }); };
+  const tim = (w, h, d, m, x, y, z, rx, ry2, rz) => part('beam', pm4(x, y, z, rx, ry2, rz), [w, h, d], hexOf(m), { jitter: true });   // a timber with no plain box of its own
+  const LOOK = partLook(cfg);
+  /* Photo IMG_8273 (Oct 2026, cabin 22), 360 s09 (cabin 13), IMG_8254 (Lower Office): windows stand in a flat white 'picture frame' of ~0.13 m boards
+     (head and sill run through) with real sashes in the opening: two sliding panes at the cabins, an upper and lower sash at the offices. The opening
+     (w x h) and the pane are the config's. T = the group frame on the wall: x along it, y up, z out. */
+  const winParts = (T, w, h, o = {}) => { const at = m => T.clone().multiply(m), c = hexOf(M.winFrame);
+    if (o.t && Math.abs(o.t - 0.1) > 0.005) { const t = o.t; for (const [bw, bh, x, y] of [[w + 2 * t, t, 0, h / 2 + t / 2], [w + 2 * t, t, 0, -h / 2 - t / 2], [t, h, -w / 2 - t / 2, 0], [t, h, w / 2 + t / 2, 0]]) part('beam', at(pm4(x, y, 0.045)), [bw, bh, 0.06], c); }
+    else part('win_casing', at(pm4(0, 0, 0)), [w, h, 0.05], c);
+    const [gc, gr] = o.grid || [1, 1], kind = !o.grid ? LOOK.window : gr === 2 && gc === 1 ? 'sash_hung' : 'sash_fixed';
+    part(kind, at(pm4(0, 0, 0)), [w, h, 0.05], LOOK.sash ?? c);
+    if (kind === 'sash_fixed') { for (let i = 1; i < gc; i++) part('beam', at(pm4(-w / 2 + w * i / gc, 0, 0.03)), [0.035, h - 0.06, 0.035], c); for (let j = 1; j < gr; j++) part('beam', at(pm4(0, -h / 2 + h * j / gr, 0.03)), [w - 0.06, 0.035, 0.036], c); } };
+  /* a door leaf of any kind: its outer and inner half (each in its own colour), a knob on both sides, three hinges on the side it swings to. T = the leaf
+     group's own frame (hinge at x = 0, bottom at y = 0, outer face at z = 0); sg = +1 when the leaf runs toward +x from its hinge; leaf = the swinging group */
+  const doorParts = (T, sg, w, h, LT, style, front, back, swing, leaf) => { const at = m => T.clone().multiply(m), cx = sg * w / 2, zm = -LT / 2, o = { leaf };
+    for (const [m, turn] of [[front, 0], [back, Math.PI]]) { const f = at(pm4(cx, h / 2, zm, 0, turn)), S = [w, h, LT / 2];
+      if (style === 'lite' && w > 0.7 && h > 1.6) { part('door_lite', f, S, hexOf(m), { ...o, g: glowOf(m) }); part('door_lite_glass', f, S, PALETTE.trim.dark, o); part('door_lite_bars', f, S, PALETTE.trim.white, o); }
+      else part('door_flat', f, S, hexOf(m), { ...o, g: glowOf(m) });
+      if (h > 1.5) part('knob', at(pm4(sg * (w - 0.07), Math.min(0.98, h * 0.5), turn ? -LT : 0, 0, turn)), [1, 1, 1], PALETTE.steel, o); }
+    const zh = swing === 'in' ? -LT - 0.003 : 0.003; for (const f of [0.12, 0.5, 0.88]) part('hinge', at(pm4(0, h * f, zh, 0, 0, sg > 0 ? 0 : Math.PI)), [1, 1, 1], PALETTE.steel, o); };
+  /* scalloped trim (photo p00617, Oct 2026: round tongues about 0.3 m apart; the plain strip's texture had them every 0.15 m): repeats of ~0.6 m along a strip whose
+     middle-top line is T (x along it, y up), top edge at y = 0 */
+  const scallops = (T, len, off = 0) => { const n = Math.max(1, Math.round(len / 0.6)), L1 = len / n; for (let i = 0; i < n; i++) part('scallop', T.clone().multiply(pm4(-len / 2 + (i + 0.5) * L1, -0.15, off)), [L1, 0.3, 0.02], hexOf(M.trim)); };
   const quad = (pts, m) => { const g = new THREE.BufferGeometry(); const p = pts.flat();
     g.setAttribute('position', new THREE.Float32BufferAttribute([...p.slice(0, 9), ...p.slice(0, 3), ...p.slice(6, 12)], 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals(); const q = new THREE.Mesh(g, m); root.add(q); return q; };
@@ -78,7 +110,7 @@ export function buildCampBuilding(cfg, renderer) {
   for (const o of cfg.winList || []) if (openableWin(o)) { const w = o.w || 1.0, h = o.h || 2.1, Y = F + (o.y ?? 0);
     const c = { n: o.wall, c: { '+x': EXT.x1, '-x': EXT.x0, '+z': EXT.z1, '-z': EXT.z0 }[o.wall], a0: o.at - w / 2, a1: o.at + w / 2, y0: Y, y1: Y + h, used: false }; DCUT.push(c); cutOf.set(o, c); }
   const cutsOn = (n, c, a, b) => DCUT.filter(k => k.n === n && Math.abs(k.c - c) < 0.02 && k.a0 < b - 0.01 && k.a1 > a + 0.01);
-  for (const op of cfg.openLong || []) { const zz = op.side > 0 ? BODY[0][3] - 0.12 : BODY[0][2] + 0.12; for (let x = op.x0 + 0.15; x <= op.x1; x += (op.post || 4)) box(0.22, roofYx(x, zz) - F, 0.22, M.post, Math.min(x, op.x1 - 0.15), (F + roofYx(x, zz)) / 2, zz); }
+  for (const op of cfg.openLong || []) { const zz = op.side > 0 ? BODY[0][3] - 0.12 : BODY[0][2] + 0.12; for (let x = op.x0 + 0.15; x <= op.x1; x += (op.post || 4)) beam(0.22, roofYx(x, zz) - F, 0.22, M.post, Math.min(x, op.x1 - 0.15), (F + roofYx(x, zz)) / 2, zz); }
   // ---- body rooms: skirt, walls (only where they face outside), gable ends
   for (const [x0, x1, z0, z1] of BODY) {
     // long walls (constant z) — split into 1 m pieces so shared walls between rooms disappear
@@ -110,8 +142,9 @@ export function buildCampBuilding(cfg, renderer) {
         if (!((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z')) return;
         for (const x of winXs(xa, xb, (cfg.windows || { spacing: 3 }).spacing)) { if ((cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) continue;
           const wc = cfg.windows || { h: 1.2, sill: 1 }; const w = new THREE.Mesh(new THREE.PlaneGeometry(WW, wc.h), M.win); w.position.set(x, F + wc.sill + wc.h / 2, z + out * 0.04); root.add(w); OPEN_IN.push({ x, y: F + wc.sill + wc.h / 2, z, w: WW, h: wc.h, nx: 0, nz: out });
-          box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill, z + out * 0.06); box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill + wc.h, z + out * 0.06);
-          if ((cfg.storeys || 1) > 1 && F + 2.7 + wc.sill + wc.h < roofYx(x, z) - 0.2) { const w2 = w.clone(); w2.position.y += 2.7; root.add(w2); box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + 2.7 + wc.sill, z + out * 0.06); } } };
+          asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill, z + out * 0.06)); asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill + wc.h, z + out * 0.06));
+          winParts(pm4(x, F + wc.sill + wc.h / 2, z, 0, out > 0 ? 0 : Math.PI), WW, wc.h);
+          if ((cfg.storeys || 1) > 1 && F + 2.7 + wc.sill + wc.h < roofYx(x, z) - 0.2) { const w2 = w.clone(); w2.position.y += 2.7; root.add(w2); asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + 2.7 + wc.sill, z + out * 0.06)); winParts(pm4(x, F + 2.7 + wc.sill + wc.h / 2, z, 0, out > 0 ? 0 : Math.PI), WW, wc.h); } } };
       for (let x = x0; x <= x1 + 1e-6; x += 0.5) { const outside = !inBody(Math.min(x + 0.25, x1 - 0.01), z + out * 0.3); if (outside && a === null) a = x; if ((!outside || x + 0.5 > x1 + 1e-6) && a !== null) { flush(a, outside ? Math.min(x + 0.5, x1) : x); a = null; } } }
     // end walls (constant x) with the roof profile on top
     for (const [x, out] of [[x0, -1], [x1, +1]]) { const P = profAt(x - out * 0.1); const yb = cfg.stilts ? F - 0.25 : (cfg.skirt === 'siding' ? -1.5 : F);
@@ -124,9 +157,11 @@ export function buildCampBuilding(cfg, renderer) {
         const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, p.getY(i) / 3);
         const m = new THREE.Mesh(g, M.siding(1, 1)); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m); } }
   }
+  /* T152 (Ghost IMG_8271/8273, Oct 2026, cabin 22; 360 s09 cabin 13): every deck post carries two diagonal knee braces up to the floor beam. They were meant to be
+     diagonal here too, but the two rotations cancelled and they lay flat like cross bars; same length and place, now leaning out and up; end posts brace inward only (nothing sticks out past the deck). */
   if (cfg.stilts) { const stilt = (x0, x1, z0, z1) => { for (let x = x0 + 0.15; x <= x1 - 0.1; x += Math.max(1.8, (x1 - x0 - 0.3) / Math.round((x1 - x0) / 2.6))) for (const z of [z0 + 0.15, z1 - 0.15]) {
-        box(0.2, F + 1.5, 0.2, M.post, x, (F - 1.5) / 2, z);
-        for (const sx of [-1, 1]) { const b = box(0.09, 0.09, 1.1, M.post, x + sx * 0.38, F - 0.45, z); b.rotation.y = Math.PI / 2; b.rotation.z = sx * Math.PI / 4; } } };
+        beam(0.2, F + 1.5, 0.2, M.post, x, (F - 1.5) / 2, z);
+        for (const sx of [-1, 1]) { if (x + sx * 0.7 < x0 || x + sx * 0.7 > x1) continue; const b = beam(0.09, 0.09, 1.1, M.post, x + sx * 0.38, F - 0.45, z); b.rotation.set(-Math.PI / 4, sx * Math.PI / 2, 0, 'YXZ'); } } };
     for (const [x0, x1, z0, z1] of BODY) stilt(x0, x1, z0, z1); for (const P of cfg.porches || []) if (!P.level) stilt(P.x0, P.x1, P.z0, P.z1); }
   /* Henry (Dec 11, T083a): door leaves. Each door is a group on the wall's outer face (local +z = out, +x = right seen from outside) holding one or two
      leaf groups on their hinge jambs. The leaf's outer face is exactly where the old flat door panel was, so a closed door looks the same from outside;
@@ -143,14 +178,15 @@ export function buildCampBuilding(cfg, renderer) {
       leaf.userData = { hinge: left ? 'left' : 'right', hingeSign: sg, swing, width: lw, height: h, axis: 'y', openAngle: sg * (swing === 'in' ? 1 : -1) * Math.PI / 2 };
       const m = new THREE.Mesh(new THREE.BoxGeometry(lw, h, LEAF_T), front); m.position.set(sg * lw / 2, h / 2, -LEAF_T / 2); m.userData.doorLeaf = true; leaf.add(m);
       if (back !== front) { const b = new THREE.Mesh(new THREE.PlaneGeometry(lw, h), back); b.rotation.y = Math.PI; b.position.set(sg * lw / 2, h / 2, -LEAF_T - 0.001); b.userData.doorLeaf = true; leaf.add(b); }
+      doorParts(new THREE.Matrix4(), sg, lw, h, LEAF_T, d.style || LOOK.door, front, back, swing, leaf);   /* T152 */
       fg.add(leaf); }
     LEAVES.add(fg); };
   const backMat = c => finished ? mat({ color: new THREE.Color(c || '#8a6a4a'), emissive: new THREE.Color(c || '#8a6a4a'), emissiveIntensity: 0.35 }) : null;
   // doors on the outer long walls
   for (const d of cfg.doors || []) { const zs = BODY.filter(([a, b]) => d.along > a && d.along < b).map(r => d.side > 0 ? r[3] : r[2]); if (!zs.length) continue;
     const z = d.side > 0 ? Math.max(...zs) : Math.min(...zs);
-    if ((cutOf.get(d) || {}).used) { const hh = Math.min(2.1, cutOf.get(d).ytop - F); addLeaves(d, d.side > 0 ? '+z' : '-z', d.along, z, F, 0.05, d.w, hh, M.door, backMat() || M.door); OPEN_IN.push({ x: d.along, y: F + hh / 2, z, w: d.w, h: hh, nx: 0, nz: Math.sign(d.side), door: true, leaf: true }); continue; }
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(d.w, 2.1), M.door); p.position.set(d.along, F + 1.05, z + d.side * 0.05); root.add(p); OPEN_IN.push({ x: d.along, y: F + 1.05, z, w: d.w, h: 2.1, nx: 0, nz: Math.sign(d.side), door: true }); }
+    if ((cutOf.get(d) || {}).used) { const hh = Math.min(2.1, cutOf.get(d).ytop - F); addLeaves(d, d.side > 0 ? '+z' : '-z', d.along, z, F, 0.05, d.w, hh, M.door, backMat() || M.door); part('door_casing', pm4(d.along, F + hh / 2, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, hh, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + hh / 2, z, w: d.w, h: hh, nx: 0, nz: Math.sign(d.side), door: true, leaf: true }); continue; }
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(d.w, 2.1), M.door); p.position.set(d.along, F + 1.05, z + d.side * 0.05); root.add(p); part('door_casing', pm4(d.along, F + 1.05, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, 2.1, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + 1.05, z, w: d.w, h: 2.1, nx: 0, nz: Math.sign(d.side), door: true }); }
   // ---- explicit windows / doors on any wall: {wall:'+x'|'-x'|'+z'|'-z', at, y (sill above floor), w, h, grid:[cols,rows], kind:'door', color}
   if (cfg.winList) { const ex = { x0: Math.min(...BODY.map(b => b[0])), x1: Math.max(...BODY.map(b => b[1])), z0: Math.min(...BODY.map(b => b[2])), z1: Math.max(...BODY.map(b => b[3])) };
     for (const o of cfg.winList) { const g = new THREE.Group(); const w = o.w || 1.0, h = o.h || (o.kind === 'door' ? 2.1 : 1.4), y = o.y ?? (o.kind === 'door' ? 0 : 0.9);
@@ -158,12 +194,17 @@ export function buildCampBuilding(cfg, renderer) {
       const hl = leafy ? Math.min(h, cutOf.get(o).ytop - F - y) : h;
       if (leafy) addLeaves(o, o.wall, o.at, { '+x': ex.x1, '-x': ex.x0, '+z': ex.z1, '-z': ex.z0 }[o.wall], F + y, 0.02, w, hl, paneM, backMat(o.color) || paneM);   /* Henry (Dec 11, T083a): the pane becomes a leaf */
       else { const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), paneM); pane.position.set(0, h / 2, 0.02); g.add(pane); }
-      const fr = (fw, fh, fx, fy) => { const b = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.07), M.winFrame); b.position.set(fx, fy, 0.05); g.add(b); };
+      const detail = w >= 0.3 && !(o.kind === 'door' && h < 1.5);   /* T152: slivers (trim strips) and hatches keep their plain frame */
+      const fr = (fw, fh, fx, fy) => { const b = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.07), M.winFrame); b.position.set(fx, fy, 0.05); if (detail) b.userData.partPlain = true; g.add(b); };
       const t = o.frame ?? 0.1; fr(w + 2 * t, t, 0, -t / 2); fr(w + 2 * t, t, 0, h + t / 2); fr(t, h, -w / 2 - t / 2, h / 2); fr(t, h, w / 2 + t / 2, h / 2);
       const [gc, gr] = o.grid || (o.kind === 'door' ? [1, 1] : [1, 2]); for (let i = 1; i < gc; i++) fr(0.06, h, -w / 2 + w * i / gc, h / 2); for (let j = 1; j < gr; j++) fr(w, 0.06, 0, h * j / gr);
       const Y = F + y; if (o.wall === '+x') { g.position.set(ex.x1, Y, o.at); g.rotation.y = Math.PI / 2; } else if (o.wall === '-x') { g.position.set(ex.x0, Y, o.at); g.rotation.y = -Math.PI / 2; }
       else if (o.wall === '+z') g.position.set(o.at, Y, ex.z1); else { g.position.set(o.at, Y, ex.z0); g.rotation.y = Math.PI; }
       root.add(g);
+      if (detail) { g.updateMatrix(); const mid = g.matrix.clone().multiply(pm4(0, h / 2, 0));   /* T152 */
+        if (o.kind !== 'door') winParts(mid, w, h, { t, grid: o.grid || [gc, gr] });
+        else { if (Math.abs(t - 0.1) < 0.005) part('door_casing', mid, [w, h, 0.05], hexOf(M.winFrame)); else for (const [bw, bh, x, y] of [[w + 2 * t, t, 0, h / 2 + t / 2], [t, h, -w / 2 - t / 2, 0], [t, h, w / 2 + t / 2, 0]]) part('beam', mid.clone().multiply(pm4(x, y, 0.045)), [bw, bh, 0.07], hexOf(M.winFrame));
+          if (Y > F + 0.05) part('beam', mid.clone().multiply(pm4(0, -h / 2 - t / 2, 0.045)), [w + 2 * t, t, 0.07], hexOf(M.winFrame)); } }   // raised doors keep their sill board
       /* Henry (Dec 10 area review, T057): inside: false = the opening leads into a room the model does not have yet (senior cabins' 2nd-floor
          staff-room doors in the gable ends), so it gets no inside face: no door hanging in the air on the main room's wall. */
       if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + hl / 2, z: g.position.z, w, h: hl, nx, nz, door: o.kind === 'door', color: o.color, leaf: !!leafy }); } } }
@@ -195,10 +236,13 @@ export function buildCampBuilding(cfg, renderer) {
         if (n[1] === 'z') { box(0.4, 0.42, 0.6, wt, at, y0 + 0.21, bc); } else { box(0.6, 0.42, 0.4, wt, bc, y0 + 0.21, at); } } } }
   // ---- free-standing straight stairways: {from:[x,z], to:[x,z], y0, y1, width} (y relative to the floor F)
   for (const st of cfg.stairways || []) { const [ax, az] = st.from, [bx, bz] = st.to, Y0 = F + st.y0, Y1 = F + st.y1, run = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.round((Y1 - Y0) / 0.19)), ang = Math.atan2(bz - az, bx - ax), wdt = st.width || 1.1;
-    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const s2 = box(run / n + 0.05, 0.06, wdt, M.deck, ax + (bx - ax) * t, Y0 + (Y1 - Y0) * (i + 1) / n - 0.03, az + (bz - az) * t); s2.rotation.y = -ang; }
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; part('tread', pm4(ax + (bx - ax) * t, Y0 + (Y1 - Y0) * (i + 1) / n - 0.0225, az + (bz - az) * t, 0, -ang + Math.PI / 2), [wdt, 0.045, run / n + 0.04], PALETTE.wood.bench, { jitter: true }); const s2 = asPlain(box(run / n + 0.05, 0.06, wdt, M.deck, ax + (bx - ax) * t, Y0 + (Y1 - Y0) * (i + 1) / n - 0.03, az + (bz - az) * t)); s2.rotation.y = -ang; }
     for (const sd of [-1, 1]) { const ox = -Math.sin(ang) * sd * wdt / 2, oz = Math.cos(ang) * sd * wdt / 2, ln = Math.hypot(run, Y1 - Y0);
-      for (const hy of [0.0, 0.95]) { const r = box(ln, hy ? 0.07 : 0.22, hy ? 0.07 : 0.06, hy ? (st.railColor ? M.rail : M.post) : M.post, (ax + bx) / 2 + ox, (Y0 + Y1) / 2 + hy, (az + bz) / 2 + oz); r.rotation.order = 'YZX'; r.rotation.y = -ang; r.rotation.z = Math.atan2(Y1 - Y0, run); }
-      if (st.y0 > 0.3) box(0.15, Y0 + 1.5, 0.15, M.post, ax + ox, (Y0 - 1.5) / 2, az + oz); } }
+      for (const hy of [0.0, 0.95]) { const r = beam(ln, hy ? 0.07 : 0.22, hy ? 0.07 : 0.06, hy ? (st.railColor ? M.rail : M.post) : M.post, (ax + bx) / 2 + ox, (Y0 + Y1) / 2 + hy, (az + bz) / 2 + oz); r.rotation.order = 'YZX'; r.rotation.y = -ang; r.rotation.z = Math.atan2(Y1 - Y0, run); }
+      /* IMG_8274/8275 (Oct 2026, the Condo's stairs): a middle rail under the hand rail and a post at both ends of each side */
+      const rM = st.railColor ? M.rail : M.post; tim(ln, 0.09, 0.04, rM, (ax + bx) / 2 + ox, (Y0 + Y1) / 2 + 0.5, (az + bz) / 2 + oz, 0, -ang, Math.atan2(Y1 - Y0, run));
+      for (const t of [0.04, 0.96]) tim(0.09, 1.0, 0.09, rM, ax + (bx - ax) * t + ox, Y0 + (Y1 - Y0) * t + 0.42, az + (bz - az) * t + oz, 0, -ang);
+      if (st.y0 > 0.3) beam(0.15, Y0 + 1.5, 0.15, M.post, ax + ox, (Y0 - 1.5) / 2, az + oz); } }
   // ---- roof: one plane per profile segment, full length + overhang; gable trim at both ends; eave trim; ridge cap
   const oh = 0.5; const xMin = Math.min(...PARTS.map(q => q.x0)), xMax = Math.max(...PARTS.map(q => q.x1));
   for (const q of PARTS) { const P = q.profile, a = q.x0 - (q.x0 <= xMin + 1e-6 ? oh : 0), b = q.x1 + (q.x1 >= xMax - 1e-6 ? oh : 0), cxp = (a + b) / 2;
@@ -206,23 +250,23 @@ export function buildCampBuilding(cfg, renderer) {
       quad([[a, h0, z0], [b, h0, z0], [b, h1, z1], [a, h1, z1]], M.roof);
       for (const x of [a, b]) { if (x === b && q.rakeMaxZ != null && z0 >= q.rakeMaxZ - 1e-6) continue;   /* T115h (photo p00617): the east rake board stops where the flat end roof takes over */
         if (PARTS.some(o => o !== q && Math.abs((x === a ? o.x1 : o.x0) - (x === a ? q.x0 : q.x1)) < 1e-6 && ry(o.profile, (z0 + z1) / 2) >= ry(P, (z0 + z1) / 2) - 0.05)) continue;
-        const len = Math.hypot(z1 - z0, h1 - h0); const t = box(0.12, 0.24, len, M.trim, x, (h0 + h1) / 2 - 0.05, (z0 + z1) / 2); t.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } }
+        const len = Math.hypot(z1 - z0, h1 - h0); const t = beam(0.12, 0.24, len, M.trim, x, (h0 + h1) / 2 - 0.05, (z0 + z1) / 2); t.rotation.x = -Math.atan2(h1 - h0, z1 - z0); } }
     /* Henry (Dec 17, T130f): "roofs too low ... you can't walk under it". Photo p00617 (Oct 2026): at the Senior Dining Hall's porches the
        porch's own gable roof takes over the eave: no main eave board or scallops cross the porch opening, you walk straight in to the door.
        Here the main fascia and eave scallops ran on through every gable porch with roofBack, ~0.25-0.5 m under the eave, i.e. ~1.5 m over
        the porch deck in the viewer. They now stop at the porch roof's sides (the porch roof's span along the eave, 0.3 m overhang). */
     const eaveRuns = z => { const gaps = (cfg.porches || []).filter(Q => Q.roof && Q.roofType === 'gable' && Q.roofBack && (Q.roofDir || '+z')[1] === 'z' && ((Q.roofDir || '+z')[0] === '+') === (z > 0)).map(Q => [Q.x0 - 0.3, Q.x1 + 0.3]).sort((u, w) => u[0] - w[0]);
       const out = []; let s0 = a; for (const [g0, g1] of gaps) { if (g1 <= s0 || g0 >= b) continue; if (g0 > s0 + 0.05) out.push([s0, g0]); s0 = Math.max(s0, g1); } if (b > s0 + 0.05) out.push([s0, b]); return out; };
-    for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) box(rb - ra, 0.28, 0.1, M.trim, (ra + rb) / 2, h - 0.1, z);
+    for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) beam(rb - ra, 0.28, 0.1, M.trim, (ra + rb) / 2, h - 0.1, z);
     /* Photo p00617 (Oct 2026, T115f): the Senior Dining Hall's eaves carry a white scalloped trim board under the fascia all along the
        building. cfg.eaveScallop: a scalloped white strip (the porch valance pattern) hangs ~0.3 m under both eave edges of every roof part. */
     if (cfg.eaveScallop) for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) { const v = new THREE.Mesh(new THREE.PlaneGeometry(rb - ra, 0.34), mat({ map: rep(scallopTex(), (rb - ra) / 1.2, 1), transparent: true, alphaTest: 0.5 }));
-      v.position.set((ra + rb) / 2, h - 0.36, z + Math.sign(z) * (cfg.eaveScallopOff || 0)); root.add(v); }   /* T115c: eaveScallopOff moves it out past a porch valance on the same line (Dining Hall) */
+      v.position.set((ra + rb) / 2, h - 0.36, z + Math.sign(z) * (cfg.eaveScallopOff || 0)); root.add(asPlain(v)); scallops(pm4((ra + rb) / 2, h - 0.19, z + Math.sign(z) * (cfg.eaveScallopOff || 0)), rb - ra); }   /* T115c: eaveScallopOff moves it out past a porch valance on the same line (Dining Hall) */
     /* T115c (Dining Hall 360 s24): cfg.gableScallop: the same white scalloped strip under the rake trim of both outer gable ends. */
     if (cfg.gableScallop) for (const x of [a, b]) { if (x > xMin - oh + 1e-6 && x < xMax + oh - 1e-6) continue;
       for (let i = 1; i < P.length; i++) { if (x === b && q.rakeMaxZ != null && P[i - 1][0] >= q.rakeMaxZ - 1e-6) continue; const [z0, h0] = P[i - 1], [z1, h1] = P[i], al = Math.atan2(h1 - h0, z1 - z0), len = Math.hypot(z1 - z0, h1 - h0);
         const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(scallopTex(), len / 1.2, 1), transparent: true, alphaTest: 0.5 }));
-        v.rotation.set(0, -Math.PI / 2, al, 'YZX'); v.position.set(x + (x < cxp ? -0.08 : 0.08), (h0 + h1) / 2 - 0.05 - 0.27 * Math.cos(al), (z0 + z1) / 2 + 0.27 * Math.sin(al)); root.add(v); } }
+        v.rotation.set(0, -Math.PI / 2, al, 'YZX'); v.position.set(x + (x < cxp ? -0.08 : 0.08), (h0 + h1) / 2 - 0.05 - 0.27 * Math.cos(al), (z0 + z1) / 2 + 0.27 * Math.sin(al)); root.add(asPlain(v)); v.updateMatrix(); scallops(v.matrix.clone().multiply(pm4(0, 0.15, 0)), len); } }
     const tp = P.reduce((u, v) => v[1] > u[1] ? v : u); box(b - a, 0.18, 0.5, mat({ color: 0x3d4043 }), cxp, tp[1] + 0.05, tp[0]); }
   /* Henry (Dec 19 map note, T115h): "i can see the inside if the dinning hall from here". Where two roof parts of different height meet over
      connected rooms (Dining Hall x 12.5) nothing closed the upright gap between the two roofs, so from the road and from above you looked
@@ -251,8 +295,8 @@ export function buildCampBuilding(cfg, renderer) {
     const steps = Math.max(2, Math.round(F / 0.18)), rise = F / steps, run = 0.28;
     if (!P.noDeck) box(x1 - x0, 0.15, z1 - z0, M.deck, cx, F - 0.07, cz);
     if (P.stilts) for (let x = x0 + 0.15; x <= x1 - 0.1; x += Math.max(1.6, (x1 - x0 - 0.3) / Math.max(1, Math.round((x1 - x0) / 2.4)))) for (let z = z0 + 0.15; z <= z1 - 0.1; z += Math.max(1.6, (z1 - z0 - 0.3) / Math.max(1, Math.round((z1 - z0) / 2.4)))) {
-      box(0.18, F + 1.5, 0.18, M.post, x, (F - 1.5) / 2, z); for (const sx of [-1, 1]) { const b = box(0.08, 0.08, 1.0, M.post, x + sx * 0.34, F - 0.42, z); b.rotation.y = Math.PI / 2; b.rotation.z = sx * Math.PI / 4; } }
-    if (P.level) for (const [px, pz] of [[x0 + 0.2, z0 + 0.2], [x1 - 0.2, z0 + 0.2], [x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2]]) box(0.2, F + 1.5, 0.2, M.post, px, (F - 1.5) / 2, pz);
+      beam(0.18, F + 1.5, 0.18, M.post, x, (F - 1.5) / 2, z); for (const sx of [-1, 1]) { if (x + sx * 0.7 < x0 || x + sx * 0.7 > x1) continue; const b = beam(0.08, 0.08, 1.0, M.post, x + sx * 0.34, F - 0.42, z); b.rotation.set(-Math.PI / 4, sx * Math.PI / 2, 0, 'YXZ'); } }
+    if (P.level) for (const [px, pz] of [[x0 + 0.2, z0 + 0.2], [x1 - 0.2, z0 + 0.2], [x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2]]) beam(0.2, F + 1.5, 0.2, M.post, px, (F - 1.5) / 2, pz);
     const under = !P.roof; const ceilAt = (x, z) => under ? roofY(z) : P.roofBlend != null ? blendY(P, x, z) - 0.05 : (P.roofH ? P.roofH - (P.roofDrop ?? 0.4) - 0.05 : F + 2.7);
     // outer edges = edges not touching the body
     const edges = [['+z', [x0, z1], [x1, z1]], ['-z', [x0, z0], [x1, z0]], ['+x', [x1, z0], [x1, z1]], ['-x', [x0, z0], [x0, z1]]]
@@ -264,14 +308,21 @@ export function buildCampBuilding(cfg, renderer) {
          (junior cabins' centred stairs, senior front stairs) and blocked the way up. A post that would fall in a stair opening moves to its nearer side. */
       const sgap = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]);
       const offGap = t => { for (const [g0, g1] of sgap) if (t > g0 - 0.12 && t < g1 + 0.12) return t - g0 < g1 - t ? g0 - 0.12 : g1 + 0.12; return t; };
-      const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; box(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor ? M.rail : M.post, px, (pb + pt) / 2, pz); }
+      const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor ? M.rail : M.post, px, (pb + pt) / 2, pz); }
       const gaps = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]).sort((p, q) => p[0] - q[0]);
       if (P.rail) { let s0 = t0; for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue;
-        const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, P.railColor ? M.rail : M.post, mx, F + 0.95, mz); box(horiz ? L2 : 0.06, 0.06, horiz ? 0.06 : L2, P.railColor ? M.rail : M.post, mx, F + 0.1, mz);
+        const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; asPlain(box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, P.railColor ? M.rail : M.post, mx, F + 0.95, mz));
+        const on = t => { const [ax, az] = at(t); return (cfg.porches || []).some(Q => Q !== P && (Q.level || 0) === (P.level || 0) && Q.rail && ax > Q.x0 - 0.01 && ax < Q.x1 + 0.01 && az > Q.z0 - 0.01 && az < Q.z1 + 0.01); };
+        const RA = sa === t0 && on(t0 - 0.05) ? 0 : 0.12, RB = sb === t1 && on(t1 + 0.05) ? 0 : 0.12, la = L2 - RA - RB, [mx1, mz1] = at(sa + RA + la / 2);   /* T152: the detailed rails end inside the corner posts (0.15 m from the corner) instead of poking out past them; where the next porch carries the rail on, they run through */
+        { const rM = P.railColor ? M.rail : M.post; tim(horiz ? la : 0.13, 0.035, horiz ? 0.13 : la, rM, mx1, F + 0.9775, mz1); tim(horiz ? la : 0.04, 0.09, horiz ? 0.04 : la, rM, mx1, F + 0.915, mz1); tim(horiz ? la : 0.05, 0.07, horiz ? 0.05 : la, rM, mx1, F + 0.1, mz1); }   /* IMG_8273: the top rail is a board on edge under a flat cap (top at the same height as the plain rail) */
+        asPlain(box(horiz ? L2 : 0.06, 0.06, horiz ? 0.06 : L2, P.railColor ? M.rail : M.post, mx, F + 0.1, mz));
         if (P.railStyle === 'x') { const nseg = Math.max(1, Math.round(L2 / 1.6)), sl = L2 / nseg; for (let k = 0; k < nseg; k++) { const [cx2, cz2] = at(sa + sl * (k + 0.5)); const dl = Math.hypot(sl, 0.85), ang = Math.atan2(0.85, sl);
-            for (const sg of [1, -1]) { const d = box(horiz ? dl : 0.06, 0.07, horiz ? 0.06 : dl, M.rail, cx2, F + 0.52, cz2); if (horiz) d.rotation.z = sg * ang; else d.rotation.x = sg * ang; }
-            const [ex, ez] = at(sa + sl * k); box(0.1, 0.9, 0.1, M.rail, ex, F + 0.5, ez); } }
-        else for (let t = sa + 0.12; t < sb; t += 0.14) { const [bx, bz] = at(t); box(0.035, 0.85, 0.035, M.post, bx, F + 0.52, bz); } } }
+            for (const sg of [1, -1]) { const lap = sg * 0.018, s2 = la / nseg, a2 = Math.atan2(0.72, s2), d2 = Math.hypot(s2, 0.72), [px2, pz2] = at(sa + RA + s2 * (k + 0.5)); tim(horiz ? d2 : 0.036, 0.085, horiz ? 0.036 : d2, M.rail, px2 + (horiz ? 0 : lap), F + 0.5, pz2 + (horiz ? lap : 0), horiz ? 0 : sg * a2, 0, horiz ? sg * a2 : 0);   /* IMG_8273: 2x4 braces lapped at the crossing */
+              const d = asPlain(box(horiz ? dl : 0.06, 0.07, horiz ? 0.06 : dl, M.rail, cx2, F + 0.52, cz2)); if (horiz) d.rotation.z = sg * ang; else d.rotation.x = sg * ang; }
+            const [ex, ez] = at(sa + sl * k); asPlain(box(0.1, 0.9, 0.1, M.rail, ex, F + 0.5, ez));
+            const ends = k === 0 ? (sa > t0 + 0.01 ? [0] : []) : [k]; if (k === nseg - 1 && sb < t1 - 0.01) ends.push(nseg);   /* a post at the stair opening; at a corner the porch post is already there */
+            for (const e2 of ends) { const [qx, qz] = at(sa + RA + la * e2 / nseg); tim(0.09, 0.9, 0.09, M.rail, qx, F + 0.47, qz); } } }
+        else for (let t = sa + 0.12; t < sb; t += 0.14) { const [bx, bz] = at(t); asPlain(box(0.035, 0.85, 0.035, M.post, bx, F + 0.52, bz)); if (t > sa + RA && t < sb - RB) tim(0.035, 0.85, 0.035, M.post, bx, F + 0.52, bz); } } }
       /* Henry (Dec 17, T130f): "porches that are elevated too high or roofs too low ... you can't walk under it". Photo p00617 (Oct 2026,
          Senior Dining Hall): the scalloped trim sits right at the eave line and you walk under it freely. The valance under a main-roof
          porch edge was 0.55 m tall from 0.03 m under the roof down to its scallop tips ~0.39 m under it, so the clear height at the porch
@@ -279,7 +330,7 @@ export function buildCampBuilding(cfg, renderer) {
          scallop tips 0.2 m under it. P.valanceDrop (m, default 0) hangs it lower where a photo shows a deeper header (none so far). */
       if (white && under && !P.open) { const val = T(256, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ece9e1'; g.fillRect(0, 0, w, h * 0.45); for (let x = 0; x < w; x += 32) { g.beginPath(); g.arc(x + 16, h * 0.45, 14, 0, Math.PI); g.fill(); } });
         const [mx, mz] = at((t0 + t1) / 2); const [ox, oz] = horiz ? [0, a[1] - inset] : [a[0] - inset, 0]; const vy = ceilAt(horiz ? mx : a[0], horiz ? a[1] : mz) - 0.16 - (P.valanceDrop || 0);
-        const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(val, len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(horiz ? mx : a[0], vy, horiz ? a[1] : mz); if (!horiz) v.rotation.y = Math.PI / 2; root.add(v); }
+        const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(val, len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(horiz ? mx : a[0], vy, horiz ? a[1] : mz); if (!horiz) v.rotation.y = Math.PI / 2; root.add(asPlain(v)); v.updateMatrix(); scallops(v.matrix.clone().multiply(pm4(0, 0.15, 0)), len); }
       for (const s of (P.stairs || []).filter(s => s.edge === e)) { const sg = e[0] === '+' ? 1 : -1; const D = Math.min(F, s.drop ?? F), y0 = F - D;   // drop = height down to the local ground
         const steps = Math.max(1, Math.round(D / 0.18)), rise = D / steps;
         const srM = s.railWhite ? M.railW : (P.railColor ? M.rail : M.post);
@@ -288,10 +339,10 @@ export function buildCampBuilding(cfg, renderer) {
            core/materials.js PALETTE name ('concrete', or a dotted one like 'stone.dry') draws that flight (and its terrain extension) in that
            colour; without it the steps stay deck wood exactly as before. */
         const stM = stepMat(s.material);
-        FLIGHTS.push({ horiz, sg, at: s.at, edge: horiz ? a[1] : a[0], width: s.width, rise, run, steps, y0, F, railM: srM, stepM: stM });   /* T105: extended to the terrain by userData.underframe below */
-        for (let i = 0; i < steps; i++) { const d = run * (steps - i), ext = i === 0 ? 1.0 : 0, h = rise + ext, yc = y0 + rise * (i + 0.5) - ext / 2; if (horiz) box(s.width, h, d, stM, s.at, yc, a[1] + sg * d / 2); else box(d, h, s.width, stM, a[0] + sg * d / 2, yc, s.at); }   // Henry Nov 25 (road tour stop 34): the bottom step runs 1 m into the ground so stairs always reach it on sloping ground
+        FLIGHTS.push({ horiz, sg, at: s.at, edge: horiz ? a[1] : a[0], width: s.width, rise, run, steps, y0, F, railM: srM, stepM: stM, open: !s.material, D });   /* T105: extended to the terrain by userData.underframe below */
+        for (let i = 0; i < steps; i++) { const d = run * (steps - i), ext = i === 0 ? 1.0 : 0, h = rise + ext, yc = y0 + rise * (i + 0.5) - ext / 2; const b = horiz ? box(s.width, h, d, stM, s.at, yc, a[1] + sg * d / 2) : box(d, h, s.width, stM, a[0] + sg * d / 2, yc, s.at); if (!s.material) asPlain(b); }   // Henry Nov 25 (road tour stop 34): the bottom step runs 1 m into the ground so stairs always reach it on sloping ground
         if (D > 0.5) for (const side of [-1, 1]) { const ln = Math.hypot(run * steps, D); const r = horiz ? box(0.08, 0.08, ln, srM, s.at + side * s.width / 2, y0 + D / 2 + 0.9, a[1] + sg * run * steps / 2) : box(ln, 0.08, 0.08, srM, a[0] + sg * run * steps / 2, y0 + D / 2 + 0.9, s.at + side * s.width / 2);
-          if (horiz) r.rotation.x = sg * Math.atan2(D, run * steps); else r.rotation.z = -sg * Math.atan2(D, run * steps); } } }
+          asPlain(r); if (horiz) r.rotation.x = sg * Math.atan2(D, run * steps); else r.rotation.z = -sg * Math.atan2(D, run * steps); } } }
     if (P.roof && !(P.level && F + 2.8 > roofY(cz) - 0.2)) { const h0 = P.roofH ?? F + 2.8, h1 = h0 - (P.roofDrop ?? 0.4); const d = P.roofDir || '+z';
       /* Henry (Dec 10 area review, T057): the porch roof's 0.3 m side overhang reached through the wall into the room wherever the porch
          side touches the body (senior cabins 16-24: the end porches' roofs crossed the main room at ~2.5 m as a thin black line, seen in
@@ -318,21 +369,21 @@ export function buildCampBuilding(cfg, renderer) {
             tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2)); tri.computeVertexNormals(); root.add(new THREE.Mesh(tri, M.roof)); } }
         const rl = Math.hypot(hw, h0 - h1), ra = Math.atan2(h0 - h1, hw);
         for (const s of [-1, 1]) { const [mx, my, mz] = L(uE + 0.03, (h0 + h1) / 2 - 0.08, s * hw / 2);
-          if (alongX) { const t = box(0.08, 0.3, rl, M.trim, mx, my, mz); t.rotation.x = s * ra; } else { const t = box(rl, 0.3, 0.08, M.trim, mx, my, mz); t.rotation.z = -s * ra; } }
-        const val = (len, p, rotY) => { const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(scallopTex(), len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(...p); if (rotY) v.rotation.y = Math.PI / 2; root.add(v); };
+          if (alongX) { const t = beam(0.08, 0.3, rl, M.trim, mx, my, mz); t.rotation.x = s * ra; } else { const t = beam(rl, 0.3, 0.08, M.trim, mx, my, mz); t.rotation.z = -s * ra; } }
+        const val = (len, p, rotY) => { const v = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.3), mat({ map: rep(scallopTex(), len / 1.2, 1), transparent: true, alphaTest: 0.5 })); v.position.set(...p); if (rotY) v.rotation.y = Math.PI / 2; root.add(asPlain(v)); v.updateMatrix(); scallops(v.matrix.clone().multiply(pm4(0, 0.15, 0)), len); };
         /* Henry (Dec 17, T130f): "roofs too low ... you can't walk under it"; photo p00617 (Oct 2026): the SDH porch fronts' white header and
            scallops sit at the eave line and people walk under them freely. The header hung from 0.09 to 0.31 m under the eave and the
            valance's scallop tips ~0.5 m under it, leaving ~1.5 m at the stair tops. Now the header runs from 0.08 m above to 0.14 m under the
            eave line (its top hides in the gable) and the valances hang from the eave line, scallop tips 0.2 m under it (side scallops too).
            P.valanceDrop (m, default 0): hang header + valances lower where a photo shows a deeper header (none so far). */
         const vd = P.valanceDrop || 0, uF = uE - ov - 0.2, fw = 2 * hw - 2 * ov; const [hx, hy, hz] = L(uF, h1 - 0.03 - vd, 0);
-        box(alongX ? 0.12 : fw, 0.22, alongX ? fw : 0.12, M.trim, hx, hy, hz);   // header across the front
+        beam(alongX ? 0.12 : fw, 0.22, alongX ? fw : 0.12, M.trim, hx, hy, hz);   // header across the front
         /* T130a (360 s09 2013, Ghost IMG_8273 Oct 2026): the cabins' small entry gables have plain white trim, no scalloped valance: P.plainGable */
         if (!P.plainGable) { val(fw, L(uF + 0.08, h1 - 0.15 - vd, 0), alongX);   // valance across the front
           if (white) for (const s of [-1, 1]) val(uE, L(uE / 2, h1 - 0.15 - vd, s * hw), !alongX); }   // scallops under the side eaves
       }
-      else if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + RO], [x0 - oxa, h1, z1 + RO]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + RO); }
-      else if (d === '-z') { quad([[x0 - oxa, h0, z1], [x1 + oxb, h0, z1], [x1 + oxb, h1, z0 - RO], [x0 - oxa, h1, z0 - RO]], M.roof); box(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z0 - RO); }
+      else if (d === '+z') { quad([[x0 - oxa, h0, z0], [x1 + oxb, h0, z0], [x1 + oxb, h1, z1 + RO], [x0 - oxa, h1, z1 + RO]], M.roof); beam(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z1 + RO); }
+      else if (d === '-z') { quad([[x0 - oxa, h0, z1], [x1 + oxb, h0, z1], [x1 + oxb, h1, z0 - RO], [x0 - oxa, h1, z0 - RO]], M.roof); beam(x1 - x0 + oxa + oxb, 0.2, 0.1, M.trim, cx + (oxb - oxa) / 2, h1 - 0.08, z0 - RO); }
       /* Photo p00617 (Oct 2026) + drone 360 s13 (2025) + 2019 LiDAR, T115h: the Dining Hall's flat east-end roof runs out from under the gable,
          meets the plaza eave without a step and carries the same white scallops along its outer edge and round both corners (opt-in). */
       else if (P.roofBlend != null && d === '+x') { const X1 = x1 + RO, Z0 = z0 - oza, Z1 = z1 + ozb, n = Math.ceil((Z1 - Z0) / 0.25), zs = Array.from({ length: n + 1 }, (_, i) => Z0 + (Z1 - Z0) * i / n), xe = P.roofBlend;
@@ -341,12 +392,12 @@ export function buildCampBuilding(cfg, renderer) {
           for (let i = 0; i < n; i++) { const k = 2 * i; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const gn = g.toNonIndexed(); gn.computeVertexNormals(); root.add(new THREE.Mesh(gn, M.roof)); }
         const edge = (ax, az, bx, bz, ox, oz) => { const ya = blendY(P, ax, az), yb = blendY(P, bx, bz), ln = Math.hypot(bx - ax, bz - az), ym = (ya + yb) / 2, along = Math.abs(bx - ax) > 0.01, al = Math.atan2(yb - ya, ln);
-          const t = box(along ? ln : 0.1, 0.2, along ? 0.1 : ln, M.trim, (ax + bx) / 2, ym - 0.08, (az + bz) / 2), v = new THREE.Mesh(new THREE.PlaneGeometry(ln, 0.34), mat({ map: rep(scallopTex(), ln / 1.2, 1), transparent: true, alphaTest: 0.5 }));
-          v.position.set((ax + bx) / 2 + ox, ym - 0.3, (az + bz) / 2 + oz); if (along) { t.rotation.z = al; v.rotation.z = al; } else { t.rotation.x = -al; v.rotation.set(0, -Math.PI / 2, al, 'YZX'); } root.add(v); };
+          const t = beam(along ? ln : 0.1, 0.2, along ? 0.1 : ln, M.trim, (ax + bx) / 2, ym - 0.08, (az + bz) / 2), v = new THREE.Mesh(new THREE.PlaneGeometry(ln, 0.34), mat({ map: rep(scallopTex(), ln / 1.2, 1), transparent: true, alphaTest: 0.5 }));
+          v.position.set((ax + bx) / 2 + ox, ym - 0.3, (az + bz) / 2 + oz); if (along) { t.rotation.z = al; v.rotation.z = al; } else { t.rotation.x = -al; v.rotation.set(0, -Math.PI / 2, al, 'YZX'); } root.add(asPlain(v)); v.updateMatrix(); scallops(v.matrix.clone().multiply(pm4(0, 0.17, 0)), ln); };
         const zc = zs.find(z => z > 0 && blendY(P, X1, z) < blendY(P, X1, 0) - 1e-6) ?? Z1 - 1;   // where the plaza eave slope takes over
         edge(X1, Z0, X1, zc, 0.06, 0); edge(X1, zc, X1, Z1, 0.06, 0); edge(xe, Z0, X1, Z0, 0, -0.06); edge(xe, Z1, X1, Z1, 0, 0.06); }
-      else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + RO, h1, z1 + ozb], [x1 + RO, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + RO, h1 - 0.08, cz + (ozb - oza) / 2); }
-      else { quad([[x1, h0, z0 - oza], [x1, h0, z1 + ozb], [x0 - RO, h1, z1 + ozb], [x0 - RO, h1, z0 - oza]], M.roof); box(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x0 - RO, h1 - 0.08, cz + (ozb - oza) / 2); } }
+      else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + RO, h1, z1 + ozb], [x1 + RO, h1, z0 - oza]], M.roof); beam(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + RO, h1 - 0.08, cz + (ozb - oza) / 2); }
+      else { quad([[x1, h0, z0 - oza], [x1, h0, z1 + ozb], [x0 - RO, h1, z1 + ozb], [x0 - RO, h1, z0 - oza]], M.roof); beam(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x0 - RO, h1 - 0.08, cz + (ozb - oza) / 2); } }
   }
   /* Henry (Dec 10 area review, T054): buildings without an `interior` block had no floor at all, so through a door, a window or an
      in_ review view you saw grass and joists. Every such building gets a plain floor slab over its BODY rooms at the floor height F,
@@ -494,6 +545,8 @@ export function buildCampBuilding(cfg, renderer) {
   for (const c of DCUT) { if (!c.used || c.y0 > F + 0.01) continue; const along = c.n[1] === 'z', w = c.a1 - c.a0, m = (c.a0 + c.a1) / 2;
     box(along ? w : 0.3, 0.12, along ? 0.3 : w, M.deck, along ? m : c.c, F - 0.06 + 0.005, along ? c.c : m); }
   root.userData = { cfg };
+  root.updateMatrixWorld(true); for (const q of REC) if (q.of) { q.m = q.of.matrixWorld.clone(); delete q.of; }   // T152: timbers turned after they were made
+  for (const S of FLIGHTS) REC.push(...flightParts(S, 0));
   const out = mergeByMaterial(root);
   /* Henry (Dec 12, T105): "some stairs do not go all the way to the ground when they should". Porch stairs were built down to the building's
      origin (its lowest LiDAR ground); where the terrain at the stair foot is lower (a downhill stair, or the viewer's terrain under the LiDAR
@@ -509,14 +562,15 @@ export function buildCampBuilding(cfg, renderer) {
       const P = (d, t) => horiz ? [at + t, edge + sg * d] : [edge + sg * d, at + t];   // d out from the porch edge, t across the flight
       const tAt = d => Math.min(...[-width / 2 + 0.1, 0, width / 2 - 0.1].map(t => gl(...P(d, t))));
       let k = 0; while (k < 16 && gl(...P(run * (steps + k) + 0.2, 0)) < y0 - rise * k - 0.12) k++;
+      if (k) { for (let i = REC.length - 1; i >= 0; i--) if (REC[i].fl === S) REC.splice(i, 1); REC.push(...flightParts(S, k)); }   // T152: the detailed flight reaches the ground too
       const N = steps + k, yb = y0 - rise * k; let low = Infinity; for (let i = 0; i <= 6; i++) low = Math.min(low, tAt(run * N * i / 6 + (i === 6 ? 0.1 : 0)));
       const bottom = Math.min(yb - 1.0, low - 0.3);
       // the new lowest layers (full depth of the longer flight), the lowest one reaching down to `bottom`; the old flight above is unchanged
-      const layer = (d, top, b0) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(horiz ? width : d, top - b0, horiz ? d : width), S.stepM || M.deck), [cx, cz] = P(d / 2, 0); mesh.position.set(cx, (top + b0) / 2, cz); ext.add(mesh); };
+      const layer = (d, top, b0) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(horiz ? width : d, top - b0, horiz ? d : width), S.stepM || M.deck); if (S.open) mesh.userData.partPlain = true; const [cx, cz] = P(d / 2, 0); mesh.position.set(cx, (top + b0) / 2, cz); ext.add(mesh); };
       for (let j = 0; j < k; j++) layer(run * (N - j), yb + rise * (j + 1), j === 0 ? bottom : yb + rise * j);   // the new lowest steps
       if (!k && bottom < y0 - 1.0 - 1e-3) layer(run * steps, y0 - 1.0, bottom);                                 // no new step, but the ground under the flight falls away: carry it down
       if (k) for (const side of [-1, 1]) { const ln = Math.hypot(run * k, rise * k), [cx, cz] = P(run * (steps + k / 2), side * width / 2);
-        const r = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.08 : ln, 0.08, horiz ? ln : 0.08), S.railM); r.position.set(cx, y0 - rise * k / 2 + 0.9, cz);
+        const r = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.08 : ln, 0.08, horiz ? ln : 0.08), S.railM); r.userData.partPlain = true; r.position.set(cx, y0 - rise * k / 2 + 0.9, cz);
         if (horiz) r.rotation.x = sg * Math.atan2(rise, run); else r.rotation.z = -sg * Math.atan2(rise, run); rails.add(r); }
       out.userData.stairFeet.push({ ...stairFoot(S, k), extra: k }); }
     if (ext.children.length) { const m = mergeByMaterial(ext); m.name = 'stair-extensions'; out.add(m); }
@@ -524,6 +578,37 @@ export function buildCampBuilding(cfg, renderer) {
   if (LEAVES.children.length) { const closed = mergeByMaterial(LEAVES); closed.name = 'doors-closed'; closed.userData = { doorsClosed: true };   /* Henry (Dec 11, T083a): see addLeaves */
     closed.traverse(o => { if (o.isMesh) o.userData.noCollide = true; }); LEAVES.traverse(o => { if (o.isMesh) o.visible = false; });
     LEAVES.userData = { closedCopy: closed }; out.add(closed, LEAVES); }
+  registerParts(out, REC, renderer);
+  return out;
+}
+
+/* T152: what the doors and windows of a building look like, from photos. Only the look: sizes and places are in the configs.
+   - cabins 16-24: dark bronze two-pane sliders, plain slab doors (Ghost IMG_8271-8273, Oct 2026: cabin 22; the others are assumed the same)
+   - cabins 1-15: white two-pane sliders, plain slab doors (360 s09, 2013: cabins 12-14; 1-11 assumed the same)
+   - Infirmary: 9-pane half-glass steel doors (360 s31)
+   - everything else: plain slab doors (IMG_8254 Lower Office, IMG_8274 Condo upstairs, p00617 Senior Dining Hall), white upper + lower sashes (IMG_8254, 360 s31).
+   A door in a config may say style: 'lite' | 'flat'. */
+function partLook(cfg) {
+  const id = String(cfg.id || ''), n = /^cabin(\d+)$/.exec(id);
+  if (n) return { door: 'flat', window: 'sash_slider', sash: +n[1] >= 16 ? PALETTE.trim.dark : undefined };
+  return { door: id.startsWith('staff_infirmary') ? 'lite' : 'flat', window: 'sash_hung', sash: undefined };
+}
+
+/* T152: a porch flight as built: plank treads with no risers on side stringers, hand rail + middle rail and a foot post each side (Ghost IMG_8271/8273 cabin 22,
+   p00617 Senior Dining Hall, 360 s09 cabin 13). Treads sit exactly where the plain steps' tops are (same count, rise, run, width); k = steps the
+   terrain added. Flights with their own material (concrete, T137) stay solid steps. */
+function flightParts(S, k) {
+  const { horiz, sg, at, edge, width, rise, run, steps, F, railM } = S, N = steps + k, out = [], q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  // flight frame: x across, y up, z down the flight; origin at the porch edge, height of the deck
+  const T = new THREE.Matrix4().compose(horiz ? new THREE.Vector3(at, F, edge) : new THREE.Vector3(edge, F, at), q.setFromAxisAngle(Y, horiz ? (sg > 0 ? 0 : Math.PI) : sg * Math.PI / 2), one);
+  const add = (p, x, y, z, rx, s, c) => out.push({ p, m: T.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), rx), one)), s, c, jitter: true, fl: S });
+  const al = Math.atan2(rise, run), len = Math.hypot(rise, run) * N, rc = railM.color.getHex(), wood = PALETTE.wood.bench;
+  if (S.open) {
+    for (let i = 1; i <= N; i++) add('tread', 0, -rise * (i - 1) - 0.0225, run * (i - 0.5) + 0.01, 0, [width, 0.045, run + 0.02], wood);
+    const L = len + 0.1, m = L / 2 - 0.05; for (const x of [-width / 2 + 0.05, width / 2 - 0.05, ...(width > 1.9 ? [0] : [])]) add('beam', x, -Math.sin(al) * m - 0.045 - 0.12, Math.cos(al) * m, al, [0.045, 0.24, L], wood); }
+  if (S.D > 0.5 || k) for (const x of [-width / 2, width / 2]) {
+    const zm = run * N / 2, ym = -rise * N / 2; add('beam', x, ym + 0.9, zm, al, [0.05, 0.09, len], rc); add('beam', x, ym + 0.48, zm, al, [0.04, 0.085, len], rc);
+    const zf = run * N - 0.08, yf = -rise * zf / run; add('beam', x, yf + 0.9 - 0.625, zf, 0, [0.09, 1.25, 0.09], rc); if (N > 9) add('beam', x, ym + 0.9 - 0.55, zm, 0, [0.09, 1.1, 0.09], rc); }
   return out;
 }
 
@@ -538,8 +623,8 @@ export function mergeByMaterial(root) {
     if (!g.attributes.normal) g.computeVertexNormals(); if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     /* Henry (Dec 5): quality first (T042j): interior contents (userData.cullIn) merge into their own mesh per material, so the viewer can hide
        them far from the building; same geometry and material, so the picture is the same. */
-    const cin = !!o.userData.cullIn, key = (cin ? 'in:' : '') + o.material.uuid; if (!groups.has(key)) groups.set(key, { m: o.material, gs: [], cin }); groups.get(key).gs.push(g); });
+    const cin = !!o.userData.cullIn, pl = !!o.userData.partPlain, key = (cin ? 'in:' : '') + (pl ? 'plain:' : '') + o.material.uuid;   /* T152: boxes with a detailed version stay together, apart from the rest */ if (!groups.has(key)) groups.set(key, { m: o.material, gs: [], cin, pl }); groups.get(key).gs.push(g); });
   const out = new THREE.Group(); out.name = root.name; out.userData = root.userData;
-  for (const { m, gs, cin } of groups.values()) { const merged = mergeGeometries(gs, false); if (merged) { const mesh = new THREE.Mesh(merged, m); if (cin) mesh.userData.cullIn = true; out.add(mesh); } }
+  for (const { m, gs, cin, pl } of groups.values()) { const merged = mergeGeometries(gs, false); if (merged) { const mesh = new THREE.Mesh(merged, m); if (cin) mesh.userData.cullIn = true; if (pl) mesh.userData.partPlain = true; out.add(mesh); } }
   return out;
 }

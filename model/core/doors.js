@@ -8,6 +8,7 @@
    Defaults (OPEN for Henry, Dec 11): open when the walker comes within ~1.5 m heading toward the door, 0.7 s ease, close ~3 s after the walker
    has gone by; a tap/click on a door toggles it (a door you shut stays shut until you walk away from it). */
 import * as THREE from 'three';
+import { leafMoved } from './parts.js';
 
 const OPEN_S = 0.7, CLOSE_AFTER = 3.0, NEAR = 1.5, AWAY = 2.2, MANUAL_RESET = 5.0;
 const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -29,6 +30,7 @@ export function makeDoors() {
       let kit = null; for (let p = parent; p; p = p.parent) if (p.userData && p.userData.closedCopy) { kit = p; break; }
       const d = { leaves: leaves.map(leaf => ({ leaf, closed: leaf.rotation.y, angle: leaf.userData.openAngle })), centre: c, t: 0, target: 0, away: 0, manual: null, kit, name: parent.name };
       doors.push(d);
+      if (kit) for (let p = kit; p; p = p.parent) if (p.userData.parts) p.userData.showDoors = () => showKit(kit);
       for (const leaf of leaves) { byLeaf.set(leaf, d); leaf.traverse(m => { if (m.isMesh) meshes.push(m); }); }
     }
   }
@@ -36,13 +38,15 @@ export function makeDoors() {
   // a kit building shows its separate leaves while any of its doors is not shut, its merged closed copy otherwise
   function showKit(kit) {
     const any = doors.some(d => d.kit === kit && (d.t > 0 || d.target > 0));
-    kit.userData.closedCopy.visible = !any;
-    kit.traverse(o => { if (o.isMesh && o.userData.doorLeaf) o.visible = any; });
+    /* Henry (Dec 23, T152): near the camera the Blender door parts (core/parts.js) are drawn instead of the plain leaves and their closed copy */
+    let detailed = false; for (let p = kit; p; p = p.parent) if (p.userData.partsNear) detailed = true;
+    kit.userData.closedCopy.visible = !any && !detailed;
+    kit.traverse(o => { if (o.isMesh && o.userData.doorLeaf) o.visible = any && !detailed; });
   }
 
   /* Henry (Dec 12, T105): the leaf's world matrix is refreshed right away, so the walker's collision rays see where the leaf is now (not where
      it was at the last frame drawn; a scripted walk that draws no frames was stopped by doors that had already opened) */
-  function set(d, t) { d.t = t; const e = ease(t); for (const L of d.leaves) { L.leaf.rotation.y = L.closed + L.angle * e; L.leaf.updateMatrixWorld(true); } }
+  function set(d, t) { d.t = t; const e = ease(t); for (const L of d.leaves) { L.leaf.rotation.y = L.closed + L.angle * e; L.leaf.updateMatrixWorld(true); leafMoved(L.leaf); } }
   function start(d, target) { if (d.target === target) return; d.target = target; if (d.kit) showKit(d.kit); }
 
   /* walker: { foot: world Vector3, dir: world Vector3 (unit, horizontal) or null when standing still, speed: m/s } or null (not walking) */

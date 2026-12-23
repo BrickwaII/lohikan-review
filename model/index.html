@@ -550,6 +550,7 @@ function applySplatHiding(){
     for(let i=0;i<T.length;i++){ const [mx,my]=T[i]; const hide = act.some(sp=>Math.hypot(mx-sp.map[0],my-sp.map[1])<sp.r-15); hid[i]=hide?1:0;
       for(let k=0;k<16;k++){ ta[i*16+k]= hide?0:ot[i*16+k]; ca[i*16+k]= hide?0:oc[i*16+k]; } }
     if (cones){ const oa=cones.instanceMatrix.array; for(let j=0;j<coniIdx.length;j++) for(let k=0;k<16;k++) oa[j*16+k]= hid[coniIdx[j]]?0:oo[j*16+k]; cones.instanceMatrix.needsUpdate=true; }   // T124: conifer cones hide with their tree
+    window.__treeInst.real?.hide(hid);   // T151: the Blender trees hide with them
     trunks.instanceMatrix.needsUpdate=crowns.instanceMatrix.needsUpdate=true; } }
 
 // ---------- manual alignment tool ----------
@@ -894,6 +895,10 @@ try {
     else c.setHSL(0.36+treeHash(mx,my,1)*0.05, 0.26+treeHash(mx,my,2)*0.10, 0.085+treeHash(mx,my,3)*0.045);   // flat cone faces tilt to the sky and render lighter than the round crowns: darker base (T124 drone check)
     cones.setColorAt(k,c); }
   treeGroup.add(trunks, crowns); window.__treeInst={T,trunks,crowns,cones,coniIdx}; applySplatHiding();
+  /* Henry (Dec 23, T151): "prioritize the use of blender to update the models to be more realistic". The trees above are now the stand-in: model/core/trees.js
+     draws the Blender maples, oaks, spruces and pines over this same list (same spots, heights, crown radii and colour hash) once its files are loaded;
+     ?trees=old keeps these. */
+  import('./core/trees.js').then(m => m.realTrees(window.__treeInst, { mapToWorld, hash: treeHash, lambert: LIGHT_V2 ? lambertTint : null, phone: isTouch })).then(r => { if (r) applySplatHiding(); }).catch(e => console.warn('trees: keeping the simple trees', e && e.message || e));
 } catch(e){ console.warn('no trees', e); }
 
 // ---------- 360 pins ----------

@@ -10850,6 +10850,90 @@
      "task": "T107"
     }
    ]
+  },
+  {
+   "version": "auto-2026-12-23",
+   "date": "Dec 23, 2026",
+   "items": [
+    {
+     "place": "Lake shore",
+     "title": "The smeared, washed-out ring around the lake is gone. The lawn and the woods now run right down to a clean, smooth waterline with a thin strip of bare mud, as in your October photos of the boathouse. The beach, the docks and the lake itself have not moved. How wide the muddy strip is, is a guess.",
+     "before": "img/changes/auto-2026-12-23_436_before.jpg",
+     "after": "img/changes/auto-2026-12-23_437_after.jpg",
+     "notes": [],
+     "task": "T111h"
+    },
+    {
+     "place": "Woods all around camp",
+     "title": "The ground in the woods was flat red-brown. It is now brown leaves with patches of low green plants, as in the 360s at the ropes course and climbing wall, with a strip of tall grass where the woods begin. Mown lawns, banks and the grass under the trees inside camp are unchanged. How thick and green it is away from the ropes course is a guess.",
+     "before": "img/changes/auto-2026-12-23_438_before.jpg",
+     "after": "img/changes/auto-2026-12-23_439_after.jpg",
+     "notes": [],
+     "task": "T111h"
+    },
+    {
+     "place": "ATV shed: dirt bikes",
+     "title": "The four parked dirt bikes are now detailed Blender models in three sizes (50, 80 and 100), with the red and white plastics, wire wheels and white number plates from your 2012-2018 photos, and no brand names. Number 14B is now the small 50, because its photo shows the 10 inch wheels. Still guesses: the sizes of 14C, 5 and 9, and where the bikes were really parked.",
+     "before": "img/changes/auto-2026-12-23_440_before.jpg",
+     "after": "img/changes/auto-2026-12-23_441_after.jpg",
+     "notes": [],
+     "task": "T109"
+    },
+    {
+     "place": "ATV shed: green utility ATV",
+     "title": "The counsellor's dark green ATV with black racks is now a detailed Blender model at a typical 250 size, without a brand name. The only photo of it (2010 trail ride) shows its front left corner, so the back half is a guess, and so is its parking place.",
+     "before": "img/changes/auto-2026-12-23_442_before.jpg",
+     "after": "img/changes/auto-2026-12-23_443_after.jpg",
+     "notes": [],
+     "task": "T109"
+    },
+    {
+     "place": "Trees, all of camp",
+     "title": "The trees are now real tree shapes built in Blender (maple, oak, spruce and white pine) instead of flat balls and cones, for your Dec 23 note to use Blender to make the models more realistic. Every tree stands in the same spot with the same height and width as before. Still a guess: which leafy trees are maples and which are oaks (the laser scan only says leafy, spruce or pine), and the exact greens.",
+     "before": "img/changes/auto-2026-12-23_446_before.jpg",
+     "after": "img/changes/auto-2026-12-23_447_after.jpg",
+     "notes": [],
+     "task": "T151"
+    },
+    {
+     "place": "Trees, from the air",
+     "title": "The same new trees seen from the drone. Far away each tree is a picture of the Blender tree, so the woods stay fast to draw.",
+     "before": "img/changes/auto-2026-12-23_448_before.jpg",
+     "after": "img/changes/auto-2026-12-23_449_after.jpg",
+     "notes": [],
+     "task": "T151"
+    },
+    {
+     "place": "Waterfront",
+     "title": "Boats at their docks: 18 kayaks and paddleboards along the swim dock in the order and colours of the camp's 2025 drone video, two red lifeguard kayaks, two pedal boats, nine canoes around a small dock past the rope swing, and four jet skis at the jet ski dock. The pedal boats' spot and the jet ski colours are best guesses. No ski boat, because no picture shows one: was there one?",
+     "before": "img/changes/auto-2026-12-23_450_before.jpg",
+     "after": "img/changes/auto-2026-12-23_451_after.jpg",
+     "notes": [],
+     "task": "T096a"
+    }
+   ]
+  },
+  {
+   "version": "manual-2026-12-23",
+   "date": "Dec 23, 2026",
+   "items": [
+    {
+     "place": "Skate park",
+     "title": "You said it is three courts, that the ramps may move, and that the two quarter pipes are not connected on top. The skate park is now painted as three basketball courts side by side with red strips between them. Both quarter pipes stand where the 2019 laser scan and air photos show them, as two separate ramps. The half pipe, the court and its fence are turned slightly to match the real ones. No hoops, because no picture shows any: only three bare posts, one with the SAFETY! sign. Ramp heights are unchanged.",
+     "before": "img/changes/manual-2026-12-23_444_before.jpg",
+     "after": "img/changes/manual-2026-12-23_445_after.jpg",
+     "notes": [],
+     "task": "T107b"
+    },
+    {
+     "place": "All cabins, offices and dining halls",
+     "title": "Doors, windows, porch rails, stairs and trim are now detailed parts built in Blender (you asked to use Blender for realism): white frames around every door and window, sliding or two-part windows, door knobs and hinges, the Infirmary's glass-pane doors, open plank stairs with posts, and real scalloped trim. Copied from your October 2026 photos and the 360s. Sizes and places did not change. The slanted supports under the cabins were lying flat by mistake and now stand as in the photos. Guess: which cabins have dark or white window frames (only cabins 12-14 and 22 are in the pictures).",
+     "before": "img/changes/manual-2026-12-23_452_before.jpg",
+     "after": "img/changes/manual-2026-12-23_453_after.jpg",
+     "notes": [],
+     "task": "T152"
+    }
+   ]
   }
  ],
  "minimap": {
