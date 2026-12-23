@@ -10773,9 +10773,9 @@
     },
     {
      "place": "Cabin 12",
-     "title": "Your map note: cabin 12's stairs go to the left. The stairs now leave the porch's left end (facing the doors). The ground falls that way, so it is a long flight (~13 steps): is the porch too high?",
-     "before": "img/changes/auto-2026-12-22_417_before.jpg",
-     "after": "img/changes/auto-2026-12-22_418_after.jpg",
+     "title": "Cabin 12's stairs are back on the right (you, Dec 22: \"12 I think goes right\"), as in the 2013 360. They were on the left for a short time.",
+     "before": "img/changes/auto-2026-12-22_418_after.jpg",
+     "after": "img/changes/auto-2026-12-22_417_before.jpg",
      "notes": [],
      "task": "T141"
     },
@@ -10794,6 +10794,14 @@
      "after": "img/changes/auto-2026-12-22_422_after.jpg",
      "notes": [],
      "task": "T144"
+    },
+    {
+     "place": "Sidewalk, Dining Hall to Infirmary",
+     "title": "The sidewalk now runs in one straight, unbroken line from the Dining Hall, past the Senior Dining Hall and Cabin 4, to the Infirmary (your map note: \"the sidewalk should be continuous and strraight from the dining hall to the infirmary\"). Before, it bent away near Cabin 4 and stopped short of the Infirmary. The 2019 and 2022 aerials show the same straight line. The walk to the Lower Office still branches off by Cabin 4; the exact spot is approximate.",
+     "before": "img/changes/auto-2026-12-22_423_before.jpg",
+     "after": "img/changes/auto-2026-12-22_424_after.jpg",
+     "notes": [],
+     "task": "T145"
     }
    ]
   }
