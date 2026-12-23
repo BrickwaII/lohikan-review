@@ -10810,6 +10810,22 @@
      "after": "img/changes/auto-2026-12-22_426_after.jpg",
      "notes": [],
      "task": "T149"
+    },
+    {
+     "place": "Skate park",
+     "title": "Henry (Dec 12): \"The things like the skateboard ramps in particular look very jarring if they're not very accurate.\" The funbox, kicker, hump, grind box, rails and low platform are rebuilt in detail and moved to measured places (2019 laser scan, 2015 video, the 2013 360). The funbox now has its raised black ledge and bent rail. Still a guess: the kicker, grind box, rails and platform stand where the 2013 360 shows them; they may have moved since.",
+     "before": "img/changes/auto-2026-12-22_432_before.jpg",
+     "after": "img/changes/auto-2026-12-22_433_after.jpg",
+     "notes": [],
+     "task": "T107a"
+    },
+    {
+     "place": "Skate park",
+     "title": "New in the south-west corner, from the 2015 video and the 2019 laser scan: a low quarter pipe with a rail, a platform with two small banked ramps, and a two-height quarter pipe with light plywood decks along the south fence. They stand up to 1 m too far north for now, because the model's fence is too close on that side.",
+     "before": "img/changes/auto-2026-12-22_434_before.jpg",
+     "after": "img/changes/auto-2026-12-22_435_after.jpg",
+     "notes": [],
+     "task": "T107a"
     }
    ]
   },
@@ -10819,9 +10835,9 @@
    "items": [
     {
      "place": "Camp entrance",
-     "title": "The CAMP LOHIKAN sign is now the real one in detail, built from your photos: two stone pillars (brick top and lantern on the left one), the green board with raised gold letters, the emblem and the red ribbon, the timber beam and the hedge. It replaces the plain placeholder board. It still stands on the left side going up, a bit further off the road because the real sign is 5.5 m long. Your Oct 2026 photos and the 2019 laser scan seem to show it on the right side: please tell us which is right.",
+     "title": "The CAMP LOHIKAN sign is now the real one in detail, built from your photos: two stone pillars (brick top and lantern on the left one), the green board with raised gold letters, the emblem and the red ribbon, the timber beam and the hedge. It replaces the plain placeholder board. It now stands on the right going up the hill (you, Dec 22: \"Right\"), where your Oct 2026 photos and the 2019 laser scan show it.",
      "before": "img/changes/manual-2026-12-22_427_before.jpg",
-     "after": "img/changes/manual-2026-12-22_428_after.jpg",
+     "after": "img/changes/manual-2026-12-22_428b_after.jpg",
      "notes": [],
      "task": "T103"
     },

@@ -202,10 +202,67 @@ function rail(o, M) {
   return g;
 }
 
+/* ---------- the small pieces, T107a (Dec 22). Henry (Dec 12): "The things like the skateboard ramps in particular look very jarring if they're not
+   very accurate." Shapes from real 360 s37 (2013) and the full-size 2015 video; places and sizes from the 2019 LiDAR where it shows the piece.
+   These are the stand-ins: assets/skate-ramps/ramps.py builds the detailed models from the same numbers in extras.js. In every piece +u (local x)
+   runs along the ride and local +z is on its right. */
+const block = (g, pts, z0, z1, top, side) => { g.add(new THREE.Mesh(strip(pts, z0, z1, ['ride']), top)); for (const z of [z0, z1]) g.add(sideWall(pts, z, side, 1));
+  for (const p of [pts[0], pts[pts.length - 1]]) if (p[1] > 0.02) g.add(box(0.01, p[1], z1 - z0, side, p[0], p[1] / 2, (z0 + z1) / 2)); };
+const ride = a => a.map(([u, y]) => [u, y, 'ride']);
+/* funbox (360 s37, video t11 / t26 / t34.8): one wide bank-flat-bank box with a raised ledge along its left side and a square rail along the middle that
+   bends down the bank. (Was: a narrower plain box with a straight rail.) */
+function funboxLedge(o, M) {
+  const g = new THREE.Group(), { w, top, bank, h, ledgeW, ledgeH, ledgeEnd, gap } = o, a = top / 2, e = a + bank, zl = -w / 2 - gap;
+  block(g, ride([[-e, 0], [-a, h], [a, h], [e, 0]]), -w / 2, w / 2, M.ply, M.steelDark);
+  block(g, ride([[-e, ledgeEnd], [-a, ledgeH], [a, ledgeH], [e, ledgeEnd]]), zl - ledgeW, zl, M.ply, M.steelDark);
+  const yb = u => u < a ? h : h * (e - u) / bank, bar = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), m = box(d, 0.07, 0.07, M.steelDark, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0); m.rotation.z = Math.atan2(q[1] - p[1], q[0] - p[0]); g.add(m); };
+  const r = o.railH, end = [e + 0.1, r - 0.06]; bar([-a - 0.04, h + r], [a, h + r]); bar([a, h + r], end);
+  for (const u of [-a, a, a + bank * 0.66]) { const yt = u <= a ? h + r : h + r + (end[1] - h - r) * (u - a) / (end[0] - a); g.add(box(0.08, yt - yb(u), 0.08, M.steelDark, u, (yt + yb(u)) / 2, 0)); }
+  return g;
+}
+/* small grey bank-flat-bank ramp with a raised ledge on its right side, cut off square at the far end (video t25.2, 360 s37) */
+function ledgeBank(o, M) {
+  const g = new THREE.Group(), { w, l, top, h, ledgeW, ledgeH } = o, b = (l - top) / 2;
+  block(g, ride([[-l / 2, 0], [-top / 2, h], [top / 2, h], [l / 2, 0]]), -w / 2, w / 2, M.grey, M.steelGrey);
+  block(g, ride([[-l / 2 + 0.45, ledgeH], [top / 2, ledgeH], [l / 2 + 0.05, 0]]), w / 2, w / 2 + ledgeW, M.grey, M.steelGrey); return g;
+}
+/* double-sided grey hump: hollow curves up to a rounded top (360 s37, video t18; LiDAR 2019: 0.44 m high) */
+export function humpProfile(l, h, n) { const f = t => { t = Math.abs(t); return (t < 0.18 ? 0.856 - 3.94 * t * t : (1 - t) ** 1.6) / 0.856; }; return Array.from({ length: n + 1 }, (_, i) => { const t = 2 * i / n - 1; return [t * l / 2, h * f(t)]; }); }
+function hump(o, M) { const g = new THREE.Group(); block(g, ride(humpProfile(o.l, o.h, 16)), -o.w / 2, o.w / 2, M.grey, M.steelGrey); return g; }
+/* curved kicker with closed grey sides; u = 0 at its toe (360 s37) */
+function kicker(o, M) { const g = new THREE.Group(); block(g, ride(arc(o.r, o.h)), -o.w / 2, o.w / 2, M.grey, M.steelGrey); return g; }
+/* low grey platform (360 s37) */
+function pad(o, M) { const g = new THREE.Group(); g.add(box(o.l, o.h, o.w, M.deck, 0, o.h / 2, 0)); return g; }
+/* free-standing rails along given points [u, y], posts at o.posts with flat feet (360 s37, video t119) */
+function barRail(o, M) {
+  const g = new THREE.Group(), p = o.pts, t = o.t || 0.05, at = u => { for (let k = 0; k < p.length - 1; k++) if (u <= p[k + 1][0] + 1e-6) return p[k][1] + (p[k + 1][1] - p[k][1]) * (u - p[k][0]) / (p[k + 1][0] - p[k][0]); return p[p.length - 1][1]; };
+  for (let k = 0; k < p.length - 1; k++) { const [a, b] = p[k], [c, d] = p[k + 1], m = box(Math.hypot(c - a, d - b), t, o.w || t, M.steelDark, (a + c) / 2, (b + d) / 2 - t / 2, 0); m.rotation.z = Math.atan2(d - b, c - a); g.add(m); }
+  for (const u of o.posts) { const h = at(u) - t; g.add(box(0.05, h, 0.05, M.steelDark, u, h / 2, 0)); g.add(box(0.07, 0.012, 0.47, M.steelDark, u, 0.006, 0)); }
+  return g;
+}
+/* south fence: low quarter pipe in two heights with light plywood decks, board end wall, timber rail behind (video t18, t25.2, t34.8). u = 0 at the toe */
+function lowQuarter(o, M) {
+  const g = new THREE.Group(); let z = -(o.w[0] + o.w[1]) / 2;
+  o.w.forEach((w, i) => { const A = arc(o.r, o.h[i]); block(g, ride(A), z, z + w, M.grey, M.boards); const u = A[A.length - 1][0]; g.add(box(o.depth - u, o.h[i], w, M.boards, (u + o.depth) / 2, o.h[i] / 2, z + w / 2)); g.add(box(o.depth - u, 0.02, w, M.frame, (u + o.depth) / 2, o.h[i] + 0.01, z + w / 2));
+    railing(g, M, [o.depth - 0.03, z], [o.depth - 0.03, z + w], o.h[i], 'pipe', 0.95); z += w; });
+  return g;
+}
+/* south-west corner: low quarter pipe with a rail behind, a low platform, and a pair of curved ramps with banks down to the court
+   (video t25.2, t34.8; 360 s37; LiDAR 2019). u = 0 at the back of the quarter pipe */
+function bankSet(o, M) {
+  const g = new THREE.Group(), a = arc(o.ra, o.hA - o.flatH), b = arc(o.rb, o.hB - o.flatH), ua = o.deck + a[a.length - 1][0], ub = ua + o.flat, uc = ub + b[b.length - 1][0];
+  block(g, ride([[0, o.hA], ...a.slice().reverse().map(([u, y]) => [ua - u, y + o.flatH]), [ub, o.flatH]]), -o.wA / 2, o.wA / 2, M.grey, M.steelGrey);
+  for (const s of [-1, 1]) { const z = s * o.wB / 4, h = o.wB / 4 - 0.03; block(g, ride([...b.map(([u, y]) => [ub + u, y + o.flatH]), [uc + o.crest, o.hB], [uc + o.crest + o.bank, 0]]), z - h, z + h, M.grey, M.steelGrey); }
+  railing(g, M, [0.03, -o.wA / 2], [0.03, o.wA / 2], o.hA, 'pipe', 0.95); return g;
+}
+/* several pieces that share one glTF file: parts = [[x, z, deg, kind, sizes], ...] from the set's own middle */
+function set(o, M) { const g = new THREE.Group(); for (const [x, z, deg, kind, p] of o.parts) { const q = skateRamp(kind, p); q.position.set(x, 0, z); q.rotation.y = THREE.MathUtils.degToRad(deg); g.add(q); } return g; }
+
 let MATS = null;
 export function skateRamp(kind, o = {}) {
   const M = MATS || (MATS = materials());
-  const b = { doublehalf: doubleHalf, qrow: quarterRow, funbox, launch, box: grindBox, rail }[kind];
+  const b = { doublehalf: doubleHalf, qrow: quarterRow, funbox, launch, box: grindBox, rail,
+    funboxledge: funboxLedge, ledgebank: ledgeBank, hump, kicker, pad, barrail: barRail, lowquarter: lowQuarter, bankset: bankSet, set }[kind];
   if (!b) return null;
   const g = b(o, M); g.userData.skate = kind; return g;
 }

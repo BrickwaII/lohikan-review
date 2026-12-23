@@ -12,5 +12,7 @@ export const EXTRAS = [
      the real sign is 5.5 m long. It faces the way it really faces (bearing 251.5, LiDAR + compass).
      WAITING ON HENRY: his Oct 2026 photos and the 2019 LiDAR put the sign on the RIGHT going up, at map [1369.36, 1284.54] with the same angleDeg.
      If he agrees, only map changes (NOTES.md OPEN T103). */
-  { type: 'entrance', name: 'CAMP LOHIKAN sign', map: [1346.3, 1290.8], angleDeg: -161.5, parts: ['stonesign'], gltf: { asset: 'welcome-sign', lods: [0, 14, 45] } },
+  /* Henry (Dec 22, T103), asked "going up the hill, is the sign on the right or the left?": "Right". Moved from the left ([1346.3, 1290.8]) to the
+     spot his Oct 2026 photos and the 2019 LiDAR give; same facing. The gate arm stays where it was (still before the sign). */
+  { type: 'entrance', name: 'CAMP LOHIKAN sign', map: [1369.36, 1284.54], angleDeg: -161.5, parts: ['stonesign'], gltf: { asset: 'welcome-sign', lods: [0, 14, 45] } },
 ];
