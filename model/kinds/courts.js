@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
 import { chainLink } from '../core/chainlink.js';
 import { skateRamp } from './skateramps.js';
+import { gltfAsset } from './gltf.js';
 
 export function courts(e, g) {   // outdoor basketball courts (colours from the 14 Basketball 360): terracotta surround and keys, sage-green green playing surfaces, white lines, hoops at both ends, chain-link fence
     const W = e.w, D = e.d, n = e.n || 3, pad = e.pad || 0.15, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
@@ -63,5 +64,8 @@ export function courts(e, g) {   // outdoor basketball courts (colours from the 
     // Henry Nov 25: guard rails around the deck
     // Henry Nov 25: two half pipes joined in the middle; walls (south, middle, north) heights from o.rs, o.rm, o.rn
     for (const [rx, rz, rdeg, kind, o = {}] of e.ramps || []) { const rg = skateRamp(kind, o); if (!rg) continue;
-      rg.position.set(rx, pad, rz); rg.rotation.y = THREE.MathUtils.degToRad(rdeg); g.add(rg); }
+      /* Henry (Dec 12, T107): "The things like the skateboard ramps in particular look very jarring if they're not very accurate." A ramp with
+         o.gltf = { asset, lods } shows its Blender model (assets/skate-ramps); the procedural ramp stays as stand-in, for the checks and for walking. */
+      const rr = o.gltf ? gltfAsset(o.gltf.asset, rg, o.gltf) : rg;
+      rr.position.set(rx, pad, rz); rr.rotation.y = THREE.MathUtils.degToRad(rdeg); g.add(rr); }
   }

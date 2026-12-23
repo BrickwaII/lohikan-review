@@ -121,19 +121,17 @@ function doubleHalf(o, M) {
   railing(g, M, [L - (o.deckN || 1.2) + 0.1, z0 - 0.05], [L - 0.05, z0 - 0.05], hn, 'pipe');
   /* LiDAR 2019 (nDSM) + video 2015 t35.0: stepped landings off the north deck on the east side, along the north fence (~2.5, 1.4 and
      1.05 m high, x 1441-1449), climbed by short stairs; levels are read off the LiDAR, the stairs between them are a guess. */
-  if (o.steps) { let zc = z1 + 0.12; const [u0, u1] = [L - (o.stepDepth || 2.2), L];
-    let hPrev = hn;   // each landing starts with a short stair down from the level before it (north deck first), along the fence side
-    for (const [len, h] of o.steps) { const n = Math.max(1, Math.round((hPrev - h) / 0.19)), rise = (hPrev - h) / n, run = Math.min(0.27, (len - 0.6) / n), uw = (u1 - u0) * 0.5;
-      for (let i = 1; i < n; i++) { const t = hPrev - i * rise - h; g.add(box(uw, t, run, M.deck, u1 - uw / 2, h + t / 2, zc + (i - 0.5) * run)); }   // solid steps standing on the landing
-      const top = box(u1 - u0, 0.06, len, M.deck, (u0 + u1) / 2, h - 0.03, zc + len / 2); g.add(top);
-      for (const pu of [u0 + 0.1, u1 - 0.1]) for (const pz of [zc + 0.1, zc + len - 0.1]) g.add(box(0.1, h - 0.06, 0.1, M.frame, pu, (h - 0.06) / 2, pz));   // open posts under each landing
-      g.add(box(0.05, h * 0.5, len, M.frame, u0 + 0.1, h * 0.5, zc + len / 2));   // rim board between the front posts
-      railing(g, M, [u0 + 0.02, zc], [u0 + 0.02, zc + len], h, 'pipe');   // open (south) side
-      zc += len; hPrev = h; }
-    // stairs from the lowest landing down to the pad (east end), along the fence
-    const last = o.steps[o.steps.length - 1][1]; const n = Math.max(2, Math.round(last / 0.2)), rise = last / n;
-    for (let i = 1; i < n; i++) g.add(box(u1 - u0 - 0.4, 0.04, 0.28, M.deck, (u0 + u1) / 2 + 0.2, last - i * rise - 0.02, zc + (i - 0.5) * 0.27));
-    for (const pu of [u0 + 0.45, u1 - 0.05]) { const th = Math.atan2(last, n * 0.27), sl = Math.hypot(n * 0.27, last) - 0.1, s = box(0.05, 0.22, sl, M.frame, pu, last / 2 + 0.11 * Math.cos(th), zc + n * 0.27 / 2); s.rotation.x = th; g.add(s); }   // stringers (kept above the pad)
+  /* T107 (Dec 22): the full-size 2015 video (t24.6-26.2, t34-36) settles what they are: low quarter pipes facing the court, side by side along the
+     north fence, whose decks step down eastward from the north deck; board wall and rail at the east end, rail along the fence side, no stairs to
+     the pad. Levels and lengths unchanged. (Was: open platforms on posts with a rail on the court side and stairs at the east end.) */
+  if (o.steps) { let zc = z1 + 0.12, hPrev = hn; const u0 = L - (o.stepDepth || 2.2);
+    for (const [len, h] of o.steps) {
+      const Q = new Profile(0, 0); Q.up(Math.max(1.75, h * 0.8), h); const run = Q.u; Q.flat(L - u0, 'deck'); const q = new THREE.Group(); q.position.set(u0 - run, 0, zc);
+      addSurface(q, Q, 0, len, M, M.grey, M.deck); q.add(sideWall(Q.p, 0, M.boards)); q.add(sideWall(Q.p, len, M.boards)); q.add(box(0.05, h, len, M.boards, Q.u, h / 2, len / 2)); g.add(q);
+      const n = Math.max(1, Math.round((hPrev - h) / 0.19)), rise = (hPrev - h) / n, tr = Math.min(0.27, (len - 0.6) / n);   // steps down from the level before, across the deck
+      for (let i = 1; i < n; i++) { const t = hPrev - i * rise - h; g.add(box(L - u0 - 0.02, t, tr, M.deck, (u0 + L) / 2, h + t / 2, zc + (i - 0.5) * tr)); }
+      railing(g, M, [L - 0.02, zc], [L - 0.02, zc + len], h, 'pipe'); zc += len; hPrev = h; }
+    railing(g, M, [u0 + 0.15, zc], [L - 0.05, zc], hPrev, 'pipe');
   }
   return g;
 }
@@ -142,11 +140,15 @@ function doubleHalf(o, M) {
    Real 360 s37 (2013) and Henry's Ghost photos (Oct 2026, private): two modular quarters side by side with a ~1 m gap, dark steel side
    plates with a yellow stripe, brown plywood / skatelite faces, one deck behind both, dark steel picket railings on the back and ends.
    The gap shows the open steel framing inside. Riding face toward -u. */
+/* T107 (Dec 22, Henry's full-size Ghost photos Oct 2026 + the 2015 video from behind, t18.4): two separate units, the ~1 m gap between them is open
+   to the ground, no shared deck; decks are brown sheets; rails on each unit's back and outer end only; a longer, flatter curve (radius ~2.65 m,
+   lip at ~65 deg: curve to deck length about 2 : 1 in the photo; the 2019 LiDAR agrees). */
 function quarterRow(o, M) {
   const g = new THREE.Group(), H = o.h || 1.52, R = o.r || 1.83, w = o.w || 2.44, gap = o.gap ?? 1.0, n = o.n || 2, deck = o.deck || 1.22;
   const P = new Profile(0, 0); P.up(R, H).flat(deck, 'deck'); P.drop(); const L = P.u, Wt = n * w + (n - 1) * gap, zs = -Wt / 2;
   const yAt = u => { const q = P.p; for (let k = 0; k < q.length - 1; k++) if (u >= q[k][0] && u <= q[k + 1][0] && q[k + 1][0] > q[k][0]) return q[k][1] + (q[k + 1][1] - q[k][1]) * (u - q[k][0]) / (q[k + 1][0] - q[k][0]); return H; };
-  for (let i = 0; i < n; i++) { const a = zs + i * (w + gap), b = a + w; addSurface(g, P, a, b, M, M.ply, M.deck);
+  for (let i = 0; i < n; i++) { const a = zs + i * (w + gap), b = a + w; addSurface(g, P, a, b, M, M.ply, M.ply);
+    g.add(box(0.03, H, w, M.steelDark, L - 0.015, H / 2, (a + b) / 2)); railing(g, M, [L - 0.04, a], [L - 0.04, b], H, 'bars');
     for (const [z, outer, s] of [[a, i === 0, -1], [b, i === n - 1, 1]]) {
       if (outer) {   // closed dark steel side plate with the yellow stripe along the curve (360 s37 / Ghost photos)
         g.add(sideWall(P.p, z + s * 0.015, M.steelDark, 1));
@@ -158,10 +160,7 @@ function quarterRow(o, M) {
         g.add(box(0.05, H, 0.05, M.steelGrey, L - 0.03, H / 2, z - s * 0.03));
       } }
   }
-  // deck spans the gap(s) too; back face closed with steel; railings on the back and both ends (Ghost photos)
-  if (gap > 0) for (let i = 0; i < n - 1; i++) { const a = zs + (i + 1) * w + i * gap; g.add(box(deck, 0.04, gap, M.deck, L - deck / 2, H - 0.02, a + gap / 2)); }
-  g.add(box(0.03, H, Wt, M.steelDark, L - 0.015, H / 2, 0));
-  railing(g, M, [L - 0.04, zs], [L - 0.04, zs + Wt], H, 'bars');
+  // railings on both outer ends (Ghost photos)
   railing(g, M, [L - deck + 0.08, zs + 0.03], [L - 0.04, zs + 0.03], H, 'bars');
   railing(g, M, [L - deck + 0.08, zs + Wt - 0.03], [L - 0.04, zs + Wt - 0.03], H, 'bars');
   g.userData.length = L; return g;
