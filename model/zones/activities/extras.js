@@ -33,9 +33,11 @@ export const EXTRAS = [
      Parked on their side stands at the west end of the ATV shed pad, beside the quads: GUESS (OPEN in NOTES.md). The bikes share the quad track and its shed in the
      2013 promo ("ATVs / DIRT BIKES" title over the track, 1eb26d169b) and in 66b1031cb0 / 921244b09b (2016) and f3ee502133 (2015); the dirt-bike loop below
      cabin 9 (Henry Dec 10, LOCKED) has no building to keep them in. */
+  /* Henry (Dec 12, "start adding the blender tasks to our workflow"; T109, Dec 23): the four bikes and the utility ATV are now the Blender ones (assets/dirtbike,
+     assets/atv-utility), same places. 14B is the small 50, not a 100: photo 29db989d5c shows its 10 inch wheels and the 50's bar with a padded cross tube. */
   { type: 'props', name: 'Dirt bikes (parked)', map: [1717.2, 1697.0], angleDeg: 0, items: [
     { asset: 'dirtbike', at: [1715.6, 1697.0], heading: 90, size: 100, number: '14C' },
-    { asset: 'dirtbike', at: [1716.7, 1697.0], heading: 90, size: 100, number: '14B' },
+    { asset: 'dirtbike', at: [1716.7, 1697.0], heading: 90, size: 50, number: '14B' },
     { asset: 'dirtbike', at: [1717.7, 1697.0], heading: 90, size: 80, number: 5 },
     { asset: 'dirtbike', at: [1718.6, 1697.0], heading: 90, size: 50, number: 9 },
   ] },
