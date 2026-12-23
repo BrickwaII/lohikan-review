@@ -24,4 +24,25 @@ export const EXTRAS = [
   { type: 'fence', name: 'Beach rail fence', map: [1228.0, 1266.0], angleDeg: 0, color: 'wood.weathered', rails: 2, h: 1.1,
     lines: [[[-9.5, 12.0, 0.01], [-5.0, 2.4, -0.12], [-3.1, -1.7, -0.14]], [[-1.4, -5.7, -0.21], [0.6, -10.2, -0.42], [10.4, -14.0, -0.11]]], w: 22, d: 28 },   /* Photo 4f0921918b (Henry label, 2014) + 0436daf862 (2016) + bc0fd7a8c8 (2018) + 012ae51c77 (2017), T032: a grey 2-rail split-rail fence along the top of the sand where the lawn starts, from near the boathouse to the shore walkway. Line = 1 m inland of the beach polygon's lawn edge (paths.json 'Waterfront beach'). The ~4 m opening opposite the dock is a guess (people must get onto the sand somewhere); the 'CAUTION NO DIVING' log rail on the sand (d742483865) is not modelled. */
   { type: 'benches', style: 'plank', name: 'Beach lawn benches', map: [1233.0, 1261.0], angleDeg: 0, list: [[-1.26, 2.73, 245, 0.08], [0, 0, 245, 0], [1.26, -2.73, 245, -0.09]], w: 4, d: 8 },   /* Photo 83df5276d3 (2015), T032: grey plank benches with backs in a row on the lawn above the beach, facing the swim dock. Count (3) and spot (~6 m up the lawn from the sand) are read off that one photo (approximate). */
+  /* T096a (Dec 23; Henry Dec 11, T094/T096: "start creating assets of the larger features that are commonly in those locations"): the boats at their
+     docks in summer. Kinds, order, colours and angles of the kayak row are read off the camp's own 2025 drone video (Drone Views Video 1, 35-37 s; camera solved
+     from the dock corners): 18 kayaks and paddleboards side by side, nose to the outside of the NW arm, and the lifeguards' two red kayaks on the SE arm. Photo
+     033f41c5bc (Henry label Swim dock, 2025) shows the same row with pedal boats. The two pedal boats are drawn on the SE arm, where photo bc0fd7a8c8 (2018) has
+     them, because the 2025 kayak row fills the other arm. list = [kind, east, north, bow heading (0 E, 90 N), colour] (kinds/assets/boats.js). */
+  { type: 'boats', name: 'Kayaks, paddleboards and pedal boats at the swim dock', map: [1215.0, 1243.0], angleDeg: 0, settle: false, gltf: { asset: 'boats-swimdock', lods: [0, 30, 90] }, w: 34, d: 34, list: [
+    ['kayak', -14.14, 4.64, -51, '#3f7fc4'], ['kayak', -13.66, 5.67, -57, '#3f7fc4'], ['kayak', -12.64, 6.22, -63, '#f0a24a'], ['kayak', -11.98, 6.94, -65, '#f0a24a'], ['kayak', -11.37, 7.64, -65, '#3f7fc4'], ['board', -10.84, 8.30, -62, '#e0506a'],
+    ['kayak', -10.36, 8.92, -57, '#3f7fc4'], ['board', -9.79, 9.59, -55, '#a5e3c4'], ['siton', -9.41, 10.26, -49, '#f2cf3a'], ['kayak', -8.82, 10.78, -44, '#f0a24a'], ['kayak', -8.27, 11.41, -41, '#3f7fc4'], ['board', -7.54, 12.23, -47, '#f3e2a0'],
+    ['board', -6.89, 12.97, -49, '#2fb4c8'], ['siton', -6.24, 13.70, -51, '#f2cf3a'], ['board', -5.65, 14.53, -54, '#f3e2a0'], ['siton', -5.00, 15.26, -56, '#f2cf3a'], ['board', -4.23, 15.92, -59, '#a5e3c4'], ['board', -3.57, 16.65, -61, '#e0506a'],
+    ['guard', 7.42, -12.78, 169, '#c8222c'], ['guard', 13.47, -5.69, -173, '#c8222c'], ['pedal', 8.80, -10.83, 137, '#0f7f7a'], ['pedal', 10.27, -9.24, 140, '#2a7fc0']] },
+  /* T096a: a small grey dock on the wooded shore between the rope swing and the jet ski docks, with nine aluminium canoes tied nose-in around it like a fan:
+     2025 drone video (35-36 s); the dock is on NAIP 2010, 2019 and 2022 at the same spot (map ~1200.5, 1171.5) and is one of the two small dark docks in Ghost
+     IMG_8306 (Oct 2026). Dock size (~3.3 x 1.4 m) and the exact fan are read off the video (approximate). */
+  { type: 'dock', name: 'Canoe dock', map: [1199.0, 1173.0], angleDeg: 0, segs: [[[2.7, -2.1], [0.3, -0.2]]], wid: 1.4, deck: 0.3, color: 'wood.weathered', float: true, w: 4, d: 4 },
+  { type: 'boats', name: 'Canoes at the canoe dock', map: [1199.0, 1173.0], angleDeg: 0, settle: false, gltf: { asset: 'boats-canoes', lods: [0, 30, 90] }, w: 14, d: 10, list: [
+    ['canoe', 5.08, 2.03, -141, '#a4a8a8'], ['canoe', 4.20, 2.30, -131, '#a4a8a8'], ['canoe', 3.50, 3.12, -127, '#a4a8a8'], ['canoe', 2.64, 3.50, -120, '#a4a8a8'], ['canoe', 1.40, 3.69, -98, '#a4a8a8'], ['canoe', 0.28, 3.70, -89, '#a4a8a8'],
+    ['canoe', -2.65, 3.07, -28, '#a4a8a8'], ['canoe', -2.92, 1.22, -30, '#a4a8a8'], ['canoe', -3.01, -1.18, -13, '#a4a8a8']] },
+  /* T096a: jet skis at the jet ski dock: the 2025 drone video shows one dark ski at the nearer float and three light ones at the farther float; NAIP 2015 shows
+     skis on both sides of the farther one. Colours: white with a yellow hood (photo 2fcdb52bf7, 2019), white/black with a red hood (2014 waterfront video, 70 s). */
+  { type: 'boats', name: 'Jet skis at the jet ski dock', map: [1178.0, 1140.0], angleDeg: 0, settle: false, gltf: { asset: 'boats-jetskis', lods: [0, 25, 80] }, w: 10, d: 12, list: [
+    ['jetski', -0.62, 4.11, -24, '#2b2f55'], ['jetski', -2.32, -0.39, -24, '#e6cf1e'], ['jetski', -3.02, -2.14, -26, '#c3202a'], ['jetski', -3.72, -3.89, -22, '#e6cf1e']] },
 ];

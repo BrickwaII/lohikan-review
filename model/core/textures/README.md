@@ -27,9 +27,13 @@ the camera. Check sheet (3x3 tiling): `docs/realism/t040a_textures.jpg` (private
 | ground/sand_beach.jpg | s27 (baseball infield), 4 boxes round the camera: 0,0,1536,600 / 0,940,1536,1536 / 0,600,620,940 / 920,600,1536,940 | 2.9 | 1024 | 100834 | grain from the infield; colour set to the viewer's current sand (214,196,156) because no 360 or clear photo shows the beach (OPEN). Scale from the pitcher's rubber (0.61 m) in s27 |
 | ground/sand_infield.jpg | s27, same boxes | 2.9 | 1024 | 91191 | real infield colour, for T040d (baseball) |
 | ground/forest_floor.jpg (+ forest_floor_n.jpg normal, 585254 B) | s16 (ropes course in the trees), 420,260,1050,480 / 380,900,1300,1420 | 3.3 | 1024 | 436563 | soil, leaves and twigs; sun flecks flattened (some soft light patches remain) |
+| ground/forest_floor.jpg since T111h (Dec 23) | s16 leaf litter + s15 low green plants (recipes woods_litter, woods_green), mixed by tools/textures/make_woods_floor.py | 3.3 | 1024 | 428831 | replaces the soil version above: the real woods floor (360s s15 / s16) is about half green. forest_floor_n.jpg is still the old one and still unused |
 
 Total of the new `ground/` files: 3,386,860 bytes (11 files incl. 2 normal maps), under the 8 MB phone budget.
 ### Land-cover mask (T040c, Dec 5 2026)
+
+T111h (Dec 23): core only, the land classes now run to the lake shore and 3 m under the water, `landcover_core_str.png` B = distance to the shore
+(0 = 6 m inland, 255 = 2 m out; the viewer draws the bare waterline strip from it), and the outer 3.5 m of the real woods are rough grass (brush).
 
 `ground/landcover_core.png` (1024 x 990 px RGB, ~1.46 m/px over the core drape, 253,354 B) + `ground/landcover_core_str.png`
 (512 x 495 grey, 41,122 B), and `ground/landcover_outer.png` (256 x 256 RGB, ~12.6 m/px over the outer aerial, 65,962 B) +

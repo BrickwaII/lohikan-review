@@ -280,7 +280,24 @@ skirt.rotateX(-Math.PI/2); skirt.position.y = -140; scene.add(skirt);
 
 // ---------- core terrain (1.5 m) ----------
 const cg = new THREE.PlaneGeometry(CE1-CE0, CN1-CN0, CNX-1, CNY-1); cg.rotateX(-Math.PI/2);
-{ const p = cg.attributes.position; for (let i=0;i<p.count;i++) p.setY(i, coreH[i]-Z_BASE); cg.computeVertexNormals(); }
+/* Henry (Dec 12, T111h): "errors and awkardnesses ... very distracting" (T111 sweep R8: ragged, smeared ring round the lake). The LiDAR ground
+   under the lake is only 5 cm below the water and the shore flats a few cm above it, so the waterline zigzagged from cell to cell. The DRAWN ground
+   (only the mesh; groundZ, objects, docks and the beach sand keep the LiDAR heights) now dips like a real lake bed from the lake outline
+   (lake.json, corners rounded as in landcover_mask.py smooth_ring): 0.3 m deep ~2.5 m out, back to the LiDAR level at 10 m, all under water.
+   The beach sand and the boathouse (+ 2.5 m; 5.5 m round the boathouse) stay as they were: the 1 m outline runs behind / under them. */
+let LAKE = null; try { LAKE = await fetch('lake.json').then(r=>r.json()); } catch(e){ console.warn('no lake', e); }
+{ const p = cg.attributes.position; for (let i=0;i<p.count;i++) p.setY(i, coreH[i]-Z_BASE);
+  if (LAKE){ let o=LAKE.o; for (let k=0;k<2;k++) o=o.flatMap((a,i)=>{ const b=o[(i+1)%o.length]; return [[a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]]; });
+    const D=new Map(), RD=10; o.forEach((a,i)=>{ const b=o[(i+1)%o.length], ux=b[0]-a[0], uy=b[1]-a[1], LL=ux*ux+uy*uy||1e-9;   // distance to the outline, cells near it only
+      const c0=Math.max(0,Math.ceil((Math.min(a[0],b[0])-RD-CE0)/CR)), c1=Math.min(CNX-1,Math.floor((Math.max(a[0],b[0])+RD-CE0)/CR)), r0=Math.max(0,Math.ceil((CN1-Math.max(a[1],b[1])-RD)/CR)), r1=Math.min(CNY-1,Math.floor((CN1-Math.min(a[1],b[1])+RD)/CR));
+      for (let r=r0;r<=r1;r++) for (let c=c0;c<=c1;c++){ const x=CE0+c*CR, y=CN1-r*CR, t=Math.min(1,Math.max(0,((x-a[0])*ux+(y-a[1])*uy)/LL)), d=Math.hypot(x-a[0]-t*ux,y-a[1]-t*uy), k=r*CNX+c; if (d<(D.get(k)??RD)) D.set(k,d); } });
+    const dry=(await fetch('paths.json').then(r=>r.json())).filter(q=>q.t==='sand' && q.name==='Waterfront beach').map(q=>q.o), bh=BUILDINGS.find(b=>b.name==='Boathouse');
+    if (bh){ const a=bh.angleDeg*Math.PI/180, c=Math.cos(a)/2, s=Math.sin(a)/2, L=bh.len+6, B=bh.wid+6; dry.push([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[bh.map[0]+c*i*L+s*j*B, bh.map[1]+s*i*L-c*j*B])); }
+    const inP=(o,x,y)=>{ let q=false; for (let i=0,j=o.length-1;i<o.length;j=i++) if ((o[i][1]>y)!==(o[j][1]>y) && x<(o[j][0]-o[i][0])*(y-o[i][1])/(o[j][1]-o[i][1])+o[i][0]) q=!q; return q; };
+    const isDry=(x,y)=>dry.some(o=>inP(o,x,y) || o.some((a,i)=>{ const b=o[(i+1)%o.length], ux=b[0]-a[0], uy=b[1]-a[1], t=Math.min(1,Math.max(0,((x-a[0])*ux+(y-a[1])*uy)/(ux*ux+uy*uy||1e-9))); return Math.hypot(x-a[0]-t*ux,y-a[1]-t*uy)<2.5; }));
+    for (const [k,d] of D){ const kx=CE0+(k%CNX)*CR, ky=CN1-Math.floor(k/CNX)*CR; if (!inP(o,kx,ky) || isDry(kx,ky)) continue;
+      const bed=LAKE.z-0.04-(d<2.5 ? 0.12*d : 0.3*(1-(d-2.5)/(RD-2.5))); if (bed<coreH[k]) p.setY(k, bed-Z_BASE); } }
+  cg.computeVertexNormals(); }
 const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg, coreMat);
 /* ground detail (Nov 17): a tiling grass/soil detail texture overlaid on the blurry aerial, strongest near the camera */
 /* Henry (Dec 5, T040c): "If possible improving the textures of floors/ground/road/grass everywhere would be fantastic":
@@ -345,9 +362,14 @@ const groundClean={ core:{value:null}, on:{value:0} };
 { float dd=distance(cameraPosition,vWPos), k=gReady*(1.0-smoothstep(gNear,gFar,dd));
   vec2 ua=vWPos.xz/gTile; mat2 R=mat2(0.788,0.616,-0.616,0.788); vec2 ub=R*ua*0.83+vec2(0.37,0.71);
   vec2 dax=dFdx(ua), day=dFdy(ua), dbx=R*dax*0.83, dby=R*day*0.83;
-  vec3 c3=texture2D(gMask,vMapUv).rgb; vec2 st2=texture2D(gStr,vMapUv).rg; float tot=st2.r;
+  vec3 c3=texture2D(gMask,vMapUv).rgb; vec3 st2=texture2D(gStr,vMapUv).rgb; float tot=st2.r;
   float gcl=gCleanOn*clamp((c3.r+c3.g+c3.b)*tot*1.25,0.0,1.0);   // Henry (Dec 12, T111c): grass + worn share -> de-shadowed year map
   if (gcl>0.0) diffuseColor.rgb=mix(diffuseColor.rgb, texture2D(gClean,vMapUv).rgb, gcl);
+  /* Henry (Dec 12, T111h): from ~40 m out the woods floor went back to the autumn 2019 drape, flat red-brown. The real floor (360s s15 / s16, summer)
+     is half green low plants: the core drape's woods share is pulled towards that green-brown, same brightness, with soft patches. Not from high up (crowns). */
+  float gwd=gCleanOn*clamp(1.0-c3.r-c3.g-c3.b,0.0,1.0)*smoothstep(0.3,0.8,tot);
+  if (gwd>0.0){ float gl=dot(diffuseColor.rgb,vec3(0.2126,0.7152,0.0722)), gp=texture2D(gNoise,vWPos.xz/37.0).g;
+    diffuseColor.rgb=mix(diffuseColor.rgb, clamp(gl,0.045,0.12)*mix(vec3(1.35,0.95,0.42),vec3(0.80,1.12,0.38),smoothstep(0.3,0.7,gp)), gwd*0.8*(1.0-smoothstep(120.0,400.0,dd))); }
   if (k>0.0){
     vec4 w=vec4(c3,max(1.0-c3.r-c3.g-c3.b,0.0));
     vec4 n=texture2D(gNoise,vWPos.xz/53.0); float wB=smoothstep(0.36,0.64,n.r);
@@ -368,9 +390,14 @@ const groundClean={ core:{value:null}, on:{value:0} };
        (mean 169,145,69) used to multiply its blue by ~2-3x, which is where the purple / mauve worn patches came from */
     vec3 tint=br*clamp(aer/max(pm,vec3(1e-3))/max(dot(aer,LW)/max(dot(pm,LW),1e-3),1e-3),vec3(0.8),vec3(1.25));
     vec3 nearC=p*mix(tint, vec3(br), hu*(1.0-smoothstep(gNear*0.5,gFar,dd)));
-    diffuseColor.rgb=mix(aerS, nearC, k*clamp(tot*1.25,0.0,1.0)); } }
+    diffuseColor.rgb=mix(aerS, nearC, k*clamp(tot*1.25,0.0,1.0)); }
+  /* Henry (Dec 12, T111h): the waterline. Ghost IMG_8302 / IMG_8306 (Oct 2026): the lawn, brush or sand ends in a thin bare strip (~0.5-1 m of
+     pebbly mud, dark where wet) and then water. str B = distance to the shore (-6 m inland .. +2 m in the water, landcover_mask.py). */
+  if (st2.b>0.3){ float gs=st2.b*8.0-6.0; vec2 gn=texture2D(gNoise,vWPos.xz/11.0).rg; gs+=(gn.r-0.5)*1.1+(gn.g-0.5)*0.4*k;
+    float gm=smoothstep(-0.75,-0.25,gs), gd=clamp(dot(diffuseColor.rgb,vec3(0.2126,0.7152,0.0722))/0.16,0.6,1.5);
+    diffuseColor.rgb=mix(diffuseColor.rgb, mix(vec3(0.255,0.195,0.125),vec3(0.085,0.066,0.045),smoothstep(-0.35,0.35,gs))*gd, gm*0.9*(1.0-smoothstep(150.0,500.0,dd))); } }
 #endif`); };
-    m.customProgramCacheKey=()=>'groundT111c'; m.needsUpdate=true; };
+    m.customProgramCacheKey=()=>'groundT111h'; m.needsUpdate=true; };
   addGround(coreMat, maskTex('landcover_core.png'), maskTex('landcover_core_str.png'), groundClean.core, groundClean.on, 2.5); addGround(outerMat, maskTex('landcover_outer.png'), maskTex('landcover_outer_str.png'), {value:null}, {value:0}, 2.5); }
 core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
 /* Henry (Dec 6, T046): "The rest will get taller." Near the walker, the unmown rough grass (field class of the land-cover mask, outside the
@@ -391,16 +418,23 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
    - no hard edge: height and density fade to nothing over the last few metres of the radius, so tufts grow in instead of popping;
    - mown lawn (lawn class): short dense blades 4-9 cm within ~7 m (the turf you see at your feet); rough grass (field class): 0.25-0.6 m
      in taller and shorter patches within ~16 m. Phones (touch): sparser grids and smaller radii (tools/perf.py Pixel 7 profile).
-   Two instanced meshes = 2 draw calls; ~40-90k triangles near the walker, nothing above ~12 m. */
+   Two instanced meshes = 2 draw calls (3 since T111h: woods undergrowth); ~40-90k triangles near the walker, nothing above ~12 m. */
 (()=>{ const LO=isTouch;
   const KIND=[ { R:LO?6:7,   FADE:3, SP:LO?0.32:0.26, NB:LO?12:14, h:[0.05,0.1],   hw:[0.004,0.006], r0:0.12, lean:[0.0,0.25], cls:0 },    // mown lawn
-               { R:LO?13:16, FADE:5, SP:LO?0.5:0.42,  NB:LO?12:16, h:[0.25,0.6],  hw:[0.008,0.013], r0:0.16, lean:[0.05,0.3], cls:1 } ]; // rough grass
-  const MEAN=[new THREE.Color().setRGB(0.1325,0.2227,0.0383,THREE.LinearSRGBColorSpace), new THREE.Color().setRGB(0.1707,0.2050,0.0450,THREE.LinearSRGBColorSpace)];   // linear means of ground/grass_lawn.jpg, grass_rough.jpg
-  const HUE=[0.6,0.65];   // = GT.hue of the terrain shader (share of the photo's own colour kept near the camera)
+               { R:LO?13:16, FADE:5, SP:LO?0.5:0.42,  NB:LO?12:16, h:[0.25,0.6],  hw:[0.008,0.013], r0:0.16, lean:[0.05,0.3], cls:1 },   // rough grass
+               /* Henry (Dec 12, T111h): the real woods floor (360s s15 / s16) has low broad-leaved plants and ferns in patches, not bare soil */
+               { R:LO?12:18, FADE:6, SP:LO?0.75:0.5,  NB:LO?10:14, h:[0.1,0.34], hw:[0.018,0.036], r0:0.24, lean:[0.3,0.8], cls:2, leaf:true } ]; // woods undergrowth
+  const MEAN=[new THREE.Color().setRGB(0.1325,0.2227,0.0383,THREE.LinearSRGBColorSpace), new THREE.Color().setRGB(0.1707,0.2050,0.0450,THREE.LinearSRGBColorSpace),
+    new THREE.Color().setRGB(0.0800,0.1420,0.0290,THREE.LinearSRGBColorSpace)];   // linear means of ground/grass_lawn.jpg, grass_rough.jpg
+  const HUE=[0.6,0.65,0.95];   // = GT.hue of the terrain shader (share of the photo's own colour kept near the camera)
   let sd=3; const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const tuft=K=>{ const pos=[], col=[], nor=[];   // one tuft of unit height: K.NB tapered single-triangle blades; colour = shade factor (root dark -> tip light)
     for (let b=0;b<K.NB;b++){ const a=rr()*Math.PI*2, r0=Math.sqrt(rr())*K.r0, hh=0.6+rr()*0.4, lean=K.lean[0]+rr()*(K.lean[1]-K.lean[0]), w=K.hw[0]+rr()*(K.hw[1]-K.hw[0]), ta=a+(rr()-0.5)*0.8;
       const bx=Math.cos(a)*r0, bz=Math.sin(a)*r0, px=-Math.sin(ta)*w, pz=Math.cos(ta)*w, tx=bx+Math.cos(a)*lean*hh, tz=bz+Math.sin(a)*lean*hh;
+      if (K.leaf){   // Henry (Dec 12, T111h): one leaf = narrow foot, widest at ~60 % of its length, pointed tip drooping a little (2 triangles)
+        const mx=bx+(tx-bx)*0.55, mz=bz+(tz-bz)*0.55, my=hh*0.72, v=0.62+rr()*0.2, tp=1.05+rr()*0.3, yl=(rr()-0.4)*0.25, nx=Math.cos(a)*0.4, nz=Math.sin(a)*0.4, nl=Math.hypot(nx,1,nz);
+        pos.push(bx,0,bz, mx-px,my,mz-pz, mx+px,my,mz+pz, mx-px,my,mz-pz, tx,hh*0.86,tz, mx+px,my,mz+pz);
+        for (let k=0;k<6;k++) nor.push(nx/nl,1/nl,nz/nl); for (const c of [v,tp,tp,tp,tp*1.06,tp]) col.push(c*(1+yl),c,c*(1-yl)); continue; }
       pos.push(bx-px,0,bz-pz, bx+px,0,bz+pz, tx,hh,tz);
       const fx=Math.cos(ta), fz=Math.sin(ta), nl=Math.hypot(fx*0.35,1,fz*0.35); for (let k=0;k<3;k++) nor.push(fx*0.35/nl, 1/nl, fz*0.35/nl);   // mostly up: lit like the ground
       const tip=1.08+rr()*0.14, dry=K.cls ? rr()*0.12 : 0;   // rough tips a little drier (more red, less blue)
@@ -414,13 +448,18 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
     m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXN*3),3); m.userData.K=K; m.userData.MAXN=MAXN; scene.add(m); return m; });
   // class shares on a 1 m grid over the core: lawn = mask R, rough = mask G (x str R = photo strength), roads/paths/parking (paths.json, not grass) cut out;
   // + the blurred aerial (~5.7 m cells) for the colour
-  let share=null, GW=0, GH=0, aer=null, AW=0, AH=0; const load=im=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=im; });
+  let share=null, brushG=null, GW=0, GH=0, aer=null, AW=0, AH=0; const load=im=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=im; });
   Promise.all([load('core/textures/ground/landcover_core.png'), load('core/textures/ground/landcover_core_str.png'), fetch('paths.json').then(r=>r.json())]).then(([m,s,P])=>{
     GW=Math.ceil(CE1-CE0); GH=Math.ceil(CN1-CN0); const c=document.createElement('canvas'); c.width=GW; c.height=GH; const x=c.getContext('2d',{willReadFrequently:true});
     x.imageSmoothingEnabled=true; x.drawImage(m,0,0,GW,GH); const md=x.getImageData(0,0,GW,GH).data; x.drawImage(s,0,0,GW,GH); const sdat=x.getImageData(0,0,GW,GH).data;
     x.fillStyle='#000'; x.fillRect(0,0,GW,GH); x.fillStyle=x.strokeStyle='#fff'; x.lineWidth=2.5; x.lineJoin='round';
     for (const p of P){ if (p.t==='grass') continue; x.beginPath(); for (const ring of [p.o, ...(p.h||[])]){ ring.forEach(([mx,my],k)=>x[k?'lineTo':'moveTo'](mx-CE0, CN1-my)); x.closePath(); } x.fill('evenodd'); x.stroke(); }   // holes (e.g. the dirt-bike loop's infield) stay grass
-    const rd=x.getImageData(0,0,GW,GH).data; const sh=[new Uint8Array(GW*GH), new Uint8Array(GW*GH)];
+    if (LAKE){ x.lineWidth=1.2; x.beginPath(); LAKE.o.forEach(([mx,my],k)=>x[k?'lineTo':'moveTo'](mx-CE0, CN1-my)); x.closePath(); x.fill(); x.stroke(); }   // T111h: the ground classes run a little under the water now, the blades must not
+    const rd=x.getImageData(0,0,GW,GH).data; const sh=[new Uint8Array(GW*GH), new Uint8Array(GW*GH), new Uint8Array(GW*GH)]; brushG=new Uint8Array(GW*GH);
+    /* Henry (Dec 12, T111h): woods share within ~3 m -> the rough grass there is the brushy strip along the woods edge (s04, s15): taller, with undergrowth */
+    { const fo=new Float32Array(GW*GH), B=3; for (let i=0;i<GW*GH;i++) fo[i]=Math.max(0,255-md[i*4]-md[i*4+1]-md[i*4+2])*sdat[i*4]/255;
+      const t=new Float32Array(GW*GH); for (let j=0;j<GH;j++) for (let i=0;i<GW;i++){ let v=0; for (let q=Math.max(0,i-B);q<=Math.min(GW-1,i+B);q++) v=Math.max(v,fo[j*GW+q]); t[j*GW+i]=v; }
+      for (let j=0;j<GH;j++) for (let i=0;i<GW;i++){ if (rd[(j*GW+i)*4]>40) continue; let v=0; for (let q=Math.max(0,j-B);q<=Math.min(GH-1,j+B);q++) v=Math.max(v,t[q*GW+i]); const k=j*GW+i; brushG[k]=v; sh[2][k]=Math.min(255,Math.round(fo[k]+0.55*v*md[k*4+1]/255)); } }
     for (let i=0;i<GW*GH;i++){ if (rd[i*4]>40) continue; const st=sdat[i*4]/255, L=md[i*4]*st, F=md[i*4+1]*st, B=md[i*4+2];
       sh[0][i]=Math.round(Math.max(0, L-(F+B)*0.5)); sh[1][i]=Math.round(Math.max(0, F-(L+B)*0.5)); }   // lawn minus rough/worn, rough minus lawn/worn
     share=sh; }).catch(e=>console.warn('grass blades off', e));
@@ -450,8 +489,10 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
       const i0=Math.floor((cx-R)/SP), i1=Math.ceil((cx+R)/SP), j0=Math.floor((cy-R)/SP), j1=Math.ceil((cy+R)/SP), salt=L*7919;
       for (let i=i0;i<=i1;i++) for (let j=j0;j<=j1;j++){ const mx=(i+hash(i+salt,j,1))*SP, my=(j+hash(i+salt,j,2))*SP, d=Math.hypot(mx-cx,my-cy); if (d>R) continue;
         const w=shareAt(L,mx,my), e=0.15+0.35*hash(i+salt,j,8); if (w<e) continue;   // ragged edge towards the other class / paths
+        const br=L ? brushG[Math.floor(CN1-my)*GW+Math.floor(mx-CE0)]/255 : 0;   // T111h: 1 = at / in the woods
+        if (L===2 && vn(mx/4.2+90,my/4.2)*0.75+0.25*hash(i+salt,j,9) < 0.5) continue;   // undergrowth in patches, litter between
         const f=sstep((R-d)/K.FADE); if (hash(i+salt,j,7) > f*1.4) continue;          // soft edge: fewer and ...
-        const k=Math.min(1,(w-e)/0.3)*f, hs=(K.h[0]+(K.h[1]-K.h[0])*(L ? 0.35*hash(i+salt,j,3)+0.65*vn(mx/6,my/6) : hash(i+salt,j,3)))*(0.15+0.85*k);   // ... lower tufts towards the radius
+        const k=Math.min(1,(w-e)/0.3)*f, hs=(K.h[0]+(K.h[1]-K.h[0])*(L ? 0.35*hash(i+salt,j,3)+0.65*vn(mx/6,my/6) : hash(i+salt,j,3)))*(0.15+0.85*k)*(L===1 ? 1+0.75*br : 1);   // ... lower tufts towards the radius
         if (hs<0.02 || n>=m.userData.MAXN) continue;
         T.copy(mapToWorld(mx,my,groundZ(mx,my))); T.y-=0.01; Q.setFromAxisAngle(UP, hash(i+salt,j,4)*6.283); const sw=0.85+0.3*hash(i+salt,j,5); S.set(sw, hs, sw);   // constant real size (no widening with distance)
         m.setMatrixAt(n, M.compose(T,Q,S)); const tg=groundTint(L,mx,my), v=0.88+0.24*hash(i+salt,j,6), y=L ? 0.94+0.12*vn(mx/9+50,my/9) : 1;
@@ -597,7 +638,7 @@ for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map
 const DOORS = makeDoors(); DOORS.add(scene); window.__doors = DOORS;
 
 // ---------- lake surface (flat water at the LiDAR lake level, outline from the 1 m DTM) ----------
-try { const LK = await fetch('lake.json').then(r=>r.json());
+try { const LK = LAKE || await fetch('lake.json').then(r=>r.json());   // T111h: already read for the lake bed
   const sh = new THREE.Shape(LK.o.map(([x,y])=>new THREE.Vector2(x,y))); for (const h of LK.h||[]) sh.holes.push(new THREE.Path(h.map(([x,y])=>new THREE.Vector2(x,y))));
   const g = new THREE.ShapeGeometry(sh, 4); const pa = g.attributes.position;
   for (let i=0;i<pa.count;i++){ const w = mapToWorld(pa.getX(i), pa.getY(i), LK.z); pa.setXYZ(i, w.x, w.y, w.z); }
