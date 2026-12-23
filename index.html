@@ -2,43 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Lohikan model review</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<title>Camp Lohikan 3D</title>
+<!-- T177 (Henry Dec 23): a simple gold L on green wood for bookmarks; the welcome sign is the picture shown when the link is shared -->
+<link rel="icon" href="img/icon/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="16x16" href="img/icon/favicon-16.png"><link rel="icon" type="image/png" sizes="32x32" href="img/icon/favicon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="img/icon/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icon/apple-touch-icon.png"><link rel="manifest" href="img/icon/site.webmanifest"><meta name="theme-color" content="#173826">
+<meta property="og:type" content="website"><meta property="og:title" content="Camp Lohikan 3D"><meta property="og:description" content="Walk around a 3D model of camp, and help get it right.">
+<meta property="og:image" content="https://brickwaii.github.io/lohikan-review/img/icon/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://brickwaii.github.io/lohikan-review/"><meta name="twitter:card" content="summary_large_image">
+<script>
+/* Two layouts over one page (Henry Dec 23: "we might need to differentiate between the Mobile and desktop versions"): html[data-ui] = phone | desk.
+   Chosen by width and pointer, here only; the CSS and the code both follow it. Phone: under 820 px, touch screens under 1024 px (a tablet held
+   upright), and touch screens under 500 px high (a phone held sideways). Everything else, a tablet held sideways included, is desk. */
+const UIQ=matchMedia('(max-width:819px),(max-width:1023px) and (pointer:coarse),(max-height:500px) and (pointer:coarse)');
+document.documentElement.dataset.ui=UIQ.matches?'phone':'desk';
+</script>
 <style>
 /* VOICE: friendly camp-alumni field sheet, quick to work through one view at a time
    IDEA: a routed wooden camp sign over a clipboard: pick a place from the camp map menu, flip through its cards
    PICTURE: real photo on the left, model on the right; 360 spots are two linked spheres that turn together
-   COLOUR and TYPE: forest green ground, birch-white card, life-jacket red accent; Zilla Slab titles, Source Sans 3 text
-   LAYOUT: slim header with Places menu and breadcrumb, one entry card, gallery drawers, quiet footer tools, sticky Previous/Next */
+   COLOUR and TYPE: forest green ground, birch-white card, life-jacket red accent; slab titles, the device's own text font (no outside fonts)
+   LAYOUT (T168, Henry Dec 23: "easier to navigate on mobile and just in general"; Henry picked 5E 6B 7B+7C 8C): Home = a big picture of camp and the
+   list of pages. Phone: six equal tabs along the bottom, one page at a time. Desk: top bar with menus; What's changed in three columns.
+   Every page has its own #link, the same in both layouts */
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121a15);--sheet:light-dark(#fffdf8,#1b261f);--ink:light-dark(#1d2a22,#e8efe9);--mute:light-dark(#5b6b60,#a3b3a8);--line:light-dark(#d9d3c4,#2d3d33);--green:light-dark(#1f4d33,#7fc59a);--deep:#173826;--red:#c8372d;--blue:#2a6fb0;--chip:light-dark(#efeadf,#24332a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:80px}
-h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
-.top{background:var(--deep);color:#f4f1ea;padding:12px max(4vw,14px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip;padding-bottom:80px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
 .row1{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
-.top h1{font-size:clamp(22px,2.6vw,30px)}
-.how{color:#cfe0d4;margin-top:4px}.how summary{cursor:pointer;font-weight:600;min-height:32px}.how p{max-width:72ch;margin:4px 0}
-.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.who label{display:grid;gap:2px;flex:1 1 160px;font-size:13px;color:#a9c9b4}
-.who input{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid #3c6a4f;background:#0f271a;color:#f4f1ea;min-height:40px}
-.status{margin-top:6px;font-size:13px;color:#a9c9b4}
-.placebar{position:sticky;top:0;z-index:8;display:flex;gap:10px;align-items:center;padding:8px max(3vw,12px);background:var(--sheet);border-bottom:1px solid var(--line)}
+.foot .who{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.who label{display:grid;gap:2px;flex:1 1 160px;font-size:14px}
+.who input{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:light-dark(#ffffff,#0f1712);color:var(--ink);min-height:44px}
 .crumb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crumb b{color:var(--ink)}
-.menu{position:fixed;inset:0;z-index:25;display:none;background:#0007}
-.menu.on{display:block}.rtbox{margin:10px 0;padding:10px;border:1px solid #3a3a3a;border-radius:10px}.rtrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.rtc.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
+.rtbox{margin:10px 0;padding:10px;border:1px solid #3a3a3a;border-radius:10px}.rtrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.rtc.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
 
-.menu .panel{position:absolute;top:0;left:0;bottom:0;width:min(380px,92vw);background:var(--sheet);overflow-y:auto;padding:14px;box-shadow:4px 0 20px #0005}
-.menu details{margin:2px 0}.menu summary{cursor:pointer;font-weight:700;padding:8px 6px;border-radius:8px;list-style-position:inside;min-height:40px}
-.menu summary:hover{background:var(--chip)}
-.menu .sub{padding-left:16px;border-left:2px solid var(--line);margin-left:10px}
-.menu .item{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;min-height:40px;font-weight:600}
-.menu .item[aria-current=true]{background:var(--green);color:var(--sheet)}
-.menu .soon{display:block;padding:6px 10px;color:var(--mute);font-size:14px}
 .wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,12px)}
 .card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,28px)}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
@@ -58,7 +57,7 @@ h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;line-height:1.05;text-wrap:balan
 .pane.arming{cursor:crosshair;outline:3px solid #e8a43a}
 .tag{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:6px;background:#000a;color:#fff;font-size:13px;pointer-events:none}
 .pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--red);color:#fff;font:700 12px/26px "Source Sans 3",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px #0009}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--red);color:#fff;font:700 12px/26px sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px #0009}
 .pin.other{background:var(--blue)}.pin.new{background:#e8a43a}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
@@ -93,7 +92,7 @@ select.tri{font:inherit;font-size:13px;min-height:30px;border-radius:6px;border:
 .file{position:relative;overflow:hidden;display:inline-flex}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .drawer{margin-top:16px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
-.drawer>summary{cursor:pointer;font-family:"Zilla Slab",Georgia,serif;font-weight:700;font-size:20px;padding:12px 0;min-height:44px}
+.drawer>summary{cursor:pointer;font-family:Rockwell,"Roboto Slab",Georgia,serif;font-weight:700;font-size:20px;padding:12px 0;min-height:44px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;padding-bottom:14px}
 .gal figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
 .gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in;background:#000}
@@ -110,17 +109,6 @@ select.tri{font:inherit;font-size:13px;min-height:30px;border-radius:6px;border:
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
-.topnav{position:sticky;top:0;z-index:12;display:flex;gap:6px;align-items:center;padding:6px max(3vw,12px);background:var(--sheet);border-bottom:1px solid var(--line)}
-.navrow{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}.navrow::-webkit-scrollbar{display:none}
-.nt{flex:none;border:0;background:none;min-height:42px;padding:6px 12px}
-.nt:hover,.nt[aria-current=true]{background:var(--chip)}.nt[aria-current=true]{color:var(--green)}
-.arr{min-height:36px;padding:2px 10px;flex:none}
-#menubtn{display:none;flex:none}
-@media(max-width:899px){.navrow,.arr{display:none!important}#menubtn{display:inline-block}.topnav{justify-content:flex-start}}
-.dd{position:absolute;z-index:20;display:none;min-width:240px;max-width:min(560px,94vw);max-height:70vh;overflow:auto;background:var(--sheet);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0004;padding:6px;columns:1}
-.dd.on{display:block}
-.dd .item{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;min-height:38px;font-weight:600;border-radius:6px}
-.dd .item:hover{background:var(--chip)}.dd .item[aria-current=true]{background:var(--green);color:var(--sheet)}
 .ddg{break-inside:avoid;margin:4px 0}.ddh{font-size:12px;color:var(--mute);font-weight:700;padding:6px 10px 2px;text-transform:none}
 .crumb{color:var(--mute);font-size:14px}
 .vtabs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px;align-items:center}
@@ -130,11 +118,10 @@ select.tri{font:inherit;font-size:13px;min-height:30px;border-radius:6px;border:
 .vb[aria-selected=true]{background:var(--green);border-color:var(--green);color:var(--sheet)}
 h3.vt{font-size:22px;margin-top:10px}
 body{padding-bottom:24px}
-#changes{display:none}body.changes #changes{display:block}#photos{display:none}body.photos #photos{display:block}#qv{display:none;position:fixed;inset:0;z-index:60;background:#111;flex-direction:column}#qv.on{display:flex}.qvbar,.qvtools{display:flex;gap:8px;align-items:center;padding:8px;background:#1d2b22;color:#fff;flex-wrap:wrap}.qvbar b{flex:1;font-size:15px}#qvhost{position:relative;flex:1;touch-action:none;overflow:hidden}#qvhost canvas{position:absolute;inset:0;width:100%;height:100%}#qvover{pointer-events:none;z-index:2}.qvtools button.on{background:#f2c12e;color:#111}.qvtools .by{color:#cfd8d2}.sph{position:relative;height:300px;border-radius:8px;overflow:hidden;background:#222;touch-action:none;margin:6px 0}.sph canvas{position:absolute;inset:0;width:100%;height:100%}.sph canvas.ov{pointer-events:none}.sph .cap{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:2px 7px;border-radius:5px;z-index:3}.sph2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sph2 .sph{height:230px}@media(max-width:640px){.sph2{grid-template-columns:1fr}}.qtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.qtools button.on{background:#f2c12e;color:#111}
-#questions{display:none}body.questions #questions{display:block}body.questions main>section:not(#questions),body.questions .drawer{display:none}.qcard{border-top:1px solid #ddd;padding:12px 0}.qcard img{max-width:100%;border-radius:8px;margin:6px 0}.qcard textarea{width:100%;min-height:70px}.qans{margin:6px 0;padding-left:16px}body.photos main>section:not(#photos),body.photos .drawer{display:none}
-.phimg{width:100%;max-height:62vh;object-fit:contain;background:#111;border-radius:8px;display:block}.phbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.phbtns button{flex:1 1 auto;min-height:44px}.phbtns .go{background:#2f6f3e;color:#fff;border-color:#2f6f3e}.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}.phgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:zoom-in}body.changes main>section:not(#changes),body.changes .drawer{display:none}
+#qv{display:none;position:fixed;inset:0;z-index:60;background:#111;flex-direction:column}#qv.on{display:flex}.qvbar,.qvtools{display:flex;gap:8px;align-items:center;padding:8px;background:#1d2b22;color:#fff;flex-wrap:wrap}.qvbar b{flex:1;font-size:15px}#qvhost{position:relative;flex:1;touch-action:none;overflow:hidden}#qvhost canvas{position:absolute;inset:0;width:100%;height:100%}#qvover{pointer-events:none;z-index:2}.qvtools button.on{background:#f2c12e;color:#111}.qvtools .by{color:#cfd8d2}.sph{position:relative;height:300px;border-radius:8px;overflow:hidden;background:#222;touch-action:none;margin:6px 0}.sph canvas{position:absolute;inset:0;width:100%;height:100%}.sph canvas.ov{pointer-events:none}.sph .cap{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:2px 7px;border-radius:5px;z-index:3}.sph2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sph2 .sph{height:230px}@media(max-width:640px){.sph2{grid-template-columns:1fr}}.qtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.qtools button.on{background:#f2c12e;color:#111}
+.qcard{border-top:1px solid #ddd;padding:12px 0}.qcard img{max-width:100%;border-radius:8px;margin:6px 0}.qcard textarea{width:100%;min-height:70px}.qans{margin:6px 0;padding-left:16px}
+.phimg{width:100%;max-height:62vh;object-fit:contain;background:#111;border-radius:8px;display:block}.phbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.phbtns button{flex:1 1 auto;min-height:44px}.phbtns .go{background:#2f6f3e;color:#fff;border-color:#2f6f3e}.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}.phgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:zoom-in}
 .chg{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-@media(max-width:899px){#chgbtn{display:none}}
 .sb{min-height:46px;padding:8px 22px;font-size:17px}.sb[aria-selected=true]{background:var(--green);border-color:var(--green);color:var(--sheet)}
 .vtabs.sub{margin-top:4px;padding-left:10px;border-left:3px solid var(--line)}
 .gsave{font-size:12px;color:var(--green)}
@@ -151,16 +138,11 @@ body{padding-bottom:24px}
 .picker .item:hover,.picker .item[aria-current=true]{background:var(--chip)}
 #sitefb{margin-top:6px}
 textarea,.in{background:light-dark(#ffffff,#0f1712)!important}
-.dd{overflow-x:hidden}
-.dd.two{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);padding:0;width:min(520px,94vw)}.dd.two.on{display:grid}
-.dd.two .pcol{max-height:70vh;overflow-y:auto;overflow-x:hidden;padding:6px}.dd.two .pcol+.pcol{border-left:1px solid var(--line)}
-.dd .item[aria-expanded=true]{background:var(--chip)}
-.mini{position:absolute;top:10px;right:max(4vw,14px);width:190px;border-radius:8px;overflow:hidden;border:2px solid #3c6a4f;box-shadow:0 2px 8px #0005}
+.mini{position:relative;float:right;margin:0 0 10px 16px;width:190px;border-radius:8px;overflow:hidden;border:2px solid #3c6a4f;box-shadow:0 2px 8px #0005}
 .mini img{display:block;width:100%;height:auto}
 .mini .dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e2231a;border:2px solid #fff;box-shadow:0 0 0 3px #e2231a55}
 .mini .lbl{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:11px;padding:2px 6px;text-align:center}
-.top{position:relative}.top .who{max-width:calc(100% - 220px)}
-@media(max-width:899px){.mini{display:none}.top .who{max-width:none}}
+[data-ui=phone] .mini{display:none}
 .planner{position:fixed;inset:0;z-index:35;background:var(--bg);display:none;flex-direction:column}.planner.on{display:flex}
 .phead{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.phead .by{flex:1}
 .pbody{flex:1;display:flex;min-height:0}.pview{flex:1;position:relative;overflow:hidden;background:#1b2a20;touch-action:none;cursor:grab}
@@ -171,40 +153,210 @@ textarea,.in{background:light-dark(#ffffff,#0f1712)!important}
 .pform{display:none;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--sheet)}.pform.on{display:flex}.pform .in{flex:1}
 @media(max-width:700px){.pbody{flex-direction:column}.plist{width:auto;max-height:30vh;border-left:0;border-top:1px solid var(--line)}}
 .chgfb{margin-top:8px}.nfb{margin-top:6px}.nfb textarea{width:100%;box-sizing:border-box;min-height:34px}.why{margin:8px 0}.why summary{cursor:pointer;font-weight:600}.why li{margin:10px 0}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.shots figure{margin:0}.shots img{width:100%;border-radius:6px;display:block;cursor:zoom-in}.shots figcaption{font-size:12px;color:var(--muted,#777);margin-top:2px}@media(max-width:700px){.shots{grid-template-columns:1fr}}.chgfb textarea{width:100%;box-sizing:border-box}
+/* ==== T168: getting around. Shared first, then phone, then desk (html[data-ui], set in the head). Henry's picks: 5E 6B 7B+7C 8C (pages of 8A) ==== */
+body{padding-bottom:32px}
+main:focus{outline:none}
+.pg{display:none}
+body[data-page=home] #pg-home,body[data-page=places] #pg-places,body[data-page=changes] #pg-changes,body[data-page=questions] #pg-questions,body[data-page=photos] #pg-photos,body[data-page=place] .pl{display:block}
+.top{position:sticky;top:0;z-index:12;display:flex;gap:8px;align-items:center;min-height:56px;padding:4px 12px;background:var(--deep);color:#f4f1ea}
+.brand{flex:none;border:0;background:none;color:inherit;font-family:Rockwell,"Roboto Slab",Georgia,serif;font-weight:700;font-size:20px;padding:6px 8px 6px 0;white-space:nowrap;display:flex;align-items:center;gap:9px}.brand img{border-radius:6px}
+#backbtn{flex:0 1 auto;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffffff1c;border-color:#ffffff40;color:#fff}
+#backbtn[hidden]{display:none}
+.status{flex:1;margin:0;font-size:13px;line-height:1.25;color:#bcd6c5;text-align:right;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* all saved: only a small tick (the words stay for screen readers and as a tooltip); words while saving or when something fails */
+.status[data-s=ok]{flex:none;margin-left:auto;font-size:0;width:22px;height:22px;display:grid;place-items:center}.status[data-s=ok]::before{content:"✓";font-size:16px;line-height:1;color:#8fc4a2}.status[data-s=bad]{color:#ffd9a0;font-weight:600}
+.mainnav>*,#whobtn{display:flex;align-items:center;min-height:44px;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer}
+.ic{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;width:24px;height:24px}
+a:focus-visible,.cmp:focus-visible{outline:3px solid #e8a43a;outline-offset:2px}
+.ptitle{font-size:clamp(26px,3.4vw,38px);margin:0 0 4px}
+.hero{position:relative;border-radius:14px;overflow:hidden;background:#24332a}.hero img{display:block;width:100%;object-fit:cover}
+.hero>div{position:absolute;left:0;right:0;bottom:0;padding:70px 16px 16px;background:linear-gradient(transparent,#000c);color:#fff}
+.hero h1{font-size:clamp(27px,3.6vw,42px);margin-bottom:12px}
+.hero a,.btnlink{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:10px;font-weight:700;font-size:19px;text-decoration:none}
+.hlist{margin-top:8px}.hlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 4px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left}
+.hlist button>span{flex:1}.hlist b{display:block;font-size:18px;line-height:1.25}.hlist .by{font-size:14px;font-weight:400}.hlist svg{width:30px;height:30px;color:var(--green)}
+.fold{margin:6px 0}.fold>summary,.foot summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
+.fold p{max-width:72ch;margin:4px 0}
+.foot{gap:0}.foot>details{border-top:1px solid var(--line);padding-bottom:6px}.foot .who{margin:0 0 8px}
+.tap,.btnlink{color:var(--green)}.tap{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.btnlink{min-height:46px;font-size:16px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;padding:6px 14px}
+#wdrawer .grid2{margin:10px 0 14px}
+.vfold{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-top:10px}
+.plsearch{display:flex;gap:8px;margin:10px 0}
+#tree>details{border-bottom:1px solid var(--line);break-inside:avoid}
+#tree summary{cursor:pointer;font-weight:700}
+#tree>details>summary::after{content:attr(data-n);float:right;color:var(--mute);font-weight:400;font-size:14px}
+#tree .sub{padding:0 0 8px 12px}
+#tree .item,#pddl .item{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px}
+#tree .item[aria-current=true],#pddl .item[aria-current=true]{background:var(--green);color:var(--sheet)}
+#tree [hidden],#pddl [hidden]{display:none}
+.qg{border-top:1px solid var(--line)}.qg>summary{cursor:pointer;font-weight:700;font-size:18px;min-height:52px;padding:12px 4px}.qg>summary .by{font-weight:400}
+.qcard{border-color:var(--line)}.qcard:first-of-type{border-top:0}
+.phd,#pdd,#whobtn{display:none}
+/* what's changed (T169) */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chipb{min-height:44px;border-radius:22px;padding:4px 14px}.chipb[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--sheet)}
+.crow{display:flex;align-items:center;gap:10px;width:100%;min-height:66px;padding:8px 4px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:400}
+.crow img{width:80px;height:52px;object-fit:cover;border-radius:5px;flex:none;background:var(--chip)}.crow>span:not(.st){flex:1;line-height:1.3}.crow b{display:block}
+.crow .t{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.crow[aria-expanded=true]{background:var(--chip)}.crow[aria-expanded=true] .t{color:var(--ink)}
+.chh{font-size:16px;margin:16px 0 6px;color:var(--mute)}
+.cmp{position:relative;--x:50%;border-radius:10px;overflow:hidden;background:#24332a;margin:8px 0;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.cmp img{display:block;width:100%;height:auto;-webkit-user-drag:none}.cmp .bf{position:absolute;inset:0;height:100%;object-fit:cover;display:none}
+.cmp .lb,.cmp i{display:none}.cmp .lb{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:6px;background:#000b;color:#fff;font-size:13px;pointer-events:none}.cmp .lb.af{left:auto;right:8px}
+.cmp.wait .lb.af,.cmp.one .lb.af{display:block}
+.cmp.slide{cursor:ew-resize}.cmp.slide .bf{display:block;clip-path:inset(0 calc(100% - var(--x)) 0 0)}.cmp.slide .lb,.cmp.slide i{display:block}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x);width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.cmp i::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:46px;height:46px;background:#fff;color:#111;border-radius:50%;font-style:normal;font-size:13px;white-space:nowrap;box-shadow:0 1px 5px #0008}
+.cmp.btn img{display:none}.cmp.btn.a .af0{display:block}.cmp.btn.b .bf{display:block;position:static;height:auto}.cmp.btn.a .lb.af,.cmp.btn.b .lb.bl{display:block}
+.sg{display:none;margin:8px 0}.cmp.btn+.sg{display:flex}.sg button{flex:1;min-height:46px;border-radius:0}.sg button:first-child{border-radius:8px 0 0 8px}.sg button:last-child{border-radius:0 8px 8px 0}.sg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--sheet)}
+.acts{display:grid;gap:8px;margin:8px 0}.two{display:flex;gap:8px}.two>*{flex:1}
+button.good{background:#2e7d4f;border-color:#2e7d4f;color:#fff;min-height:52px;font-size:17px}button.redo{border:2px solid #b8321f;background:var(--sheet);color:light-dark(#b8321f,#ff9d8c);min-height:52px;font-size:17px}
+.st-good{background:#2e7d4f;color:#fff}.st-redo{background:#b8321f;color:#fff}.crow .st{flex:none;margin:0}
+kbd{border:1px solid;border-radius:4px;padding:0 6px;font:600 12px system-ui;opacity:.85}
+@media(hover:hover){#tree .item:not([aria-current=true]):hover,#pddl .item:not([aria-current=true]):hover,#tree summary:hover,.qg>summary:hover,.hlist button:hover,.crow:hover{background:var(--chip)}}
+@media(pointer:coarse){   /* fingers, in either layout */
+  .sph:not(.mark),.pane.sphere:not(.arming){touch-action:pan-y}   /* a finger going up or down still scrolls the page past a 360 */
+  button.small,.notes button,.item,.picker .item,select.tri,.vb,summary,.gal select{min-height:44px}
+  .thumbs button{min-width:44px;min-height:44px;top:0;right:0}.vb,.notes button{min-width:44px}
+  .in,.nfb textarea{min-height:44px}
+}
+/* ---- phone (6B): one page at a time, six equal tabs along the bottom ---- */
+[data-ui=phone] body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+[data-ui=phone] .top{min-height:52px;padding-top:max(4px,env(safe-area-inset-top))}
+[data-ui=phone] #backbtn:not([hidden])+.brand{display:none}
+[data-ui=phone] .mainnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--sheet);border-top:1px solid var(--line);padding:0 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px #0002}
+[data-ui=phone] .mainnav>*{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:4px 0;font-size:12px;line-height:1.1;color:var(--mute);border-radius:0}
+[data-ui=phone] .l{display:none}
+[data-ui=phone] .mainnav [aria-current=page]{color:var(--green);box-shadow:inset 0 3px 0 var(--green)}
+[data-ui=phone] .wrap{padding-top:12px}
+[data-ui=phone] body[data-page=home] .wrap{padding:0}[data-ui=phone] .hero{border-radius:0}[data-ui=phone] .hero img{height:min(46vh,400px)}
+[data-ui=phone] .hside{border:0;background:none;border-radius:0;padding:12px 14px 0}[data-ui=phone] body[data-page=home] .foot{margin:0;padding:0 14px}
+[data-ui=phone] .plmap,[data-ui=phone] #newest,[data-ui=phone] .chM,[data-ui=phone] .chR{display:none}
+[data-ui=phone] .plsearch .in{min-height:48px}
+[data-ui=phone] #tree summary{font-size:18px;min-height:52px;padding:12px 4px}
+[data-ui=phone] #tree .sub summary{font-size:16px;min-height:44px;padding:10px 4px}
+[data-ui=phone] #tree .item{padding:10px;min-height:46px}
+[data-ui=phone] #chChips .chips{flex-wrap:nowrap}[data-ui=phone] #chChips .chipb{flex:1 1 auto;padding:4px 6px;font-size:15px;white-space:nowrap}
+[data-ui=phone] .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;text-align:center}
+[data-ui=phone] .picker{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;height:min(560px,82vh);max-height:none;border-radius:16px 16px 0 0;grid-template-rows:auto minmax(0,1fr);box-shadow:0 0 0 100vmax #0007;padding-bottom:env(safe-area-inset-bottom)}
+[data-ui=phone] .picker .pcol{max-height:none}
+[data-ui=phone] .phd{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:18px}
+[data-ui=phone] .pform{flex-wrap:wrap}[data-ui=phone] .pform .in{flex:1 1 100%}
+/* phone held sideways: the tabs move to the left edge so the pictures keep the height */
+@media(max-height:500px) and (orientation:landscape){
+  [data-ui=phone] body{padding-bottom:16px;padding-left:calc(76px + env(safe-area-inset-left))}
+  [data-ui=phone] .top{min-height:48px}
+  [data-ui=phone] .mainnav{top:0;right:auto;width:calc(76px + env(safe-area-inset-left));flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:2px 0 2px env(safe-area-inset-left);box-shadow:none}
+  [data-ui=phone] .mainnav>*{min-height:44px;width:100%}[data-ui=phone] .mainnav svg{width:20px;height:20px}
+  [data-ui=phone] .mainnav [aria-current=page]{box-shadow:inset 3px 0 0 var(--green)}
+  [data-ui=phone] .toast{bottom:12px}
+  [data-ui=phone] .picker{height:94vh}
+  [data-ui=phone] .pane.sphere{aspect-ratio:auto;height:calc(100vh - 70px)}
+  [data-ui=phone] .sph,[data-ui=phone] .sph2 .sph{height:min(300px,calc(100vh - 90px))}
+  [data-ui=phone] .hero img{height:62vh}
+  [data-ui=phone] .cmp{width:min(100%,calc((100vh - 70px)*1.6));margin-inline:auto}
+}
+/* ---- desk (8A): links in the top bar, Places and Your name open as menus, the 3D model button filled on the right ---- */
+[data-ui=desk] .mainnav{display:contents}[data-ui=desk] #homebtn,[data-ui=desk] .mainnav svg,[data-ui=desk] .s{display:none}
+[data-ui=desk] .top{gap:2px;padding:0 18px;height:56px}[data-ui=desk] .brand{margin-right:14px;min-width:44px;justify-content:center}[data-ui=desk] #backbtn{margin-right:12px}
+[data-ui=desk] .mainnav>*,[data-ui=desk] #whobtn{display:flex;min-height:56px;padding:3px 12px 0;border-bottom:3px solid transparent;border-radius:0}
+[data-ui=desk] #homebtn{display:none}
+[data-ui=desk] #menubtn{order:1}[data-ui=desk] #chgbtn{order:2}[data-ui=desk] #qbtn{order:3}[data-ui=desk] #phbtn{order:4}[data-ui=desk] .status{order:5;margin:0 6px}[data-ui=desk] .status[data-s=ok]{margin-left:auto}[data-ui=desk] #whobtn{order:6}
+[data-ui=desk] .mainnav [aria-current=page]{border-bottom-color:#f2c12e}
+[data-ui=desk] .mainnav>*:hover,[data-ui=desk] #whobtn:hover{background:#ffffff1c}
+[data-ui=desk] #modelbtn{order:7;min-height:44px;border:0;border-radius:8px;padding:6px 16px;background:var(--red);color:#fff}[data-ui=desk] #modelbtn:hover{background:#ad2c23}
+@media(max-width:1560px){[data-ui=desk] #backbtn:not([hidden])+.brand{font-size:0;gap:0;margin-right:4px}}
+@media(max-width:1180px){[data-ui=desk] .mainnav>*,[data-ui=desk] #whobtn{padding-inline:8px;font-size:15px}[data-ui=desk] #backbtn{max-width:130px}}
+@media(max-width:1000px){[data-ui=desk] .brand{font-size:0;gap:0;margin-right:4px}[data-ui=desk] .status:not([data-s=ok]){font-size:11px}[data-ui=desk] #modelbtn{font-size:0;padding-inline:12px}[data-ui=desk] #modelbtn::after{content:"3D";font-size:15px}}
+[data-ui=desk] #pdd.on{display:block;position:fixed;top:56px;left:max(12px,calc(50vw - 620px));width:min(1240px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow-y:auto;z-index:11;background:var(--sheet);border:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:0 10px 30px #0005;padding:8px 18px 16px}
+#pdd .plsearch .in{max-width:340px}#pddl{columns:5 190px;column-gap:18px}#pddl .mg{margin-bottom:12px}#pddl h3{font-size:16px;margin:4px 8px;break-after:avoid}#pddl .item,#pddl .ddg{break-inside:avoid}#pddl .ddh{break-after:avoid}#pddl .ddh{padding:4px 8px 0}
+#pddl .item{padding:4px 8px;min-height:32px;font-size:15px}
+[data-ui=desk] .foot{display:none}
+[data-ui=desk] body.who .foot{display:block;position:fixed;top:56px;right:18px;z-index:11;width:360px;max-height:calc(100vh - 70px);overflow-y:auto;margin:0;padding:0 16px 8px;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:0 10px 30px #0005}
+[data-ui=desk] .wrap{padding:18px 24px}
+[data-ui=desk] body[data-page=home] #pg-home{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:18px}[data-ui=desk] .hero img{height:100%;min-height:420px;max-height:620px}[data-ui=desk] .hero a{width:max-content;padding:6px 34px}
+#newest{grid-column:1/-1}.nw{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}.nw button{padding:0 0 10px;text-align:left;overflow:hidden;display:block;background:var(--sheet)}.nw img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;margin-bottom:8px}.nw span{display:block;padding:0 10px;font-weight:400;font-size:14px;line-height:1.3}.nw b{display:block;font-size:16px}
+[data-ui=desk] .pl2{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:24px;align-items:start}
+[data-ui=desk] #tree summary{padding:8px 4px;min-height:40px;border-radius:6px}[data-ui=desk] #tree .item{padding:6px 10px;min-height:36px;font-size:15px}
+.plmap{position:relative}.plmap img{display:block;width:100%;height:auto;border-radius:10px}
+.plmap button{position:absolute;width:24px;height:24px;min-height:0;margin:-12px;padding:0;border:0;background:none}
+.plmap button::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 1px 3px #0009}
+.plmap button span{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:#000d;color:#fff;padding:3px 9px;border-radius:6px;font-size:14px;white-space:nowrap;pointer-events:none}
+.plmap button.r span{left:auto;right:0;transform:none}.plmap button.l span{left:0;transform:none}.plmap button.t span{bottom:auto;top:22px}
+.plmap button:hover,.plmap button:focus-visible{z-index:2}.plmap button:hover::before{inset:2px}.plmap button:hover span,.plmap button:focus-visible span{display:block}
+[data-ui=desk] .qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));column-gap:28px;padding-bottom:10px}[data-ui=desk] .qcard{border-top:0}
+[data-ui=desk] .ph2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+[data-ui=desk] .ph2>div:first-child{position:sticky;top:72px}[data-ui=desk] .ph2>div>.phbtns:first-child{margin-top:0}
+/* desk, What's changed (8C): list, picture, answer side by side, each with its own scroll */
+[data-ui=desk] body[data-page=changes]{padding-bottom:0}[data-ui=desk] body[data-page=changes] .wrap{max-width:none;padding:0}
+[data-ui=desk] body[data-page=changes] #pg-changes{display:grid;grid-template-columns:clamp(200px,17vw,330px) minmax(0,1fr) clamp(205px,17vw,330px);height:calc(100vh - 56px)}
+[data-ui=desk] #pg-changes>div{overflow-y:auto;padding:12px;overscroll-behavior:contain}[data-ui=desk] .chL,[data-ui=desk] .chR{background:var(--sheet)}[data-ui=desk] .chL{border-right:1px solid var(--line)}[data-ui=desk] .chR{border-left:1px solid var(--line)}
+[data-ui=desk] .chL .ptitle{font-size:22px}[data-ui=desk] .crow{padding:6px;min-height:56px;scroll-margin:60px}[data-ui=desk] .crow img{width:52px;height:38px}
+[data-ui=desk] .crow[aria-expanded=true]{background:var(--green);color:var(--sheet)}[data-ui=desk] .crow[aria-expanded=true] .t{color:inherit}
+[data-ui=desk] .chM .cmp{margin-top:0;width:min(100%,calc((100vh - 80px)*var(--ar,1.6)));margin-inline:auto}[data-ui=desk] .chR h2{font-size:22px;margin:4px 0 8px}[data-ui=desk] .chR p{margin:0 0 6px}[data-ui=desk] #chChips .chipb{padding:2px 8px;font-size:13px;min-height:38px}[data-ui=desk] .chR .chipb{padding:2px 11px;font-size:14px;min-height:38px}
+@media(pointer:coarse){[data-ui=desk] #chChips .chipb,[data-ui=desk] .chR .chipb{min-height:44px}[data-ui=desk] #tree summary,[data-ui=desk] #tree .item,#pddl .item{min-height:44px;padding-top:10px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="row1"><h1>Camp Lohikan 3D review</h1><a class="primary small" href="model/" style="margin-left:12px;text-decoration:none;padding:6px 12px;border-radius:8px">Explore the full 3D model ↗</a></div>
-  <div class="mini" id="mini" aria-hidden="true"><img id="miniimg" alt=""><span class="dot" id="minidot"></span><span class="lbl">You are here</span></div>
-  <details class="how"><summary>How this works</summary><p>Henry is rebuilding camp as a 3D model. Pick a place from the menu. Each view shows the real photo on the left and the model on the right; switch views with the numbered buttons. Drag the 360° views and both turn together. Add a pin where something's wrong, write notes, attach your own photos if they help. Everyone who reviews sees each other's notes. No login needed.</p></details>
-  <div class="who">
-    <label>Your name (optional)<input id="rname" autocomplete="name" maxlength="60"></label>
-    <label>Years at camp (optional)<input id="ryears" placeholder="e.g. 2006–2012, staff 2010–12" maxlength="80"></label>
-  </div>
-  <div class="status"><span id="status">Loading…</span> <button class="small" id="photobtn" style="margin-left:10px;min-height:30px;padding:2px 10px"></button></div>
+  <button id="backbtn" hidden>‹ Back</button><button class="brand" data-go="home"><img src="img/icon/icon-192.png" alt="" width="32" height="32">Camp Lohikan 3D</button>
+  <nav class="mainnav" aria-label="Main">
+    <button data-go="home" id="homebtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>Home</button>
+    <a href="model/" id="modelbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="s">3D</span><span class="l">Open the 3D model</span></a>
+    <button data-go="changes" id="chgbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7.5v14H3zM13.5 5H21v14h-7.5zM15.5 12.5l1.5 1.5 2.2-3.5"/></svg><span class="s">Changes</span><span class="l">What's changed</span></button>
+    <button data-go="places" id="menubtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Places<span class="l"> ▾</span></span></button>
+    <button data-go="questions" id="qbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v12H11l-4.5 4v-4H4zM9.8 8.7a2.2 2.2 0 1 1 3.2 2c-.8.4-1 .8-1 1.5M12 14.2v.1"/></svg>Questions</button>
+    <button data-go="photos" id="phbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h4L8.5 5h7L17 7.5h4V19H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="s">Photos</span><span class="l">Place photos</span></button>
+  </nav>
+  <span class="status" id="status" role="status">Loading…</span>
+  <button id="whobtn" aria-expanded="false"><span id="whoname">Your name</span> ▾</button>
 </header>
-<nav class="topnav" aria-label="Places"><button class="arr" id="navl" aria-label="Scroll places left" hidden>‹</button><div class="navrow" id="navrow"></div><button class="arr" id="navr" aria-label="Scroll places right" hidden>›</button><button class="nt" id="qbtn">❓ Questions</button><button class="nt" id="phbtn">📷 Place photos</button><button class="nt" id="chgbtn">What's changed</button><button id="menubtn" aria-haspopup="true">☰ Places</button></nav>
-<div class="dd" id="dd" role="menu"></div><div class="picker" id="picker" role="menu" aria-label="Pick a place"></div>
-<div class="menu" id="menu"><div class="panel" role="navigation" aria-label="Places"><div class="ctrl" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">Places</h3><button class="small" id="menuclose">Close</button></div><div id="tree"></div><button class="item" id="chgbtn2" style="margin-top:10px">What's changed</button><button class="item" id="phbtn2" style="margin-top:6px">📷 Place photos</button><button class="item" id="qbtn2" style="margin-top:6px">❓ Questions</button></div></div>
-<main class="wrap"><section class="card" id="changes"></section><section class="card" id="photos"></section><section class="card" id="questions"></section>
-  <section class="card">
+<div id="pdd"><div class="plsearch"><input class="in" id="pddq" type="search" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><button data-go="places">All places and map</button></div><div id="pddl"></div></div>
+<div class="picker" id="picker" role="menu" aria-label="Pick a place"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="pg" id="pg-home">
+    <div class="hero"><img src="img/changes/auto-2026-12-23_449_after.jpg" alt="The 3D model of camp from the air" width="1200" height="750"><div><h1>Camp Lohikan in 3D</h1><a class="primary" href="model/">Walk around camp</a></div></div>
+    <div class="card hside">
+      <p class="blurb">Henry is rebuilding camp as a 3D model. Look around, and say what's wrong or missing.</p>
+      <div class="hlist">
+        <button data-go="changes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7.5v14H3zM13.5 5H21v14h-7.5zM15.5 12.5l1.5 1.5 2.2-3.5"/></svg><span><b>What's changed</b><span class="by" id="n-changes">Before and after pictures</span></span>›</button>
+        <button data-go="places"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>Places</b><span class="by" id="n-places">Real photos next to the model</span></span>›</button>
+        <button data-go="questions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v12H11l-4.5 4v-4H4zM9.8 8.7a2.2 2.2 0 1 1 3.2 2c-.8.4-1 .8-1 1.5M12 14.2v.1"/></svg><span><b>Questions</b><span class="by" id="n-questions">Things only camp people know</span></span>›</button>
+        <button data-go="photos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h4L8.5 5h7L17 7.5h4V19H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Place photos</b><span class="by" id="n-photos">Say where old photos were taken</span></span>›</button>
+      </div>
+      <details class="fold"><summary>How this works</summary><p>Pick a place. Each view shows the real photo and the model together; the buttons above the pictures switch views. Drag the 360° views and both turn together.</p><p>Add a pin where something's wrong, write notes, attach your own photos if they help. Everyone who reviews sees each other's notes. No login needed.</p></details>
+    </div>
+    <div id="newest"></div>
+  </section>
+  <section class="card pg" id="pg-places">
+    <h2 class="ptitle">Places</h2>
+    <div class="plsearch"><input class="in" id="plq" type="search" placeholder="Find a place, e.g. pool" aria-label="Find a place" autocomplete="off"><button id="plclear" hidden>Clear</button></div>
+    <p class="by" id="plnone" hidden>No place by that name. Try a shorter word.</p>
+    <div class="pl2"><div id="tree"></div><div class="plmap" id="plmap"></div></div>
+  </section>
+  <section class="pg" id="pg-changes"><div class="chL"><h2 class="ptitle">What's changed</h2><div id="chChips"></div><div id="chList"></div></div><div class="chM" id="chM"></div><div class="chR" id="chR"></div></section>
+  <section class="card pg" id="pg-photos"></section><section class="card pg" id="pg-questions"></section>
+  <section class="card pg pl">
+    <div class="mini" id="mini" aria-hidden="true"><img id="miniimg" alt=""><span class="dot" id="minidot"></span><span class="lbl">You are here</span></div>
     <div class="crumb" id="crumb"></div>
     <h2 id="pname"></h2><p class="blurb" id="pblurb"></p>
+    <a class="tap" id="see3d" href="model/">See it in 3D ›</a>
     <div id="vtabs"></div>
     <div id="view"></div>
   </section>
-  <section class="card" style="margin-top:16px">
-    <h2 id="wtitle" style="font-size:26px">Anything else?</h2><p class="blurb">Notes on the whole place, and views you'd like added next time.</p>
+  <details class="drawer pg pl" id="wdrawer"><summary><span id="wtitle">Anything else?</span> <span class="by" id="wcount"></span></summary><p class="blurb">Notes on the whole place, and views you'd like added next time.</p>
     <div class="grid2"><div><h3>Whole place</h3><textarea id="stext" maxlength="3000" placeholder="Overall impressions, things that are missing, how it changed over the years…"></textarea>
       <h3 style="margin-top:14px">New angles to add</h3><textarea id="sang" maxlength="1500" placeholder="e.g. the canteen counter; the woodshop; the patio from the road"></textarea></div>
       <div><h3>From other reviewers</h3><ul class="notes" id="otextA"></ul>
       <h3 style="margin-top:14px">Photos for this place</h3><span class="file"><button tabindex="-1" class="small">Attach photos</button><input type="file" accept="image/*" multiple id="pfileA" aria-label="Attach photos for this place"></span><div class="thumbs" id="thumbsA"></div><div id="campph"></div></div></div>
-  </section>
-  <details class="drawer" id="gdrawer"><summary id="gsum">Photo gallery</summary><div class="gal" id="gal"></div></details>
-  <details class="drawer" id="udrawer"><summary id="usum">Help sort unverified photos</summary><p class="by">Photos that might show this place. Tell us if they're right, then Henry adds the good ones to the gallery.</p><div class="gal" id="ugal"></div></details>
-  <section class="foot">
-    <div class="ctrl"><button class="small" id="planbtn">Suggest new 360° spots on the map</button><button class="small" id="showall" aria-pressed="false">Show fixed &amp; not-valid notes</button><button class="small" id="copy">Copy my feedback</button></div>
+  </details>
+  <details class="drawer pg pl" id="gdrawer"><summary id="gsum">Photo gallery</summary><div class="gal" id="gal"></div></details>
+  <details class="drawer pg pl" id="udrawer"><summary id="usum">Help sort unverified photos</summary><p class="by">Photos that might show this place. Tell us if they're right, then Henry adds the good ones to the gallery.</p><div class="gal" id="ugal"></div></details>
+  <section class="foot" id="foot">
+    <details id="whobox"><summary id="whosum">Your name (optional)</summary><div class="who">
+      <label>Your name<input id="rname" autocomplete="name" maxlength="60"></label>
+      <label>Years at camp<input id="ryears" placeholder="e.g. 2006–2012, staff 2010–12" maxlength="80"></label></div></details>
+    <details><summary>More tools</summary><div class="ctrl"><button class="small" id="planbtn">Suggest new 360° spots on the map</button><button class="small" id="showall" aria-pressed="false">Show fixed &amp; not-valid notes</button><button class="small" id="copy">Copy my feedback</button></div></details>
     <details><summary>Feedback about this website</summary><p class="by">Anything confusing, broken, or that you'd like the site to do.</p><textarea id="sitefb" maxlength="3000" placeholder="e.g. the 360 views are slow on my phone"></textarea><ul class="notes" id="sitefbo"></ul></details>
     <details><summary>Henry's tools</summary><div class="ctrl"><input class="in" id="akey" type="password" placeholder="Passcode" style="max-width:220px"><button class="small" id="alogin">Unlock</button><span id="astate"></span></div></details>
   </section>
@@ -224,10 +376,10 @@ textarea,.in{background:light-dark(#ffffff,#0f1712)!important}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2400)};
-const status=t=>{$('status').textContent=t};
+const status=t=>{ const el=$('status'); el.textContent=el.title=t; el.dataset.s=/^(Connected|Your notes save|Saved)/.test(t)?'ok':/^(Loading|Saving…)/.test(t)?'busy':'bad'; };
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const LS=(k,v)=>{try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;}};
-let photoOn=LS('lrv_photo')!=='0';
+const photoOn=true;   // Henry Dec 23: no 'Realistic Photo Scans' button any more, realistic is the default (also for a browser that remembered Off)
 const mImg=e=>photoOn&&e.modelPhoto?e.modelPhoto:e.model; const mTag=e=>photoOn&&e.modelPhoto?'Model + photo scan':'Model';
 const TRI={todo:'Needs fixing',done:'Fixed',invalid:'Not valid'};
 let DATA=null, AREAS=[], area=null, VIEWS=[], vi=0, others=[], showAll=false, adminKey='', isOwner=false;
@@ -259,8 +411,8 @@ async function pull(){
     const strip=o=>JSON.stringify({...o,at:''});
     if(!pull.done){ pull.done=true; if(LS('lrv_data')&&(!mineSrv||strip(mineSrv.data||{})!==strip(mine))&&(Object.keys(mine.entries).length||Object.keys(mine.gfb||{}).length)) LS('lrv_dirty','1'); }
     if(mineSrv&&!dirty&&!Object.keys(mine.entries).length&&!Object.keys(mine.areas).length){ mine=Object.assign(mine,mineSrv.data||{}); $('rname').value=mine.name||''; $('ryears').value=mine.years||''; }
-    status(online?'Your notes save automatically.':'Connected. Your notes save automatically.'); online=true; refresh(); if(document.body.classList.contains('changes')&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.chg)) showChanges();
-  }catch(e){ status("Can't reach saved notes right now. Your notes stay in this browser."); if(!READY){ READY=true; refresh(); } }
+    status(online?'Your notes save automatically.':'Connected. Your notes save automatically.'); online=true; refresh(); if(!TYPING()) showChanges();
+  }catch(e){ status("Can't reach saved notes right now. Your notes stay in this browser."); if(!READY){ READY=true; refresh(); showChanges(); } }
 }
 let online=false, saveT=null, saving=false, dirty=false;
 function queueSave(){ LS('lrv_data',JSON.stringify(mine)); LS('lrv_dirty','1'); dirty=true; status('Saving…'); clearTimeout(saveT); saveT=setTimeout(flush,1200); }
@@ -270,7 +422,7 @@ async function flush(){
   catch(e){ dirty=true; status('Not saved yet, retrying…'); setTimeout(flush,6000); }
   saving=false; if(dirty) flush();
 }
-async function saveAdm(patch){ ADM={...ADM,...patch}; refresh(); if(!API()||!isOwner) return; try{ await api({action:'admin',key:adminKey,data:ADM}); }catch(e){ toast("Couldn't save that change"); } }
+async function saveAdm(patch){ ADM={...ADM,...patch}; refresh(); if(!API()||!isOwner) return; try{ await api({action:'admin',key:adminKey,data:ADM}); }catch(e){ toast("Couldn't save that change"); return false; } }
 const okId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{10,80}$/.test(s);
 const photoUrl=r=>r&&okId(r.g)?`https://drive.google.com/thumbnail?id=${r.g}&sz=w1600`:'';
 
@@ -303,7 +455,9 @@ function phExpand(){ PH=[]; for(const p of PH0){ const sp=phSplitOf(p.id); if(!s
 const phImg=p=>p.piece?`<div class="phimg" style="aspect-ratio:auto;overflow:hidden;position:relative"><img src="${esc(p.src)}" alt="Part of a camp photo" style="display:block;${p.piece.dir==='v'?`width:${100/(p.piece.b-p.piece.a)}%;margin-left:-${p.piece.a/(p.piece.b-p.piece.a)*100}%`:`width:100%;margin-top:0`}" data-piece='${esc(JSON.stringify(p.piece))}' onload="phPieceFit(this)"></div>`:`<img class="phimg" src="${esc(p.src)}" alt="Archive camp photo">`;
 function phPieceFit(im){ const pc=JSON.parse(im.dataset.piece), box=im.parentElement; if(pc.dir==='h'){ const h=im.offsetHeight; box.style.height=(h*(pc.b-pc.a))+'px'; im.style.marginTop=(-h*pc.a)+'px'; } else { box.style.height=im.offsetHeight+'px'; } }
 function phVotes(id){ const v=[]; for(const o of [mine,...others]){ const a=(o.ph||{})[id]; if(a) v.push({a,own:!!o.owner||(o===mine&&isOwner)}); } return v; }
-const phMap=a=>typeof a==='string'&&a.startsWith('m:')?a.slice(2).split(',').map(Number):null;
+/* T174 (Dec 23): until now a tapped pin was saved with north and south swapped ('m:x,y' or 'm:x,y,kind', real y = 1090+1960-y). New pins are
+   'm:x,y,kind,n': the 4th part 'n' says y is the real camp-map y (north = larger). phMap gives the real [x,y,kind] for both. Saved answers are never rewritten. */
+const phMap=a=>{ if(typeof a!=='string'||!a.startsWith('m:')) return null; const p=a.slice(2).split(','), x=+p[0], y=+p[1]; return [x,p[3]==='n'?y:3050-y,+(p[2]||0)]; };
 function phState(id){ const v=phVotes(id), mp=v.map(x=>phMap(x.a)).filter(Boolean);
   const ownM=v.find(x=>x.own&&phMap(x.a)); if(ownM) return {s:'mapped',m:phMap(ownM.a)};
   for(let i=0;i<mp.length;i++) for(let j=i+1;j<mp.length;j++) if(Math.hypot(mp[i][0]-mp[j][0],mp[i][1]-mp[j][1])<=40) return {s:'mapped',m:[(mp[i][0]+mp[j][0])/2,(mp[i][1]+mp[j][1])/2]};   // two approximate pins within ~40 m agree
@@ -314,21 +468,22 @@ const areaName=k=>{ if(k==='g:general') return 'Whole camp / aerial'; if(k==='g:
 function phNext(){ const seed=[...(me.id||'x')].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7), r=s=>((s*2654435761)>>>0)%1000;
   const open=PH.map((p,i)=>({p,i,st:phState(p.id)})).filter(x=>x.st.s==='open'&&!(mine.ph||{})[x.p.id]);
   open.sort((a,b)=>(b.st.n-a.st.n)||(a.i<300?0:1)-(b.i<300?0:1)||(r(seed^a.i)-r(seed^b.i))); return open[0]?open[0].p:null; }
-async function showPhotos(){ await loadPH(); closeDD(); disposeSpheres(); document.body.classList.remove('changes','questions'); document.body.classList.add('photos'); $('menu').classList.remove('on'); phCur=phNext(); paintPh(); scrollTo(0,0); }
+async function showPhotos(){ await loadPH(); if(page!=='photos') return; if(phCur) phCur=PH.find(p=>p.id===phCur.id)||null;
+  if(!phCur||(phState(phCur.id).s!=='open'&&!(phLast&&phLast.id===phCur.id))){ phCur=phNext(); phSub=null; } paintPh(); }
 function paintPh(){
   const all=PH.map(p=>phState(p.id)), placed=all.filter(x=>x.s==='placed'||x.s==='mapped').length, dropped=all.filter(x=>x.s==='dropped').length, mineN=Object.keys(mine.ph||{}).length;
-  const back=`<button class="small" data-goarea="${esc(area?area.key:AREAS[0].key)}">← Back to ${esc(area?area.name:'places')}</button>`;
-  const head=`<div class="row1" style="justify-content:space-between">${back}<span class="by">${placed} placed · ${dropped} set aside · ${PH.length-placed-dropped} to go · you've done ${mineN}</span></div>
-    <h2 style="margin:8px 0 4px">Where was this photo taken?</h2><p class="hint" style="margin:0 0 8px">Old camp photos from the website and Instagram. Pick the place you recognise. When two people agree, the photo goes into that place's gallery and helps get the 3D model right.</p>`;
-  if(!phCur){ $('photos').innerHTML=head+`<p><b>You've been through every photo that still needs answers. Thank you!</b> More batches are coming.</p>${phUndoBtn()}`; return; }
+  const togo=PH.length-placed-dropped;
+  const head=`<h2 class="ptitle">Where was this photo taken?</h2><p class="by" style="margin:0 0 8px">${togo} to go${mineN?` · you've done ${mineN}`:''}</p>`;
+  const about=`<details class="fold"><summary>About these photos</summary><p class="hint">Old camp photos from the website and Instagram. Pick the place you recognise. When two people agree, the photo goes into that place's gallery and helps get the 3D model right.</p><p class="hint">${placed} placed · ${dropped} set aside · ${togo} to go · you've done ${mineN}</p></details>`;
+  if(!phCur){ $('pg-photos').innerHTML=head+`<p><b>You've been through every photo that still needs answers. Thank you!</b> More batches are coming.</p>${phUndoBtn()}${about}`; return; }
   const p=phCur, g=(p.guess||[]).filter(k=>AREAS.some(a=>a.key===k));
   if(phSub){ const subs=(DATA.subs||{})[phSub]||[];
-    $('photos').innerHTML=head+phImg(p)+`<h3 style="margin:10px 0 4px">Which part of ${esc(areaName(phSub))}?</h3><div class="phbtns">${subs.map(x=>`<button class="go" data-phsub="${esc(x)}">${esc(x)}</button>`).join('')}<button data-phsub="">Not sure / whole place</button></div>${phNoteBox(p)}`; return; }
-  $('photos').innerHTML=head+phImg(p)+`
+    $('pg-photos').innerHTML=head+`<div class="ph2"><div>${phImg(p)}</div><div>`+`<h3 style="margin:10px 0 4px">Which part of ${esc(areaName(phSub))}?</h3><div class="phbtns">${subs.map(x=>`<button class="go" data-phsub="${esc(x)}">${esc(x)}</button>`).join('')}<button data-phsub="">Not sure / whole place</button></div><div class="phbtns"><button data-phback="1">‹ Pick a different place</button></div>${phNoteBox(p)}</div></div>`; return; }
+  $('pg-photos').innerHTML=head+`<div class="ph2"><div>${phImg(p)}</div><div>`+`
     <div class="phbtns">${g.map(k=>`<button class="go" data-pha="${esc(k)}">✓ ${esc(areaName(k))}</button>`).join('')}</div>
     <div class="phbtns"><button class="pick" data-pick="${esc(p.id)}" data-mode="photo">Somewhere else ▾</button><button data-phmap="1">📍 Pin it on the map</button></div><div id="phmapbox"></div>
     <div class="phbtns"><button data-pha="g:general">🌄 Whole camp / aerial view</button><button data-pha="g:woods">🌲 Woods, trails or hills (no exact spot)</button></div>
-    <div class="phbtns">${p.piece?'':'<button data-phsplit="1">✂️ This is several photos</button>'}<button data-pha="x">Not useful (no places to see)</button><button data-pha="skip">Not sure, skip</button></div><div id="phsplitbox"></div>${phNoteBox(p)}${phUndoBtn()}`;
+    <div class="phbtns">${p.piece?'':'<button data-phsplit="1">✂️ This is several photos</button>'}<button data-pha="x">Not useful (no places to see)</button><button data-pha="skip">Not sure, skip</button></div><div id="phsplitbox"></div>${phNoteBox(p)}${phUndoBtn()}${about}</div></div>`;
 }
 /* "Pin it on the map": for photos taken between places (a road, a path). Pins are approximate; earlier pins show so people can agree. */
 let phPick=null, phPinKind=0;   // Henry Nov 25: a map pin is either the subject of the photo (0) or the camera spot (1); stored as m:x,y or m:x,y,1
@@ -337,16 +492,16 @@ function phMapOpen(){ const M=DATA.minimap; if(!M||!phCur) return; phPick=null; 
   $('phmapbox').innerHTML=`<p class="hint" style="margin:6px 0">Tap the map. Pins are approximate, near is good enough.${pins.length?' Orange dots are where others put it.':''}</p>
     <div class="rtrow"><span class="by">This pin marks:</span><button class="small rtc on" data-phpinkind="0">What the photo shows</button><button class="small rtc" data-phpinkind="1">Where it was taken from</button></div>
     <div id="phmap" style="position:relative;touch-action:manipulation"><img src="${esc(M.src)}" alt="Camp map" style="width:100%;display:block;border-radius:8px;cursor:crosshair" id="phmapimg">
-    ${pins.map(m=>`<span style="position:absolute;left:${(m[0]-M.x0)/(M.x1-M.x0)*100}%;top:${(m[1]-M.y0)/(M.y1-M.y0)*100}%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#f28a2e;border:2px solid #111"></span>`).join('')}
+    ${pins.map(m=>`<span style="position:absolute;left:${(m[0]-M.x0)/(M.x1-M.x0)*100}%;top:${(M.y1-m[1])/(M.y1-M.y0)*100}%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#f28a2e;border:2px solid #111"></span>`).join('')}
     <span id="phmapdot" style="display:none;position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#e53935;border:3px solid #fff;box-shadow:0 0 0 2px #111"></span></div>
     <div class="phbtns"><button class="go" data-phmapsave="1" disabled id="phmapsave">Save this spot</button><button data-phmapcancel="1">Cancel</button></div>`; $('phmapbox').scrollIntoView({block:'nearest'}); }
 function phMapTap(e){ const M=DATA.minimap, im=$('phmapimg'), r=im.getBoundingClientRect(); const fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height; if(fx<0||fx>1||fy<0||fy>1) return;
-  phPick=[Math.round(M.x0+fx*(M.x1-M.x0)),Math.round(M.y0+fy*(M.y1-M.y0))]; const d=$('phmapdot'); d.style.left=fx*100+'%'; d.style.top=fy*100+'%'; d.style.display='block'; $('phmapsave').disabled=false; }
+  phPick=[Math.round(M.x0+fx*(M.x1-M.x0)),Math.round(M.y1-fy*(M.y1-M.y0))]; const d=$('phmapdot'); d.style.left=fx*100+'%'; d.style.top=fy*100+'%'; d.style.display='block'; $('phmapsave').disabled=false; }
 function phSplitOpen(){ if(!phCur) return; $('phsplitbox').innerHTML=`<p class="hint" style="margin:6px 0">How is it split? The cut lines snap to the edges between the photos.</p><div class="phbtns"><button data-phcut="v2">2 side by side</button><button data-phcut="v3">3 side by side</button><button data-phcut="h2">2 stacked</button><button data-phcut="h3">3 stacked</button></div>`; }
 function phSnap(im,dir,f){ const c=document.createElement('canvas'), W=200, H=Math.round(200*im.naturalHeight/im.naturalWidth); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(im,0,0,W,H); const d=g.getImageData(0,0,W,H).data;
   const L=dir==='v'?W:H, M=dir==='v'?H:W, px=(i,j)=>{ const x=dir==='v'?i:j, y=dir==='v'?j:i, k=(y*W+x)*4; return d[k]+d[k+1]+d[k+2]; };
   let best=Math.round(f*L), bs=-1; for(let i=Math.max(2,Math.round((f-0.1)*L));i<Math.min(L-2,Math.round((f+0.1)*L));i++){ let sc=0; for(let j=0;j<M;j++) sc+=Math.abs(px(i,j)-px(i-1,j)); if(sc>bs){ bs=sc; best=i; } } return +(best/L).toFixed(4); }
-function phCut(spec){ const dir=spec[0], n=+spec[1], im=document.querySelector('#photos img.phimg'); if(!im||!phCur) return; let cuts=[]; try{ for(let k=1;k<n;k++) cuts.push(phSnap(im,dir,k/n)); }catch(e){ for(let k=1;k<n;k++) cuts.push(+(k/n).toFixed(4)); }
+function phCut(spec){ const dir=spec[0], n=+spec[1], im=document.querySelector('#pg-photos img.phimg'); if(!im||!phCur) return; let cuts=[]; try{ for(let k=1;k<n;k++) cuts.push(phSnap(im,dir,k/n)); }catch(e){ for(let k=1;k<n;k++) cuts.push(+(k/n).toFixed(4)); }
   mine.phs={...(mine.phs||{}),[phCur.id]:{dir,cuts}}; queueSave(); phExpand(); phCur=PH.find(p=>p.id===phCur.id+'#0')||phNext(); paintPh(); toast('Split into '+n+' photos'); }
 function phUndoBtn(){ return phLast?`<p><button class="small" data-phundo="1">↶ Undo last answer (${esc(phLast.a==='x'?'not useful':phLast.a==='skip'?'skipped':phMap(phLast.a)?'pin on the map':areaName(phLast.a))})</button></p>`:''; }
 let phSub=null;
@@ -355,23 +510,28 @@ function phAnswer(a,noSub){ if(!phCur) return; const subs=(DATA.subs||{})[a]; if
   mine.ph={...(mine.ph||{}),[phCur.id]:a}; phLast={id:phCur.id,a}; phSub=null; queueSave(); phCur=phNext(); paintPh(); }
 function phUndo(){ if(!phLast) return; const m={...(mine.ph||{})}; delete m[phLast.id]; mine.ph=m; queueSave(); phCur=PH.find(p=>p.id===phLast.id)||phNext(); phLast=null; paintPh(); }
 async function paintCampPh(){ const box=$('campph'); if(!box||!area) return; await loadPH(); const list=PH.filter(p=>{ const s=phState(p.id); return s.s==='placed'&&s.a===area.key; });
-  box.innerHTML=list.length?`<h3 style="margin-top:14px">Camp photos placed here by reviewers (${list.length})</h3><div class="phgrid">${list.map(p=>`<img src="${esc(p.src)}" alt="Camp photo" loading="lazy" data-zoom="${esc(p.src)}">`).join('')}</div>`:''; }
+  box.dataset.n=list.length; paintWCount(); box.innerHTML=list.length?`<h3 style="margin-top:14px">Camp photos placed here by reviewers (${list.length})</h3><div class="phgrid">${list.map(p=>`<img src="${esc(p.src)}" alt="Camp photo" loading="lazy" data-zoom="${esc(p.src)}">`).join('')}</div>`:''; }
 
 /* ---- Questions: details the modeller needs, answerable by anyone. Answers live in each reviewer's doc as qa:{questionId: text};
    Henry can mark a question settled (ADM.qdone). ---- */
 let QS=null;
-async function showQuestions(){ if(!QS){ try{ QS=(await (await fetch('questions.json?t='+Date.now(),{cache:'no-store'})).json()).questions||[]; }catch(e){ QS=[]; } }
-  closeDD(); disposeSpheres(); document.body.classList.remove('changes','photos'); document.body.classList.add('questions'); $('menu').classList.remove('on'); paintQ(); scrollTo(0,0); }
+async function loadQ(){ if(!QS){ try{ QS=(await (await fetch('questions.json?t='+Date.now(),{cache:'no-store'})).json()).questions||[]; }catch(e){ QS=[]; } } return QS; }
+async function showQuestions(){ await loadQ(); if(page==='questions') paintQ(); }
+let qHtml='', qFirst=true; const QOPEN=new Set();   // T168: questions are grouped per place. Phone: folded, so 50 questions read as a short list; desk: all open. Which are open is remembered
 function paintQ(){ const done=ADM.qdone||{}, open=QS.filter(q=>!done[q.id]), closed=QS.filter(q=>done[q.id]);
-  const back=`<button class="small" data-goarea="${esc(area?area.key:AREAS[0].key)}">← Back to ${esc(area?area.name:'places')}</button>`;
   const card=q=>{ const ans=others.map(o=>({w:who(o),t:((o.qa||{})[q.id]||'').trim()})).filter(a=>a.t);
-    return `<div class="qcard"><div class="by">${esc(q.place||'')}${q.area?` · <a href="#${esc(q.area)}" data-goarea="${esc(q.area)}">see this place</a>`:''}</div><b>${esc(q.q)}</b>${q.why?`<p class="hint">${esc(q.why)}</p>`:''}${q.view?`<div class="sph" data-cfg="${esc(JSON.stringify({pano:q.view.pano,pins:q.pins||[],q:q.id}))}"><span class="cap">Drag to look around · yellow = what the question is about</span></div><div class="qtools"><button class="small on" data-qmode="look" data-qid="${esc(q.id)}">👆 Look</button><button class="small" data-qmode="pin" data-qid="${esc(q.id)}">📍 Add pin</button><button class="small" data-qmode="draw" data-qid="${esc(q.id)}">✏️ Draw</button><button class="small" data-qundo="${esc(q.id)}">↶ Undo</button></div>${qMarksLine(q)}`:q.img?`<img src="${esc(q.img)}" alt="" loading="lazy">`:''}
+    return `<div class="qcard"><div class="by">${esc(q.place||'')}${q.area?` · <a class="tap" href="#${esc(q.area)}" data-goarea="${esc(q.area)}">See this place ›</a>`:''}</div><b>${esc(q.q)}</b>${q.why?`<p class="hint">${esc(q.why)}</p>`:''}${q.view?`<div class="sph" data-cfg="${esc(JSON.stringify({pano:q.view.pano,pins:q.pins||[],q:q.id}))}"><span class="cap">Drag sideways to look around · yellow = what the question is about</span></div><div class="qtools"><button class="small on" data-qmode="look" data-qid="${esc(q.id)}">👆 Look</button><button class="small" data-qmode="pin" data-qid="${esc(q.id)}">📍 Add pin</button><button class="small" data-qmode="draw" data-qid="${esc(q.id)}">✏️ Draw</button><button class="small" data-qundo="${esc(q.id)}">↶ Undo</button></div>${qMarksLine(q)}`:q.img?`<img src="${esc(q.img)}" alt="" loading="lazy">`:''}
       ${ans.length?`<ul class="qans">${ans.map(a=>`<li><b>${esc(a.w)}:</b> ${esc(a.t)}</li>`).join('')}</ul>`:''}
       ${qPhotos(q)}<span class="file"><button tabindex="-1" class="small">📷 Add a photo</button><input type="file" accept="image/*" multiple data-qphoto="${esc(q.id)}" aria-label="Add a photo for this question"></span>
       <textarea data-qa="${esc(q.id)}" placeholder="Your answer (anything you remember helps, even a guess)">${esc((mine.qa||{})[q.id]||'')}</textarea>
       ${isOwner?`<button class="small" data-qdone="${esc(q.id)}">${done[q.id]?'Reopen question':'Mark as answered'}</button>`:''}</div>`; };
-  $('questions').innerHTML=`<div class="row1">${back}</div><h2 style="margin:8px 0 4px">Questions about camp</h2><p class="hint" style="margin:0">Details needed to build the model. Answer any you know; answers save automatically and everyone can see them.</p>
-    ${open.map(card).join('')||'<p>No open questions right now.</p>'}${closed.length?`<details><summary>Answered (${closed.length})</summary>${closed.map(card).join('')}</details>`:''}`; }
+  const groups=[]; for(const q of open){ const n=q.place||'Camp'; let g=groups.find(x=>x.n===n); if(!g) groups.push(g={n,q:[]}); g.q.push(q); }
+  const did=q=>((mine.qa||{})[q.id]||'').trim();
+  if(qFirst&&groups[0]){ qFirst=false; for(const g of DESK()?groups:groups.slice(0,1)) QOPEN.add(g.n); }
+  const html=`<h2 class="ptitle">Questions about camp</h2><p class="hint" style="margin:0 0 10px">Pick a place you remember. Even a guess helps. Answers save by themselves and everyone can see them.</p>
+    ${groups.map(g=>{ const d=g.q.filter(did).length; return `<details class="qg" data-qg="${esc(g.n)}"><summary>${esc(g.n)} <span class="by">${g.q.length} question${g.q.length>1?'s':''}${d?` · you answered ${d}`:''}</span></summary><div class="qs">${g.q.map(card).join('')}</div></details>`; }).join('')||'<p>No open questions right now.</p>'}${closed.length?`<details class="qg" data-qg="*done"><summary>Answered <span class="by">${closed.length}</span></summary><div class="qs">${closed.map(card).join('')}</div></details>`:''}`;
+  if(html===qHtml) return; qHtml=html;
+  keepPlace(()=>{ $('pg-questions').innerHTML=html; document.querySelectorAll('#pg-questions .qg').forEach(d=>{ d.open=QOPEN.has(d.dataset.qg); }); Object.keys(QMODE).forEach(k=>setQMode(k,QMODE[k])); }); }
 
 /* ---- Live 360 viewers inside the page (questions + what's changed): any element .sph with data-cfg {pano, pins:[{d,t}], q?, model?}.
    Viewers start when they scroll into view and are freed when far away, so only a few run at once.
@@ -414,16 +574,18 @@ function mountSph(el){ if(SPH.has(el)) return; let cfg; try{ cfg=JSON.parse(el.d
   el.onpointerdown=e=>{ el.setPointerCapture(e.pointerId); d={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch,moved:false}; if(mode()==='draw'){ stroke=[dirAt(e)]; last=[e.clientX,e.clientY]; const mk=mineM(); mk.strokes=[...mk.strokes,stroke]; } };
   el.onpointermove=e=>{ if(!d) return; if(mode()==='draw'&&stroke){ if(Math.hypot(e.clientX-last[0],e.clientY-last[1])>5){ stroke.push(dirAt(e)); last=[e.clientX,e.clientY]; drawOver(); } return; }
     if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5) d.moved=true; const k=st.fov/el.clientHeight; st.yaw=d.yaw-(e.clientX-d.x)*k; st.pitch=Math.max(-85,Math.min(85,d.pitch+(e.clientY-d.y)*k)); draw(); };
+  el.onpointercancel=()=>{ if(stroke){ stroke=null; queueSave(); } d=null; };
   el.onpointerup=e=>{ if(mode()==='draw'&&stroke){ stroke=null; queueSave(); } else if(mode()==='pin'&&d&&!d.moved){ const t=prompt('What is here? (short label, optional)','')||''; const mk=mineM(); mk.pins=[...mk.pins,{d:dirAt(e),t:t.slice(0,60)}]; queueSave(); drawOver(); } d=null; };
   el.onwheel=e=>{ e.preventDefault(); st.fov=Math.max(30,Math.min(100,st.fov+e.deltaY*0.04)); draw(); };
   const ro=new ResizeObserver(draw); ro.observe(el); SPH.set(el,{r,g,m,ro,ov,drawOver}); }
-function unmountSph(el){ const v=SPH.get(el); if(!v) return; SPH.delete(el); v.ro.disconnect(); v.g.dispose(); if(v.m.map) v.m.map.dispose(); v.m.dispose(); v.r.domElement.remove(); v.ov.remove(); v.r.dispose(); el.onpointerdown=el.onpointermove=el.onpointerup=el.onwheel=null; }
+function unmountSph(el){ const v=SPH.get(el); if(!v) return; SPH.delete(el); v.ro.disconnect(); v.g.dispose(); if(v.m.map) v.m.map.dispose(); v.m.dispose(); v.r.domElement.remove(); v.ov.remove(); v.r.dispose(); el.onpointerdown=el.onpointermove=el.onpointerup=el.onpointercancel=el.onwheel=null; }
 let sphT=0; new MutationObserver(()=>{ clearTimeout(sphT); sphT=setTimeout(()=>wireSph(),60); }).observe(document.body,{childList:true,subtree:true});
-function setQMode(qid,mode){ QMODE[qid]=mode; document.querySelectorAll(`[data-qmode][data-qid="${CSS.escape(qid)}"]`).forEach(b=>b.classList.toggle('on',b.dataset.qmode===mode)); }
+function setQMode(qid,mode){ QMODE[qid]=mode; document.querySelectorAll(`[data-qmode][data-qid="${CSS.escape(qid)}"]`).forEach(b=>b.classList.toggle('on',b.dataset.qmode===mode));
+  const q=document.querySelector(`[data-qmode][data-qid="${CSS.escape(qid)}"]`), s=q&&q.closest('.qcard').querySelector('.sph'); if(s) s.classList.toggle('mark',mode==='draw'); }
 function qUndo(qid){ const mk=(mine.qm||{})[qid]; if(!mk) return; const lastS=(mk.strokes||[]).length, lastP=(mk.pins||[]).length; if(!lastS&&!lastP) return;
   const dropPin=lastP&&(!lastS||QMODE[qid]==='pin'); mine.qm={...mine.qm,[qid]:{pins:dropPin?mk.pins.slice(0,-1):mk.pins,strokes:dropPin?mk.strokes:mk.strokes.slice(0,-1)}}; queueSave(); for(const [,v] of SPH) v.drawOver(); }
 
-function setArea(key,vid,path){ document.body.classList.remove('changes','photos','questions'); area=AREAS.find(a=>a.key===key)||AREAS[0]; curPath=path||area.path; buildViews(); vi=Math.max(0,VIEWS.findIndex(v=>v.id===vid)); renderPlace(); }
+function setArea(key,vid,path){ area=AREAS.find(a=>a.key===key)||AREAS[0]; curPath=path||area.path; buildViews(); vi=Math.max(0,VIEWS.findIndex(v=>v.id===vid)); renderPlace(); }
 function buildViews(){ VIEWS=[]; for(const p of area.parts) for(const e of p.entries) if(isOwner||!(ADM.hidden||[]).includes(e.id)) VIEWS.push({...e,kind:p.kind}); }
 const curE=()=>VIEWS[vi]||null;
 
@@ -499,14 +661,16 @@ function paintOthers(){
   const li=r=>`<li><span class="n txt">✎</span><span>${esc(r.t)}<br><span class="by">${esc(r.w)}</span> ${chip(r.k,r.ver)}</span><span></span></li>`;
   const keep=r=>!hiddenTri(r.k)&&(!r.me||isOwner);
   if($('otext')&&e) $('otext').innerHTML=all.flatMap(([o,u,w])=>{ const x=(o.entries||{})[e.id]||{}; return x.text?[{t:x.text,w,k:u+'|t|'+e.id,ver:x.ver,me:o===mine}]:[]; }).filter(keep).map(li).join('');
-  if($('otextA')) $('otextA').innerHTML=all.flatMap(([o,u,w])=>{ const x=(o.areas||{})[area.key]||{}; return [x.text&&{t:x.text,w,k:u+'|s|'+area.key,ver:x.ver,me:o===mine},x.angles&&{t:'New angles: '+x.angles,w,k:u+'|a|'+area.key,ver:x.ver,me:o===mine}].filter(Boolean); }).filter(keep).map(li).join('');
+  if($('otextA')) $('otextA').innerHTML=all.flatMap(([o,u,w])=>{ const x=(o.areas||{})[area.key]||{}; return [x.text&&{t:x.text,w,k:u+'|s|'+area.key,ver:x.ver,me:o===mine},x.angles&&{t:'New angles: '+x.angles,w,k:u+'|a|'+area.key,ver:x.ver,me:o===mine}].filter(Boolean); }).filter(keep).map(li).join(''); paintWCount();
 }
+function paintWCount(){ const n=$('otextA').children.length, p=+($('thumbsA').dataset.n||0)+ +($('campph').dataset.n||0); $('wcount').textContent=[n?`${n} note${n>1?'s':''}`:'',p?`${p} photo${p>1?'s':''}`:''].filter(Boolean).join(' · '); }
 function paintPhotos(){
   paintCampPh();
   const e=curE();
   for(const [box,mineList,get] of [[$('thumbs'),e?E(e.id).photos:null,o=>e?((o.entries||{})[e.id]||{}).photos:null],[$('thumbsA'),A(area.key).photos,o=>((o.areas||{})[area.key]||{}).photos]]){
     if(!box) continue;
     const items=[...(mineList||[]).map(r=>({r,me:true,who:'You'})), ...others.flatMap(o=>(get(o)||[]).map(r=>({r,me:false,who:who(o)})))].filter(it=>photoUrl(it.r));
+    if(box.id==='thumbsA'){ box.dataset.n=items.length; paintWCount(); }
     box.innerHTML=items.length?items.map(it=>`<figure><img src="${photoUrl(it.r)}" alt="Photo from ${esc(it.who)}" loading="lazy"><figcaption>${esc(it.who)}</figcaption>${it.me?`<button data-delphoto="${esc(it.r.g)}" data-scope="${box.id==='thumbsA'?'area':'view'}" aria-label="Remove photo">×</button>`:''}</figure>`).join(''):'<span class="by">No photos yet.</span>';
   }
 }
@@ -573,9 +737,9 @@ function viewHtml(e){
   if(!e) return '<p class="blurb">No views here yet. Use the box below to tell us what this place looked like, or attach photos.</p>';
   let h=`<h3 class="vt">${esc(e.label)}${(ADM.hidden||[]).includes(e.id)?' <span class="st">removed for reviewers</span>':''}</h3>`;
   if(e.type==='mpano') h+=`<div class="media one"><div class="pane sphere" data-k="model"><span class="tag">${photoOn&&e.modelPanoPhoto?'Model + photo scan 360°':'Model 360°'}</span><div class="pins"></div></div></div>
-    <p class="hint">Drag to look around. Pinch or scroll to zoom. ${esc(e.cap||'')}</p><div class="ctrl"><button id="pinbtn">Add a pin</button></div>${e.rt?rtHtml(e):''}`;
+    <p class="hint">Drag sideways to look around. Pinch or scroll to zoom. ${esc(e.cap||'')}</p><div class="ctrl"><button id="pinbtn">Add a pin</button></div>${e.rt?rtHtml(e):''}`;
   else if(e.type==='pano') h+=`<div class="media"><div class="pane sphere" data-k="real"><span class="tag">Real 360°</span><div class="pins"></div></div><div class="pane sphere" data-k="model"><span class="tag">${photoOn&&e.modelPanoPhoto?'Model + photo scan 360°':'Model 360°'}</span><div class="pins"></div></div></div>
-    <p class="hint">Drag either picture to look around; both turn together. Pinch or scroll to zoom. ${esc(e.cap||'')}</p>
+    <p class="hint">Drag either picture sideways; both turn together. Pinch or scroll to zoom. ${esc(e.cap||'')}</p>
     <div class="ctrl"><button id="pinbtn">Add a pin</button><span class="by">Model turned the wrong way?</span><button class="small" data-rot="-5" aria-label="Turn model left">⟲ 5°</button><button class="small" data-rot="5" aria-label="Turn model right">⟳ 5°</button></div>`;
   else h+=`<div class="media${e.real?'':' one'}">${e.real?`<div class="pane flat" data-k="real"><img src="${esc(e.real)}" alt="Real: ${esc(e.label)}"><span class="tag">Real</span><div class="pins"></div></div>`:''}<div class="pane flat" data-k="model"><img src="${esc(mImg(e))}" alt="Model: ${esc(e.label)}"><span class="tag">${mTag(e)}</span><div class="pins"></div></div></div>
     <p class="hint">${esc(e.cap||'')}</p><div class="ctrl"><button id="pinbtn">Add a pin</button></div>`;
@@ -593,7 +757,7 @@ function tabsHtml(){
   const cur=groups.find(g=>g.items.includes(vi))||groups[0];
   const short=v=>v.short||(v.type==='pano'?'360°':v.label);
   let h='';
-  if(groups.length>1) h+=`<div class="vtabs" role="tablist">${groups.map(g=>`<button role="tab" class="sb${g.soon?' soon':''}" data-view="${g.items[0]}" aria-selected="${g===cur}">${esc(g.kind)}${g.items.length===1&&VIEWS[g.items[0]].type==='pano'?' · 360°':''}</button>`).join('')}</div>`;
+  if(groups.length>1){ const many=groups.length>6; h+=`${many?`<details class="fold vfold"><summary>${esc(cur.kind)} <span class="by">${groups.length} parts, choose another</span></summary>`:''}<div class="vtabs" role="tablist">${groups.map(g=>`<button role="tab" class="sb${g.soon?' soon':''}" data-view="${g.items[0]}" aria-selected="${g===cur}">${esc(g.kind)}${g.items.length===1&&VIEWS[g.items[0]].type==='pano'?' · 360°':''}</button>`).join('')}</div>${many?'</details>':''}`; }
   if(cur&&cur.items.length>1) h+=`<div class="vtabs${groups.length>1?' sub':''}" role="tablist">${cur.items.map(i=>`<button role="tab" class="vb" data-view="${i}" aria-selected="${i===vi}">${esc(short(VIEWS[i]))}</button>`).join('')}</div>`;
   return h;
 }
@@ -603,78 +767,123 @@ function renderView(){
   $('view').innerHTML=viewHtml(e);
   if(e){ $('etext').value=E(e.id).text||''; if(e.type==='pano'||e.type==='mpano') spheres=setupSpheres(e); }
   paintPins(); paintOthers(); paintPhotos();
-  try{ history.replaceState(null,'',`#${area.key}${e?'--'+e.id:''}`); }catch(err){}
+  if(page==='place'){ nav={...nav,area:area.key,view:e?e.id:'',path:curPath}; setUrl(); }
 }
 function paintSiteFb(){ if(document.activeElement!==$('sitefb')) $('sitefb').value=mine.site||''; $('sitefbo').innerHTML=isOwner?others.filter(o=>o.site).map(o=>`<li><span class="n txt">✎</span><span>${esc(o.site)}<br><span class="by">${esc(who(o))}</span></span><span></span></li>`).join(''):''; }
 function paintMini(){ const M=DATA.minimap, d=$('minidot'); if(!M){ $('mini').style.display='none'; return; } if(!$('miniimg').src) $('miniimg').src=M.src;
   if(area&&area.xy){ d.style.display=''; d.style.left=((area.xy[0]-M.x0)/(M.x1-M.x0)*100)+'%'; d.style.top=((M.y1-area.xy[1])/(M.y1-M.y0)*100)+'%'; } else d.style.display='none'; }
-function paintPhotoBtn(){ $('photobtn').textContent='Realistic Photo Scans: '+(photoOn?'On':'Off'); $('photobtn').title='Where a drone photo scan exists, show it blended into the model'; }
-function renderPlace(){ paintSiteFb(); paintPhotoBtn(); paintMini();
+function renderPlace(){ paintSiteFb(); paintMini();
   $('crumb').textContent=curPath.join(' › '); $('pname').textContent=area.name; $('pblurb').textContent=area.blurb||'';
   $('wtitle').textContent=`Anything else about ${area.name}?`;
   $('stext').value=A(area.key).text||''; $('sang').value=A(area.key).angles||'';
+  const l=lookOf(area.key); $('see3d').hidden=!l; $('see3d').style.display=l?'':'none'; $('see3d').href=l||'model/';
   renderView(); paintGallery(); paintNav();
 }
 function paintNav(){
-  $('tree').innerHTML=treeHtml(DATA.groups,0);
-  const tops=DATA.groups.filter(groupHas);
-  $('navrow').innerHTML=tops.map((g,i)=>`<button class="nt" data-top="${i}" aria-haspopup="true" aria-current="${curPath[0]===g.name}">${esc(g.name)} ▾</button>`).join('');
-  navArrows();
+  if(!$('tree').firstChild){ $('tree').innerHTML=treeHtml(DATA.groups,0); document.querySelectorAll('#tree>details>summary').forEach(x=>{ x.dataset.n=new Set([...x.parentElement.querySelectorAll('[data-area]')].map(b=>b.dataset.area)).size; });
+    const item=x=>x.ref?itemBtn(x):(()=>{ const inner=(x.items||[]).map(item).join(''); return inner?`<div class="ddg"><div class="ddh">${esc(x.name)}</div>${inner}</div>`:''; })();
+    $('pddl').innerHTML=DATA.groups.filter(groupHas).map(g=>`<div class="mg" data-g="${esc(g.name)}"><h3>${esc(g.name)}</h3>${g.items.map(item).join('')}</div>`).join(''); }
+  document.querySelectorAll('#tree [data-area],#pddl [data-area]').forEach(b=>b.setAttribute('aria-current',String(page==='place'&&!!area&&area.key===b.dataset.area)));   // built once, so open groups stay open
 }
-function navArrows(){ const r=$('navrow'); $('navl').hidden=r.scrollLeft<=2; $('navr').hidden=r.scrollLeft+r.clientWidth>=r.scrollWidth-2; }
-let ddT=null;
-function openDD(btn){
-  const g=DATA.groups.filter(groupHas)[+btn.dataset.top]; if(!g) return;
-  const dd=$('dd'); dd.dataset.top=btn.dataset.top; dd.dataset.group=g.name;
-  const subs=g.items.filter(it=>!it.ref&&groupHas(it));
-  if(subs.length){ dd.classList.add('two');
-    dd.innerHTML=`<div class="pcol">${g.items.map((it,k)=>it.ref?itemBtn(it):(groupHas(it)?`<button class="item" data-sub="${k}" aria-expanded="false">${esc(it.name)} ›</button>`:'')).join('')}</div><div class="pcol" id="ddsub"><span class="by" style="padding:8px;display:block">Pick a group</span></div>`;
-    const cur=g.items.findIndex(it=>!it.ref&&curPath.includes(it.name)); showSub(cur>=0?cur:g.items.indexOf(subs[0]));
-  } else { dd.classList.remove('two'); dd.innerHTML=g.items.map(it=>it.ref?itemBtn(it):'').join(''); }
-  dd.classList.add('on');
-  const r=btn.getBoundingClientRect(); dd.style.top=(r.bottom+window.scrollY)+'px'; dd.style.left=Math.max(8,Math.min(r.left,innerWidth-dd.offsetWidth-8))+'px';
-}
-function showSub(k){ const dd=$('dd'), g=DATA.groups.find(x=>x.name===dd.dataset.group), it=g&&g.items[k]; if(!it||it.ref) return;
-  dd.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-expanded',String(+b.dataset.sub===k)));
-  const item=x=>x.ref?itemBtn(x):(()=>{ const inner=(x.items||[]).map(item).join(''); return inner?`<div class="ddg"><div class="ddh">${esc(x.name)}</div>${inner}</div>`:''; })();
-  $('ddsub').innerHTML=(it.items||[]).map(item).join(''); $('ddsub').dataset.cur=k; }
 function triTag(k){ const st=triOf(k).s; return st==='done'?'<span class="by" style="color:#2e7d32;font-weight:700">✓ Fixed </span>':st==='invalid'?'<span class="by">Not valid </span>':st==='todo'?'<span class="by" style="color:#b0341f;font-weight:700">Not fixed </span>':''; }
-function chgBadge(ver,i){ const st=((ADM.chg||{})[ver+'-'+i]||{}).s; return st==='ok'?'<span class="by" style="color:#2e7d32;font-weight:700">✓ Approved · </span>':st==='redo'?'<span class="by" style="color:#b0341f;font-weight:700">Needs rework · </span>':''; }
+function chgBadge(ver,i){ const st=((ADM.chg||{})[ver+'-'+i]||{}).s; return st==='ok'?'<span class="by" style="color:#2e7d32;font-weight:700">✓ Good </span>':st==='redo'?'<span class="by" style="color:#b0341f;font-weight:700">Redo </span>':''; }
 async function chgSet(ver,i,s){ const ch=(DATA.changes||[]).find(c=>c.version===ver); const it=ch&&ch.items[+i]; if(!it) return;
   const tri={...(ADM.tri||{})}; if(s==='ok') for(const n of it.notes||[]) if(n.key&&(tri[n.key]||{}).s!=='todo') tri[n.key]={s:'done'};
-  await saveAdm({tri, chg:{...(ADM.chg||{}), [ver+'-'+i]:{s, at:new Date().toISOString()}}}); showChanges(); toast(s==='ok'?'Approved; its notes are marked fixed':'Marked as needing rework'); }
+  const saved=await saveAdm({tri, chg:{...(ADM.chg||{}), [ver+'-'+i]:{s, at:new Date().toISOString()}}}); showChanges(); if(saved!==false) toast(s==='ok'?((it.notes||[]).some(n=>n.key)?'Good. Its notes are marked fixed':'Marked Good'):'Marked Redo'); }
 function noteFb(ver,i,j,n){ const k=`chg-${ver}-${i}-n${j}`, mineT=((mine.entries||{})[k]||{}).text||'';
   const oth=others.map(o=>({w:who(o),t:((o.entries||{})[k]||{}).text})).filter(x=>x.t);
   return `<div class="nfb">${oth.map(x=>`<p class="hint"><b>${esc(x.w)}:</b> ${esc(x.t)}</p>`).join('')}<textarea class="in" rows="1" data-chg="${k}" placeholder="Feedback on this pin: is it fixed?">${esc(mineT)}</textarea>${isOwner&&n.key?`<div class="row" style="gap:6px;margin-top:4px"><button class="small" data-nok="${esc(n.key)}">✓ Fixed</button><button class="small" data-nno="${esc(n.key)}">Not fixed</button></div>`:''}</div>`; }
-function chgFb(ver,i){ const k=`chg-${ver}-${i}`, mineT=((mine.entries||{})[k]||{}).text||'';
-  const oth=others.map(o=>({w:who(o),t:((o.entries||{})[k]||{}).text})).filter(x=>x.t);
-  return `<div class="chgfb">${oth.map(x=>`<p class="hint"><b>${esc(x.w)}:</b> ${esc(x.t)}</p>`).join('')}<textarea class="in" rows="2" data-chg="${k}" placeholder="Was this change done right? Tell us what's off.">${esc(mineT)}</textarea></div>`; }
-let showApproved=false, showRedo=false;
-function showChanges(){
-  const was=document.body.classList.contains('changes'); closeDD(); disposeSpheres(); document.body.classList.remove('photos','questions'); document.body.classList.add('changes'); const C=DATA.changes||[];
-  const st=(ver,i)=>((ADM.chg||{})[ver+'-'+i]||{});
-  const openN=it=>(it.notes||[]).map((n,nj)=>[n,nj]).filter(([n])=>!n.key||((ADM.tri||{})[n.key]||{}).s!=='done');
-  const fixedN=it=>(it.notes||[]).length-openN(it).length;
-  const card=(v,it,ii,done)=>`<div class="chg"><div class="by">${esc(v.version)} · ${esc(it.place||'')}</div>${chgBadge(v.version,ii)}${(it.replaces||[]).length?`<span class="by">Redo of ${esc(it.replaces.join(', '))} · </span>`:''}<b>${esc(it.title)}</b>${it.note?`<p class="hint">${esc(it.note)}</p>`:''}${(it.notes||[]).length?`<details class="why" open><summary>Why: ${openN(it).length} open note${openN(it).length!==1?'s':''}${fixedN(it)?` · ${fixedN(it)} already fixed (hidden)`:''}</summary><ul>${openN(it).map(([n,nj])=>`<li>${n.key?triTag(n.key):''}<b>${esc(n.who)}:</b> ${esc(n.t)}${n.area?` <button class="small" data-goarea="${esc(n.area)}" data-govid="${esc(n.view||'')}">See it${n.label?` (${esc(n.label)})`:''}</button>`:''}${n.dir&&n.realPano?`<div class="sph2"><div class="sph" data-cfg="${esc(JSON.stringify({pano:n.realPano,pins:[{d:n.dir,t:'pin'}]}))}"><span class="cap">Real 360 (what they saw)</span></div><div class="sph" data-cfg="${esc(JSON.stringify({pano:n.modelPano,pins:[{d:n.dir,t:'pin'}],model:n.view}))}"><span class="cap">Model now</span></div></div>${(n.shots||[]).filter(x=>/before/i.test(x.label)).map(x=>`<figure class="shots" style="display:block;max-width:220px"><img src="${esc(x.src)}" alt="${esc(x.label)}" loading="lazy" class="shotimg"><figcaption>${esc(x.label)}</figcaption></figure>`).join('')}`:(n.shots||[]).length?`<div class="shots">${n.shots.map(x=>`<figure><img src="${esc(x.src)}" alt="${esc(x.label)}" loading="lazy" class="shotimg"><figcaption>${esc(x.label)}</figcaption></figure>`).join('')}</div>`:''}${noteFb(v.version,ii,nj,n)}</li>`).join('')}</ul></details>`:''}<div class="media"><div class="pane flat"><img src="${esc(it.before)}" alt="Before" loading="lazy"><span class="tag">Before</span></div><div class="pane flat"><img src="${esc(it.after)}" alt="After" loading="lazy"><span class="tag">After</span></div></div>${chgFb(v.version,ii)}${isOwner?(done?`<div class="row" style="margin-top:6px"><button class="small" data-chgun="${v.version}|${ii}">Move back to the review list</button></div>`:`<div class="row" style="margin-top:6px;gap:8px"><button class="small primary" data-chgok="${v.version}|${ii}">Approve change${(it.notes||[]).filter(n=>n.key).length?` + mark ${(it.notes||[]).filter(n=>n.key).length} note(s) fixed`:''}</button><button class="small" data-chgno="${v.version}|${ii}">Needs rework</button></div>`):''}</div>`;
-  const open=C.slice().reverse().map(v=>{ const rows=(v.items||[]).map((it,ii)=>['ok','redo'].includes(st(v.version,ii).s)?'':card(v,it,ii,false)).join(''); return rows?`<h3 style="margin-top:18px">${esc(v.version)} · ${esc(v.date||'')}</h3>${rows}`:''; }).join('');
-  const replaced=new Set(C.flatMap(v=>(v.items||[]).flatMap(it=>it.replaces||[])));
-  const redo=C.flatMap(v=>(v.items||[]).map((it,ii)=>({v,it,ii,at:st(v.version,ii).at||''})).filter(x=>st(x.v.version,x.ii).s==='redo'&&!replaced.has(x.v.version+'-'+x.ii))).sort((x,y)=>y.at.localeCompare(x.at));
-  const appr=C.flatMap(v=>(v.items||[]).map((it,ii)=>({v,it,ii,at:st(v.version,ii).at||''})).filter(x=>st(x.v.version,x.ii).s==='ok')).sort((x,y)=>y.at.localeCompare(x.at)).slice(0,30);
-  $('changes').innerHTML=`<div class="ctrl" style="margin-bottom:8px"><button class="small" data-goarea="${esc(area?area.key:AREAS[0].key)}" data-govid="">← Back to ${esc(area?area.name:'the review')}</button></div><h2>What's changed in the model</h2><p class="blurb">Each update to the model, with before and after pictures. Tell us if a change looks wrong.</p>`
-    +(open||`<p class="by">${C.length?'Nothing waiting for review. New changes will show up here.':'No model updates yet. They will show up here after the first round of fixes.'}</p>`)
-    +(redo.length?`<div class="ctrl" style="margin-top:22px"><button class="small" data-redoshow="1">${showRedo?'Hide':'Show'} rework queue (${redo.length})</button></div>${showRedo?`<h3 style="margin-top:12px">Rework queue</h3><p class="hint">Changes marked as needing rework. They get redone in the next round and come back here as new changes.</p>`+redo.map(x=>card(x.v,x.it,x.ii,true)).join(''):''}`:'')
-    +(appr.length?`<div class="ctrl" style="margin-top:22px"><button class="small" data-chgshow="1">${showApproved?'Hide':'Show'} approved changes (${appr.length}${appr.length===30?', most recent':''})</button></div>${showApproved?`<h3 style="margin-top:12px">Approved</h3>`+appr.map(x=>card(x.v,x.it,x.ii,true)).join(''):''}`:'');
-  try{ history.replaceState(null,'','#changes'); }catch(e){} if(!was) window.scrollTo({top:0});
-}
+/* ---------- What's changed (T169; Henry Dec 23 picked 7B with 7C's slider on phones, 8C on desk) ----------
+   Entries are keyed by version + position in views.json ("ver-i"), as before: chAll() only changes the order they are SHOWN in.
+   Henry's marks stay in ADM.chg {s:'ok'|'redo'}. Anyone else's Good / Redo is a vote in their own doc: entries['chg-ver-i'].v = 'good'|'redo'. */
+let chF='todo', chOpen='', chRedo=false, chLast=null, chAt=0; const CMP=new Map();
+const chAll=()=>(DATA.changes||[]).flatMap(v=>(v.items||[]).map((it,ii)=>({v,it,ii,id:v.version+'-'+ii,key:v.version+'|'+ii}))).reverse();
+const chOf=key=>{ const [ver,i]=String(key).split('|'), v=(DATA.changes||[]).find(c=>c.version===ver), it=v&&v.items[+i]; return it?{v,it,ii:+i,id:ver+'-'+i,key}:null; };
+const chAdm=x=>(ADM.chg||{})[x.id]||{}, chMine=x=>((mine.entries||{})['chg-'+x.id]||{});
+const chStat=x=>{ const s=chAdm(x).s; return s==='ok'?'good':s==='redo'?'redo':!isOwner&&chMine(x).v||'todo'; };
+const chOpenN=it=>(it.notes||[]).map((n,j)=>[n,j]).filter(([n])=>!n.key||triOf(n.key).s!=='done');
+function chList(f){ const A=chAll(), gone=new Set(A.flatMap(x=>x.it.replaces||[])), L=A.filter(x=>chStat(x)===f&&!(f==='redo'&&chAdm(x).s==='redo'&&gone.has(x.id)));   // a redo that came back as a new change is not listed twice
+  return f==='todo'?L:L.sort((a,b)=>(chAdm(b).at||'').localeCompare(chAdm(a).at||'')); }
+/* which place a change is about, for the "See it in 3D" link */
+const CH_RX=[[/rec hall|rock band/i,'rec-hall'],[/circus/i,'circus'],[/senior dining/i,'sr-dining'],[/zeiger/i,'zeiger'],[/dining/i,'dh'],[/flagpole/i,'quad'],[/lower office/i,'lower-office'],[/upper office/i,'upper-office'],[/infirmary/i,'infirmary'],[/art center|arts & crafts/i,'ac'],[/woodshop/i,'woodshop'],[/cooking/i,'cooking'],[/a-frame/i,'a-frame'],[/barn|horse|equestrian/i,'horses'],[/atv/i,'atv'],[/skate/i,'skate'],[/bungee/i,'bungee'],[/amphitheater/i,'amphitheater'],[/archery/i,'archery'],[/tetherball/i,'tetherball'],[/waterslide/i,'waterslide'],[/waterfront|lake shore|boathouse/i,'waterfront'],[/outdoor trapeze/i,'outdoor-trapeze'],[/tennis/i,'tennis'],[/pool/i,'pool'],[/base ?ball|ball field/i,'baseball'],[/lacrosse/i,'lacrosse'],[/soccer|lower field/i,'soccer'],[/golf/i,'golf'],[/laser/i,'lasertag'],[/laundry/i,'laundry'],[/staff parking/i,'staff-parking']];
+function chArea(it){ const p=it.place||'', A=Object.entries(DATA.areas||{}), ex=A.find(([k,a])=>a.name===p); if(ex) return ex[0]; const c=/cabins? (\d+)/i.exec(p); if(c){ const k=+c[1]===2||+c[1]===3?'cabin-2-3':'cabin-'+c[1]; if(AR(k)) return k; }
+  const r=CH_RX.find(([x])=>x.test(p)); if(r) return r[1]; const n=(it.notes||[]).find(n=>n.area); return n?n.area:''; }
+/* pictures: a slider when both were taken from the same spot and have the same shape, else Before / After buttons, else the one picture there is */
+const chPic=x=>{ const a=x.it.after||x.it.before, b=x.it.after&&x.it.before&&x.it.before!==x.it.after?x.it.before:'';
+  return `<div class="cmp wait" data-key="${esc(x.key)}" data-only="${b?'':x.it.after?'After':'Before'}"><img class="af0" src="${esc(a)}" alt="After: ${esc(short(x.it.title))}" draggable="false">${b?`<img class="bf" src="${esc(b)}" alt="Before" draggable="false">`:''}<span class="lb bl">Before</span><span class="lb af">${b||x.it.after?'After':'Before'}</span><i></i></div><div class="sg"><button data-cmp="b" aria-pressed="false">Before</button><button data-cmp="a" aria-pressed="true">After</button></div>`; };
+/* All 247 pairs of Dec 23 were looked at one by one. CH_GLUED: each picture is several views glued together (stage | other end of the hall), where a line in the middle would show two
+   different walls, so these get the buttons. CH_SAME: same spot although much changed. Later entries: chSeam() looks for a glue line; views.json may also say it: "cmp":"slide" or "btn". */
+const CH_EYE=247, CH_GLUED={'auto-2026-11-28':[1,3,4],'manual-2026-11-29':[0],'auto-2026-12-05':[0,1,2,3,4],'auto-2026-12-06':[0,1],'auto-2026-12-10':[3,5,7],'auto-2026-12-11':[22,23,24,25,33,45,46,47,48,53,54,55,56,57,58,59],'auto-2026-12-15':[6],'auto-2026-12-16':[1],'auto-2026-12-17':[10],'manual-2026-12-22':[1],'auto-2026-12-23':[6,8]}, CH_SAME='auto-2026-12-13|1';
+function chSeam(im){ const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); const d=g.getImageData(0,0,w,h).data; let best=0;
+  for(const col of [true,false]){ const n=col?w:h, m=col?h:w, cov=p=>{ let q=0; for(let t=0;t<m;t++){ const k=(col?t*w+p:p*w+t)*4, j=k+(col?4:w*4); if(Math.abs(d[k]-d[j])+Math.abs(d[k+1]-d[j+1])+Math.abs(d[k+2]-d[j+2])>30) q++; } return q/m; };
+    for(const f of [1/2,1/3,2/3,1/4]){ const o=Math.round(f*n)-1, C=[]; for(let p=o-22;p<=o+22;p++) C.push(p<0||p>=n-1?0:cov(p)); let k=15; for(let i=15;i<30;i++) if(C[i]>C[k]) k=i; best=Math.max(best,C[k]-Math.max(...C.filter((_,i)=>Math.abs(i-k)>9))); } }
+  return best; }
+/* same spot? compare where the edges are in two tiny grey copies (above 0.5 = same spot) */
+function chEdges(im){ const W=64,H=40,c=document.createElement('canvas'); c.width=W*4; c.height=H*4; const g=c.getContext('2d',{willReadFrequently:true}); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,W*4,H*4); const d=g.getImageData(0,0,W*4,H*4).data, a=new Float64Array(W*H);
+  for(let y=0;y<H*4;y++) for(let x=0;x<W*4;x++){ const k=(y*W*4+x)*4; a[(y>>2)*W+(x>>2)]+=(d[k]*.299+d[k+1]*.587+d[k+2]*.114)/16; }
+  const e=[]; for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++) e.push(Math.sqrt(Math.abs(a[y*W+x+1]-a[y*W+x-1])+Math.abs(a[(y+1)*W+x]-a[(y-1)*W+x]))); const m=e.reduce((p,q)=>p+q,0)/e.length; return e.map(v=>v-m); }
+function chKind(a,b,key){ if(!a||!a.naturalWidth||!b||!b.naturalWidth) return 'one'; const x=key&&chOf(key); if(x&&x.it.cmp) return x.it.cmp==='slide'?'slide':'btn'; if(x&&(CH_GLUED[x.v.version]||[]).includes(x.ii)) return 'btn'; if(key===CH_SAME) return 'slide'; const ra=a.naturalWidth/a.naturalHeight, rb=b.naturalWidth/b.naturalHeight; if(Math.abs(ra/rb-1)>.01) return 'btn';
+  try{ const p=chEdges(a), q=chEdges(b); let pq=0,pp=0,qq=0; for(let i=0;i<p.length;i++){ pq+=p[i]*q[i]; pp+=p[i]*p[i]; qq+=q[i]*q[i]; } if(pq/Math.sqrt(pp*qq||1)<.5) return 'btn'; const n=x?chAll().reverse().findIndex(y=>y.key===key):0; return n>=CH_EYE&&Math.min(chSeam(a),chSeam(b))>.3?'btn':'slide'; }catch(e){ return 'btn'; } }
+function chMount(){ document.querySelectorAll('.cmp.wait').forEach(async el=>{ if(el._m) return; el._m=1; const a=el.querySelector('.af0'), b=el.querySelector('.bf'), ok=im=>im?im.decode().catch(()=>{}):0; await Promise.all([ok(a),ok(b)]);
+    const lab=el.querySelector('.lb.af'); if(b&&!a.naturalWidth&&b.naturalWidth){ a.src=b.src; lab.textContent='Before'; b.remove(); await ok(a); }
+    const kind=CMP.get(el.dataset.key)||chKind(a,el.querySelector('.bf'),el.dataset.key); CMP.set(el.dataset.key,kind); if(a.naturalWidth) el.style.setProperty('--ar',(a.naturalWidth/a.naturalHeight).toFixed(3));
+    el.classList.remove('wait'); el.classList.add(kind); if(kind==='btn') el.classList.add('a'); if(kind==='slide') chSlide(el); }); }
+function chX(el,v){ v=Math.max(0,Math.min(100,v)); el._x=v; el.style.setProperty('--x',v+'%'); el.setAttribute('aria-valuenow',Math.round(v)); }
+function chSlide(el){ el.tabIndex=0; el.setAttribute('role','slider'); el.setAttribute('aria-label','Slide between before and after'); el.setAttribute('aria-valuemin',0); el.setAttribute('aria-valuemax',100); chX(el,50);
+  const at=e=>{ const r=el.getBoundingClientRect(); chX(el,(e.clientX-r.left)/r.width*100); }; let on=false, mv=false, x0=0, y0=0;   // touch-action pan-y: up and down stays a page scroll (the browser cancels the pointer), sideways moves the line; a finger must first go clearly sideways
+  el.onpointerdown=e=>{ if(e.button) return; on=true; mv=e.pointerType==='mouse'; x0=e.clientX; y0=e.clientY; if(mv){ at(e); el.setPointerCapture(e.pointerId); } };
+  el.onpointermove=e=>{ if(!on) return; if(!mv){ const dx=Math.abs(e.clientX-x0), dy=Math.abs(e.clientY-y0); if(dx<5||dx<=dy) return; mv=true; } at(e); };
+  el.onpointerup=e=>{ if(on&&!mv&&Math.abs(e.clientY-y0)<8) at(e); on=false; }; el.onpointercancel=()=>{ on=false; }; }
+function chStep(d){ const el=document.querySelector(DESK()?'#chM .cmp':'#chList .cmp'); if(!el) return; if(el.classList.contains('slide')) chX(el,(el._x??50)+d*5); else if(el.classList.contains('btn')) chFlip(el,d<0?'a':'b'); }
+function chFlip(el,w){ el.classList.remove('a','b'); el.classList.add(w); el.nextElementSibling.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cmp===w))); }
+/* the pieces of one entry */
+const chRow=x=>`<button class="crow" data-ch="${esc(x.key)}" aria-expanded="${chOpen===x.key}"><img src="${esc(x.it.after||x.it.before)}" alt="" loading="lazy"><span><b>${esc(x.it.place||'')}</b><span class="t">${esc(x.it.title)}</span></span>${chStat(x)!=='todo'?`<span class="st st-${chStat(x)}">${chStat(x)==='good'?'Good':'Redo'}</span>`:''}</button>`;
+const chWhy=x=>{ const it=x.it, v=x.v, ii=x.ii, O=chOpenN(it), fixed=(it.notes||[]).length-O.length;
+  return `${it.note?`<p class="hint">${esc(it.note)}</p>`:''}${(it.notes||[]).length?`<details class="why" open><summary>Why: ${O.length} open note${O.length!==1?'s':''}${fixed?` · ${fixed} already fixed (hidden)`:''}</summary><ul>${O.map(([n,nj])=>`<li>${n.key?triTag(n.key):''}<b>${esc(n.who)}:</b> ${esc(n.t)}${n.area?` <button class="small" data-goarea="${esc(n.area)}" data-govid="${esc(n.view||'')}">See it${n.label?` (${esc(n.label)})`:''}</button>`:''}${n.dir&&n.realPano?`<div class="sph2"><div class="sph" data-cfg="${esc(JSON.stringify({pano:n.realPano,pins:[{d:n.dir,t:'pin'}]}))}"><span class="cap">Real 360 (what they saw)</span></div><div class="sph" data-cfg="${esc(JSON.stringify({pano:n.modelPano,pins:[{d:n.dir,t:'pin'}],model:n.view}))}"><span class="cap">Model now</span></div></div>${(n.shots||[]).filter(s=>/before/i.test(s.label)).map(s=>`<figure class="shots" style="display:block;max-width:220px"><img src="${esc(s.src)}" alt="${esc(s.label)}" loading="lazy" class="shotimg"><figcaption>${esc(s.label)}</figcaption></figure>`).join('')}`:(n.shots||[]).length?`<div class="shots">${n.shots.map(s=>`<figure><img src="${esc(s.src)}" alt="${esc(s.label)}" loading="lazy" class="shotimg"><figcaption>${esc(s.label)}</figcaption></figure>`).join('')}</div>`:''}${noteFb(v.version,ii,nj,n)}</li>`).join('')}</ul></details>`:''}`; };
+const chActs=x=>{ const s=chStat(x), D=DESK(), k=`chg-${x.id}`, mineT=chMine(x).text||'', nn=(x.it.notes||[]).filter(n=>n.key).length, look=lookOf(chArea(x.it)), ar=chArea(x.it);
+  const oth=others.map(o=>({w:who(o),e:(o.entries||{})[k]||{}})).filter(z=>z.e.text||z.e.v), ta=`<textarea class="in" rows="2" data-chg="${k}" placeholder="What's off? (optional)">${esc(mineT)}</textarea>`;
+  const why=`<div class="chips">${['Wrong place','Wrong size','Wrong colour','Something missing'].map(w=>`<button class="chipb" data-chwhy="${w}">${w}</button>`).join('')}</div>`;
+  const kb=(t,c)=>D&&matchMedia('(hover:hover)').matches?` <kbd>${c}</kbd>`:'';
+  return `<div class="acts">${(x.it.replaces||[]).length?`<span class="by">Redo of ${esc(x.it.replaces.join(', '))}</span>`:''}${s!=='todo'?`<span class="by">${chAdm(x).s?chgBadge(x.v.version,x.ii):`You said ${s==='good'?'Good':'Redo'}. `}</span>`:''}
+   ${chRedo&&!D?`<b>What's off?</b>${why}${ta}<div class="two"><button data-chact="cancel">Cancel</button><button class="primary" data-chact="redo">Send</button></div>`
+   :`${s==='todo'||D?`<div class="two"><button class="redo" data-chact="${D?'redo':'ask'}">Redo${kb('','R')}</button><button class="good" data-chact="good">Good${kb('','G')}</button></div>`:''}<p>${esc(x.it.title)}</p>${s!=='todo'?`<button data-chact="back">Move back to Not marked</button>`:''}
+     ${isOwner&&nn&&s==='todo'?`<span class="by">Good also marks ${nn} note${nn>1?'s':''} fixed.</span>`:''}${!isOwner&&s==='todo'?'<span class="by">Henry sees your answer and decides.</span>':''}${oth.length?`<div>${oth.map(z=>`<p class="hint"><b>${esc(z.w)}:</b> ${z.e.v?(z.e.v==='good'?'Good. ':'Redo. '):''}${esc(z.e.text||'')}</p>`).join('')}</div>`:''}${D?why:''}${ta}`}
+   <div class="two">${look?`<a class="btnlink" href="${look}">See it in 3D</a>`:'<a class="btnlink" href="model/">Open the 3D model</a>'}${ar&&AREAS.some(a=>a.key===ar)?`<button data-goarea="${ar}">Photos of this place</button>`:''}</div>${kb('','')?'<p class="by"><kbd>↑</kbd> <kbd>↓</kbd> next change · <kbd>←</kbd> <kbd>→</kbd> before / after · <kbd>U</kbd> undo</p>':''}</div>`; };
+/* put [key, html] pieces into a box, keeping every piece that did not change (its pictures, 360s and slider stay as they are) */
+function keyed(box,L){ const have=new Map([...box.children].map(n=>[n._k,n])), want=L.map(([k,h])=>{ let n=have.get(k); if(!n||n._h!==h){ n=document.createElement('div'); n._k=k; n._h=h; n.innerHTML=h; } return n; }), S=new Set(want);
+  for(const n of [...box.children]) if(!S.has(n)) n.remove(); want.forEach((n,i)=>{ if(box.children[i]!==n) box.insertBefore(n,box.children[i]||null); }); }
+function showChanges(){ if(page!=='changes') return; if(!READY){ keyed($('chList'),[['w','<p class="by">Loading what is already marked…</p>']]); return; }
+  const N={todo:chList('todo'),good:chList('good'),redo:chList('redo')}, L=N[chF], D=DESK();
+  keyed($('chChips'),[['c',`<div class="chips" role="group" aria-label="Show">${[['todo','Not marked'],['good','Good'],['redo','Redo']].map(([k,t])=>`<button class="chipb" data-chf="${k}" aria-pressed="${k===chF}">${t} ${N[k].length}</button>`).join('')}${chLast?'<button class="chipb" data-chact="undo">↶ Undo</button>':''}</div>`]]);
+  if(D&&(!chOpen||!chOf(chOpen))) chOpen=L[0]?L[0].key:''; const cur=chOpen&&chOf(chOpen), R=[]; let d='';
+  for(const x of L){ if(chF==='todo'&&x.v.date!==d){ d=x.v.date; R.push(['h:'+d,`<h3 class="chh">${esc(d||x.v.version)}</h3>`]); } R.push(['r:'+x.key,chRow(x)]); if(!D&&x.key===chOpen) R.push(['p:'+x.key,chPic(x)],['x:'+x.key,chActs(x)],['i:'+x.key,chWhy(x)]); }
+  if(!L.length) R.push(['e',`<p class="by">${chF==='todo'?((DATA.changes||[]).length?'Nothing waiting for review. New changes will show up here.':'No model updates yet. They will show up here after the first round of fixes.'):chF==='redo'?'Nothing to redo. Changes marked Redo wait here until they come back as a new change.':'Nothing marked Good yet.'}</p>`]);
+  keyed($('chList'),R); keyed($('chM'),D&&cur?[['p:'+cur.key,chPic(cur)],['i:'+cur.key,chWhy(cur)]]:[]); keyed($('chR'),D&&cur?[['t:'+cur.key,`<span class="by">${esc(cur.v.date||cur.v.version)}</span><h2>${esc(cur.it.place||'')}</h2>`],['x:'+cur.key,chActs(cur)]]:[]); chMount(); }
+/* repaint, but keep this row where it is on the screen */
+function chPaintAt(key){ const f=()=>document.querySelector(`.crow[data-ch="${CSS.escape(key)}"]`), r=f(), t=r&&r.getBoundingClientRect().top; stopRestore(); showChanges(); const q=f(); if(!DESK()&&q&&t!=null){ const y=q.getBoundingClientRect().top; if(y!==t) scrollBy(0,y-Math.max(60,t)); } }
+function chSelect(key){ const D=DESK(); chRedo=false; chOpen=!D&&chOpen===key?'':key; chPaintAt(key); if(D){ $('chM').scrollTop=$('chR').scrollTop=0; const r=document.querySelector('.crow[aria-expanded=true]'); if(r) r.scrollIntoView({block:'nearest'}); } }
+function chMove(d){ const L=chList(chF), i=L.findIndex(x=>x.key===chOpen), n=L[i<0?Math.max(0,Math.min(L.length-1,chAt+(d<0?-1:0))):Math.max(0,Math.min(L.length-1,i+d))]; if(n&&n.key!==chOpen) chSelect(n.key); }
+async function chMark(s){ const x=chOf(chOpen); if(!x) return; const D=DESK(), L=chList(chF), i=L.findIndex(y=>y.key===x.key), next=L[i+1]||L[i-1]; if(i>=0) chAt=i;
+  const tri={}; for(const n of x.it.notes||[]) if(n.key) tri[n.key]=(ADM.tri||{})[n.key]; if(s) chLast={key:x.key,adm:isOwner?(ADM.chg||{})[x.id]||null:null,own:isOwner,v:chMine(x).v||'',tri:isOwner?tri:null}; chRedo=false;
+  if(s==='good'&&i>=0) chOpen=D&&next?next.key:''; else if(s==='redo'&&!D) chOpen='';   // desk goes on to the next one after Good; after Redo it stays so you can say what's off
+  if(!s) chLast=null;
+  if(isOwner){ if(s) chgSet(x.v.version,x.ii,s==='good'?'ok':'redo'); else { const c={...(ADM.chg||{})}; delete c[x.id]; saveAdm({chg:c}); toast('Moved back to Not marked'); } }
+  else { chVote(x,s||''); toast(s?'Saved, thank you':'Moved back to Not marked'); }
+  showChanges(); if(D){ const r=document.querySelector('.crow[aria-expanded=true]'); if(r) r.scrollIntoView({block:'nearest'}); } }
+function chVote(x,v){ const k='chg-'+x.id; (mine.entries??={})[k]={...(mine.entries[k]||{pins:[],photos:[],text:''}),v,ver:DATA.version}; queueSave(); paintHome(); }
+function chUndo(){ const l=chLast, x=l&&chOf(l.key); chLast=null; if(!x) return; if(l.own){ if(!isOwner) return; const c={...(ADM.chg||{})}, tri={...(ADM.tri||{})}; if(l.adm) c[x.id]=l.adm; else delete c[x.id]; for(const [k,t] of Object.entries(l.tri||{})) if(t) tri[k]=t; else delete tri[k]; saveAdm({chg:c,tri}); } else chVote(x,l.v);
+  chF=chStat(x); chOpen=x.key; showChanges(); toast('Undone'); const r=document.querySelector('.crow[aria-expanded=true]'); if(r) r.scrollIntoView({block:'nearest'}); }
+function chAct(a){ if(a==='ask'){ chRedo=true; chPaintAt(chOpen); } else if(a==='cancel'){ chRedo=false; chPaintAt(chOpen); } else if(a==='undo') chUndo(); else chMark(a==='back'?'':a); }
+function chWhyAdd(b){ const t=b.closest('.acts').querySelector('textarea[data-chg]'); t.value=(t.value.trim()?t.value.trim().replace(/[.]?$/,'. '):'')+b.dataset.chwhy; t.dispatchEvent(new Event('input',{bubbles:true})); }
 function openPicker(btn){ const P=$('picker'); P.dataset.id=btn.dataset.pick; P.dataset.mode=btn.dataset.mode;
-  const tops=DATA.groups.filter(groupHas); P.innerHTML=`<div class="pcol" id="pcol1">${tops.map((g,i)=>`<button class="item" data-pg="${i}">${esc(g.name)} ›</button>`).join('')}</div><div class="pcol" id="pcol2"><span class="by">Pick a group</span></div>`;
-  P.classList.add('on'); const r=btn.getBoundingClientRect(); const w=Math.min(560,innerWidth-16); P.style.width=w+'px'; P.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'; P.style.top=(r.bottom+window.scrollY+4)+'px'; }
+  const tops=DATA.groups.filter(groupHas); P.innerHTML=`<div class="phd"><b>Choose a place</b><button class="small" id="pickclose">Close</button></div><div class="pcol" id="pcol1">${tops.map((g,i)=>`<button class="item" data-pg="${i}">${esc(g.name)} ›</button>`).join('')}</div><div class="pcol" id="pcol2"><span class="by">Pick a group</span></div>`;
+  P.classList.add('on'); const r=btn.getBoundingClientRect(); const w=Math.min(560,innerWidth-16); P.style.width=w+'px'; P.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'; P.style.top=(r.bottom+window.scrollY+4)+'px'; ovOpen(); }
 function pickGroup(i){ const g=DATA.groups.filter(groupHas)[i]; document.querySelectorAll('#pcol1 .item').forEach((b,k)=>b.setAttribute('aria-current',String(k===i)));
   const item=it=>it.ref?(hasContent(AR(it.ref))?`<button class="item" data-pk="${esc(it.ref)}">${esc(it.name||AR(it.ref).name)}</button>`:''):(()=>{ const inner=(it.items||[]).map(item).join(''); return inner?`<div class="ddg"><div class="ddh">${esc(it.name)}</div>${inner}</div>`:''; })();
   $('pcol2').innerHTML=g.items.map(item).join(''); }
-function closePicker(){ $('picker').classList.remove('on'); }
+function closePicker(){ if(!$('picker').classList.contains('on')) return; $('picker').classList.remove('on'); ovClose(); }
 const PM={x0:1150,y1:1960,S:2.2}; let pz={s:0.5,tx:0,ty:0}, pPending=null, pInit=false;
-function openPlanner(){ $('planner').classList.add('on'); const img=$('planimg'); if(!img.src) img.src='img/plan_map.jpg';
+function openPlanner(){ closeDD(); $('planner').classList.add('on'); ovOpen(); const img=$('planimg'); if(!img.src) img.src='img/plan_map.jpg';
   const fit=()=>{ const v=$('pview'); pz.s=Math.min(v.clientWidth/2046,v.clientHeight/1914); pz.tx=(v.clientWidth-2046*pz.s)/2; pz.ty=(v.clientHeight-1914*pz.s)/2; applyPz(); };
   if(!pInit){ pInit=true; setupPlanner(); if(img.complete) fit(); else img.onload=fit; } else applyPz(); paintPlan(); }
 function applyPz(){ $('pinner').style.transform=`translate(${pz.tx}px,${pz.ty}px) scale(${pz.s})`; $('pinner').style.setProperty('--is',String(1/pz.s)); }
@@ -696,8 +905,11 @@ function paintPlan(){ const mineP=(mine.req360||[]).map(q=>({...q,me:true,w:'You
   $('ppins').innerHTML=all.map(q=>{ const [x,y]=toPx(q); return `<div class="ppin${q.me?'':' other'}" style="left:${x}px;top:${y}px"><span>${esc(q.label)}</span></div>`; }).join('')+(pPending?`<div class="ppin new" style="left:${pPending.px}px;top:${pPending.py}px"><span>new pin</span></div>`:'');
   $('plist').innerHTML=all.length?all.map(q=>`<li><span class="n ${q.me?'':'other'}">•</span><span>${esc(q.label)}<br><span class="by">${esc(q.w)}</span></span>${q.me?`<button data-pdel="${esc(q.id)}">Delete</button>`:'<span></span>'}</li>`).join(''):'<li class="empty">No pins yet. Tap the map to add one.</li>'; }
 let pv=null;
-function openPano(src){ if(!window.THREE){ $('bigimg').src=src; $('big').classList.add('on'); return; }
-  closePano(); const box=$('pano'); box.classList.add('on'); const host=$('panohost');
+function openBig(src){ $('bigimg').src=src; $('big').classList.add('on'); ovOpen(); }
+function closeBig(){ if(!$('big').classList.contains('on')) return; $('big').classList.remove('on'); ovClose(); }
+function closePlanner(){ if(!$('planner').classList.contains('on')) return; $('planner').classList.remove('on'); pPending=null; $('pform').classList.remove('on'); ovClose(); }
+function openPano(src){ if(!window.THREE){ openBig(src); return; }
+  closePano(); const box=$('pano'); box.classList.add('on'); ovOpen(); const host=$('panohost');
   const r=new THREE.WebGLRenderer({antialias:true}); r.setPixelRatio(Math.min(2,devicePixelRatio||1)); host.append(r.domElement);
   const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(75,1,0.1,1000); const g=new THREE.SphereGeometry(500,64,40); g.scale(-1,1,1);
   const m=new THREE.MeshBasicMaterial({color:0x333333}); sc.add(new THREE.Mesh(g,m));
@@ -707,16 +919,101 @@ function openPano(src){ if(!window.THREE){ $('bigimg').src=src; $('big').classLi
   host.onpointermove=e=>{ if(!d) return; const k=st.fov/host.clientHeight; st.yaw=d.yaw-(e.clientX-d.x)*k; st.pitch=Math.max(-85,Math.min(85,d.pitch+(e.clientY-d.y)*k)); draw(); };
   host.onpointerup=()=>{d=null;}; host.onwheel=e=>{e.preventDefault(); st.fov=Math.max(30,Math.min(100,st.fov+e.deltaY*0.04)); draw();};
   const ro=new ResizeObserver(draw); ro.observe(host); pv={r,g,m,ro}; }
-function closePano(){ $('pano').classList.remove('on'); if(!pv) return; pv.ro.disconnect(); pv.g.dispose(); if(pv.m.map) pv.m.map.dispose(); pv.m.dispose(); pv.r.dispose(); $('panohost').innerHTML=''; pv=null; }
-function closeDD(){ $('dd').classList.remove('on'); }
-function refresh(){ if(!area) return; const id=curE()&&curE().id; buildViews(); const i=id?VIEWS.findIndex(v=>v.id===id):-1; vi=i>=0?i:Math.min(vi,Math.max(0,VIEWS.length-1));
-  const typing=document.activeElement&&document.activeElement.matches('textarea,input');
+function closePano(){ if($('pano').classList.contains('on')){ $('pano').classList.remove('on'); ovClose(); } if(!pv) return; pv.ro.disconnect(); pv.g.dispose(); if(pv.m.map) pv.m.map.dispose(); pv.m.dispose(); pv.r.dispose(); $('panohost').innerHTML=''; pv=null; }
+function refresh(){ paintHome(); if(page==='questions'&&QS&&!TYPING()) paintQ(); if(page!=='place'||!area) return; const id=curE()&&curE().id; buildViews(); const i=id?VIEWS.findIndex(v=>v.id===id):-1; vi=i>=0?i:Math.min(vi,Math.max(0,VIEWS.length-1));
+  const typing=pending||armed||TYPING();
   if((spheres&&curE()&&id===curE().id)||typing){ paintPins(); paintOthers(); paintPhotos(); if(!typing) paintGallery(); } else { renderView(); paintGallery(); } }
+
+/* ---------- getting around (T168, Henry Dec 23: easier to navigate on mobile and in general) ----------
+   One page at a time: home, places (the list), place (one place), changes, questions, photos. Each has a #link; go() adds a browser history
+   entry, so the phone's back button, the Back button on top and links all agree. nav = the entry we are on: {p,area,view,path,n,from}.
+   Pop-ups (photo, 360, place picker, planner) add an entry marked ov, so back closes them first. Same code for the phone and desk layouts. */
+const PAGES={home:'Home',changes:"What's changed",places:'Places',questions:'Questions',photos:'Place photos'};
+let page='home', nav={p:'home',n:0}, waiting=null, restoring=0;
+const DESK=()=>!UIQ.matches, TYPING=()=>!!(document.activeElement&&document.activeElement.matches('textarea,input'));
+const SCR=(()=>{ try{ return JSON.parse(sessionStorage.getItem('lrv_scr')||'{}'); }catch(e){ return {}; } })();   // where each page was scrolled to, for this visit
+const pageKey=()=>page==='place'?'place:'+(area?area.key:''):page;
+const pageName=()=>page==='place'?(area?area.name:'Place'):PAGES[page];
+const hashOf=s=>s.p==='place'?`#${s.area}${s.view?'--'+s.view:''}`:s.p==='home'?location.pathname+location.search:'#'+s.p;
+function routeOf(h){ const k=(h||'').slice(1); if(!k) return {p:'home'}; if(Object.hasOwn(PAGES,k)) return {p:k};
+  const m=/^([a-z0-9-]+?)(?:--([A-Za-z0-9-]+))?$/.exec(k); return m?{p:'place',area:m[1],view:m[2]||''}:{p:'home'}; }
+function setPage(p){ page=p; document.body.dataset.page=p; for(const b of document.querySelectorAll('.mainnav [data-go]')){ if(b.dataset.go===(p==='place'?'places':p)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); } }
+function setUrl(){ try{ history.replaceState({...nav,...(history.state&&history.state.ov?{ov:1}:{})},'',hashOf(nav)); }catch(e){} }
+function paintBack(){ const b=$('backbtn'); b.hidden=page==='home'; b.textContent='‹ '+(nav.n>0&&nav.from?nav.from:page==='place'?'Places':'Home'); document.title=(page==='home'?'':pageName()+' · ')+'Camp Lohikan 3D'; }
+/* what is at the top of the screen now, so the same card can be put back there (also after turning the phone) */
+const marks=()=>[...document.querySelectorAll({changes:DESK()?'#none':'#chList>*',questions:'#pg-questions .qg>summary,#pg-questions .qcard',place:'.pl h2,.pl h3,.pl .media,.pl summary',places:'#tree summary,#tree .item'}[page]||'#none')];
+function anchor(){ const L=marks(), i=L.findIndex(x=>x.getBoundingClientRect().bottom>60); return {y:scrollY,i,top:i>=0?L[i].getBoundingClientRect().top:0}; }
+function remember(){ if(restoring||!DATA) return; SCR[pageKey()]=anchor(); }
+function restoreTo(a){ stopRestore(); if(!a||a.y<4){ scrollTo(0,0); return; }
+  const put=()=>{ const el=a.i>=0&&marks()[a.i], y=el&&el.getClientRects().length?scrollY+el.getBoundingClientRect().top-a.top:a.y; if(Math.abs(y-scrollY)>1) scrollTo(0,y); };
+  put(); let n=0; restoring=setInterval(()=>{ put(); if(++n>14) stopRestore(); },100); }   // pictures above that are still loading would push it away
+function stopRestore(){ clearInterval(restoring); restoring=0; }
+for(const ev of ['pointerdown','touchstart','wheel','keydown']) addEventListener(ev,stopRestore,{capture:true,passive:true});
+function keepPlace(fn){ const a=scrollY>4?anchor():null; fn(); if(a) restoreTo(a); }
+let remT=0; addEventListener('scroll',()=>{ if(!remT) remT=setTimeout(()=>{ remT=0; remember(); },150); },{passive:true});
+addEventListener('pagehide',()=>{ remember(); try{ sessionStorage.setItem('lrv_scr',JSON.stringify(SCR)); }catch(e){} });
+/* turned or resized: switch layout at once and stay at the same card */
+let wasW=innerWidth, wasUi=document.documentElement.dataset.ui;
+function relayout(){ const ui=UIQ.matches?'phone':'desk'; document.documentElement.dataset.ui=ui; const sw=ui!==wasUi; if(innerWidth===wasW&&!sw) return; wasW=innerWidth; wasUi=ui; if(!DATA) return;
+  clearTimeout(remT); remT=0; if(sw){ closeDD(); if(page==='changes') showChanges(); else if(page==='home') paintHome(); } if(!TYPING()) restoreTo(sw&&page==='changes'?null:SCR[pageKey()]); if(sw&&page==='changes'&&!DESK()){ const r=document.querySelector('.crow[aria-expanded=true]'); if(r) r.scrollIntoView({block:'start'}),scrollBy(0,-60); } }
+addEventListener('resize',relayout); UIQ.addEventListener('change',relayout);
+/* desk menus under the top bar */
+let ddPin=false, ddT=0;
+function openPdd(pin){ clearTimeout(ddT); ddPin=pin; document.body.classList.remove('who'); $('whobtn').setAttribute('aria-expanded','false'); $('pdd').classList.add('on'); $('menubtn').setAttribute('aria-expanded','true'); if(pin==='find') $('pddq').focus(); }
+function closeDD(){ clearTimeout(ddT); ddPin=false; $('pdd').classList.remove('on'); $('menubtn').removeAttribute('aria-expanded'); document.body.classList.remove('who'); $('whobtn').setAttribute('aria-expanded','false'); }
+function closeOverlays(){ closeDD(); closePicker(); closeBig(); closePano(); closePlanner(); }
+const anyOv=()=>!!document.querySelector('.big.on,.planner.on,.picker.on');
+function ovOpen(){ if(!(history.state&&history.state.ov)) try{ history.pushState({...nav,ov:1},'',location.href); }catch(e){} }
+function ovClose(){ setTimeout(()=>{ if(history.state&&history.state.ov&&!anyOv()) history.back(); },0); }
+function go(p,o={}){ if(!DATA){ waiting=[p,o]; setPage(p); return; }
+  if(p==='place'&&!AREAS.some(a=>a.key===o.area)){ p='places'; o={replace:o.replace}; }
+  if(page===p&&!o.replace&&(p!=='place'||(area&&area.key===o.area&&!o.view))){ closeOverlays(); scrollTo(0,0); return; }
+  remember(); clearTimeout(remT); remT=0; const ov=history.state&&history.state.ov;
+  nav={lrv:1,p,area:o.area||'',view:o.view||'',path:o.path&&o.path.length?o.path:null,n:o.replace?nav.n:nav.n+1,from:o.replace?nav.from:pageName()};
+  try{ history[ov||o.replace?'replaceState':'pushState'](nav,'',hashOf(nav)); }catch(e){}
+  show(['changes','places','questions'].includes(p)); }
+function goBack(){ if(nav.n>0) history.back(); else go(page==='place'?'places':'home',{replace:true}); }
+async function show(restore){ stopRestore(); closeOverlays(); disposeSpheres(); setPage(nav.p); const p=nav.p, a=restore?SCR[p==='place'?'place:'+nav.area:p]:null;
+  if(p==='place'){ setArea(nav.area,nav.view||null,nav.path); openGroup(); $('wdrawer').open=DESK(); }
+  else { paintNav(); if(p==='changes') showChanges(); else if(p==='home') paintHome(); else if(p==='places') paintPlMap(); }
+  paintBack(); restoreTo(a); $('main').focus({preventScroll:true});
+  if(p==='questions'||p==='photos'){ const n=nav; await (p==='questions'?showQuestions():showPhotos()); if(nav===n&&a) restoreTo(a); } }
+addEventListener('popstate',e=>{ const s=e.state, old=nav; if(!DATA) return; clearTimeout(remT); remT=0;
+  if(s&&s.lrv){ if(s.n===old.n&&s.p===page&&(page!=='place'||s.area===area.key)){ closeOverlays(); return; } remember(); nav={...s}; delete nav.ov; show(true); }
+  else { remember(); nav={lrv:1,n:old.n+1,from:pageName(),area:'',view:'',path:null,...routeOf(location.hash)}; known(); setUrl(); show(false); } });   // a #link typed or followed inside the page
+function known(){ if(nav.p==='place'&&!AREAS.some(a=>a.key===nav.area)) nav={...nav,p:'places',area:'',view:''}; }
+function start(){ history.scrollRestoration='manual'; const s=history.state, r=routeOf(location.hash);
+  if(s&&s.lrv&&s.p===r.p&&(s.p!=='place'||s.area===r.area)){ nav={...s}; delete nav.ov; } else nav={lrv:1,n:0,from:'',area:'',view:'',path:null,...r};
+  known(); setUrl(); show(!!(s&&s.lrv)); if(waiting){ const w=waiting; waiting=null; go(...w); } }
+function openGroup(){ const B=[...document.querySelectorAll('#tree [data-area]')].filter(b=>b.dataset.area===area.key), chain=b=>{ const c=[]; for(let el=b.parentElement;el&&el.id!=='tree';el=el.parentElement) if(el.tagName==='DETAILS') c.push(el); return c; };
+  const b=B.find(x=>chain(x).some(d=>d.querySelector('summary').textContent===curPath[0]))||B[0]; if(b) chain(b).forEach(d=>{ d.open=true; }); }
+/* home: how much is waiting on each page */
+function paintHome(){ if(!DATA) return; const todo=READY?chAll().filter(x=>chStat(x)==='todo'):[], n=todo.length;
+  if(READY) $('n-changes').textContent=n?`${n} to look at, before and after`:'Nothing new to look at';
+  $('n-places').textContent=`${AREAS.length} places, real photos next to the model`;
+  if(QS&&READY){ const o=QS.filter(q=>!(ADM.qdone||{})[q.id]); $('n-questions').textContent=o.length?`${o.length} things to help with`:'No open questions right now'; }
+  if(PH&&READY){ const o=PH.filter(p=>phState(p.id).s==='open'&&!(mine.ph||{})[p.id]).length; $('n-photos').textContent=o?`${o} old photos: where were they taken?`:'All done, thank you'; }
+  if(DESK()&&page==='home'){ const h=n?`<h2 style="font-size:22px">Newest changes</h2><div class="nw">${todo.slice(0,4).map(x=>`<button data-chgo="${esc(x.key)}"><img src="${esc(x.it.after)}" alt="" loading="lazy"><span><b>${esc(x.it.place||'')}</b>${esc(short(x.it.title))}</span></button>`).join('')}</div>`:''; if($('newest')._h!==h) $('newest').innerHTML=$('newest')._h=h; } }
+const short=(t,n=90)=>{ t=String(t||''); return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t; };
+function paintWho(){ const n=(mine.name||'').trim(); $('whosum').textContent=n?`Your name: ${n}`:'Your name (optional)'; $('whoname').textContent=n?short(n,16):'Your name'; for(const [i,k] of [['rname','name'],['ryears','years']]) if(document.activeElement!==$(i)) $(i).value=mine[k]||''; }
+/* desk, Places page: the camp map with a dot per place, next to the list */
+function paintPlMap(){ const M=DATA.minimap; if(!M||!DESK()||$('plmap').firstChild) return; $('plmap').innerHTML=`<img src="img/plan_map.jpg" alt="Camp map" width="2046" height="1914">`+AREAS.filter(a=>a.xy).map(a=>{ const x=(a.xy[0]-M.x0)/(M.x1-M.x0)*100, y=(M.y1-a.xy[1])/(M.y1-M.y0)*100;
+    return x<0||x>100||y<0||y>100?'':`<button data-goarea="${esc(a.key)}" aria-label="${esc(a.name)}" class="${x>80?'r':x<20?'l':''} ${y<10?'t':''}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"><span>${esc(a.name)}</span></button>`; }).join(''); }
+/* the 3D model opened over a place (the viewer's own #look= link) */
+const lookOf=k=>{ const a=AR(k); return a&&a.xy?`model/#look=${a.xy[0]-30},${a.xy[1]-45},35,${a.xy[0]},${a.xy[1]}`:''; };
+/* places: type to narrow the list (the Places page and the desk menu); clearing puts the open groups back */
+let plOpen=null;
+function filterPlaces(inp,root){ const q=inp.value.trim().toLowerCase(), D=[...root.querySelectorAll('details,.mg,.ddg')], det=D.filter(d=>d.tagName==='DETAILS'), words=q.split(/\s+/).filter(Boolean); let any=false;
+  if(det.length&&q&&!plOpen) plOpen=det.map(d=>d.open);
+  for(const b of root.querySelectorAll('.item')){ let t=b.textContent+' '+b.dataset.area; for(let el=b.parentElement;el&&el!==root;el=el.parentElement){ const h=el.querySelector(':scope>summary,:scope>h3,:scope>.ddh'); if(h) t+=' '+h.textContent; }
+    t=t.toLowerCase(); const hit=words.every(w=>/^\d+$/.test(w)?new RegExp('(^|\\D)'+w+'(\\D|$)').test(t):t.includes(w)); b.hidden=!hit; any=any||hit; }
+  D.forEach(d=>{ d.hidden=!d.querySelector('.item:not([hidden])'); }); if(det.length){ det.forEach((d,i)=>{ d.open=q?!d.hidden:(plOpen?plOpen[i]:d.open); }); if(!q) plOpen=null; $('plclear').hidden=!q; $('plnone').hidden=any; } }
+document.addEventListener('toggle',e=>{ const g=e.target; if(g.dataset&&g.dataset.qg&&g.isConnected){ g.open?QOPEN.add(g.dataset.qg):QOPEN.delete(g.dataset.qg); } },true);
 
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{ if(e.target.dataset&&e.target.dataset.chg){ const k=e.target.dataset.chg; (mine.entries??={})[k]={...(mine.entries[k]||{pins:[],photos:[]}),text:e.target.value,ver:DATA.version}; queueSave(); return; }
-  const t=e.target, c=curE();
-  if(t.id==='rname'||t.id==='ryears'){ mine[t.id==='rname'?'name':'years']=t.value.trim(); queueSave(); }
+  const t=e.target, c=curE(); if(t.id==='plq'){ filterPlaces(t,$('tree')); return; } if(t.id==='pddq'){ filterPlaces(t,$('pddl')); return; }
+  if(t.id==='rname'||t.id==='ryears'){ mine[t.id==='rname'?'name':'years']=t.value.trim(); paintWho(); queueSave(); }
   else if(t.id==='etext'){ E(c.id).text=t.value; E(c.id).ver=VER(); queueSave(); }
   else if(t.id==='stext'){ A(area.key).text=t.value; A(area.key).ver=VER(); queueSave(); }
   else if(t.id==='sang'){ A(area.key).angles=t.value; A(area.key).ver=VER(); queueSave(); }
@@ -738,21 +1035,28 @@ document.addEventListener('click',async e=>{
     mine.qa=qa; queueSave(); const box=rc.closest('.rtbox'); const cur=VIEWS.find(v=>v.id===id); if(box&&cur) box.outerHTML=rtHtml(cur); return; }
   const fl=e.target.closest('.pane.flat');
   if(fl&&armed){ const r=fl.getBoundingClientRect(); startDraft({img:fl.dataset.k,x:+((e.clientX-r.left)/r.width*100).toFixed(1),y:+((e.clientY-r.top)/r.height*100).toFixed(1)}); return; }
-  const im=e.target.closest('.thumbs img,.gal img,.shots img'); if(im&&im.src){ if(im.dataset.pano) openPano(im.src); else { $('bigimg').src=im.src; $('big').classList.add('on'); } return; }
+  const im=e.target.closest('.thumbs img,.gal img,.shots img'); if(im&&im.src){ if(im.dataset.pano) openPano(im.src); else openBig(im.src); return; }
   if(e.target.id==='pclose'||e.target.id==='pano'){ closePano(); return; }
-  if(e.target.closest('#big')){ $('big').classList.remove('on'); return; }
-  if(e.target===$('menu')){ $('menu').classList.remove('on'); return; }
-  if(!e.target.closest('#dd,.nt')) closeDD(); if(!e.target.closest('#picker,.pick')) closePicker();
+  if(e.target.closest('#big')){ closeBig(); return; }
+  if(!e.target.closest('#pdd,#menubtn,#whobtn,.foot')) closeDD(); if(!e.target.closest('#picker,.pick')) closePicker();
   if(e.target.id==='phmapimg'){ phMapTap(e); return; }
+  const lk=e.target.closest('a[data-goarea]'); if(lk&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); go('place',{area:lk.dataset.goarea}); return; }
   const t=e.target.closest('button'); if(!t) return; const c=curE();
-  if(t.id==='menubtn'){ $('menu').classList.add('on'); }
-  else if(t.id==='menuclose'){ $('menu').classList.remove('on'); }
-  else if(t.dataset.area){ const inDD=t.closest('#dd'); let path=inDD?null:null;
-    if(inDD){ const grp=DATA.groups.find(g=>g.name===$('dd').dataset.group); path=[grp.name,...((pathOf(t.dataset.area,grp.items)||[]))]; }
-    else { const trail=[]; let el=t.parentElement; while(el&&el.id!=='tree'){ if(el.tagName==='DETAILS') trail.unshift(el.querySelector(':scope>summary').textContent); el=el.parentElement; } path=trail; }
-    $('menu').classList.remove('on'); closeDD(); setArea(t.dataset.area,t.dataset.goto||null,path); window.scrollTo({top:0}); }
-  else if(t.id==='phbtn'||t.id==='phbtn2'){ showPhotos(); }
-  else if(t.id==='qbtn'||t.id==='qbtn2'){ showQuestions(); }
+  if(t.id==='menubtn'&&DESK()){ ddPin&&$('pdd').classList.contains('on')?closeDD():openPdd(true); }
+  else if(t.id==='whobtn'){ const on=!document.body.classList.contains('who'); closeDD(); document.body.classList.toggle('who',on); t.setAttribute('aria-expanded',String(on)); if(on) $('whobox').open=true; }
+  else if(t.dataset.go){ go(t.dataset.go); }
+  else if(t.id==='backbtn'){ goBack(); }
+  else if(t.id==='pickclose'){ closePicker(); }
+  else if(t.id==='plclear'){ $('plq').value=''; filterPlaces($('plq'),$('tree')); $('plq').focus(); }
+  else if(t.dataset.phback){ phSub=null; paintPh(); }
+  else if(t.dataset.ch){ chSelect(t.dataset.ch); }
+  else if(t.dataset.chf){ chF=t.dataset.chf; chOpen=''; chRedo=false; showChanges(); }
+  else if(t.dataset.chact){ chAct(t.dataset.chact); }
+  else if(t.dataset.chwhy){ chWhyAdd(t); }
+  else if(t.dataset.cmp){ chFlip(t.parentElement.previousElementSibling,t.dataset.cmp); }
+  else if(t.dataset.chgo){ chF='todo'; chOpen=t.dataset.chgo; go('changes'); }
+  else if(t.dataset.area){ const path=[]; for(let el=t.parentElement;el&&el.id!=='tree'&&el.id!=='pddl';el=el.parentElement){ const h=el.querySelector(':scope>summary,:scope>h3,:scope>.ddh'); if(h) path.unshift(h.textContent); }
+    go('place',{area:t.dataset.area,view:t.dataset.goto||'',path}); }
   else if(t.dataset.qmode){ setQMode(t.dataset.qid,t.dataset.qmode); }
   else if(t.dataset.qundo){ qUndo(t.dataset.qundo); }
   else if(t.dataset.qdone){ const d={...(ADM.qdone||{})}; if(d[t.dataset.qdone]) delete d[t.dataset.qdone]; else d[t.dataset.qdone]=new Date().toISOString(); saveAdm({qdone:d}).then(paintQ); }
@@ -761,15 +1065,11 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.phsub!==undefined){ const a=phSub; phSub=null; if(a) phAnswer(t.dataset.phsub?a+'/'+t.dataset.phsub:a,true); }
   else if(t.dataset.phsplit){ phSplitOpen(); }
   else if(t.dataset.phcut){ phCut(t.dataset.phcut); }
-  else if(t.dataset.phmapsave){ if(phPick) phAnswer('m:'+phPick.join(',')+(phPinKind?',1':'')); }
+  else if(t.dataset.phmapsave){ if(phPick) phAnswer('m:'+phPick.join(',')+','+(phPinKind?1:0)+',n'); }
   else if(t.dataset.phpinkind!==undefined){ phPinKind=+t.dataset.phpinkind; t.parentNode.querySelectorAll('[data-phpinkind]').forEach(b=>b.classList.toggle('on',b===t)); }
   else if(t.dataset.phmapcancel){ $('phmapbox').innerHTML=''; }
   else if(t.dataset.phundo){ phUndo(); }
   else if(t.dataset.zoom){ window.open(t.dataset.zoom,'_blank'); }
-  else if(t.id==='chgbtn'||t.id==='chgbtn2'){ $('menu').classList.remove('on'); showChanges(); }
-  else if(t.dataset.sub!==undefined&&t.closest('#dd')){ showSub(+t.dataset.sub); }
-  else if(t.dataset.top){ $('dd').classList.contains('on')&&$('dd').dataset.top===t.dataset.top?closeDD():openDD(t); }
-  else if(t.id==='navl'||t.id==='navr'){ $('navrow').scrollBy({left:(t.id==='navl'?-1:1)*260,behavior:'smooth'}); }
   else if(t.dataset.view){ vi=+t.dataset.view; renderView(); }
   else if(t.id==='pinbtn'){ armed=true; pending=null; $('draft').classList.remove('on'); document.querySelectorAll('.pane').forEach(p=>p.classList.add('arming')); toast('Now tap the spot on either picture'); paintPins(); }
   else if(t.id==='savepin'){ const txt=$('draft').querySelector('textarea').value.trim(); if(!txt){toast('Write a short note first');return;}
@@ -791,21 +1091,15 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.pg!==undefined&&t.closest('#picker')){ pickGroup(+t.dataset.pg); }
   else if(t.dataset.galmove&&isOwner){ const gal={...(ADM.gal||{})}; gal[t.dataset.galmove]={to:t.dataset.to,at:Date.now()}; saveAdm({gal}); toast('Moved to '+placeName(t.dataset.to)); }
   else if(t.dataset.nok||t.dataset.nno){ const k=t.dataset.nok||t.dataset.nno; saveAdm({tri:{...(ADM.tri||{}),[k]:{s:t.dataset.nok?'done':'todo',at:new Date().toISOString()}}}).then(()=>{ showChanges(); toast(t.dataset.nok?'Pin marked fixed':'Pin marked not fixed'); }); }
-  else if(t.dataset.redoshow){ showRedo=!showRedo; showChanges(); }
-  else if(t.dataset.chgshow){ showApproved=!showApproved; showChanges(); }
-  else if(t.dataset.chgun){ const [v,i]=t.dataset.chgun.split('|'); const c={...(ADM.chg||{})}; delete c[v+'-'+i]; saveAdm({chg:c}).then(()=>{ showChanges(); toast('Moved back to the review list'); }); }
-  else if(t.dataset.chgok){ const [v,i]=t.dataset.chgok.split('|'); chgSet(v,i,'ok'); }
-  else if(t.dataset.chgno){ const [v,i]=t.dataset.chgno.split('|'); chgSet(v,i,'redo'); }
-  else if(t.dataset.goarea){ setArea(t.dataset.goarea, t.dataset.govid||null); window.scrollTo({top:0}); }
+  else if(t.dataset.goarea){ go('place',{area:t.dataset.goarea,view:t.dataset.govid||''}); }
   else if(t.id==='planbtn'){ openPlanner(); }
-  else if(t.id==='planclose'){ $('planner').classList.remove('on'); pPending=null; $('pform').classList.remove('on'); }
+  else if(t.id==='planclose'){ closePlanner(); }
   else if(t.id==='psave'){ const l=$('plabel').value.trim(); if(!l){ toast('Give the spot a name'); return; } (mine.req360??=[]).push({id:rid(),x:+(PM.x0+pPending.px/PM.S).toFixed(1),y:+(PM.y1-pPending.py/PM.S).toFixed(1),label:l,at:new Date().toISOString()}); pPending=null; $('pform').classList.remove('on'); queueSave(); paintPlan(); toast('Pin saved'); }
   else if(t.id==='pcancel'){ pPending=null; $('pform').classList.remove('on'); paintPlan(); }
   else if(t.dataset.pdel){ mine.req360=(mine.req360||[]).filter(q=>q.id!==t.dataset.pdel); queueSave(); paintPlan(); }
-  else if(t.id==='photobtn'){ photoOn=!photoOn; LS('lrv_photo',photoOn?'1':'0'); paintPhotoBtn(); renderView(); }
   else if(t.id==='showall'){ showAll=!showAll; t.setAttribute('aria-pressed',String(showAll)); t.textContent=showAll?'Hide fixed & not-valid notes':'Show fixed & not-valid notes'; paintPins(); paintOthers(); }
   else if(t.id==='alogin'){ const k=$('akey').value.trim(); if(!k||!API()) return;
-    try{ await api({action:'checkkey',key:k}); adminKey=k; isOwner=true; LS('lrv_admin',k); if(!mine.owner){ mine.owner=true; queueSave(); } $('astate').textContent='Unlocked'; refresh(); renderView(); if(document.body.classList.contains('changes')) showChanges(); }catch(err){ $('astate').textContent='Wrong passcode'; } }
+    try{ await api({action:'checkkey',key:k}); adminKey=k; isOwner=true; LS('lrv_admin',k); if(!mine.owner){ mine.owner=true; queueSave(); } $('astate').textContent='Unlocked'; refresh(); if(page==='place') renderView(); showChanges(); }catch(err){ $('astate').textContent='Wrong passcode'; } }
   else if(t.id==='copy'){
     const L=[`Lohikan model feedback from ${mine.name||'a reviewer'}${mine.years?' ('+mine.years+')':''}`];
     for(const a of AREAS){ const out=[];
@@ -818,19 +1112,23 @@ document.addEventListener('click',async e=>{
     try{ await navigator.clipboard.writeText(L.join('\n')); toast('Copied. Paste it into a message to Henry.'); }catch(err){ toast("Couldn't copy here"); }
   }
 });
-document.addEventListener('keydown',e=>{ if(e.target.id==='plabel'&&e.key==='Enter'){ $('psave').click(); return; } if(e.target.matches('input,textarea,select')) return; if(e.key==='ArrowRight'&&vi<VIEWS.length-1){ vi++; renderView(); } if(e.key==='ArrowLeft'&&vi>0){ vi--; renderView(); } if(e.key==='Escape'){ closePano(); $('big').classList.remove('on'); $('menu').classList.remove('on'); } });
+document.addEventListener('keydown',e=>{ if(e.target.id==='plabel'&&e.key==='Enter'){ $('psave').click(); return; } if(e.key==='Escape'&&(ddPin||document.body.classList.contains('who')||$('pdd').classList.contains('on'))){ closeDD(); return; }
+  if(e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey||anyOv()&&e.key!=='Escape') return; if(e.key==='/'&&DESK()){ e.preventDefault(); openPdd('find'); return; }
+  if(page==='changes'&&DATA){ const k=e.key.toLowerCase(), D=DESK(); if(k==='arrowleft'||k==='arrowright'){ e.preventDefault(); chStep(k==='arrowleft'?-1:1); return; }
+    if(D&&(k==='arrowdown'||k==='arrowup')){ e.preventDefault(); chMove(k==='arrowdown'?1:-1); return; } if(D&&!e.repeat&&READY&&chOpen){ if(k==='g'){ chMark('good'); return; } if(k==='r'){ chMark('redo'); return; } if(k==='u'){ chUndo(); return; } } }
+  if(page==='place'&&e.key==='ArrowRight'&&vi<VIEWS.length-1){ vi++; renderView(); } if(page==='place'&&e.key==='ArrowLeft'&&vi>0){ vi--; renderView(); } if(e.key==='Escape'){ closeOverlays(); } });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') pull(); });
 
+setPage(routeOf(location.hash).p);   // the right page shows at once, before the data is in
 fetch('views.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(async d=>{
   DATA=d; flatAreas(d.groups,[]); $('rname').value=mine.name||''; $('ryears').value=mine.years||'';
-  const m=/^#([a-z0-9-]+?)(?:--([A-Za-z0-9-]+))?$/.exec(location.hash); if(location.hash==='#changes'){ setArea(AREAS[0].key,null); showChanges(); } else setArea(m?m[1]:AREAS[0].key,m?m[2]:null);
-  $('navrow').addEventListener('scroll',navArrows,{passive:true}); addEventListener('resize',()=>{navArrows();closeDD();});
+  paintWho(); paintNav(); paintHome(); start(); Promise.all([loadQ(),loadPH()]).then(paintHome);
   $('picker').addEventListener('mouseover',e=>{ const b=e.target.closest('[data-pg]'); if(b&&matchMedia('(hover:hover)').matches) pickGroup(+b.dataset.pg); });
-  $('navrow').addEventListener('mouseover',e=>{ const b=e.target.closest('.nt'); if(b&&matchMedia('(hover:hover)').matches){ clearTimeout(ddT); openDD(b); } });
-  $('navrow').addEventListener('mouseleave',()=>{ ddT=setTimeout(closeDD,300); }); $('dd').addEventListener('mouseenter',()=>clearTimeout(ddT)); $('dd').addEventListener('mouseover',e=>{ const b=e.target.closest('[data-sub]'); if(b&&matchMedia('(hover:hover)').matches) showSub(+b.dataset.sub); }); $('dd').addEventListener('mouseleave',()=>{ ddT=setTimeout(closeDD,300); });
-  if(!API()){ status("Saving isn't switched on yet. Your notes stay in this browser; use Copy my feedback at the bottom."); return; }
-  const k=LS('lrv_admin'); if(k){ try{ await api({action:'checkkey',key:k}); adminKey=k; isOwner=true; $('astate').textContent='Unlocked'; if(document.body.classList.contains('changes')) showChanges(); }catch(e){} }
-  await pull(); if(!document.body.classList.contains('changes')) renderPlace(); if(LS('lrv_dirty')==='1'){ dirty=true; flush(); } setInterval(()=>{ if(document.visibilityState==='visible') pull(); },90000);
+  const hov=e=>e.pointerType==='mouse'&&DESK(); let hT=0; $('menubtn').addEventListener('pointermove',e=>{ if(!hov(e)||!(e.movementX||e.movementY)) return; if($('pdd').classList.contains('on')) clearTimeout(ddT); else if(!hT) hT=setTimeout(()=>{ hT=0; if($('menubtn').matches(':hover')) openPdd(false); },120); });
+  for(const id of ['menubtn','pdd']) $(id).addEventListener('pointerleave',e=>{ if(hov(e)&&!ddPin){ clearTimeout(ddT); ddT=setTimeout(()=>{ if(!ddPin&&!$('pdd').contains(document.activeElement)) closeDD(); },300); } }); $('pdd').addEventListener('pointerenter',()=>clearTimeout(ddT));
+  if(!API()){ READY=true; refresh(); showChanges(); status("Saving isn't switched on yet. Your notes stay in this browser; use Copy my feedback at the bottom."); return; }
+  const k=LS('lrv_admin'); if(k){ try{ await api({action:'checkkey',key:k}); adminKey=k; isOwner=true; $('astate').textContent='Unlocked'; showChanges(); if(page==='questions'&&QS) paintQ(); }catch(e){} }
+  await pull(); paintWho(); paintSiteFb(); if(page==='place'&&!pending&&!armed&&!TYPING()) renderPlace(); if(page==='photos'&&PH&&!TYPING()&&!($('phmapbox')||{}).firstChild&&!($('phsplitbox')||{}).firstChild) showPhotos(); if(LS('lrv_dirty')==='1'){ dirty=true; flush(); } setInterval(()=>{ if(document.visibilityState==='visible') pull(); },90000);
 }).catch(()=>status('Could not load the review.'));
 }
 </script>
