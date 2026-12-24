@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { PALETTE, groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
 import { chainLink } from '../core/chainlink.js';
 import { redBench } from './benches.js';
+import { gltfAsset } from './gltf.js';
 
 const DECK = 0.05;   // top of the concrete deck in the pool's own frame (box 0.6 thick centred on -0.25)
 
@@ -28,18 +29,36 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
       const geo = new THREE.BoxGeometry(w, 0.6, d); if (e.photo) long ? scaleUV(geo, w / JT, d / JT, (cx - w / 2 - 0.6) / JT, 0) : scaleUV(geo, w / JT, d / JT, (cx - w / 2) / JT, -(d / 2) / JT);   // T043: end decks in joint units too, v = -z / JT, so a joint at z = 3.6 k
       const dk = new THREE.Mesh(geo, e.photo ? (long ? jmat : jmatE) : dm); dk.position.set(cx, -0.25, cz); P0.add(dk); }
     const basin = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.2, PD), M(0x3fa9c2)); basin.position.set(PX, -1.6, 0); P0.add(basin);
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), new THREE.MeshStandardMaterial({ color: 0x5fd0dc, emissive: 0x2a9fb0, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.1 })); water.rotation.x = -Math.PI / 2; water.position.set(PX, -0.05, 0); P0.add(water);
-    const brick = M(0xa8402e); for (const [bx, bz, bw, bd] of [[PX, -PD / 2 - 0.3, PW + 1.2, 0.6], [PX, PD / 2 + 0.3, PW + 1.2, 0.6], [PX - PW / 2 - 0.3, 0, 0.6, PD], [PX + PW / 2 + 0.3, 0, 0.6, PD]]) { const b2 = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.08, bd), brick); b2.position.set(bx, 0.06, bz); P0.add(b2); }
+    /* T188 (Dec 23), real 360 s22 (2013): dark blue lane lines on the pool floor show through it (six, 2.35 m apart, read off
+       the 360 with the water's refraction taken out, +-0.3 m; that they stop 1.5 m short of the ends with a cross bar is the usual pattern, only seen at the west end).
+       The lines are painted into the water's own picture, so they cannot flicker against it. The water stays at -0.05: any lower and the lawn under the deck's edge shows. */
+    const WY = -0.05, lines = paintedTexture('poolwater', 1024, 512, [], (g, w, h) => { const X = v => (v - x0) / PW * w, Z = v => (v + PD / 2) / PD * h, r = (a, b, c, d) => g.fillRect(X(a), Z(b), X(c) - X(a), Z(d) - Z(b));
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#4f8fc4';
+      for (let k = 0; k < 6; k++) { const z = 6.1 - 2.35 * k; r(x0 + 1.5, z - 0.13, x1 - 1.5, z + 0.13); for (const x of [x0 + 1.5, x1 - 1.76]) r(x, z - 0.45, x + 0.26, z + 0.45); } });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), new THREE.MeshStandardMaterial({ color: 0x5fd0dc, map: lines, emissive: 0x2a9fb0, emissiveMap: lines, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.1 })); water.rotation.x = -Math.PI / 2; water.position.set(PX, WY, 0); P0.add(water);
     /* Photos 60b343ca6d (2016), 28247cc68c + the s22 360 (T026): a dark-blue tile band runs round the water just inside the red-brick coping */
-    { const tb = M(PALETTE.paint.blue); for (const [bx, bz, bw, bd] of [[PX, -PD / 2 + 0.09, PW, 0.18], [PX, PD / 2 - 0.09, PW, 0.18], [x0 + 0.09, 0, 0.18, PD - 0.36], [x1 - 0.09, 0, 0.18, PD - 0.36]]) { const t2 = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.02, bd), tb); t2.position.set(bx, -0.035, bz); P0.add(t2); } }
-    for (const lz of [-PD / 6, PD / 6]) { const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, PW, 8), new THREE.MeshStandardMaterial({ color: 0x2f5fc4 })); rope.rotation.z = Math.PI / 2; rope.position.set(PX, 0.0, lz); P0.add(rope); }
+    /* T188 (Dec 23): the coping was one plain red band 0.6 m wide with a flat blue strip lying on the water. s22 (2013), 7e2e2c6176 (2015) and 28247cc68c (2015) show single red
+       bricks laid across the edge, 0.40 m long and 14.5 cm apart, pale joints, a rounded nose over the water, a pale mortar line along the deck, and under
+       them an upright band of small dark blue tiles down to the water. One mesh, one picture, mitred corners. */
+    P0.add(coping(x0, x1, PD / 2, WY));
+    /* s22: white depth / no-diving tiles set in the coping and round white skimmer lids in the deck, seen on the south side only; what is written on them cannot be read in s22 */
+    { const lid = M(0xe9e6dc); for (const [x, z] of [[-4.5, PD / 2 + 0.2], [5.5, PD / 2 + 0.2]]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.03, 0.3), lid); t.position.set(x, DECK + 0.012, z); P0.add(t); }
+      for (const x of [-6.5, 1.55, 8.6]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 20), lid); c.position.set(x, DECK - 0.005, 7.5); P0.add(c); } }
     const wht = M(0xf2f2f2), red = M(0xb3342a);
     /* slide, center stand and lifeguard tower placed from the 22 Pool Program 360 (bearing + dip from camera at map 1612.7,1605.1) */
-    { const sl = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 2.9), wht); sl.position.set(-4.35, 1.35, -7.5); sl.rotation.x = 0.71; P0.add(sl);
-      for (const sx of [-0.42, 0.42]) { const rl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.25, 2.9), wht); rl.position.set(-4.35 + sx, 1.5, -7.5); rl.rotation.x = 0.71; P0.add(rl);
-        const lp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.4, 0.07), wht); lp.position.set(-4.4 + sx * 0.8, 1.2, -9.1); lp.rotation.x = -0.12; P0.add(lp); }
-      for (let k = 1; k <= 6; k++) { const rg = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.05), wht); rg.position.set(-4.4, k * 0.36, -9.1 - (k * 0.36 - 1.2) * 0.12); P0.add(rg); }
-      const pl = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.08, 0.6), wht); pl.position.set(-4.4, 2.3, -8.9); P0.add(pl); }
+    /* T188 (Dec 23; Henry Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"): slide, lane rope and
+       ladder rails are the Blender asset assets/pool-gear (every number and its source in its spec.json), all from s22 (2013). The slide is moulded and swings east and back as it
+       comes down, on one fat post, with a ladder and two round hand loops; its top stands ~1.4 m further west and its mouth right behind the coping. (It was a straight board at x -4.35.)
+       One rope with blue and white floats, a red one here and there, along the south lanes: s22 and aeab70154d (2014) show one; the two plain blue bars at z +-PD/6 are gone.
+       Bent steel ladder rails near both ends of the south side and the east end of the north side. Slide era: question pool-slide-era.
+       The plain shapes below are the stand-in (far away, collisions, no glTF). */
+    { const sg = new THREE.Group(), box = (p, w, h, d, x, y, z, m = wht) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
+      const ch = new THREE.Group(); ch.position.set(-5.2, 1.03, -7.95); ch.rotation.y = Math.atan2(1.5, 2.0); sg.add(ch); const tilt = new THREE.Group(); tilt.rotation.x = 0.63; ch.add(tilt);
+      box(tilt, 0.66, 0.08, 3.1, 0, 0, 0); for (const sx of [-0.34, 0.34]) box(tilt, 0.05, 0.3, 3.1, sx, 0.13, 0);
+      box(sg, 0.15, 1.7, 0.15, -5.93, 0.85, -8.6); box(sg, 0.6, 0.05, 0.45, -6.04, 1.96, -9.13);
+      for (const sx of [-0.27, 0.27]) box(sg, 0.06, 2.55, 0.06, -6.04 + sx, 1.275, -9.5); for (let k = 1; k <= 6; k++) box(sg, 0.54, 0.04, 0.1, -6.04, 0.3 * k, -9.5);
+      const rm = [M(0x1c54b2), M(0xecece4)]; for (let k = -13; k < 12; k++) { const a = Math.max(x0 + 0.3, -0.94 + 1.15 * k), b = Math.min(x1 - 0.3, -0.94 + 1.15 * (k + 1)); if (b > a) box(sg, b - a, 0.1, 0.1, (a + b) / 2, WY - DECK, 4.65, rm[(k + 26) % 2]); }
+      const gear = gltfAsset('pool-gear', sg, { lods: [0, 32, 90], eager: false, far: 260, reach: 12 }); gear.position.y = DECK; P0.add(gear); }
     { const sx0 = 0.1, sz0 = -7.9; for (const dx of [-0.3, 0.3]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.1, 0.06), wht); lg.position.set(sx0 + dx, 1.05, sz0); P0.add(lg); }
       for (let k = 1; k <= 5; k++) { const rg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.04, 0.04), wht); rg.position.set(sx0, k * 0.36, sz0); P0.add(rg); }
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.5), wht); seat.position.set(sx0, 2.1, sz0 + 0.15); P0.add(seat); }
@@ -88,3 +107,23 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
        stood here at all is still question pool-end-benches (s22 shows none on this deck). */
     for (const bz of [-7.2, -2.4, 2.4, 7.2]) P0.add(redBench(PX + PW / 2 + 3.4, DECK, bz, Math.PI / 2, 2.4));
   }
+
+/* T188: the brick coping and the tile band under it (360 s22, 2013): one profile swept round the water x0..x1, -hz..hz; WY = water height */
+const PITCH = 0.145, NB = 8;   // m from brick to brick; bricks per picture
+function coping(x0, x1, hz, WY) {
+    const top = DECK + 0.022;   // [metres out from the water's edge, height, v in the picture]: tiles up, under the nose, round it, brick top, mortar line, down into the deck
+    const prof = [[-0.015, WY - 0.03, 0], [-0.015, 0.01, 0.3], [-0.025, 0.012, 0.32], [-0.03, top - 0.022, 0.36], [-0.015, top - 0.004, 0.4], [0.02, top, 0.45], [0.38, top, 0.9], [0.39, top - 0.008, 0.92], [0.43, top - 0.012, 0.98], [0.432, DECK - 0.02, 1]];
+    const P = [], U = [], I = [], C = [[x0, hz, -1, 1], [x1, hz, 1, 1], [x1, -hz, 1, -1], [x0, -hz, -1, -1]];
+    for (let s = 0; s < 4; s++) { const A = C[s], B = C[(s + 1) % 4], ax = B[0] - A[0], az = B[1] - A[1], L = Math.hypot(ax, az), tx = ax / L, tz = az / L, n0 = P.length / 3, rep = Math.round(L / PITCH) / NB;
+      for (const [o, y, v] of prof) for (const Q of [A, B]) { const x = Q[0] + Q[2] * o, z = Q[1] + Q[3] * o; P.push(x, y, z); U.push(((x - A[0]) * tx + (z - A[1]) * tz) / L * rep, v); }   // u runs along the side, so the joints stay square to it and the corners are mitred
+      for (let k = 0; k < prof.length - 1; k++) { const a = n0 + 2 * k; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+    const tex = paintedTexture('poolcoping', 1024, 512, [], (c, w, h) => { const Y = v => (1 - v) * h, bw = w / NB; let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      c.fillStyle = '#c9c2b2'; c.fillRect(0, 0, w, h);   // mortar
+      for (let i = 0; i < NB; i++) { const q = 0.92 + 0.16 * rnd(); c.fillStyle = `rgb(${174 * q | 0},${70 * q | 0},${48 * q | 0})`; c.fillRect(i * bw + 6, Y(0.905), bw - 12, Y(0.32) - Y(0.905));
+        for (let k = 0; k < 90; k++) { c.fillStyle = rnd() < 0.5 ? 'rgba(90,25,15,0.16)' : 'rgba(255,190,160,0.10)'; c.fillRect(i * bw + 6 + rnd() * (bw - 20), Y(0.34 + 0.55 * rnd()), 3 + 8 * rnd(), 3 + 5 * rnd()); } }
+      const n = 24, tw = w / n, th = (Y(0) - Y(0.3)) / 4; c.fillStyle = '#b9c2cc'; c.fillRect(0, Y(0.3), w, h - Y(0.3));
+      for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const q = 0.8 + 0.4 * rnd(); c.fillStyle = `rgb(${24 * q | 0},${46 * q | 0},${104 * q | 0})`; c.fillRect(i * tw + 2, Y(0.3) + j * th + 2, tw - 4, th - 4); } });
+    if (tex) tex.wrapS = THREE.RepeatWrapping;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, color: tex ? 0xffffff : 0xa8402e, roughness: 0.8 })); m.name = 'brick coping'; return m;
+}

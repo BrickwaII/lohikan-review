@@ -2,7 +2,7 @@
 // map = position on the camp map; see notes in ./NOTES.md before changing anything here.
 export const EXTRAS = [
   // Amphitheater stage shell (LiDAR b046 crown ~5.3 m above the ground; Ghost photos IMG_8253/IMG_8328 looking SE → it opens to the NW). Sizes estimated from the photos.
-  { type: 'bandshell', name: 'Amphitheater stage', map: [1490.4, 1469.3],   /* Henry: it was already in the right place */ angleDeg: -54, r: 3.0, depth: 5, spring: 2.43, floorH: 0.22, apronD: 1.5, apronW: 3.45, apronCR: 1.2, wingL: 4.5, wingR: 2.2, wingH: 2.7, backDepth: 2.2, doorW: 1.0, posts: true,
+  { type: 'bandshell', name: 'Amphitheater stage', map: [1490.4, 1469.3],   /* Henry: it was already in the right place */ angleDeg: -54, r: 3.0, depth: 5, spring: 2.43, floorH: 0.22, apronD: 1.5, apronW: 3.45, apronCR: 1.2, wingL: 4.5, wingR: 2.2, wingH: 2.7, backDepth: 2.2, doorW: 1.0, doorBack: true, posts: true,
     gltf: { asset: 'amph-stage', lods: [0, 35, 110], keep: '^stage (post|beam|brace|pier|wing skirt|mural|sign)$' } },   // Henry: no benches; right wall shorter; half-round apron flush with the stage; open-air backstage behind (no roof) with an open entryway on each side; no fire pit
     /* Henry (Dec 11, T075, form Q9: "I don't think any of those buildings had foundations of concrete"): the stage stays put (LOCKED), so the GROUND was fixed:
        the ~2.4 m concrete footing at the backstage's south corner came from the LiDAR DTM, which has no ground returns under the shell/backstage roofs and
@@ -34,6 +34,9 @@ export const EXTRAS = [
        - no steps at the front or ends (IMG_8253, IMG_8327, IMG_8328; 2025 Big Sing video frame t750 s: plain deck, nothing on it).
        The scraped videos (2025 Big Sing, 2025 Closing Ceremonies, 2020 '3rd 2 Weeks' t32.3) film the deck from the seated audience:
        they confirm the plain painted deck, the plywood side walls and the 1957 sunburst but hide the front edge behind heads. */
+    /* Henry (Dec 23): "it would probably be good to prioritize the use of blender to update the models to be more realistic." T192, after Ghost IMG_8253, 8327, 8328 (Oct 2026): sunburst and
+       theater signs redrawn as they are painted; the ceiling inside the shell falls and narrows from the front arch to the sunburst, on rafters, with its stage lamps; doorBack: the north-east
+       entryway is at the back corner beside the sunburst (still one on each side). Place, bearing, deck height and the outside of the shell unchanged. */
     /* Hill benches (T075): not moved. Real 360 s17 shows the 3 red benches end to end along the hedge right where the model has them (within ~1 m; the
        row runs a little more to the SW, bearing ~215 vs 197), and the 2019 LiDAR shows the lawn there really falls ~0.25 m per metre along the row, so
        their downhill concrete ends reach ~0.3-0.4 m lower than the uphill ones (no concrete footing: only the pale ends get longer). Question for Henry. */
@@ -82,5 +85,7 @@ export const EXTRAS = [
     gltf: { asset: 'lower-office-road', files: ['lower-office-road_lod0_fence_amphitheater.opt.glb', 'lower-office-road_lod1_fence_amphitheater.opt.glb', 'lower-office-road_lod2_fence_amphitheater.opt.glb'], frame: 'world', lods: [0, 35, 90], eager: false, far: 260 } },
   { type: 'fence', name: 'Lower Office road fence (north of the walk)', map: [1477.79, 1506.03], angleDeg: 0, roadside: true, color: 'wood.weathered', rails: 2, h: 1.1, lines: [[[0.0, 0.0, 0.0], [1.12, 2.54, 0.32], [2.22, 5.06, 0.79]]],
     gltf: { asset: 'lower-office-road', files: ['lower-office-road_lod0_fence_north.opt.glb', 'lower-office-road_lod1_fence_north.opt.glb', 'lower-office-road_lod2_fence_north.opt.glb'], frame: 'world', lods: [0, 35, 90], eager: false, far: 260 } },
-  { type: 'chimney', name: 'Lower Office chimney', map: [1426.1, 1495.75], angleDeg: 0, h: 10.8, w: 1.4, d: 0.9 },   /* 36 Mountain Boarding 360: stone chimney rising up the west gable of the Lower Office above the deck */
+  { type: 'chimney', name: 'Lower Office chimney', map: [1426.15, 1491.92], angleDeg: 0, h: 9.75, w: 0.85, d: 0.69, block: '#3a2d27' },   /* 36 Mountain Boarding 360: stone chimney rising up the west gable of the Lower Office above the deck */
+  /* T186 (Dec 23; 360 s36 squared up to the lake-side wall): the chimney stands at the building's south-west corner, its lake face level with the wall, 0.7 x 0.85 m, top ~453.1 m,
+     dark brown painted blocks. Was 1426.1, 1495.75 (middle of the west end), 1.4 x 0.9 m, 1.5 m taller, grey fieldstone. */
 ];

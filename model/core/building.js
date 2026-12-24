@@ -189,6 +189,9 @@ export function buildCampBuilding(cfg, renderer) {
   if (cfg.stilts) { const stilt = (x0, x1, z0, z1) => { for (let x = x0 + 0.15; x <= x1 - 0.1; x += Math.max(1.8, (x1 - x0 - 0.3) / Math.round((x1 - x0) / 2.6))) for (const z of [z0 + 0.15, z1 - 0.15]) {
         beam(0.2, F + 1.5, 0.2, M.post, x, (F - 1.5) / 2, z);
         for (const sx of [-1, 1]) { if (x + sx * 0.7 < x0 || x + sx * 0.7 > x1) continue; const b = beam(0.09, 0.09, 1.1, M.post, x + sx * 0.38, F - 0.45, z); b.rotation.set(-Math.PI / 4, sx * Math.PI / 2, 0, 'YXZ'); } } };
+    /* T194 (Dec 23; Ghost IMG_8271-8273, Oct 2026, under cabin 22): from below a raised cabin's floor is dark wood; the model showed the orange indoor floor and the
+       furniture's bottoms. A dark board 2 cm under the floor, in the posts' colour and merged with them (no extra draw call). */
+    for (const [x0, x1, z0, z1] of BODY) quad([[x0, F - 0.02, z0], [x1, F - 0.02, z0], [x1, F - 0.02, z1], [x0, F - 0.02, z1]], M.post);
     for (const [x0, x1, z0, z1] of BODY) stilt(x0, x1, z0, z1); for (const P of cfg.porches || []) if (!P.level) stilt(P.x0, P.x1, P.z0, P.z1); }
   /* Henry (Dec 11, T083a): door leaves. Each door is a group on the wall's outer face (local +z = out, +x = right seen from outside) holding one or two
      leaf groups on their hinge jambs. The leaf's outer face is exactly where the old flat door panel was, so a closed door looks the same from outside;
@@ -209,13 +212,13 @@ export function buildCampBuilding(cfg, renderer) {
       fg.add(leaf); }
     LEAVES.add(fg); };
   const backMat = c => finished ? mat({ color: new THREE.Color(c || '#8a6a4a'), emissive: new THREE.Color(c || '#8a6a4a'), emissiveIntensity: 0.35 }) : null;
-  // doors on the outer long walls
+  // doors on the outer long walls (T192: d.color = the leaf's own colour, both faces; the Rec Hall's white north doors, 360 s18)
   for (const d of cfg.doors || []) { const zs = BODY.filter(([a, b]) => d.along > a && d.along < b).map(r => d.side > 0 ? r[3] : r[2]); if (!zs.length) continue;
     const z = d.side > 0 ? Math.max(...zs) : Math.min(...zs);
     /* Henry (Dec 23, T173): no gaps: the shut leaf stands 5 mm clear of the wall, an upright hairline of daylight at both sides from close by; a jamb closes sides and top */
     if ((cutOf.get(d) || {}).used) { const hh = Math.min(2.1, cutOf.get(d).ytop - F), jz = z + d.side * 0.024;
       for (const sx of [-1, 1]) box(0.012, hh, 0.052, M.winFrame, d.along + sx * (d.w / 2 + 0.006), F + hh / 2, jz); box(d.w + 0.024, 0.012, 0.052, M.winFrame, d.along, F + hh + 0.006, jz);
-      addLeaves(d, d.side > 0 ? '+z' : '-z', d.along, z, F, 0.05, d.w, hh, M.door, backMat() || M.door); part('door_casing', pm4(d.along, F + hh / 2, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, hh, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + hh / 2, z, w: d.w, h: hh, nx: 0, nz: Math.sign(d.side), door: true, leaf: true }); continue; }
+      addLeaves(d, d.side > 0 ? '+z' : '-z', d.along, z, F, 0.05, d.w, hh, d.color ? mat({ color: new THREE.Color(d.color) }) : M.door, backMat(d.color) || M.door); part('door_casing', pm4(d.along, F + hh / 2, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, hh, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + hh / 2, z, w: d.w, h: hh, nx: 0, nz: Math.sign(d.side), door: true, leaf: true }); continue; }
     const p = new THREE.Mesh(new THREE.PlaneGeometry(d.w, 2.1), M.door); p.position.set(d.along, F + 1.05, z + d.side * 0.05); root.add(p); part('door_casing', pm4(d.along, F + 1.05, z, 0, d.side > 0 ? 0 : Math.PI), [d.w, 2.1, 0.07], hexOf(M.winFrame)); OPEN_IN.push({ x: d.along, y: F + 1.05, z, w: d.w, h: 2.1, nx: 0, nz: Math.sign(d.side), door: true }); }
   // ---- explicit windows / doors on any wall: {wall:'+x'|'-x'|'+z'|'-z', at, y (sill above floor), w, h, grid:[cols,rows], kind:'door', color}
   if (cfg.winList) { const ex = { x0: Math.min(...BODY.map(b => b[0])), x1: Math.max(...BODY.map(b => b[1])), z0: Math.min(...BODY.map(b => b[2])), z1: Math.max(...BODY.map(b => b[3])) };
@@ -224,6 +227,8 @@ export function buildCampBuilding(cfg, renderer) {
       const hl = leafy ? Math.min(h, cutOf.get(o).ytop - F - y) : h;
       if (leafy) addLeaves(o, o.wall, o.at, { '+x': ex.x1, '-x': ex.x0, '+z': ex.z1, '-z': ex.z0 }[o.wall], F + y, 0.02, w, hl, paneM, backMat(o.color) || paneM);   /* Henry (Dec 11, T083a): the pane becomes a leaf */
       else { const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), paneM); pane.position.set(0, h / 2, 0.02); g.add(pane); }
+      const fixedLite = o.kind === 'door' && o.fixed && o.style === 'lite';   /* T186 (s36, the "5" door): a shut door that keeps its flat panel can still show its 9 small panes */
+      if (fixedLite) { const gl = asPlain(new THREE.Mesh(new THREE.PlaneGeometry(w * 0.55, h * 0.36), mat({ color: PALETTE.trim.dark }))); gl.position.set(0, h * 0.7, 0.03); g.add(gl); }
       const detail = w >= 0.3 && !(o.kind === 'door' && h < 1.5);   /* T152: slivers (trim strips) and hatches keep their plain frame */
       const fr = (fw, fh, fx, fy) => { const b = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.07), M.winFrame); b.position.set(fx, fy, 0.05); if (detail) b.userData.partPlain = true; g.add(b); };
       const t = o.frame ?? 0.1; fr(w + 2 * t, t, 0, -t / 2); fr(w + 2 * t, t, 0, h + t / 2); fr(t, h, -w / 2 - t / 2, h / 2); fr(t, h, w / 2 + t / 2, h / 2);
@@ -234,6 +239,7 @@ export function buildCampBuilding(cfg, renderer) {
       const Y = F + y; if (o.wall === '+x') { g.position.set(ex.x1, Y, o.at); g.rotation.y = Math.PI / 2; } else if (o.wall === '-x') { g.position.set(ex.x0, Y, o.at); g.rotation.y = -Math.PI / 2; }
       else if (o.wall === '+z') g.position.set(o.at, Y, ex.z1); else { g.position.set(o.at, Y, ex.z0); g.rotation.y = Math.PI; }
       root.add(g);
+      if (fixedLite) { g.updateMatrix(); doorParts(g.matrix.clone().multiply(pm4(-w / 2, 0, 0.055)), 1, w, h, LEAF_T, 'lite', paneM, paneM, 'in'); }
       if (detail) { g.updateMatrix(); const mid = g.matrix.clone().multiply(pm4(0, h / 2, 0));   /* T152 */
         if (o.kind !== 'door') winParts(mid, w, h, { t, grid: o.grid || [gc, gr], slider });
         else { if (Math.abs(t - 0.1) < 0.005) part('door_casing', mid, [w, h, 0.05], hexOf(M.winFrame)); else for (const [bw, bh, x, y] of [[w + 2 * t, t, 0, h / 2 + t / 2], [t, h, -w / 2 - t / 2, 0], [t, h, w / 2 + t / 2, 0]]) part('beam', mid.clone().multiply(pm4(x, y, 0.045)), [bw, bh, 0.07], hexOf(M.winFrame));
@@ -258,6 +264,16 @@ export function buildCampBuilding(cfg, renderer) {
   if (cfg.cornerBoards) { const { y0 = F, w = 0.14, corners = ['+x+z', '+x-z', '-x+z', '-x-z'] } = cfg.cornerBoards, t = 0.03;
     for (const c of corners) { const sx = c[0] === '+' ? 1 : -1, sz = c[2] === '+' ? 1 : -1, x = sx > 0 ? EXT.x1 : EXT.x0, z = sz > 0 ? EXT.z1 : EXT.z0, y1 = roofYx(x - sx * 0.02, z) - 0.02, h = y1 - y0;
       box(w + t, h, t, M.winFrame, x + sx * (t - (w + t) / 2), (y0 + y1) / 2, z + sz * t / 2); box(t, h, w, M.winFrame, x + sx * t / 2, (y0 + y1) / 2, z - sz * w / 2); } }
+  /* T186 (real 360 s36, the front of Cabin 5 under the Lower Office's deck). All y over the building's ground.
+     cfg.closets = [{ x0, x1, z1, y0, y1 }]: a boarded cupboard against the '+z' wall, its whole front a dark door with white corner posts and three pale hinges.
+     cfg.slabs = [{ x0, x1, z0, z1, y }]: a flat paved step, y = its top. cfg.wallBenches = [{ at, y, len }]: a weathered plank bench with a back, against the '+z' wall. */
+  for (const c of cfg.closets || []) { const bm = mat({ color: PALETTE.siding.darkbrown[0], roughness: 0.8 }), z0 = EXT.z1, w = c.x1 - c.x0, h = c.y1 - c.y0, ym = (c.y0 + c.y1) / 2;
+    box(w, h, c.z1 - z0, bm, (c.x0 + c.x1) / 2, ym, (z0 + c.z1) / 2); for (const x of [c.x0 + 0.05, c.x1 - 0.05]) beam(0.1, h, 0.1, M.rail, x, ym, c.z1 + 0.01);
+    box(0.012, h - 0.1, 0.01, mat({ color: PALETTE.trim.dark }), c.x1 - 0.42, ym, c.z1 + 0.003); for (const t of [0.2, 0.55, 0.93]) box(0.26, 0.05, 0.02, M.rail, c.x0 + 0.33, c.y1 - 2.15 * (1 - t) - 0.05, c.z1 + 0.01); }
+  for (const s of cfg.slabs || []) box(s.x1 - s.x0, 0.8, s.z1 - s.z0, stepMat('concrete'), (s.x0 + s.x1) / 2, s.y - 0.4, (s.z0 + s.z1) / 2);
+  for (const b of cfg.wallBenches || []) { const wm = mat({ color: PALETTE.wood.weathered }), z = EXT.z1 + 0.22, n = 0.045;
+    for (let i = 0; i < 3; i++) beam(b.len, n, 0.12, wm, b.at, b.y + 0.43, z + i * 0.14); for (let i = 0; i < 3; i++) beam(b.len, 0.11, n, wm, b.at, b.y + 0.56 + i * 0.135, z - 0.08);
+    for (const s of [-1, 1]) { const x = b.at + s * (b.len / 2 - 0.12); beam(0.09, 1.2, 0.07, wm, x, b.y + 0.28, z - 0.03); beam(0.09, 0.8, 0.09, wm, x, b.y + 0.005, z + 0.27); beam(0.07, 0.09, 0.36, wm, x, b.y + 0.36, z + 0.13); } }
   /* T184 (Ghost IMG_8256, Oct 2026): the "10" plate and the "SUN MOUNTAIN" board on cabin 10's west end. cfg.signs = [{ wall, at, y (centre over the floor), w, h, text,
      bg, fg, octagon }]: a thin board on an outer wall with painted letters. */
   for (const o of cfg.signs || []) { const tex = T(256, Math.max(32, Math.round(256 * o.h / o.w)), (g, w, h) => { g.fillStyle = o.bg || '#ece9e1'; g.fillRect(0, 0, w, h); g.fillStyle = o.fg || '#141210'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -371,23 +387,33 @@ export function buildCampBuilding(cfg, renderer) {
     if (!P.noDeck) box(x1 - x0, 0.15, z1 - z0, M.deck, cx, F - 0.07, cz);
     if (P.stilts) for (let x = x0 + 0.15; x <= x1 - 0.1; x += Math.max(1.6, (x1 - x0 - 0.3) / Math.max(1, Math.round((x1 - x0) / 2.4)))) for (let z = z0 + 0.15; z <= z1 - 0.1; z += Math.max(1.6, (z1 - z0 - 0.3) / Math.max(1, Math.round((z1 - z0) / 2.4)))) {
       beam(0.18, F + 1.5, 0.18, M.post, x, (F - 1.5) / 2, z); for (const sx of [-1, 1]) { if (x + sx * 0.7 < x0 || x + sx * 0.7 > x1) continue; const b = beam(0.08, 0.08, 1.0, M.post, x + sx * 0.34, F - 0.42, z); b.rotation.set(-Math.PI / 4, sx * Math.PI / 2, 0, 'YXZ'); } }
-    if (P.level) for (const [px, pz] of [[x0 + 0.2, z0 + 0.2], [x1 - 0.2, z0 + 0.2], [x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2]]) beam(0.2, F + 1.5, 0.2, M.post, px, (F - 1.5) / 2, pz);
+    /* T186 (real 360 s36): the deck stands on white posts and is open underneath (no lattice skirt). P.pillars = [[x, z, top of its round concrete pier over the building's
+       ground (optional)], ...]. */
+    for (const [px, pz, pier] of P.pillars || []) { const yb = pier ?? -1.5; beam(0.18, F - 0.15 - yb, 0.18, M.rail, px, (F - 0.15 + yb) / 2, pz);
+      if (pier != null) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, pier + 1.5, 16), stepMat('concrete')); c.position.set(px, (pier - 1.5) / 2, pz); root.add(c); } }
+    if (P.level && !P.noPosts) for (const [px, pz] of [[x0 + 0.2, z0 + 0.2], [x1 - 0.2, z0 + 0.2], [x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2]]) beam(0.2, F + 1.5, 0.2, M.post, px, (F - 1.5) / 2, pz);
     const under = !P.roof; const ceilAt = (x, z) => under ? roofY(z) : P.roofBlend != null ? blendY(P, x, z) - 0.05 : (P.roofH ? P.roofH - (P.roofDrop ?? 0.4) - 0.05 : F + 2.7);
     // outer edges = edges not touching the body
     const edges = [['+z', [x0, z1], [x1, z1]], ['-z', [x0, z0], [x1, z0]], ['+x', [x1, z0], [x1, z1]], ['-x', [x0, z0], [x0, z1]]]
       .filter(([e, a, b]) => { const mx = (a[0] + b[0]) / 2 + (e === '+x' ? .3 : e === '-x' ? -.3 : 0), mz = (a[1] + b[1]) / 2 + (e === '+z' ? .3 : e === '-z' ? -.3 : 0); return !inBody(mx, mz) && !(cfg.porches || []).some(Q => Q !== P && mx > Q.x0 && mx < Q.x1 && mz > Q.z0 && mz < Q.z1); });
     for (const [e, a, b] of edges) { const horiz = e[1] === 'z'; const len = horiz ? b[0] - a[0] : b[1] - a[1]; const inset = 0.2 * (e[0] === '+' ? -1 : 1);
       const at = t => horiz ? [t, a[1] + inset] : [a[0] + inset, t]; const t0 = horiz ? a[0] : a[1], t1 = t0 + len;
-      if (!P.level && !cfg.stilts && !P.stilts && !P.noDeck) quad(horiz ? [[x0, -1.5, a[1]], [x1, -1.5, a[1]], [x1, F - 0.15, a[1]], [x0, F - 0.15, a[1]]] : [[a[0], -1.5, z0], [a[0], -1.5, z1], [a[0], F - 0.15, z1], [a[0], F - 0.15, z0]], M.skirt);
+      if (!P.level && !cfg.stilts && !P.stilts && !P.noDeck && !P.pillars) quad(horiz ? [[x0, -1.5, a[1]], [x1, -1.5, a[1]], [x1, F - 0.15, a[1]], [x0, F - 0.15, a[1]]] : [[a[0], -1.5, z0], [a[0], -1.5, z1], [a[0], F - 0.15, z1], [a[0], F - 0.15, z0]], M.skirt);
       /* Henry (Dec 12, T105): "I cannot enter cabins". With an even number of post bays a porch post stood in the middle of the stair opening
          (junior cabins' centred stairs, senior front stairs) and blocked the way up. A post that would fall in a stair opening moves to its nearer side. */
       /* T183: P.openings [{edge, at, width}] = a gap in the railing where a free-standing stairway (cfg.stairways) arrives, without adding a porch stair */
       const EXITS = [...(P.stairs || []), ...(P.openings || [])];
       const sgap = EXITS.filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]);
       const offGap = t => { for (const [g0, g1] of sgap) if (t > g0 - 0.12 && t < g1 + 0.12) return t - g0 < g1 - t ? g0 - 0.12 : g1 + 0.12; return t; };
-      const n = Math.max(1, Math.round(len / (P.postStep || (P.open ? 1.8 : 3.2)))); if (!P.noPosts) for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor || P.open ? M.rail : M.post, px, (pb + pt) / 2, pz); }   /* Henry (Dec 23, T171): rail posts white (also the ~1 m posts of a small landing without a rail between them); posts that carry a roof stay brown unless railColor */
+      const n = Math.max(1, Math.round(len / (P.postStep || (P.open ? 1.8 : 3.2)))); if (!P.noPosts && P.railStyle !== 'bench') for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor || P.open ? M.rail : M.post, px, (pb + pt) / 2, pz); }   /* Henry (Dec 23, T171): rail posts white (also the ~1 m posts of a small landing without a rail between them); posts that carry a roof stay brown unless railColor */
       const gaps = EXITS.filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]).sort((p, q) => p[0] - q[0]);
-      if (P.rail) { let s0 = t0; for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue;
+      /* T186 (real 360 s36 + Ghost 'Photo Oct 02 2026, 5 34 34 PM', the Lower Office's lake-side deck): a low white railing: a wide flat board at seat height (people sit
+         on it) on square posts ~1.35 m apart, no middle rail and no bars. P.railStyle 'bench', P.railH = its height (default 0.58 m). */
+      if (P.rail && P.railStyle === 'bench') { const hR = P.railH ?? 0.58, io = 0.12 * (e[0] === '+' ? -1 : 1), q = t => horiz ? [t, a[1] + io] : [a[0] + io, t]; let s0 = t0;
+        for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue; const L2 = sb - sa, [mx, mz] = q((sa + sb) / 2), k = Math.max(1, Math.round((L2 - 0.12) / 1.35));
+          beam(horiz ? L2 : 0.2, 0.05, horiz ? 0.2 : L2, M.rail, mx, F + hR - 0.025, mz); for (let i = 0; i <= k; i++) { const [px, pz] = q(sa + 0.06 + (L2 - 0.12) * i / k); beam(0.1, hR - 0.05, 0.1, M.rail, px, F + (hR - 0.05) / 2, pz); } } }
+      if (P.pillars) beam(horiz ? len : 0.05, 0.22, horiz ? 0.05 : len, M.rail, horiz ? (t0 + t1) / 2 : a[0], F - 0.12, horiz ? a[1] : (t0 + t1) / 2);   /* T186: the white board along the deck's edge (s36) */
+      if (P.rail && P.railStyle !== 'bench') { let s0 = t0; for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue;
         const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; asPlain(box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, M.rail, mx, F + 0.95, mz));
         const on = t => { const [ax, az] = at(t); return (cfg.porches || []).some(Q => Q !== P && (Q.level || 0) === (P.level || 0) && Q.rail && ax > Q.x0 - 0.01 && ax < Q.x1 + 0.01 && az > Q.z0 - 0.01 && az < Q.z1 + 0.01); };
         const RA = sa === t0 && on(t0 - 0.05) ? 0 : 0.12, RB = sb === t1 && on(t1 + 0.05) ? 0 : 0.12, la = L2 - RA - RB, [mx1, mz1] = at(sa + RA + la / 2);   /* T152: the detailed rails end inside the corner posts (0.15 m from the corner) instead of poking out past them; where the next porch carries the rail on, they run through */
@@ -454,7 +480,12 @@ export function buildCampBuilding(cfg, renderer) {
            eave line (its top hides in the gable) and the valances hang from the eave line, scallop tips 0.2 m under it (side scallops too).
            P.valanceDrop (m, default 0): hang header + valances lower where a photo shows a deeper header (none so far). */
         const vd = P.valanceDrop || 0, uF = uE - ov - 0.2, fw = 2 * hw - 2 * ov; const [hx, hy, hz] = L(uF, h1 - 0.03 - vd, 0);
-        beam(alongX ? 0.12 : fw, 0.22, alongX ? fw : 0.12, M.trim, hx, hy, hz);   // header across the front
+        /* T195 (Ghost IMG_8271-8273, Oct 2026, Cabins 22 and 23): the door porches have no white header: the gable triangle is closed with the brown siding and a light flat
+           ceiling runs from it back to the wall at eave height. P.gableBoard (opt-in). */
+        if (P.gableBoard) { const uB = uE - 0.12, tg = new THREE.BufferGeometry(), sm = M.siding(1, 1).clone(); sm.side = THREE.DoubleSide; tg.setAttribute('position', new THREE.Float32BufferAttribute([...L(uB, h1, -hw), ...L(uB, h1, hw), ...L(uB, h0, 0)], 3));
+          tg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2 * hw / 3, 0, hw / 3, (h0 - h1) / 3], 2)); tg.computeVertexNormals(); root.add(new THREE.Mesh(tg, sm));
+          box(alongX ? uB : 2 * hw, 0.03, alongX ? 2 * hw : uB, M.trim, ...L(uB / 2, h1 - 0.005, 0)); }
+        else beam(alongX ? 0.12 : fw, 0.22, alongX ? fw : 0.12, M.trim, hx, hy, hz);   // header across the front
         /* T130a (360 s09 2013, Ghost IMG_8273 Oct 2026): the cabins' small entry gables have plain white trim, no scalloped valance: P.plainGable */
         if (!P.plainGable) { val(fw, L(uF + 0.08, h1 - 0.15 - vd, 0), alongX);   // valance across the front
           if (white) for (const s of [-1, 1]) val(uE, L(uE / 2, h1 - 0.15 - vd, s * hw), !alongX); }   // scallops under the side eaves
@@ -531,7 +562,10 @@ export function buildCampBuilding(cfg, renderer) {
           for (const [bw, bh, bx, by] of [[0.01, o.h, o.w / 2 + 0.005, 0], [0.01, o.h, -o.w / 2 - 0.005, 0], [o.w, 0.01, 0, o.h / 2 + 0.005]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.1), trimIn); j.position.set(bx, by, 0.05); jg.add(j); } }
         const fg = new THREE.Group(); fg.position.set(px + o.nx * 0.02, o.y, pz + o.nz * 0.02); fg.rotation.y = ry; root.add(fg);   // trim as a frame (four bars), not a solid board, so the window stays see-through
         for (const [bw, bh, bx, by] of [[o.w + 0.16, 0.08, 0, o.h / 2 + 0.04], [o.w + 0.16, 0.08, 0, -o.h / 2 - 0.04], [0.08, o.h, o.w / 2 + 0.04, 0], [0.08, o.h, -o.w / 2 - 0.04, 0]]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.03), trimIn); bar.position.set(bx, by, 0); fg.add(bar); } } }
-    if (I.ceiling) for (let i = 1; i < PROF.length; i++) { const [z0, h0] = PROF[i - 1], [z1, h1] = PROF[i]; const [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))];
+    /* T195 (Ghost IMG_8273, Oct 2026, Cabin 23): the inside ceiling ran on past the walls to the roof's edge and showed as a bright white strip over the doors, where no eave
+       board hides it. cfg.ceilIn (opt-in) stops it at the walls. */
+    const CZ = cfg.ceilIn ? [Math.min(...BODY.map(b => b[2])), Math.max(...BODY.map(b => b[3]))] : null, CP = CZ ? [CZ[0], ...PROF.map(p => p[0]).filter(z => z > CZ[0] && z < CZ[1]), CZ[1]].map(z => [z, ry(PROF, z)]) : PROF;
+    if (I.ceiling) for (let i = 1; i < CP.length; i++) { const [z0, h0] = CP[i - 1], [z1, h1] = CP[i]; const [bx0, bx1] = [Math.min(...BODY.map(b => b[0])), Math.max(...BODY.map(b => b[1]))];
       quad([[bx0, h0 - 0.18, z0], [bx1, h0 - 0.18, z0], [bx1, h1 - 0.18, z1], [bx0, h1 - 0.18, z1]], cmat(I.ceiling)); }
     /* Henry (Dec 5): quality first (T042j distance culling). Interior contents (frames, purlins, furniture, blocks, trusses, ceiling banners,
        partition walls) are tagged userData.cullIn so the viewer can skip drawing them when the camera is > ~45 m from the building, where the

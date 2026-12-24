@@ -12,6 +12,41 @@ export function apronShape(e, d) {
   sh.moveTo(x0, -w); sh.lineTo(x1 + c, -w); sh.absarc(x1 + c, -w + c, c, -Math.PI / 2, -Math.PI, true); sh.lineTo(x1, w - c);
   sh.absarc(x1 + c, w - c, c, Math.PI, Math.PI / 2, true); sh.lineTo(x0, w); sh.lineTo(x0, -w); return sh;
 }
+/* T192 (Dec 23): the sunburst on the back wall, in the pixel frame of a straightened look at Ghost IMG_8327 (x 43..951 = 4.16 m, y 50..808): only the measured shapes and colours, drawn anew */
+function muralArt(x, w) {
+  const K = w / 908, X = 498, Y = 523, blue = '#4a68d8', navy = '#14245e', gold = '#f0bd2e', white = '#eee8dc', P = (a, r) => [X + r * Math.sin(a), Y - r * Math.cos(a)], D = Math.PI / 180;   // a from straight up
+  const poly = (c, ...q) => { x.fillStyle = c; x.beginPath(); q.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fill(); };
+  const disc = (c, r) => { x.fillStyle = c; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); };
+  x.save(); x.scale(K, K); x.translate(-43, -50); x.fillStyle = white; x.fillRect(0, 0, 1100, 1000);
+  for (let i = -21; i <= 20; i++) { const a = i * 6.7 * D + 3.35 * D, h = 1.75 * D; poly(blue, P(a - h, 366), P(a - h, 404), P(a + h, 404), P(a + h, 366)); }
+  for (let i = -13; i <= 13; i++) { const [cx, cy] = P(i * 9.65 * D, 428), t = i * 4 * D; poly(gold, ...Array.from({ length: 10 }, (_, k) => { const q = t + k * Math.PI / 5, r = k % 2 ? 8.5 : 21; return [cx + r * Math.sin(q), cy - r * Math.cos(q)]; })); }
+  disc(gold, 361); disc(navy, 327);
+  for (let i = -5; i <= 5; i++) { const a = i * 12.4 * D; poly(i % 2 ? white : gold, P(a - 6.3 * D, 196), P(i * 8.4 * D, 326), P(a + 6.3 * D, 196)); }                        // rays of the upper half
+  for (const q of [-1, 1]) { const m = (px, py) => [X + q * (px - X), py];                                                                           // both sides, mirrored
+    poly(white, m(296, 466), m(245, 318), m(212, 366), m(188, 420), m(173, 484)); poly(navy, m(299, 462), m(262, 318), m(222, 352)); poly(gold, m(290, 460), m(196, 402), m(178, 455)); poly(navy, m(300, 467), m(172, 482), m(172, 487), m(300, 471));
+    [[170, 487], [177, 535], [178, 583], [200, 630], [222, 673], [250, 714], [288, 749]].forEach(([tx, ty], k) => { const a = (-79 - k * 11.6) * D; poly(k % 2 ? white : gold, m(...P(a - 5.8 * D, 196)), m(tx, ty), m(...P(a + 5.8 * D, 196))); });
+    poly(white, m(498, 716), m(462, 722), m(268, 787), m(335, 812), m(498, 812)); }
+  x.save(); x.beginPath(); x.rect(0, 740, 1100, 100); x.clip(); x.lineWidth = 34; x.strokeStyle = gold; x.beginPath(); x.arc(X, Y, 344, 0, 7); x.stroke(); x.restore();   // the gold ring runs on to the floor
+  poly(navy, [464, 718], [497, 808], [528, 718]); poly(gold, [468, 720], [497, 801], [524, 720]);
+  disc(navy, 200); disc(white, 165);
+  poly('#5a4a22', [441, 391], [486, 391], [486, 561], [569, 561], [569, 607], [441, 607]); poly(gold, [443, 393], [484, 393], [484, 563], [567, 563], [567, 605], [443, 605]);
+  x.fillStyle = '#3c3444'; x.font = 'bold 50px Georgia, serif'; x.textAlign = 'center'; x.fillText('1957', 503, 674, 134); x.restore();
+}
+/* T192 (Dec 23): the theater sign, in the pixel frame of Ghost IMG_8328 (board x 30..660), drawn anew */
+function signArt(x, w) {
+  const ink = '#15161a', pale = '#e6e4da', E = (c, X, Y, a, b, r = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(X, Y, a, b, r, 0, 7); x.fill(); };
+  const curve = (c, lw, ...q) => { x.strokeStyle = c; x.lineWidth = lw; x.lineCap = 'round'; x.beginPath(); x.moveTo(q[0], q[1]); x.quadraticCurveTo(q[2], q[3], q[4], q[5]); x.stroke(); };
+  x.save(); x.scale(w / 630, w / 630); x.translate(-28, -80); x.fillStyle = pale; x.fillRect(0, 0, 700, 800);
+  x.lineWidth = 14; x.strokeStyle = ink; x.beginPath(); x.arc(343, 395, 293, 0, 7); x.stroke();
+  x.fillStyle = ink; x.beginPath(); x.arc(327, 409, 212, Math.PI / 2, Math.PI * 1.5); x.closePath(); x.fill();                                                    // black half disc
+  for (const [c, q] of [[pale, -1], [ink, 1]]) { x.fillStyle = c; x.beginPath(); x.moveTo(327, 292); x.lineTo(327 + q * 116, 292); x.lineTo(327 + q * 116, 420); x.quadraticCurveTo(327 + q * 104, 530, 327, 565); x.closePath(); x.fill(); }   // mask
+  curve(ink, 9, 240, 372, 268, 352, 303, 372); E(ink, 275, 395, 29, 12); curve(ink, 5, 247, 382, 275, 366, 303, 386); curve(ink, 5, 255, 412, 278, 420, 300, 410);           // left eye, black on white
+  curve(pale, 10, 346, 368, 375, 348, 410, 364); E(pale, 380, 398, 31, 17);                                                                                          // right eye, white on black
+  curve(ink, 7, 308, 448, 308, 470, 326, 468); curve(pale, 6, 330, 466, 340, 470, 346, 460); curve(ink, 9, 280, 492, 306, 490, 326, 494); curve(pale, 9, 328, 494, 350, 488, 372, 493); curve(ink, 7, 304, 510, 314, 517, 325, 517); curve(pale, 7, 329, 517, 338, 515, 344, 508);
+  x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 62px Georgia, serif';
+  const arc = (t, r, a0, a1, up) => [...t].forEach((ch, i) => { const a = (a0 + (a1 - a0) * i / (t.length - 1)) * Math.PI / 180; x.save(); x.translate(343 + r * Math.sin(a), 395 - r * Math.cos(a)); x.rotate(up ? a : a + Math.PI); x.fillText(ch, 0, 0); x.restore(); });
+  arc('CAMP LOHIKAN', 250, -84, 84, true); x.font = 'bold 50px Georgia, serif'; arc('THEATER', 256, 218, 142, false); x.restore();
+}
 export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell opening toward local -x, side entryways to a backstage area, half-round apron flush with the stage
     const r = e.r || 3.0, d = e.depth || 5, s = e.spring || 2.2, fh = e.floorH || 0.45, M = o => new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide, ...o });
     const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -30,24 +65,26 @@ export function bandshell(e, g) {   // Amphitheater stage: half-barrel shell ope
     const vault = add(new THREE.CylinderGeometry(r, r, d, 32, 1, true, 0, Math.PI), M({ map: slats, side: THREE.BackSide }), 0, fh + s, 0); vault.rotation.z = Math.PI / 2;
     const outer = add(new THREE.CylinderGeometry(r + 0.15, r + 0.15, d, 32, 1, true, 0, Math.PI), M({ color: 0x241d18, side: THREE.FrontSide }), 0, fh + s, 0); outer.rotation.z = Math.PI / 2;
     // side walls under the springline, each with an open entryway (no door) near the front leading backstage
-    const dw = e.doorW || 1.0, dh = Math.min(s - 0.1, 2.1), d0 = -d / 2 + 0.5, d1 = d0 + dw;
-    for (const z of [-r, r]) { const sg = Math.sign(z);
+    /* T192 (Dec 23): e.doorBack: the north-east (-z) entryway is at the back corner beside the sunburst, as Ghost IMG_8253, 8327 and 8328 (Oct 2026) all show it; the other one stays near the front */
+    const dw = e.doorW || 1.0, dh = Math.min(s - 0.1, 2.1);
+    for (const z of [-r, r]) { const d0 = z < 0 && e.doorBack ? d / 2 - 0.15 - dw : -d / 2 + 0.5, d1 = d0 + dw;
       add(new THREE.BoxGeometry(d0 + d / 2, s, 0.15), wood, (-d / 2 + d0) / 2, fh + s / 2, z);
       add(new THREE.BoxGeometry(d / 2 - d1, s, 0.15), wood, (d1 + d / 2) / 2, fh + s / 2, z);
       add(new THREE.BoxGeometry(dw, s - dh, 0.15), wood, (d0 + d1) / 2, fh + dh + (s - dh) / 2, z);
     }
     const rim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.08, 0.12, 6, 32, Math.PI), dark); rim.rotation.y = Math.PI / 2; rim.position.set(-d / 2, fh + s, 0); g.add(rim);
-    const sun = tex(512, 512, (x, w, h) => { x.fillStyle = '#efe9da'; x.fillRect(0, 0, w, h); const cx = w / 2, cy = h * 0.58;
-      for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; x.fillStyle = i % 2 ? '#2a3f9a' : '#e2b230'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * 240, cy + Math.sin(a) * 240); x.lineTo(cx + Math.cos(a + 0.16) * 240, cy + Math.sin(a + 0.16) * 240); x.fill(); }
-      x.fillStyle = '#efe9da'; x.beginPath(); x.arc(cx, cy, 120, 0, 7); x.fill(); x.lineWidth = 14; x.strokeStyle = '#2a3f9a'; x.stroke(); x.strokeStyle = '#e2b230'; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, 175, 0, 7); x.stroke();
-      x.fillStyle = '#e2b230'; x.font = 'bold 150px Georgia'; x.textAlign = 'center'; x.fillText('L', cx, cy + 50); x.fillStyle = '#2a3f9a'; x.font = 'bold 40px Georgia'; x.fillText('1957', cx, cy + 100); });
-    const sh = new THREE.Shape(); sh.moveTo(-r, 0); sh.lineTo(r, 0); sh.lineTo(r, s); sh.absarc(0, s, r, 0, Math.PI, false); sh.lineTo(-r, 0);
-    const bg = new THREE.ShapeGeometry(sh, 24); const uv = bg.attributes.uv, pp = bg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) + r) / (2 * r), pp.getY(i) / (s + r));
-    const back = new THREE.Mesh(bg, M({ map: sun })); back.name = 'stage mural'; back.rotation.y = -Math.PI / 2; back.position.set(d / 2, fh, 0); g.add(back);
-    { const bk = new THREE.Mesh(new THREE.BoxGeometry(0.08, s + r, 2 * r), M({ color: 0x5a3e28 })); bk.position.set(d / 2 + 0.07, fh + (s + r) / 2, 0); g.add(bk); }   // Henry: the L isn't visible from behind: plain boards behind the sunburst
+    /* Henry (Dec 11): "i want it to look like you are walking through the real camp". T192 (Dec 23): the sunburst redrawn after Ghost IMG_8327/8328 (Oct 2026): blue dashes and gold stars round a
+       gold ring, navy / white / gold rays, navy ring, L, 1957. A drawing in plain shapes (muralArt below), no photo. The painted panel has its measured size, 4.16 m wide with a half-round top
+       (T110: solved corners; was the whole back wall, 6 m), on dark brown boards. */
+    const mw = 2.08, ms = 304 / 454 * mw, sh = new THREE.Shape(); sh.moveTo(-mw, 0); sh.lineTo(mw, 0); sh.lineTo(mw, ms); sh.absarc(0, ms, mw, 0, Math.PI, false); sh.lineTo(-mw, 0);
+    const bg = new THREE.ShapeGeometry(sh, 24); const uv = bg.attributes.uv, pp = bg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) + mw) / (2 * mw), pp.getY(i) / (ms + mw));
+    const mural = tex(1024, 855, muralArt); mural.anisotropy = 4;
+    const back = new THREE.Mesh(bg, M({ map: mural })); back.name = 'stage mural'; back.rotation.y = -Math.PI / 2; back.position.set(d / 2, fh, 0); g.add(back);
+    { const ro = r + 0.1, bs = new THREE.Shape(); bs.moveTo(-ro, 0); bs.lineTo(ro, 0); bs.lineTo(ro, s); bs.absarc(0, s, ro, 0, Math.PI, false); bs.lineTo(-ro, 0);   // T192: half-round like the shell (its square corners stood out above the shell from behind)
+      const bk = new THREE.Mesh(new THREE.ExtrudeGeometry(bs, { depth: 0.08, bevelEnabled: false, curveSegments: 16 }), M({ color: 0x3a261b })); bk.rotation.y = -Math.PI / 2; bk.position.set(d / 2 + 0.11, fh, 0); g.add(bk); }   // Henry: the L isn't visible from behind: plain boards behind the sunburst
     // backstage enclosure: the board wing walls are its front; side walls, back wall and a flat roof around/behind the shell
-    const emb = tex(256, 256, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#efefef'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#111'; x.stroke();
-      x.fillStyle = '#111'; x.beginPath(); x.arc(128, 128, 60, Math.PI / 2, Math.PI * 1.5); x.fill(); x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.fillText('CAMP LOHIKAN', 128, 50); x.fillText('THEATER', 128, 225); });
+    /* T192 (Dec 23): the 'Camp Lohikan Theater' signs redrawn after Ghost IMG_8328 (Oct 2026): half black, half white face mask inside a black ring (signArt below) */
+    const emb = tex(512, 512, signArt); emb.anisotropy = 4;
     const wh = e.wingH || 2.7, xw = -d / 2 + 0.6, xb = d / 2 + (e.backDepth ?? 0.6), roof = M({ color: 0x3a3836 });
     const wings = [], wL = e.wingL ?? e.wing ?? 4.5, wR = e.wingR ?? e.wing ?? 4.5;   // -z and +z wing lengths
     for (const [sg, wl] of [[-1, wL], [1, wR]]) { const zo = sg * (r + 0.15 + wl);

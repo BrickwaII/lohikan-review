@@ -29,6 +29,17 @@ export const EXTRAS = [
   { type: 'walk', name: 'Upper Office concrete walk', map: [1610.66, 1747.66], angleDeg: 0, w: 1.0, h: 0.06, lines: [[[-1.4, 10.9], [-2.47, 0.35], [-2.13, -0.19], [3.45, -0.75]], [[-1.54, 0.66], [1.35, 0.37]]] },
   /* T172, 360 s23 (pose solved, positions +-0.5 m) + tour aerial 01: three red benches on the lawn below the Condo, looking at the tennis courts. */
   { type: 'benches', name: 'Condo lawn benches', map: [1629.2, 1731.4], angleDeg: 0, list: [[-2.7, 0.4, 180], [0, 0, 180], [2.8, -0.2, 180]] },
+  /* T187 (Dec 23): the camp bell on its stone base, on the lawn below the Upper Office. Ghost IMG_8276/8277/8278 (Oct 2 2026): the three camera
+     places were solved together against the 2019 LiDAR (tennis light poles, court fence corner; fit within ~1.5 px of 1500), and the raw 2019 LiDAR
+     has five returns on the stone cap at this very spot (467.24-467.42 m), so the place holds to ~0.2 m. The phone's own compass was ~75 degrees off.
+     Black cast-iron bell (mouth ~65 cm) in a yoke, big four-spoke wheel on the east side, 1.31 m square base with flat cap stones 0.53 m up.
+     Blender: assets/camp-bell; the boxes are the plain stand-in. */
+  { type: 'solids', name: 'Camp bell', map: [1616.34, 1730.74], angleDeg: -5.8, gltf: { asset: 'camp-bell', files: ['camp-bell_lod0_bell.opt.glb', 'camp-bell_lod1_bell.opt.glb'], lods: [0, 14], eager: false, far: 90 },
+    boxes: [[-0.6, 0.6, -0.6, 0.6, -0.3, 0.46, '#75797a'], [-0.655, 0.655, -0.655, 0.655, 0.46, 0.53, '#85827a'], [-0.35, 0.07, -0.05, 0.37, 0.7, 1.13, '#32353e'], [-0.485, -0.45, 0, 0.32, 0.53, 0.97, '#222328'], [0.25, 0.285, 0, 0.32, 0.53, 0.97, '#222328']] },
+  /* T187: the low eight-sided wooden pit beside the bell (IMG_8276; NAIP 2019 and 2022 show its pale sand disc at the same place). Same boards, battens and cap as the
+     Cabin 1 pit, 6.45 m across the flats, rim level at 467.0 m (measured on its four near corners). What it was used for is a question for Henry;
+     the sand inside is taken from the aerials, its level is a guess. */
+  { type: 'gaga', name: 'Wooden pit by the camp bell', map: [1601.89, 1729.11], angleDeg: -19.1, r: 3.45, h: 0.57, sink: 0.35, gltf: { asset: 'camp-bell', files: ['camp-bell_lod0_pit.opt.glb', 'camp-bell_lod1_pit.opt.glb'], lods: [0, 30], eager: false, far: 200 } },
   /* T067 (Dec 23). Henry (Dec 10, form Q4): "the left door is to media arts, which has 3 main rooms, first a square room holding video games and the like, then it leads to
      another small hallway shaped room, which is the email room, basically a table with 4 or so tables on it for kids to email their families, then to the left of that room
      is the radio/photography room. that room also has a closet or two". Q5: "a square room circled by couches/chairs. Then there is a door to the next room ... "the evening

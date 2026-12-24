@@ -1,6 +1,18 @@
 // Outdoor object kind 'tenniscourts' (used by EXTRAS entries with type: 'tenniscourts').
 import * as THREE from 'three';
 import { PALETTE, groundMaterial, groundTexture, GROUND_TEX, scaleUV, paintedTexture } from '../core/materials.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { chainLink } from '../core/chainlink.js';
+import { gltfAsset } from './gltf.js';
+
+/* T196: one mesh per colour (and per ground / off-ground part), so the ~150 posts and rails are a few draw calls. The posts stand on the court slab (which has its own footing), so none of them is a ground part */
+export function mergeByMaterial(src) {
+  const out = new THREE.Group(), by = new Map(); src.updateMatrixWorld(true);
+  src.traverse(m => { if (!m.isMesh) return; const t = m.material, k = [t.color?.getHex(), t.opacity, !!t.alphaMap, m.geometry.type === 'PlaneGeometry', !!m.userData.offGround].join(); if (!by.has(k)) by.set(k, { mat: t, off: m.userData.offGround, geos: [] });
+    const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); by.get(k).geos.push(q.applyMatrix4(m.matrixWorld)); });
+  for (const { mat, off, geos } of by.values()) { const m = new THREE.Mesh(mergeGeometries(geos, false), mat); if (off) m.userData.offGround = true; out.add(m); }
+  return out;
+}
 
 export function tenniscourts(e, g) {   // tennis complex: green surround, blue courts with white lines and nets, outer chain-link fence + a divider, corner light poles
     const W = e.w, D = e.d, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
@@ -31,26 +43,44 @@ export function tenniscourts(e, g) {   // tennis complex: green surround, blue c
     const ptx = e.photo ? paintedTexture('tennis', 2048, Math.round(CW * PPM), ['tennis_blue'], (g, w, h, paint) => drawCourt(paint, 'tennis_blue')(g, w, h)) : null;
     const pcm = ptx ? new THREE.MeshStandardMaterial({ map: ptx, roughness: 0.8 }) : null;
     const netM = new THREE.MeshStandardMaterial({ color: 0x111111, transparent: true, opacity: 0.7, side: THREE.DoubleSide });
-    const courtMeshes = [];
+    /* T196 (Henry Dec 23: Blender first; 360 s23, IMG_8276 Oct 2026): the nets (sagging black mesh, white headband and centre strap, dark posts) and the twin floodlights are
+       one Blender file for the whole complex (assets/sports-gear, piece 'tennis', built from e.courts and e.lights of this entry: rerun its build.sh after moving one).
+       The plain nets and poles below are the stand-in: seen from far away, or if the file cannot load. */
+    const courtMeshes = [], netGeos = [], postGeos = [], gear = new THREE.Group();
     for (const [x, z, rot] of e.courts || []) { const cg = new THREE.Group(); cg.position.set(x, 0.46, z); cg.rotation.y = THREE.MathUtils.degToRad(rot);
       const c = pcm ? new THREE.Mesh(new THREE.PlaneGeometry(CL, CW), pcm) : new THREE.Mesh(new THREE.PlaneGeometry(26, 12), cm); c.rotation.x = -Math.PI / 2; cg.add(c); courtMeshes.push(c);
-      const net = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 0.95), netM); net.rotation.y = Math.PI / 2; net.position.y = 0.48; cg.add(net);
-      for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.07, 6), M(0x222222)); p.position.set(0, 0.53, sz * 6.4); cg.add(p); }
+      netGeos.push(new THREE.PlaneGeometry(12.8, 0.95).rotateY(Math.PI / 2 + cg.rotation.y).translate(x, 0.94, z));
+      for (const sz of [-1, 1]) postGeos.push(new THREE.CylinderGeometry(0.04, 0.04, 1.07, 6).translate(0, 0.53, sz * 6.4).rotateY(cg.rotation.y).translate(x, 0.46, z));
       g.add(cg); }
-    const fence = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
     const runs = [[0, -D / 2, W, 0], [0, D / 2, W, 0], [-W / 2, 0, D, Math.PI / 2], [W / 2, 0, D, Math.PI / 2]]; if (e.divider !== undefined) runs.push([0, e.divider, W, 0]);
     /* Photo 2f86d4647a (2015) / 1f091d12d7 (2001) / 23 Tennis 360: full-height chain-link fences also run between individual courts. e.cross = [[x, z0, z1], ...] (local metres) */
     for (const [cx, z0, z1] of e.cross || []) runs.push([cx, (z0 + z1) / 2, Math.abs(z1 - z0), Math.PI / 2]);
-    for (const [fx, fz, fw, rot] of runs) { const f = new THREE.Mesh(new THREE.PlaneGeometry(fw, 3.0), fence); f.position.set(fx, 1.6, fz); f.rotation.y = rot; g.add(f);
-      const n = Math.round(fw / 3); for (let k = 0; k <= n; k++) { const t = -fw / 2 + fw * k / n, fp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.1, 6), M(0x4a5054)); fp.position.set(rot ? fx : fx + t, 1.55, rot ? fz + t : fz); g.add(fp); } }
+    /* 360 s23 + IMG_8276 (Oct 2026): real chain-link you see the courts through (was a flat grey sheet): galvanized posts every 3 m, a top rail and a rail half way up.
+       Height 3.05 m (10 ft) above the courts: 2019 LiDAR, fence tops 3.0-3.15 m. */
+    const FY = 0.45, FH = 3.05, fenceG = new THREE.Group(), lines = [];
+    for (const [fx, fz, fw, rot] of runs) { if (rot) { lines.push([fx, fz - fw / 2, fx, fz + fw / 2]); continue; }
+      /* 360 s23: every back court has its own gate in the middle fence. e.gates = [x, ...] on the divider (local metres): taller posts with ball caps, a 2.05 m door, mesh above it. */
+      let x0 = fx - fw / 2; const gs = fz === e.divider ? [...(e.gates || [])].sort((p, q) => p - q) : [];
+      for (const gx of gs) { lines.push([x0, fz, gx - 0.55, fz]); x0 = gx + 0.55; }
+      lines.push([x0, fz, fx + fw / 2, fz]); }
+    chainLink(fenceG, lines, { h: FH, y0: FY, base: FY - 0.1, style: 'galvanized', spacing: 3.0, mid: true, postR: 0.035 });
+    for (const gx of e.gates || []) { const z = e.divider;
+      chainLink(fenceG, [[gx - 0.55, z, gx + 0.55, z]], { h: FH - 2.12, y0: FY + 2.12, style: 'galvanized', spacing: 1.1, postR: 0.02 });   // mesh above the door
+      chainLink(fenceG, [[gx - 0.46, z, gx + 0.46, z]], { h: 2.0, y0: FY + 0.05, style: 'galvanized', spacing: 0.92, postR: 0.02, mid: true });   // the door
+      const pg = []; for (const s of [-0.55, 0.55]) pg.push(new THREE.CylinderGeometry(0.05, 0.05, FH + 0.22, 10).translate(gx + s, FY - 0.1 + (FH + 0.22) / 2, z), new THREE.SphereGeometry(0.065, 10, 6).translate(gx + s, FY + FH + 0.15, z));
+      pg.push(new THREE.BoxGeometry(0.92, 0.035, 0.035).translate(gx, FY + 0.07, z), new THREE.BoxGeometry(0.05, 0.14, 0.1).translate(gx + 0.48, FY + 1.05, z));   // door sill bar, latch
+      fenceG.add(new THREE.Mesh(mergeGeometries(pg.map(p => p.toNonIndexed()), false), new THREE.MeshStandardMaterial({ color: PALETTE.fence.galvanizedPost, roughness: 0.5, metalness: 0.3 }))); }
+    g.add(mergeByMaterial(fenceG));
     if (!e.lights) for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2]]) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 9, 8), M(0x8c949a)); lp.position.set(lx, 4.5, lz); g.add(lp);
       const hd = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.3), M(0xd8dadb)); hd.position.set(lx, 9.0, lz); g.add(hd); }
     /* Photos 3d93f9ef53 (2012), 2f86d4647a (2015), f7ad9ef805 (2014) / 23 Tennis 360: the light poles stand along the fences and inside the complex
        (not at the corners), each with a crossbar carrying TWO lamp heads aimed into the courts. e.lights = [[x, z], ...] (local metres). */
-    for (const [lx, lz] of e.lights || []) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 10, 8), M(PALETTE.steel)); lp.position.set(lx, 5.45, lz); g.add(lp);
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.08), M(PALETTE.steel)); bar.position.set(lx, 10.3, lz); g.add(bar);
+    for (const [lx, lz] of e.lights || []) { const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 10, 8), M(PALETTE.steel)); lp.position.set(lx, 5.45, lz); gear.add(lp);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.08), M(PALETTE.steel)); bar.position.set(lx, 10.3, lz); gear.add(bar);
       const aim = lz > 0 ? -1 : 1;   // lamps face the middle of the complex
-      for (const sx of [-0.8, 0.8]) { const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.2, 0.4, 10), M(PALETTE.concrete)); hd.position.set(lx + sx, 10.35, lz + aim * 0.12); hd.rotation.x = aim * 1.1; g.add(hd); } }
+      for (const sx of [-0.8, 0.8]) { const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.2, 0.4, 10), M(PALETTE.concrete)); hd.position.set(lx + sx, 10.35, lz + aim * 0.12); hd.rotation.x = aim * 1.1; gear.add(hd); } }
+    if (netGeos.length) { gear.add(new THREE.Mesh(mergeGeometries(netGeos, false), netM), new THREE.Mesh(mergeGeometries(postGeos, false), M(0x222222)));
+      gear.updateMatrixWorld(true); g.add(e.gear ? gltfAsset('sports-gear', mergeByMaterial(gear), e.gear) : gear); }
       /* Henry (Dec 6, T043): "Tennis use the new colors, but we can have a setting to show an older version maybe." Blue courts on green stay the
        default (2015 and 2019 year buttons). The viewer's 2010 year button (it already switches the aerial photo) also shows the older surface the
        2001-2012 photos show (T001f): green play areas on a red/brick surround, same lines. Built only the first time 2010 is picked. The real

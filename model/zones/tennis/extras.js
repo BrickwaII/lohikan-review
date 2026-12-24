@@ -8,5 +8,8 @@ export const EXTRAS = [
        2 along the north fence, 1 inside the complex just north of the divider. Positions from 360 bearings, about +-4 m (OPEN, asked Henry). */
     lights: [[-36, 27.9], [-12, 27.9], [12, 27.9], [36, 27.9], [-32, -27.9], [30, -27.9], [1.2, -9.4]],
     /* Henry (Dec 5, T040d): better ground textures everywhere. photo: courts and surround use the real acrylic from the 23 Tennis 360 (blue play areas exactly inside the lines, green beyond), lines at regulation positions as in the 360. */
+    /* 360 s23 (T196): one gate per back court in the middle fence: the middle one at that court's net, the outer two just past the cross fences (read off the 360 by counting posts, about +-1.5 m) */
+    gates: [-19.0, 1.2, 21.3],
+    gear: { files: ['sports-gear_lod0_tennis.opt.glb', 'sports-gear_lod1_tennis.opt.glb'], lods: [0, 110], eager: false, far: 190, reach: 0 },   /* T196: nets and floodlights from Blender (assets/sports-gear) */
     photo: true },   /* 23 Tennis 360 + NAIP 2019: 3 courts (E-W) in the north row, 8 courts (N-S) in the south row, blue on green, chain-link fences, light poles */
 ];

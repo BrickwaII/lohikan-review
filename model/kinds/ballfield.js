@@ -11,7 +11,10 @@ export function ballfield(e, g) {   // diamond with home plate at the origin, fi
     const home = new THREE.Mesh(...(dirt(new THREE.CircleGeometry(4, 24), 8) || [new THREE.CircleGeometry(4, 24), M(0xc9ad80)])); home.rotation.x = -Math.PI / 2; home.position.y = 0.04; P0.add(home);
     const chalk = M(0xf4f4f0); for (const sg of [-1, 1]) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(R * 1.6, 0.12), chalk); ln.rotation.x = -Math.PI / 2; ln.rotation.z = sg * Math.PI / 4; ln.position.set(Math.cos(sg * Math.PI / 4) * R * 0.8, 0.06, -Math.sin(sg * Math.PI / 4) * R * 0.8); P0.add(ln); }
     const d = B / Math.SQRT2; for (const [bx, bz] of [[d, -d], [2 * d, 0], [d, d]]) { const bs = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.4), chalk); bs.position.set(bx, 0.08, bz); P0.add(bs); }
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 0.45), chalk); plate.position.set(0, 0.06, 0); P0.add(plate);
+    /* photo 69e055ed73 (2007): home plate is the usual five-sided plate, its point toward the backstop; 360 s27: a white 0.61 x 0.15 m pitcher's rubber */
+    const ps = new THREE.Shape([[0.216, 0.216], [0.216, -0.216], [0, -0.216], [-0.216, 0], [0, 0.216]].map(p => new THREE.Vector2(...p)));
+    const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(ps, { depth: 0.04, bevelEnabled: false }), chalk); plate.rotation.x = -Math.PI / 2; plate.position.y = 0.04; P0.add(plate);
+    const rubber = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.61), chalk); rubber.position.set(d, 0.21, 0); P0.add(rubber);
     const mound = new THREE.Mesh(...(dirt(new THREE.CylinderGeometry(2.4, 2.8, 0.2, 24), 5.6) || [new THREE.CylinderGeometry(2.4, 2.8, 0.2, 24), M(0xb89a6c)])); mound.position.set(d, 0.1, 0); P0.add(mound);
     const fence = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
     if (!e.backstop) {   // T060 (Dec 10): the old arc backstop below is kept only for a ballfield without e.backstop
@@ -42,6 +45,8 @@ export function ballfield(e, g) {   // diamond with home plate at the origin, fi
     if (e.backstop) { const b = e.backstop, H = b.h || 3.6, Bk = -(b.back || 3.2), Hc = b.half || 3, Wb = -(b.wingBack || 1.3), Wh = b.wingHalf || 5.5, hood = b.hood || 1.2, rise = b.hoodRise ?? 0.5;
       const BS = new THREE.Group(); BS.name = 'backstop'; g.add(BS);   // on the group's base (terrain at home plate), not on the lifted field surface, so the posts reach the ground
       chainLink(BS, [[Wb, -Wh, Bk, -Hc], [Bk, -Hc, Bk, Hc], [Bk, Hc, Wb, Wh]], { h: H, y0: 0, style: 'vinyl', spacing: 3.0, mid: true });
+      /* T196: the low fences along the baselines (360 s27: posts, top rail, open gap beside the backstop; 2019 LiDAR: the exact lines, 1.4 m high). b.side = [[x0, z0, x1, z1], ...] from home plate */
+      if (b.side) chainLink(BS, b.side, { h: 1.4, y0: 0, style: 'galvanized', spacing: 3.4 });
       const steel = new THREE.MeshStandardMaterial({ color: PALETTE.fence.vinylPost, roughness: 0.5, metalness: 0.3 }), rr = 0.03;
       const tube = (A, B) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, A.distanceTo(B), 6), steel); r.position.copy(A).add(B).multiplyScalar(0.5);
         r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); r.userData.offGround = true; BS.add(r); };

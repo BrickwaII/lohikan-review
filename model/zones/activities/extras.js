@@ -1,7 +1,14 @@
 // activities: outdoor objects (built by model/kinds/<type>.js)
 // map = position on the camp map; see notes in ./NOTES.md before changing anything here.
 export const EXTRAS = [
-  { type: 'archery', name: 'Archery range', map: [1486.2, 1728.2], angleDeg: 149, len: 20, shed: [-12.6, -7.3, -0.68, '+z'], w: 22, d: 10 },   /* 25 Archery 360: shooting line with a rope on posts, white target backboard with 4 targets ~20 m away, small brown shed with a white door, split-rail fence; orientation inferred from Cooking appearing in the photo, so position is approximate */
+  { type: 'archery', part: 'range', name: 'Archery range', map: [1488.2, 1731.2], angleDeg: 139, w: 22, d: 10, settle: false,
+    gltf: { asset: 'activity-gear', files: [0, 1, 2].map(l => `activity-gear_lod${l}_archery.opt.glb`), lods: [0, 22, 60], eager: false, far: 260 } },
+  { type: 'archery', part: 'shed', name: 'Archery shed', map: [1493.75, 1717.8], angleDeg: 114.1, shed: [0, 0, 0, '+z'], w: 2.4, d: 2.4 },
+  /* 25 Archery 360: shooting line with a rope on posts, white target backboard with 4 targets ~20 m away, small brown shed with a white door, split-rail fence; orientation inferred from Cooking appearing in the photo, so position is approximate */
+    /* Henry (Dec 23, T198): "it would probably be good to prioritize the use of blender to update the models to be more realistic." The range is now what real 360 s25 shows,
+       measured with the camera T111g solved (1497.4, 1724.3): a canvas curtain on a pipe between four posts, four round targets on wooden easels ~21 m away, two rope lines on
+       stakes, and the split-rail fence at the top of the path (was a guess along the left side). Positions: assets/activity-gear/layout.py.
+       The shed: its corners in s25 (yaw 178 / 193.5 / 203.3) fit a 2.4 x 2.4 m shed 2.4 m north of the old spot, its door turned from NNE to ENE (toward the path, bearing 66). */
     /* Henry (Dec 11, T075, form Q9: no concrete foundations; "if they look needed in the model, they are probably just a few meters from their correct locations"):
        real 360 s25 (taken on the shooting line): the shed stands ~6.6 m from the camera at bearing ~188 (door 0.9 m wide spans 7.8 deg; door top/bottom
        angles give the distance), on ground ~0.4-0.5 m below the camera's, its white door on the face toward the shooting line (~NNE), left of centre.
@@ -46,29 +53,12 @@ export const EXTRAS = [
      spots on the field, matched within 1.5 m between the two years: 21 of them, the same layout both years). Shape from the blob size (small = can,
      middle = dorito, big = brick) and the turn of each are GUESSES (the 2017 video frames 88419eb5d9 / 9ea29df23d show white cans and tall pointed ones).
      The dark objects on the aerials (blue barrels on their sides, 52dc400b13, and paint-splattered plywood boxes, c5a6c99d5d, 2017) are not placed (OPEN). */
-  { type: 'props', name: 'Paintball bunkers', map: [1340.0, 1116.0], angleDeg: 0, items: [
-    { asset: 'bunker', shape: 'brick', at: [1315.8, 1118.2], heading: 0 },   // NAIP 2019+2022 blob ~7.0 m2
-    { asset: 'bunker', shape: 'dorito', at: [1318.8, 1129.8], heading: 67 },   // NAIP 2019+2022 blob ~4.0 m2
-    { asset: 'bunker', shape: 'brick', at: [1320.2, 1109.8], heading: 134 },   // NAIP 2019+2022 blob ~7.5 m2
-    { asset: 'bunker', shape: 'dorito', at: [1322.3, 1106.2], heading: 21 },   // NAIP 2019+2022 blob ~4.1 m2
-    { asset: 'bunker', shape: 'dorito', at: [1327.2, 1114.6], heading: 88 },   // NAIP 2019+2022 blob ~4.0 m2
-    { asset: 'bunker', shape: 'brick', at: [1329.2, 1127.4], heading: 155 },   // NAIP 2019+2022 blob ~6.5 m2
-    { asset: 'bunker', shape: 'dorito', at: [1329.6, 1107.3], heading: 42 },   // NAIP 2019+2022 blob ~4.1 m2
-    { asset: 'bunker', shape: 'dorito', at: [1333.5, 1113.4], heading: 109 },   // NAIP 2019+2022 blob ~4.0 m2
-    { asset: 'bunker', shape: 'brick', at: [1334.5, 1101.6], heading: 176 },   // NAIP 2019+2022 blob ~7.4 m2
-    { asset: 'bunker', shape: 'brick', at: [1334.9, 1119.7], heading: 63 },   // NAIP 2019+2022 blob ~6.4 m2
-    { asset: 'bunker', shape: 'can', at: [1337.2, 1129.3], heading: 130 },   // NAIP 2019+2022 blob ~3.5 m2
-    { asset: 'bunker', shape: 'can', at: [1339.0, 1109.2], heading: 17 },   // NAIP 2019+2022 blob ~3.9 m2
-    { asset: 'bunker', shape: 'can', at: [1340.5, 1115.8], heading: 84 },   // NAIP 2019+2022 blob ~3.5 m2
-    { asset: 'bunker', shape: 'dorito', at: [1343.6, 1114.1], heading: 151 },   // NAIP 2019+2022 blob ~4.4 m2
-    { asset: 'bunker', shape: 'dorito', at: [1345.1, 1108.4], heading: 38 },   // NAIP 2019+2022 blob ~4.1 m2
-    { asset: 'bunker', shape: 'can', at: [1351.0, 1116.9], heading: 105 },   // NAIP 2019+2022 blob ~3.9 m2
-    { asset: 'bunker', shape: 'can', at: [1351.0, 1126.6], heading: 172 },   // NAIP 2019+2022 blob ~3.9 m2
-    { asset: 'bunker', shape: 'can', at: [1356.8, 1118.3], heading: 59 },   // NAIP 2019+2022 blob ~3.9 m2
-    { asset: 'bunker', shape: 'can', at: [1357.8, 1103.7], heading: 126 },   // NAIP 2019+2022 blob ~3.8 m2
-    { asset: 'bunker', shape: 'dorito', at: [1363.2, 1123.4], heading: 13 },   // NAIP 2019+2022 blob ~4.1 m2
-    { asset: 'bunker', shape: 'can', at: [1366.0, 1109.2], heading: 80 },   // NAIP 2019+2022 blob ~3.6 m2
-  ] },
+  /* Henry (Dec 23, T198; "prioritize the use of blender"): the white things in the photos of 2012-2025 are round hay bales in white plastic wrap, new ones firm and old ones slumped with
+     straw showing (32bd445e07, 8c2398c100, 1c99ef114c, 501b2ab178, 53f2c1894e), not air bunkers; the 2019 LiDAR has them 0.7-1.3 m high at 13 of the 21 spots. Same 21 places + three more that
+     both aerials show. The dark objects are now placed too: board walls (bca02c7620, f24f707c6a; the fort in the middle: night photo 88419eb5d9), tyre stacks (1e3cd73ebf, cda89cde12) and blue
+     barrels (8c2398c100). GUESSES: which bale is firm or slumped, which dark spot is boards or tyres. Yellow-black air bunkers show only in 2010-2012 photos. Places: assets/activity-gear/layout.py. */
+  { type: 'activitygear', part: 'paintball', name: 'Paintball bunkers', map: [1340.0, 1116.0], angleDeg: 0, settle: false,
+    gltf: { asset: 'activity-gear', files: [0, 1, 2].map(l => `activity-gear_lod${l}_paintball.opt.glb`), lods: [0, 25, 75], eager: false, far: 300 } },
   { type: 'riflery', name: 'Riflery range', map: [1469.8, 1693.1], angleDeg: 185, len: 22, w: 36, d: 12, shack: { x: -10.25, len: 14, wid: 10, base: -0.5, floor: 0.42, eave: 2.65, ridge: 4.4 }, targetX: 11.95, targetGround: [0.55, 1.3], targets: 5, replaces: [[1480, 1694]], berm: { x0: 12.3, x1: 17.3, h: 3.6, half: 6 } },   /* Henry Nov 16: riflery is in a clearing in the woods north-west of the Rec Hall, reached by "the shortcut" from the back of Arts & Crafts. Layout (covered firing line at the path end, targets ~50 ft downrange) is a guess */
   /* Henry (Dec 10, form): "The riflery shack has a floor and a wall, kids lay down on a wooden floor to aim and fire at targets set up against a dirt barrier with the targets on it" (T076). No photo or 360 of riflery exists (360 s25 at archery only shows a pale grey roof through the trees at bearing ~207). The shack is the roofed building the LiDAR (no ground returns, 2.8 m eaves to a ~4.5 m E-W ridge) and NAIP 2010/2015/2019/2022 show at map x 1473-1487, y 1689-1699, right at the east end of the riflery clearing: 14 x 10 m, gable roof, wooden deck on posts, closed back and side walls, open toward the clearing (WSW). Targets 50 ft (15.2 m) from the open end on a dirt berm where the ground steps up ~1 m (DTM, x ~1458-1461). It replaces the small LiDAR blockout box there (replaces: viewer hides it). Range length and berm size are guesses (ask Henry). Origin = middle of the range; heights are relative to the viewer ground there (463.2). */
   /* 15 Outdoor Adventure + 16 Rock Climbing 360s; Henry 1:00 PM: in the woods at the end of a winding trail (~200-300 ft) from the NW side of Cabin 19; exact spot under the canopy is an estimate */

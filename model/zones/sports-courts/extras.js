@@ -11,6 +11,7 @@ export const EXTRAS = [
        fence, at the gazebo edge), so x is unchanged and asked. Gates (Henry "i think", s14 360 shows a gate frame with paired posts at the NW corner):
        1.2 m openings in the north fence 0.3 m in from the far west and far east corners. */
   { type: 'sandcourt', name: 'Volleyball (sand)', map: [1688.5, 1599.5], angleDeg: 0, w: 41, d: 14, nets: [0], pad: 0.4, photo: true },   /* sand extent from the 2019 aerial: x 1668-1709, y 1592.5-1606.5 (Henry: v5 made it run too long) */   // pad above the 0.25 m slope so the sand reads as one surface (Henry)   // Henry: one net
+    /* Henry (Dec 23, T189): IMG_8261 (Oct 2026): low pale edging, almost level with the grass: kinds/sandcourt.js lays sand and edging on the real ground now (7 cm over it), so pad is not used any more; the net is a real mesh */
     /* Henry (Dec 5, T040d): better ground textures everywhere. photo: real sand grain (from the 27 Baseball 360 infield; no 360 shows the volleyball sand) in the same approved colour, so the gaga pits stay a touch darker */
   { type: 'gaga', name: 'Gaga court', map: [1660.5, 1600.5], angleDeg: 0, r: 3.6, h: 0.8 },   // Henry: octagonal gaga court at the end of the volleyball area (round feature in NAIP)
   { type: 'bungee', name: 'Bungee Trampoline', map: [1641.0, 1569.0], angleDeg: 0, h: 8, r: 4.2 },

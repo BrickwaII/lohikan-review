@@ -11232,6 +11232,110 @@
      "after": "img/changes/manual-2026-12-23c_525_after.jpg",
      "notes": [],
      "task": "T185"
+    },
+    {
+     "place": "Dining Hall, inside",
+     "title": "The Dining Hall was an empty dark room. From the October 2026 photos and an older photo of the hall set for a meal it now has pine walls, the plywood ceiling with lights, fans and paper globes, the grey floor, rows of white tables with benches, and the serving line with drink machines and the moose head. The number of tables is a guess, and the campfire painting is a drawn version.",
+     "before": "img/changes/manual-2026-12-23c_526_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_527_after.jpg",
+     "notes": [],
+     "task": "T191"
+    },
+    {
+     "place": "Archery and paintball",
+     "title": "The archery range now stands where the 360 shows it, with its canvas curtain, four round targets on wooden stands, rope lines and the short split-rail fence at the path. The shed moved about 8 feet and faces the path. On the paintball field the white shapes are now wrapped hay bales as in the photos, with the wooden fort in the middle, tire stacks and blue barrels. Still a guess: which dark spots on the aerial are boards and which are tires.",
+     "before": "img/changes/manual-2026-12-23c_528_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_529_after.jpg",
+     "notes": [],
+     "task": "T198"
+    },
+    {
+     "place": "Pool",
+     "title": "The slide is now the curved white one from the 2013 360, the pool edge is single red bricks over small blue tiles, and one lane rope with blue and white floats replaces the two plain blue bars. Lane lines and the steel ladder rails are new too.",
+     "before": "img/changes/manual-2026-12-23c_530_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_531_after.jpg",
+     "notes": [],
+     "task": "T188"
+    },
+    {
+     "place": "Amphitheater stage and Rec Hall doors",
+     "title": "The stage looks like the real one inside: the sunburst with its stars and the two theater signs are redrawn after the October 2026 photos, the ceiling has its rafters, arch and colored lamps, and the entryway on the left is at the back beside the sunburst. In the Rec Hall, the double doors on the long wall are white with small windows, like in the 360. Guesses: where exactly each lamp hangs, and the outside color of the doors.",
+     "before": "img/changes/manual-2026-12-23c_532_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_533_after.jpg",
+     "notes": [],
+     "task": "T192"
+    },
+    {
+     "place": "Art Center, inside",
+     "title": "The pottery room is furnished like the 2013 360: wheels, tables, benches, the red shelf, sink, shelves and posters. Arts & Crafts has its picnic tables, sinks, work benches, painted boards and activity signs, and the trophy wall has white-framed cases. Three closet doors moved to where the 360 shows them. The woodshop is still empty, because no picture shows it. Guesses: the number of tables and where some signs hang.",
+     "before": "img/changes/manual-2026-12-23c_534_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_535_after.jpg",
+     "notes": [],
+     "task": "T193"
+    },
+    {
+     "place": "Riding rings",
+     "title": "The white fence has two boards and follows the slope, with the way in by the barn. The jumps and the green bleacher stand where the 2013 drone picture shows them. In the indoor ring no grass comes through the sand and the posts have proper braces.",
+     "before": "img/changes/manual-2026-12-23c_536_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_537_after.jpg",
+     "notes": [],
+     "task": "T197"
+    },
+    {
+     "place": "ATV shed",
+     "title": "The lawn no longer comes up through the floor and the porch, and the floor inside is concrete.",
+     "before": "img/changes/manual-2026-12-23c_538_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_539_after.jpg",
+     "notes": [],
+     "task": "T197"
+    },
+    {
+     "place": "Lower Office, lake side",
+     "title": "The deck stands on white posts and is open underneath, with the front of Cabin 5 behind it: the door with the 5 sign, windows and benches. The deck has the low flat white railing, the big windows and cream doors are where the 360 shows them, and the chimney moved to the corner. A guess: the posts along the west side.",
+     "before": "img/changes/manual-2026-12-23c_540_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_541_after.jpg",
+     "notes": [],
+     "task": "T186"
+    },
+    {
+     "place": "Sports Center, front",
+     "title": "The front has its big white letters, white roof edge, floodlights, dark barn doors, hedge, shrubs and the little shed, from an October 2026 photo. The sand court lies flat on the grass with a thin edge, and its net is a real mesh with a white band.",
+     "before": "img/changes/manual-2026-12-23c_542_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_543_after.jpg",
+     "notes": [],
+     "task": "T189"
+    },
+    {
+     "place": "Camp bell",
+     "title": "The camp bell now stands on its stone base on the lawn below the Upper Office, with the big wheel on its side, and the low eight-sided wooden pit stands beside it. Their places and sizes were measured from three October 2026 photos, the 2019 laser scan and the aerial photos.",
+     "before": "img/changes/manual-2026-12-23c_544_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_545_after.jpg",
+     "notes": [],
+     "task": "T187"
+    },
+    {
+     "place": "Cabins 12 to 19",
+     "title": "Measured again from the laser scan and the 2013 Boys Campus 360. They now stand at the right angle and size, most with a lower floor. Cabins 16 to 19 have an open front deck with a small roof over each front door and the stairs in the middle; 14 and 15 have their lower back wing; 12 to 15 have their pairs of square windows and number plates. The stairs of 14 (right) and 15 (left) changed sides. Under all raised cabins you now see dark wood instead of the orange floor. Still guesses: the windows of 16 to 19 and of the two back wings.",
+     "before": "img/changes/manual-2026-12-23c_546_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_547_after.jpg",
+     "notes": [],
+     "task": "T194"
+    },
+    {
+     "place": "Cabins 20 to 24",
+     "title": "Measured again with the laser scan and the October 2026 photos. They are longer and lower, with a small porch roof over each of the two doors, wavy sideways boards, windows beside the doors and in the ends, A and B signs, and longer outside stairs to the staff rooms. Cabin 22 faces the road again. Still guesses: the back walls and what is under the small roof behind 22, 23 and 24.",
+     "before": "img/changes/manual-2026-12-23c_548_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_549_after.jpg",
+     "notes": [],
+     "task": "T195"
+    },
+    {
+     "place": "Tennis and sports fields",
+     "title": "The tennis courts have real chain-link fences you can see through, gates, sagging nets with a white band and round twin floodlights. The ball field got its batting cage, green bleacher, low fences and benches. The Upper Field got its soccer goals, moved lacrosse goals and the missing shelter. Places come from the 360s, the 2019 aerial and the laser scan.",
+     "before": "img/changes/manual-2026-12-23c_550_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_551_after.jpg",
+     "notes": [],
+     "task": "T196"
     }
    ]
   }

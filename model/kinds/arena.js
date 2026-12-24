@@ -6,10 +6,23 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
     const x0 = e.x0, x1 = e.x1, HW = e.hw, EH = e.eave || 6, RISE = e.rise || 4, L = x1 - x0, CX = (x0 + x1) / 2, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
     const dirt = new THREE.Mesh(new THREE.BoxGeometry(L, 0.6, 2 * HW), M(0x8a7064)); dirt.position.set(CX, -0.2, 0); g.add(dirt);
     /* Henry (Dec 5 2026, T040e): e.floorTex = a photo floor from core/materials.js FLOOR_TEX (the ring's own sand from 360 s11), laid just over the dirt box */
-    if (e.floorTex) g.add(floorPlane(e.floorTex, x0, x1, -HW, HW, 0.105, { roughness: 0.9 }));
+    if (e.floorTex) { const sand = floorPlane(e.floorTex, x0, x1, -HW, HW, 0.105, { roughness: 0.9 }); g.add(sand);
+      /* T197 (Dec 23; 360 s11 2013: sand from post to post, no grass): the ground under the ring is up to 9 cm higher than the flat sand along the
+         south-east side and at the north end, so grass came through. On the real terrain (core/settle.js hook) the sand is a 1.2 m grid that rises just over those swells and stays flat elsewhere. */
+      g.userData.underframe = gl => { const nx = Math.ceil(L / 1.2), nz = Math.ceil(2 * HW / 1.2), G = new THREE.PlaneGeometry(L, 2 * HW, nx, nz).rotateX(-Math.PI / 2).translate(CX, 0.105, 0), q = G.attributes.position, uv = G.attributes.uv, s0 = sand.geometry.attributes;
+        const u = [s0.position.getX(0), s0.position.getX(1), s0.uv.getX(0), s0.uv.getX(1)], w = [s0.position.getZ(0), s0.position.getZ(2), s0.uv.getY(0), s0.uv.getY(2)];
+        for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i); let t = -1e9; for (const a of [-0.9, 0, 0.9]) for (const b of [-0.9, 0, 0.9]) t = Math.max(t, gl(Math.min(x1, Math.max(x0, x + a)), Math.min(HW, Math.max(-HW, z + b))));
+          q.setY(i, Math.max(0.105, t + 0.03)); uv.setXY(i, u[2] + (x - u[0]) * (u[3] - u[2]) / (u[1] - u[0]), w[2] + (z - w[0]) * (w[3] - w[2]) / (w[1] - w[0])); }
+        G.computeVertexNormals(); sand.geometry.dispose(); sand.geometry = G; sand.userData.offGround = true; }; }
     const wood = M(0x7a5a3c), post = M(0x5e4632);
-    for (let x = x0 + 0.2; x <= x1 + 0.01; x += 4.0) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.25, EH, 0.25), post); p.position.set(Math.min(x, x1 - 0.2), EH / 2, sz * (HW - 0.2)); g.add(p);
-      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 0.15), post); kb.position.set(Math.min(x, x1 - 0.2), EH - 0.8, sz * (HW - 0.9)); kb.rotation.x = sz * 0.6; g.add(kb); }
+    /* T197 (Dec 23; 360 s11, 2013, camera 6.8 m from the north-west side): the posts stand 2.44 m apart (every second truss; it was 4 m), a header beam runs along
+       their tops, and each knee brace goes from 3.9 m up the post up and INWARD to the truss 1.75 m in from the wall. They leaned outward before and touched neither post nor truss. */
+    const px = [x0 + 0.2]; for (let x = x0 + 1.82; x < x1 - 0.5; x += 2.44) px.push(x); px.push(x1 - 0.2);
+    const zp = HW - 0.2, KY = 3.9, KIN = 1.75, kl = Math.hypot(EH - KY, KIN - 0.1), ka = Math.atan2(KIN - 0.1, EH - KY);
+    for (const [i, x] of px.entries()) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, EH, 0.2), post); p.position.set(x, EH / 2, sz * zp); g.add(p);
+      if (i === 0 || i === px.length - 1) continue;
+      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.1, kl + 0.12, 0.14), post); kb.position.set(x + 0.12, (KY + EH) / 2, sz * (zp - (KIN + 0.1) / 2)); kb.rotation.x = -sz * ka; g.add(kb); }
+    for (const sz of [-1, 1]) { const hb = new THREE.Mesh(new THREE.BoxGeometry(L, 0.28, 0.1), post); hb.position.set(CX, EH - 0.16, sz * (zp - 0.15)); g.add(hb); }
     for (const sz of [-1, 1]) for (const y of [0.6, 1.25]) { const r = new THREE.Mesh(new THREE.BoxGeometry(L, 0.12, 0.08), wood); r.position.set(CX, y, sz * (HW - 0.45)); g.add(r); }
     const R = (HW * HW + RISE * RISE) / (2 * RISE), HALF = Math.asin(HW / R);
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const c2 = cv.getContext('2d'); c2.fillStyle = '#8a5a2e'; c2.fillRect(0, 0, 512, 512);
@@ -96,6 +109,7 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
       const hd2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, dw + 0.4), M(0xcfc6b4)); hd2.position.set(x1 - 0.3, dh + 0.1, dz); g.add(hd2); }
     for (const sz of [-1, 1]) { const sl = Math.hypot(HW, RISE); const pl = new THREE.Mesh(new THREE.PlaneGeometry(L, sl + 0.4), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: 0.8, emissive: 0x7a4c24, emissiveIntensity: 0.7 }));
       pl.rotation.x = -Math.PI / 2 + sz * Math.atan2(RISE, HW); pl.position.set(CX, EH + RISE / 2 + 0.05, sz * HW / 2); g.add(pl); }   // gable roof planes
+    if (e.jumps !== false) {   /* T197: s11 (2013) shows one jump with slatted wings; jumps: false = the zone places it itself (assets/riding-rings) */
     for (const jx of [CX - 8, CX + 6]) for (const sz of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.5, 0.6), M(0xf2f2f2)); st.position.set(jx, 0.75, sz * 1.8); g.add(st); }
-    for (const jx of [CX - 8, CX + 6]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.6, 6), M(0xf2f2f2)); pole.rotation.x = Math.PI / 2; pole.position.set(jx, 0.9, 0); g.add(pole); }
+    for (const jx of [CX - 8, CX + 6]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.6, 6), M(0xf2f2f2)); pole.rotation.x = Math.PI / 2; pole.position.set(jx, 0.9, 0); g.add(pole); } }
   }

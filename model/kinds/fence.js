@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { PALETTE } from '../core/materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { chainLink } from '../core/chainlink.js';
 /* Photo 4f0921918b (Henry label, 2014) + 0436daf862 (2016), T032: split-rail fences on sloping lawns. Optional per-point ground height:
    a line point may be [dx, dy, dz] (dz = ground height there above the entry's map point); rails tilt to follow it. e.color may be a
    PALETTE name like 'wood.weathered'. Points without dz and '#hex' colours work as before. */
@@ -10,7 +11,12 @@ const pal = c => (typeof c === 'string' && c.includes('.') && !c.startsWith('#')
 export function fence(e, g) {   // post-and-rail fence along polylines given as map offsets [dx, dy] from e.map (angleDeg 0: local x = dx, local z = -dy)
     const col = pal(e.color) || '#f4f4f0', M = new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.7, emissive: new THREE.Color(col), emissiveIntensity: 0.15 }), n = e.rails || 3, h = e.h || 1.3;
     if (e.stone) return drystone(e, g);   // T115e: dry-stone wall (Zeiger Plaza) along the same kind of line
-    if (e.chain) {   // chain-link: see-through mesh panel, top rail, steel posts every ~3 m
+    if (e.chain && e.link) {   /* T196: real chain-link (core/chainlink.js); points [dx, dy, dz] as above: each piece stands level at the higher of its two ends, its posts reach down to the lower one */
+      for (const line of e.lines || []) for (let i = 1; i < line.length; i++) { const [ax, ay, ah = 0] = line[i - 1], [bx, by, bh = 0] = line[i], pc = new THREE.Group();
+        chainLink(pc, [[ax, -ay, bx, -by]], { h, y0: 0, base: -0.25, style: e.link, spacing: 3.0, mid: h > 2 }); const L = Math.hypot(bx - ax, by - ay), sh = new THREE.Matrix4();   // follow the slope: shear every part by the ground's rise along the run
+        const kx = (bh - ah) / L * (bx - ax) / L, kz = -(bh - ah) / L * (by - ay) / L; sh.set(1, 0, 0, 0, kx, 1, kz, ah - kx * ax + kz * ay, 0, 0, 1, 0, 0, 0, 0, 1);
+        for (const m of [...pc.children]) { m.updateMatrix(); if (m.geometry.type === 'PlaneGeometry' || m.userData.offGround) { m.geometry.applyMatrix4(m.matrix).applyMatrix4(sh); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); } else m.position.y += ah + (bh - ah) * (((m.position.x - ax) * (bx - ax) - (m.position.z + ay) * (by - ay)) / (L * L)); g.add(m); } }
+    } else if (e.chain) {   // chain-link: see-through mesh panel, top rail, steel posts every ~3 m
       const mesh = new THREE.MeshStandardMaterial({ color: 0x5a6266, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }), steel = new THREE.MeshStandardMaterial({ color: 0x8c949a, metalness: 0.5, roughness: 0.5 });
       for (const line of e.lines || []) for (let i = 1; i < line.length; i++) { const [ax, ay] = line[i - 1], [bx, by] = line[i], az = -ay, bz = -by, L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax);
         const pnl = new THREE.Mesh(new THREE.PlaneGeometry(L, h), mesh); pnl.position.set((ax + bx) / 2, h / 2, (az + bz) / 2); pnl.rotation.y = -ang; g.add(pnl);

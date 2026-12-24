@@ -25,7 +25,9 @@ export const BUILDINGS = [
        henry_rec_hall_floor1_2026-12-15.png) has no south door (doors: north wall back stage, a pair on the north wall of the hall, the two
        east-end corners). So the door is removed instead of given steps. Was { side: -1, along: -10, w: 1.8 }. A south door west of x 5.2
        (back stage, not seen in s18) is not known: question for Henry. */
-    doors: [{ side: +1, along: -6.7, w: 2.0 }, { side: +1, along: 15.1, w: 1.1 }],
+    /* Henry (Dec 12: "I want to get to the point where the two are basically the same"; T192, Dec 23): the 360 s18 shows the north doors as a white pair with small panes in the
+       upper half (north wall elevation, T113); they were plain brown. The outside face in the same white is a GUESS (no photo of it). */
+    doors: [{ side: +1, along: -6.7, w: 2.0, style: 'lite', color: '#e6e6e0' }, { side: +1, along: 15.1, w: 1.1 }],
     /* Henry (Dec 15): "the black box theater is on the second floor in the back, i believe it has a door way with stairs leading down to the ground at the
        back of the building". A doorway in the west (back) end wall at the black box floor (4.4 m), in the middle of the width (the only place with head
        room under the low gable), onto a small landing with a straight stair down along the wall to the south. Middle of the wall, landing size and

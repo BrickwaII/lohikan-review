@@ -5,6 +5,7 @@
    really open: barn doorway (Ghost IMG_8261 / 8308), canteen gaps, circus walk-through and west bay, NE corner, bottom of the east wall, south aisle (Henry, NOTES.md). */
 import { walkBoxes } from '../../core/walkboxes.js';
 import { SC_DOORS, CIRCUS_DOORS } from './data.js';
+import { SHED } from './front.js';
 
 const TALL = 4;   // walls end above the 3 m a dropped walker is looked for from, so nobody lands on a wall
 export function walkSolids(root, k) {
@@ -38,6 +39,7 @@ export function walkSolids(root, k) {
   wx(SOUTH_OPEN_X, cx1, NH + 0.25, NH + 0.35, [star('backstage'), star('shed')]); wx(SOUTH_OPEN_X, cx1, H - 0.08, H + 0.1, [door('weight-room')]); for (const x of [SOUTH_OPEN_X, cx1 - 11, cx1 - 4.6]) wz(NH + 0.3, H, x - 0.04, x + 0.04);
   for (const id of ['backstage', 'shed']) for (const [x, s] of star(id).map((v, i) => [v, i ? 1 : -1])) wz(NH, NH + 0.3, Math.min(x, x + s * 0.04), Math.max(x, x + s * 0.04));   // sides of the two passages
   for (let i = 0; i <= 5; i++) post(NORTH_OPEN_X + i * (cx1 - 0.2 - NORTH_OPEN_X) / 5, -H); for (const z of [-H + 0.3, -15.6]) post(cx1 - 0.2, z, 0.3); for (let x = cx0 + 0.2; x < SOUTH_OPEN_X; x += 3.2) post(x, H - 0.12);
+  { const [mx, my] = SHED.map, x = mx - 1761.4, z = 1610.6 - my; walls.push(box(x - SHED.w / 2, x + SHED.w / 2, -1, TALL, z - SHED.d, z)); }   /* Henry (Dec 23, T189): the little shed at the sand court (front.js) */
   // ---- floor: the slab, the walk at the west end; a half step round both (the ground lies 0.4-0.6 m lower)
   floors.push(box(X0 - 0.05, cx1 + 0.2, -1.6, 0.02, -H - 0.2, H + 0.2), box(X0 - 2.6, X0, -0.47, 0.03, -H - 0.3, H + 0.3), box(X0 - 3.0, cx1 + 0.6, -1.6, -0.24, -H - 0.7, H + 0.7));
 

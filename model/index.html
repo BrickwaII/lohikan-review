@@ -127,6 +127,8 @@ import { outlineIndex, tessellate, firstOf } from './core/pathgeo.js';   /* Henr
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
+/* Henry (Dec 23, T199): the new menu as a hidden preview, only with ?ui=new in the address (core/ui-new.js); without it nothing is loaded and nothing changes */
+const uiNew = new URLSearchParams(location.search).get('ui') === 'new' ? import('./core/ui-new.js').catch(e => console.warn('new menu off', e)) : null;
 const TOUR = 'https://claude.ai/artifact/2pSJXirafT5JpSVPqKU59v';
 const TILE_L = 473409.90326720476, TILE_B = 4631704.397881644, W = 3224, H = 3212, Z_BASE = 440;
 const YEARS = ['2010','2015','2019'];
@@ -1393,6 +1395,9 @@ renderer.setAnimationLoop(()=>{
   renderer.domElement.addEventListener('pointerup', e => { if (!dropping || !downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved < 8) dropAt(e.clientX, e.clientY); });
   addEventListener('keydown', e => { if (dropping && e.key === 'Escape') end(); });
 }
+
+uiNew?.then(m => m?.init({ THREE, camera, orbit, mode: () => mode, areas: AREAS, places: PLACES, pins: PINS, buildings: BUILDINGS, groups: { places: placeGroup, pins: pinGroup, notes: noteGroup }, goArea, goFlyTo,
+  currentView, showView, nearestPlace, worldToMap, groundZ, Z_BASE, speeds: SPEEDS.map(s => s[0]), pinCircus: () => { circusPinned = true; circusShow(); } }));   // T199
 
 /* Henry (Dec 9/13 2026, T119): "Draw on the model": draw lines, ovals and pins straight onto the live model; each is saved as camp-map
    coordinates with the view it was drawn in. The whole feature is model/core/markup.js (same file for both viewer pages); if it fails to
