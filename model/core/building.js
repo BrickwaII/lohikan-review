@@ -110,7 +110,10 @@ export function buildCampBuilding(cfg, renderer) {
   /* Henry (Dec 10, form Q13, T069): an upper-floor door with opens: true (senior cabins' gable doors into the staff rooms, which now exist
      inside) gets a doorway and a hinged leaf like a ground-floor door. */
   const openableWin = o => o.kind === 'door' && o.inside !== false && !o.fixed && ((o.y ?? 0) < 0.3 || o.opens === true) && (o.h || 2.1) >= 1.5;
-  for (const o of cfg.winList || []) if (openableWin(o)) { const w = o.w || 1.0, h = o.h || 2.1, Y = F + (o.y ?? 0);
+  /* T067 (Henry Dec 10, form Q4/Q5: the rooms of the Upper Office; photo 2550fcaef2, Oct 2026: from the Media Arts room you see the trees through the two front windows):
+     a winList window with see: true is a real hole through the outer wall and the inner finish. Windows without it are built exactly as before. */
+  const seeWin = o => o.see === true && o.kind !== 'door';
+  for (const o of cfg.winList || []) if (openableWin(o) || seeWin(o)) { const w = o.w || 1.0, h = o.h || (seeWin(o) ? 1.4 : 2.1), Y = F + (o.y ?? (seeWin(o) ? 0.9 : 0));
     const c = { n: o.wall, c: { '+x': EXT.x1, '-x': EXT.x0, '+z': EXT.z1, '-z': EXT.z0 }[o.wall], a0: o.at - w / 2, a1: o.at + w / 2, y0: Y, y1: Y + h, used: false }; DCUT.push(c); cutOf.set(o, c); }
   const cutsOn = (n, c, a, b) => DCUT.filter(k => k.n === n && Math.abs(k.c - c) < 0.02 && k.a0 < b - 0.01 && k.a1 > a + 0.01);
   for (const op of cfg.openLong || []) { const zz = op.side > 0 ? BODY[0][3] - 0.12 : BODY[0][2] + 0.12; for (let x = op.x0 + 0.15; x <= op.x1; x += (op.post || 4)) beam(0.22, roofYx(x, zz) - F, 0.22, M.post, Math.min(x, op.x1 - 0.15), (F + roofYx(x, zz)) / 2, zz); }
@@ -208,7 +211,7 @@ export function buildCampBuilding(cfg, renderer) {
   // ---- explicit windows / doors on any wall: {wall:'+x'|'-x'|'+z'|'-z', at, y (sill above floor), w, h, grid:[cols,rows], kind:'door', color}
   if (cfg.winList) { const ex = { x0: Math.min(...BODY.map(b => b[0])), x1: Math.max(...BODY.map(b => b[1])), z0: Math.min(...BODY.map(b => b[2])), z1: Math.max(...BODY.map(b => b[3])) };
     for (const o of cfg.winList) { const g = new THREE.Group(); const w = o.w || 1.0, h = o.h || (o.kind === 'door' ? 2.1 : 1.4), y = o.y ?? (o.kind === 'door' ? 0 : 0.9);
-      const leafy = (cutOf.get(o) || {}).used, paneM = o.kind === 'door' ? mat({ color: new THREE.Color(o.color || '#2c2118'), emissive: new THREE.Color(o.color || '#2c2118'), emissiveIntensity: 0.25 }) : M.win;
+      const leafy = !seeWin(o) && (cutOf.get(o) || {}).used, paneM = o.kind === 'door' ? mat({ color: new THREE.Color(o.color || '#2c2118'), emissive: new THREE.Color(o.color || '#2c2118'), emissiveIntensity: 0.25 }) : M.win;
       const hl = leafy ? Math.min(h, cutOf.get(o).ytop - F - y) : h;
       if (leafy) addLeaves(o, o.wall, o.at, { '+x': ex.x1, '-x': ex.x0, '+z': ex.z1, '-z': ex.z0 }[o.wall], F + y, 0.02, w, hl, paneM, backMat(o.color) || paneM);   /* Henry (Dec 11, T083a): the pane becomes a leaf */
       else { const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), paneM); pane.position.set(0, h / 2, 0.02); g.add(pane); }
@@ -225,7 +228,7 @@ export function buildCampBuilding(cfg, renderer) {
           if (Y > F + 0.05) part('beam', mid.clone().multiply(pm4(0, -h / 2 - t / 2, 0.045)), [w + 2 * t, t, 0.07], hexOf(M.winFrame)); } }   // raised doors keep their sill board
       /* Henry (Dec 10 area review, T057): inside: false = the opening leads into a room the model does not have yet (senior cabins' 2nd-floor
          staff-room doors in the gable ends), so it gets no inside face: no door hanging in the air on the main room's wall. */
-      if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + hl / 2, z: g.position.z, w, h: hl, nx, nz, door: o.kind === 'door', color: o.color, leaf: !!leafy }); } } }
+      if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + hl / 2, z: g.position.z, w, h: hl, nx, nz, door: o.kind === 'door', color: o.color, leaf: !!leafy, see: seeWin(o) }); } } }
   // ---- small sheds (e.g. outdoor bathrooms): {x0,x1,z0,z1,h,y0, doors:[{wall,at}]}
   for (const S of (cfg.sheds || []).filter(S => S.solid)) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2;
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.siding(w / 3, h / 3)); b.position.set(sx, y0 + h / 2, sz); root.add(b); box(w + 0.3, 0.12, d + 0.3, M.roof, sx, y0 + h + 0.06, sz);
@@ -454,7 +457,7 @@ export function buildCampBuilding(cfg, renderer) {
           a = A0; b = B0; } }
       for (const x of [x0 + e, x1 - e]) { const sh = new THREE.Shape(); sh.moveTo(z0 + e, F); sh.lineTo(z1 - e, F); sh.lineTo(z1 - e, roofY(z1 - e) - 0.05);
         for (const [pz] of [...PROF].reverse()) if (pz > z0 && pz < z1) sh.lineTo(pz, roofY(pz) - 0.05); sh.lineTo(z0 + e, roofY(z0 + e) - 0.05); sh.lineTo(z0 + e, F);
-        for (const o of OPEN_IN) if (o.leaf && o.nx === (x < (x0 + x1) / 2 ? -1 : 1) && Math.abs(o.x - (x < (x0 + x1) / 2 ? x0 : x1)) < 0.3 && o.z - o.w / 2 > z0 + e + 0.02 && o.z + o.w / 2 < z1 - e - 0.02) {   /* Henry (Dec 11, T083a): doorway */
+        for (const o of OPEN_IN) if ((o.leaf || o.see) && o.nx === (x < (x0 + x1) / 2 ? -1 : 1) && Math.abs(o.x - (x < (x0 + x1) / 2 ? x0 : x1)) < 0.3 && o.z - o.w / 2 > z0 + e + 0.02 && o.z + o.w / 2 < z1 - e - 0.02) {   /* Henry (Dec 11, T083a): doorway */
           const hl = new THREE.Path(), ya = Math.max(F + 0.01, o.y - o.h / 2), yb = o.y + o.h / 2; hl.moveTo(o.z - o.w / 2, ya); hl.lineTo(o.z - o.w / 2, yb); hl.lineTo(o.z + o.w / 2, yb); hl.lineTo(o.z + o.w / 2, ya); hl.lineTo(o.z - o.w / 2, ya); sh.holes.push(hl); }
         const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), cmat(I.wallEnd || I.wallLower || '#e8e2d0')); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m); } }
     if (I.wallLower || I.wallUpper) { const glassIn = mat({ color: 0xcfe2ee, transparent: true, opacity: 0.18, depthWrite: false }), trimIn = mat({ color: new THREE.Color(named(I.trim || '#b07a3c')) });

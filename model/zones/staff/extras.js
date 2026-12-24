@@ -29,4 +29,23 @@ export const EXTRAS = [
   { type: 'walk', name: 'Upper Office concrete walk', map: [1610.66, 1747.66], angleDeg: 0, w: 1.0, h: 0.06, lines: [[[-1.4, 10.9], [-2.47, 0.35], [-2.13, -0.19], [3.45, -0.75]], [[-1.54, 0.66], [1.35, 0.37]]] },
   /* T172, 360 s23 (pose solved, positions +-0.5 m) + tour aerial 01: three red benches on the lawn below the Condo, looking at the tennis courts. */
   { type: 'benches', name: 'Condo lawn benches', map: [1629.2, 1731.4], angleDeg: 0, list: [[-2.7, 0.4, 180], [0, 0, 180], [2.8, -0.2, 180]] },
+  /* T067 (Dec 23). Henry (Dec 10, form Q4): "the left door is to media arts, which has 3 main rooms, first a square room holding video games and the like, then it leads to
+     another small hallway shaped room, which is the email room, basically a table with 4 or so tables on it for kids to email their families, then to the left of that room
+     is the radio/photography room. that room also has a closet or two". Q5: "a square room circled by couches/chairs. Then there is a door to the next room ... "the evening
+     program office" ... even had a vending machine added. To the back right of that room is the true upper office, a smaller room that had like 3/4 desk areas ... in the back
+     of the entire upper office there is a bathroom and one more lounge area". Walls, doors and ceiling: data/photo_overrides.json b008 interior.
+     Photo 2550fcaef2 (Oct 2026): the video-game room's counter along the front and west wall, big brown table, V-cut benches, brown floor, dark window casings, ceiling lamp.
+     GUESSES: all furniture in the other rooms (which pieces: Henry's words; how many, where, what colour: guessed). assets/upper-office-inside/spec.json is the source of
+     every place; boxes = the same places as plain stand-ins. Loaded only within 40 m of the building. */
+  { type: 'solids', name: 'Upper Office inside', map: [1617.05, 1757.56], angleDeg: -5.8, elev: 470.1, gltf: { asset: 'upper-office-inside', frame: 'world', lods: [0, 16], eager: false, far: 40, reach: 4, castShadow: false, receiveShadow: false },
+    boxes: [
+      [-6.02, -2.04, 8.64, 9.22, 0, 0.81, '#8c644e'], [-6.02, -5.66, 5, 8.64, 0, 0.81, '#8c644e'], [-3.95, -1.51, 6, 7.22, 0, 0.8, '#8c644e'], [-3.65, -1.85, 5.48, 5.76, 0, 0.42, '#8c644e'],
+      [-3.65, -1.85, 7.48, 7.76, 0, 0.42, '#8c644e'], [-0.91, -0.21, -4.5, 0.9, 0, 0.74, '#96704a'], [-1.34, -0.9, -4.07, -3.63, 0, 0.84, '#3c3e44'], [-1.34, -0.9, -2.72, -2.28, 0, 0.84, '#3c3e44'],
+      [-1.34, -0.9, -1.37, -0.93, 0, 0.84, '#3c3e44'], [-1.34, -0.9, -0.02, 0.42, 0, 0.84, '#3c3e44'], [-6.01, -5.31, -2.8, -1, 0, 0.74, '#96704a'], [-5.24, -4.8, -2.12, -1.68, 0, 0.84, '#3c3e44'],
+      [-5.1, -3.1, -5.18, -4.48, 0, 0.74, '#96704a'], [5.12, 6, 4.35, 6.35, 0, 0.84, '#5c626c'], [5.12, 6, 6.5, 8.5, 0, 0.84, '#5c626c'], [1.9, 3.9, 8.32, 9.2, 0, 0.84, '#5c626c'],
+      [2.35, 4.35, 3.4, 4.28, 0, 0.84, '#5c626c'], [0, 0.88, 4.83, 5.77, 0, 0.84, '#5c626c'], [0, 0.88, 6.12, 7.07, 0, 0.84, '#5c626c'], [5.22, 5.98, 2.09, 3.01, 0, 1.83, '#344a70'],
+      [2.4, 4.4, 2.32, 3.2, 0, 0.84, '#5c626c'], [5.25, 6, -0.45, 1.15, 0, 0.74, '#96704a'], [4.8, 5.24, 0.13, 0.57, 0, 0.84, '#3c3e44'], [5.29, 5.99, -3, -1.5, 0, 0.75, '#96704a'],
+      [5.29, 5.99, -5.1, -3.6, 0, 0.75, '#96704a'], [2.51, 3.21, -3.25, -1.75, 0, 0.75, '#96704a'], [2.51, 3.21, -5.1, -3.6, 0, 0.75, '#96704a'], [4.78, 5.22, -2.47, -2.03, 0, 0.84, '#3c3e44'],
+      [4.78, 5.22, -4.57, -4.13, 0, 0.84, '#3c3e44'], [3.28, 3.72, -2.72, -2.28, 0, 0.84, '#3c3e44'], [3.28, 3.72, -4.57, -4.13, 0, 0.84, '#3c3e44'], [-5.5, -3.5, -9.24, -8.36, 0, 0.84, '#5c626c'],
+      [-4.4, -2.4, -6.24, -5.36, 0, 0.84, '#5c626c'], [-5.99, -5.11, -7.38, -6.43, 0, 0.84, '#5c626c'], [0.75, 2.25, -9.23, -8.53, 0, 0.75, '#96704a'], [1.28, 1.72, -8.42, -7.98, 0, 0.84, '#3c3e44']] },
 ];
