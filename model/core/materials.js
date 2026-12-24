@@ -17,6 +17,7 @@ export const PALETTE = {
     roofTimber: 0xc4853a, roofDeckTint: 0xffb070, roofBoardPale: 0xdcbb80 },   // Henry (Dec 12 photoreal focus; T117b, Dec 13): circus roof from the 360 s07: golden truss timber; tint that turns the wood-board texture into the dark orange-brown roof boards   // weathered: grey-brown outdoor deck boards and rails (boathouse deck, photos 657b5e3bf8 / 83041367b7, T030)
   paint: { red: 0xd23b2f, yellow: 0xf2c12e, blue: 0x2f6fd6, green: 0x3fb36b, white: 0xf4f1e6,
     railing: 0xe6e2d8 },   // Henry (Dec 23, T171): "Make all the railings white." Every porch, deck and stair railing (the painted white the Lower Office and Infirmary rails already had)
+  block: { face: 0x77787a, joint: 0x9a9b9a },   // T183 (Ghost 'Photo Oct 03 2026, 1 31 16 PM'): grey split-face concrete block with paler joints (the building behind the Welcome to Lohikan sign)
   concrete: 0xbfc4c8, steel: 0x5f6366, glass: 0xcfe3ef,
   stainless: 0xc9cdd0,   // T136 (Ghost IMG_8306, Oct 2026): bright stainless swim-dock ladders
   stone: { dry: 0x8b8781, dryDark: 0x6d6964, dryLight: 0xa39e96 },   // T115e (drone 360 s13, 2025): grey flat fieldstone of the Zeiger Plaza dry-stone wall
@@ -61,6 +62,12 @@ export function sidingTexture(style = STANDARD_SIDING, pattern = 'board') {
     : canvasTex(256, 256, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h);
       for (let x = 0; x < w; x += 28) { g.fillStyle = b; g.fillRect(x, 0, 4, h); g.fillStyle = `rgba(255,235,210,${0.02 + rnd() * 0.04})`; g.fillRect(x + 4, 0, 24, h); } }); });
 }
+/** Concrete block wall (T183, Ghost 'Photo Oct 03 2026, 1 31 16 PM'): 4 blocks of 0.406 m by 8 courses of 0.203 m = 1.625 m a repeat, running bond. */
+export function blockTexture() { return once('block', () => { const rnd = rng(23), hex = c => '#' + c.toString(16).padStart(6, '0');
+  return canvasTex(512, 512, (g, w, h) => { g.fillStyle = hex(PALETTE.block.joint); g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 8; r++) for (let c = -1; c < 4; c++) { const x = c * 128 + (r % 2) * 64, y = r * 64, v = rnd();
+      g.fillStyle = hex(PALETTE.block.face); g.fillRect(x + 2, y + 2, 124, 60); g.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.14})` : `rgba(0,0,0,${(0.5 - v) * 0.22})`; if (!(r % 2 && (c === -1 || c === 3))) g.fillRect(x + 2, y + 2, 124, 60);
+      for (let i = 0; i < 26; i++) { const q = rnd(); g.fillStyle = q > 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.08)'; g.fillRect(x + 4 + rnd() * 100, y + 4 + rnd() * 44, 6 + rnd() * 16, 4 + rnd() * 10); } } }); }); }
 /** Roof texture: shingles (grey/green) or standing-seam metal.
  *  Henry (Nov 25): the grey shingle roof is the real Dining Hall roof (2025 drone footage, tools/textures/make_roof_shingle.py)
  *  and every building with a grey shingle roof uses it. The procedural pattern below shows until the photo texture loads.

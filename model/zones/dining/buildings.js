@@ -141,14 +141,19 @@ export const BUILDINGS = [
      the 2019 LiDAR (roof cells x 1319.5-1327.5, y 1534.5-1540.5 above the viewer ground, ridge along north-south). Position and size from the
      LiDAR (walls = roof minus ~0.4 m overhang); door position from s13. OPEN: what it is used for and how old it is (question for Henry). */
   {
-    id: 'plaza_shed', name: 'Zeiger Plaza shed', map: [1323.5, 1537.5], angleDeg: 90, groundZ: 447.05,
-    len: 6.6, wid: 7.6, floor: 0.15, eave: 3.0, ridge: 4.5,
+    id: 'plaza_shed', name: 'Zeiger Plaza shed', map: [1323.7, 1537.8], angleDeg: 78.2, groundZ: 447.05,
+    /* T183 (Dec 23): turned and shortened after the 2019 LiDAR roof (103 of 106 points within 0.12 m): ridge along 78.2 deg (about square to the Dining Hall, was
+       90), roof 5.8 x 7.6 m (was 7.6 x 7.6), eaves 2.85 m, ridge 4.5 m. Ghost 'Photo Oct 03 2026, 9 55 46 AM' (camera solved on this roof) gives the same walls. */
+    len: 4.8, wid: 7.6, floor: 0.15, eave: 2.85, ridge: 4.5,
     roof: 'grey', siding: 'darkbrown', trim: 'white', eaveScallop: true,
     /* T154 (360 s24, a clear view of the south gable; s13): the shed has the same horizontal wavy-edge boards as the Dining Hall, down to the grass, and scallops
        along the gable; it was drawn with upright boards on a lattice skirt. */
     sidingStyle: 'liveedge', skirt: 'siding', gableScallop: true,
-    body: [[-2.9, 2.9, -3.4, 3.4]], porches: [],
+    body: [[-2.55, 2.55, -3.45, 3.45]], porches: [],   /* T183: was 5.8 x 6.8 m */
     windows: { spacing: 3, h: 1.0, sill: 1.0, sides: [] },
-    winList: [{ wall: '-x', at: 0.9, kind: 'door', w: 1.0, color: '#3d2a1c' }],   /* '#3d2a1c' = PALETTE.wood.door; -x = south gable, +z = east */
+    winList: [{ wall: '-x', at: 0.9, kind: 'door', w: 1.0, color: '#3d2a1c' },
+      /* T183: Ghost 'Photo Oct 03 2026, 9 55 46 AM', IMG_8289-8291 (Oct 2026): a white shuttered opening in the north gable and one in the west wall */
+      { wall: '+x', at: 0.15, y: 1.15, w: 1.25, h: 0.92, kind: 'door', color: '#e9e6dd', fixed: true, inside: false },
+      { wall: '-z', at: -0.3, y: 1.1, w: 1.6, h: 0.98, kind: 'door', color: '#e9e6dd', fixed: true, inside: false }],   /* '#3d2a1c' = PALETTE.wood.door; -x = south gable, +z = east */
     assumptions: ['T115e: LiDAR 2019 roof (ridge ~451.5 = 4.5 m over the lowest ground 447.05) + drone 360 s13 (2025) + 360 s24: dark log shed, grey roof, white scalloped trim, door on the south gable a little east of centre. Wall sizes are the LiDAR roof minus a guessed 0.4 m overhang (~0.5 m).'] },
 ];

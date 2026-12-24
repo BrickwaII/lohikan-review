@@ -18,13 +18,17 @@ export const BUILDINGS = [
     /* T115b: the building sits in the slope like the 360 shows (ground floor at the front lawn); the terrain under the rooms is lowered to
        the floor with a steep bank at the back (Ghost IMG_8315, Oct 2026, from the lot: the back wall's lower windows sit just over the
        ground). How the back really meets the ground is OPEN (NOTES.md). */
-    terrainCut: { flat: 0, bank: 1.5 },
+    /* T183 (Dec 23): bank 1.5 -> 0.8. The solved IMG_8316 puts the grass against the back wall 0.9-1.15 m over groundZ, just under the lower windows, rising
+       gently to the lot; the steep bank hid those windows from the lot. */
+    terrainCut: { flat: 0, bank: 0.8 },
     profile: [[-6.0, 5.1], [-0.25, 7.08], [5.6, 5.0]],
     roof: 'grey', siding: 'darkbrown', trim: 'white', railWhite: true, storeys: 2, skirt: 'siding',
+    sidingStyle: 'liveedge',   // T183: the boards run sideways on the back and the east end (Ghost IMG_8315/8316, Oct 2026); it was the upright default
     // body = the two-storey part; its front wall (z 2.9) is the upper floor's wall behind the balcony. The ground floor under the
     // balcony (z 2.9..5.1) is the next building, 'staff_infirmary_front'.
     body: [[-14.1, 14.1, -5.5, 2.9]],
-    windows: { spacing: 3.0, h: 1.2, sill: 0.9, sides: ['-z'] },   // back: two rows (Ghost IMG_8315)
+    windows: { spacing: 3.0, h: 1.2, sill: 0.9, sides: [] },   // back: two rows (Ghost IMG_8315); T183: sides was ['-z'], evenly spaced; now the measured windows in winList
+    cornerBoards: { y0: -1.0, w: 0.2, corners: ['+x-z'] },   // T183 (Ghost IMG_8315/8316, Oct 2026): a wide white board on the north-east corner, from the ground to the eave
     doors: [],
     /* T115b: upper-floor windows and two doors onto the balcony (360 s31 shows rooms opening onto it; the exact bays are a guess, the two
        doors keep the old estimate at x = -6 / +6); a door from the west deck into the upper floor (old estimate). */
@@ -39,6 +43,15 @@ export const BUILDINGS = [
       { wall: '+z', at: -6.0, y: 2.6, kind: 'door', w: 0.95, h: 2.0, color: '#c9b48a' },   // T132: was y 2.75 (on the lowered deck)
       { wall: '+z', at: 6.0, y: 2.6, kind: 'door', w: 0.95, h: 2.0, color: '#c9b48a' },
       { wall: '-x', at: 1.5, y: 2.6, kind: 'door', w: 0.95, h: 2.0 },
+      /* T183 (Ghost IMG_8316, Oct 2026, camera solved on the 2019 LiDAR eaves, the north-east corner and the balcony end): the back wall has a row of white-framed
+         sliding windows right under the eave and a row of square single windows just over the ground, not two evenly spaced rows of upright ones. Measured east of
+         x -1 (upper 0.3, 4.64, 7.16, 9.7, 12.15; lower -0.85, 4.0, 8.33, 12.2); further west no photo shows this wall: the rest is a guess (upper row mirrored,
+         lower row at the same spacing). */
+      ...[12.15, 9.7, 7.16, 4.64, 0.3, -4.64, -7.16, -9.7, -12.15].map(at => ({ wall: '-z', at, y: 3.37, w: 1.15, h: 1.14, slider: true, see: true })),
+      ...[12.2, 8.33, 4.0, -0.85, -5.0, -9.1, -12.9].map(at => ({ wall: '-z', at, y: 0.77, w: 0.95, h: 0.95, grid: [1, 1] })),
+      /* T183, same photo: the east end has three windows upstairs (the middle one smaller) and two low ones, partly behind a bush; it was a blank wall */
+      { wall: '+x', at: 2.05, y: 3.3, w: 1.2, h: 1.2, slider: true, see: true }, { wall: '+x', at: -0.42, y: 3.3, w: 0.85, h: 0.85, slider: true, see: true }, { wall: '+x', at: -3.4, y: 3.32, w: 1.25, h: 1.2, slider: true, see: true },
+      { wall: '+x', at: 0.68, y: 0.35, w: 1.0, h: 0.9, grid: [1, 1] }, { wall: '+x', at: -2.3, y: 0.35, w: 0.95, h: 0.9, grid: [1, 1] },
     ],
     porches: [
       /* T115b: the front balcony, under the main roof (LiDAR eave at z 5.6), white posts and X railing (360 s31, photo 4774612204) */
@@ -69,7 +82,7 @@ export const BUILDINGS = [
     terrainCut: { flat: 0, bank: 1.5 },
     profile: [[2.92, 2.67], [4.0, 2.68], [5.1, 2.67]],
     roofParts: [{ x0: -13.6, x1: 13.6 }],   // + the kit's 0.5 m overhang = flush with the end walls (no ledge)
-    roof: 'grey', siding: 'darkbrown', trim: 'white', skirt: 'siding',
+    roof: 'grey', siding: 'darkbrown', trim: 'white', skirt: 'siding', sidingStyle: 'liveedge',   // T183: sideways boards like the rest of the building
     body: [[-14.1, 14.1, 2.92, 5.1]],
     windows: { spacing: 3.4, h: 1.1, sill: 0.95, w: 1.2, sym: true, sides: ['+z'] },   // 360 s31: eight windows, four each side of the door
     doors: [],

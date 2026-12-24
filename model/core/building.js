@@ -6,7 +6,7 @@
 
 // Henry: two flagpoles stand between the two Senior Dining porches (not in the middle of the quad)
 import * as THREE from 'three';
-import { PALETTE, sidingTexture, roofTexture, STANDARD_SIDING, trackClone, floorPlane } from './materials.js';
+import { PALETTE, sidingTexture, blockTexture, roofTexture, STANDARD_SIDING, trackClone, floorPlane } from './materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeFurniture } from './furniture.js';
 import { registerParts } from './parts.js';
@@ -57,7 +57,14 @@ export function buildCampBuilding(cfg, renderer) {
   // roof sections along the ridge, each with its own cross-section (e.g. a lower or narrower east end)
   const PARTS = (cfg.roofParts || [{ x0: -L / 2, x1: L / 2, profile: PROF }]).map(q => ({ ...q, profile: q.profile || PROF }));
   const ry = (P, z) => { if (z <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) { const [z0, h0] = P[i - 1], [z1, h1] = P[i]; if (z <= z1) return h0 + (h1 - h0) * (z - z0) / (z1 - z0); } return P[P.length - 1][1]; };
-  const profAt = x => (PARTS.find(q => x >= q.x0 - 1e-6 && x <= q.x1 + 1e-6) || { profile: PROF }).profile;
+  const profAt0 = x => (PARTS.find(q => x >= q.x0 - 1e-6 && x <= q.x1 + 1e-6) || { profile: PROF }).profile;
+  /* T183 (Ghost 'Photo Oct 03 2026, 1 31 11 PM' + 2019 LiDAR, the block building behind the "Welcome to Lohikan" sign): a HIP roof. cfg.hip = metres from
+     each roof end to the ridge's end. len and the profile are then the roof's real edges (no extra 0.5 m overhang). Near the ends the roof is lower than
+     the gable profile, so the walls below follow the profile cut off at the hip plane's height. */
+  const HIPE = cfg.hip ? Math.min(PROF[0][1], PROF[PROF.length - 1][1]) : 0, HIPR = cfg.hip ? Math.max(...PROF.map(p => p[1])) : 0;
+  const profAt = !cfg.hip ? profAt0 : x => { const cap = HIPE + (HIPR - HIPE) * Math.max(0, Math.min(1, (L / 2 - Math.abs(x)) / cfg.hip)), P = PROF, o = [];
+    for (let i = 0; i < P.length; i++) { if (i > 0 && (P[i - 1][1] - cap) * (P[i][1] - cap) < 0) { const t = (cap - P[i - 1][1]) / (P[i][1] - P[i - 1][1]); o.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, cap]); } o.push([P[i][0], Math.min(cap, P[i][1])]); }
+    return o; };
   const roofYx = (x, z) => ry(profAt(x), z);
   const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); root.add(b); return b; };
   /* Henry (Dec 23, T152): "it would probably be good to prioritize the use of blender to update the models to be more realistic." Every plain box
@@ -77,7 +84,7 @@ export function buildCampBuilding(cfg, renderer) {
   const winParts = (T, w, h, o = {}) => { const at = m => T.clone().multiply(m), c = hexOf(M.winFrame);
     if (o.t && Math.abs(o.t - 0.1) > 0.005) { const t = o.t; for (const [bw, bh, x, y] of [[w + 2 * t, t, 0, h / 2 + t / 2], [w + 2 * t, t, 0, -h / 2 - t / 2], [t, h, -w / 2 - t / 2, 0], [t, h, w / 2 + t / 2, 0]]) part('beam', at(pm4(x, y, 0.045)), [bw, bh, 0.06], c); }
     else part('win_casing', at(pm4(0, 0, 0)), [w, h, 0.05], c);
-    const [gc, gr] = o.grid || [1, 1], kind = !o.grid ? LOOK.window : gr === 2 && gc === 1 ? 'sash_hung' : 'sash_fixed';
+    const [gc, gr] = o.grid || [1, 1], kind = o.slider ? 'sash_slider' : !o.grid ? LOOK.window : gr === 2 && gc === 1 ? 'sash_hung' : 'sash_fixed';
     part(kind, at(pm4(0, 0, 0)), [w, h, 0.05], LOOK.sash ?? c);
     if (kind === 'sash_fixed') { for (let i = 1; i < gc; i++) part('beam', at(pm4(-w / 2 + w * i / gc, 0, 0.03)), [0.035, h - 0.06, 0.035], c); for (let j = 1; j < gr; j++) part('beam', at(pm4(0, -h / 2 + h * j / gr, 0.03)), [w - 0.06, 0.035, 0.036], c); } };
   /* a door leaf of any kind: its outer and inner half (each in its own colour), a knob on both sides, three hinges on the side it swings to. T = the leaf
@@ -218,17 +225,35 @@ export function buildCampBuilding(cfg, renderer) {
       const detail = w >= 0.3 && !(o.kind === 'door' && h < 1.5);   /* T152: slivers (trim strips) and hatches keep their plain frame */
       const fr = (fw, fh, fx, fy) => { const b = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.07), M.winFrame); b.position.set(fx, fy, 0.05); if (detail) b.userData.partPlain = true; g.add(b); };
       const t = o.frame ?? 0.1; fr(w + 2 * t, t, 0, -t / 2); fr(w + 2 * t, t, 0, h + t / 2); fr(t, h, -w / 2 - t / 2, h / 2); fr(t, h, w / 2 + t / 2, h / 2);
-      const [gc, gr] = o.grid || (o.kind === 'door' ? [1, 1] : [1, 2]); for (let i = 1; i < gc; i++) fr(0.06, h, -w / 2 + w * i / gc, h / 2); for (let j = 1; j < gr; j++) fr(w, 0.06, 0, h * j / gr);
+      /* T183 (photo 2550fcaef2 / Ghost IMG_8628, Oct 2026, the Upper Office's front windows from inside; IMG_8315/8316, the Infirmary's back): two panes side by
+         side that slide past each other. slider: true on a window draws that instead of one pane over the other; windows without it stay as they were. */
+      const slider = o.slider === true && o.kind !== 'door';
+      const [gc, gr] = o.grid || (o.kind === 'door' ? [1, 1] : slider ? [2, 1] : [1, 2]); for (let i = 1; i < gc; i++) fr(0.06, h, -w / 2 + w * i / gc, h / 2); for (let j = 1; j < gr; j++) fr(w, 0.06, 0, h * j / gr);
       const Y = F + y; if (o.wall === '+x') { g.position.set(ex.x1, Y, o.at); g.rotation.y = Math.PI / 2; } else if (o.wall === '-x') { g.position.set(ex.x0, Y, o.at); g.rotation.y = -Math.PI / 2; }
       else if (o.wall === '+z') g.position.set(o.at, Y, ex.z1); else { g.position.set(o.at, Y, ex.z0); g.rotation.y = Math.PI; }
       root.add(g);
       if (detail) { g.updateMatrix(); const mid = g.matrix.clone().multiply(pm4(0, h / 2, 0));   /* T152 */
-        if (o.kind !== 'door') winParts(mid, w, h, { t, grid: o.grid || [gc, gr] });
+        if (o.kind !== 'door') winParts(mid, w, h, { t, grid: o.grid || [gc, gr], slider });
         else { if (Math.abs(t - 0.1) < 0.005) part('door_casing', mid, [w, h, 0.05], hexOf(M.winFrame)); else for (const [bw, bh, x, y] of [[w + 2 * t, t, 0, h / 2 + t / 2], [t, h, -w / 2 - t / 2, 0], [t, h, w / 2 + t / 2, 0]]) part('beam', mid.clone().multiply(pm4(x, y, 0.045)), [bw, bh, 0.07], hexOf(M.winFrame));
           if (Y > F + 0.05) part('beam', mid.clone().multiply(pm4(0, -h / 2 - t / 2, 0.045)), [w + 2 * t, t, 0.07], hexOf(M.winFrame)); } }   // raised doors keep their sill board
       /* Henry (Dec 10 area review, T057): inside: false = the opening leads into a room the model does not have yet (senior cabins' 2nd-floor
          staff-room doors in the gable ends), so it gets no inside face: no door hanging in the air on the main room's wall. */
       if (o.inside !== false) { const nx = o.wall === '+x' ? 1 : o.wall === '-x' ? -1 : 0, nz = o.wall === '+z' ? 1 : o.wall === '-z' ? -1 : 0; OPEN_IN.push({ x: g.position.x, y: Y + hl / 2, z: g.position.z, w, h: hl, nx, nz, door: o.kind === 'door', color: o.color, leaf: !!leafy, see: seeWin(o) }); } } }
+  /* T183 (Ghost 'Photo Oct 03 2026, 1 31 08 / 11 / 16 PM', the building behind the "Welcome to Lohikan" sign): the lower storey is grey split-face concrete block,
+     3 cm proud of the boards above it (the 2019 LiDAR even hit the ledge). cfg.lowerWall = { top: height over the building's ground }: a block skin round the four
+     outer walls, down into the ground, with a hole for every door and window of cfg.winList / cfg.doors (one-room bodies only). */
+  if (cfg.lowerWall) { const top = cfg.lowerWall.top, E3 = 0.03, bm = mat({ map: rep(blockTexture(), 1, 1), roughness: 0.95 }), hol = [...(cfg.winList || []).map(o => { const w = o.w || 1.0, h = o.h || (o.kind === 'door' ? 2.1 : 1.4), y = F + (o.y ?? (o.kind === 'door' ? 0 : 0.9)); return [o.wall, o.at - w / 2, o.at + w / 2, y, y + h]; }),
+      ...(cfg.doors || []).map(d => [d.side > 0 ? '+z' : '-z', d.along - d.w / 2, d.along + d.w / 2, F, F + 2.1])];
+    for (const [n, c, a0, a1, ry3] of [['+z', EXT.z1, EXT.x0, EXT.x1, 0], ['-z', EXT.z0, EXT.x0, EXT.x1, 0], ['+x', EXT.x1, EXT.z0, EXT.z1, 1], ['-x', EXT.x0, EXT.z0, EXT.z1, 1]]) { const sg = n[0] === '+' ? 1 : -1, sh = new THREE.Shape();
+      sh.moveTo(a0 - E3, -1.5); sh.lineTo(a1 + E3, -1.5); sh.lineTo(a1 + E3, top); sh.lineTo(a0 - E3, top); sh.lineTo(a0 - E3, -1.5);
+      for (const [w, h0, h1, y0, y1] of hol) { if (w !== n || y0 > top - 0.05) continue; const q = new THREE.Path(), yt = Math.min(y1, top - 0.02); q.moveTo(h0, y0); q.lineTo(h0, yt); q.lineTo(h1, yt); q.lineTo(h1, y0); q.lineTo(h0, y0); sh.holes.push(q); }
+      const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i) / 1.625, pp.getY(i) / 1.625);
+      const m = new THREE.Mesh(g, bm); if (ry3) { m.rotation.y = -Math.PI / 2; m.position.x = c + sg * E3; } else m.position.z = c + sg * E3; root.add(m);
+      const lm = mat({ color: PALETTE.block.face }); if (ry3) box(E3, 0.02, a1 - a0 + 2 * E3, lm, c + sg * E3 / 2, top - 0.01, (a0 + a1) / 2); else box(a1 - a0, 0.02, E3, lm, (a0 + a1) / 2, top - 0.01, c + sg * E3 / 2); } }
+  /* T183 (same photos; Ghost IMG_8315/8316, Oct 2026, the Infirmary): white upright boards on the outside corners. cfg.cornerBoards = { y0, w, corners: ['+x-z', ...] } */
+  if (cfg.cornerBoards) { const { y0 = F, w = 0.14, corners = ['+x+z', '+x-z', '-x+z', '-x-z'] } = cfg.cornerBoards, t = 0.03;
+    for (const c of corners) { const sx = c[0] === '+' ? 1 : -1, sz = c[2] === '+' ? 1 : -1, x = sx > 0 ? EXT.x1 : EXT.x0, z = sz > 0 ? EXT.z1 : EXT.z0, y1 = roofYx(x - sx * 0.02, z) - 0.02, h = y1 - y0;
+      box(w + t, h, t, M.winFrame, x + sx * (t - (w + t) / 2), (y0 + y1) / 2, z + sz * t / 2); box(t, h, w, M.winFrame, x + sx * t / 2, (y0 + y1) / 2, z - sz * w / 2); } }
   // ---- small sheds (e.g. outdoor bathrooms): {x0,x1,z0,z1,h,y0, doors:[{wall,at}]}
   for (const S of (cfg.sheds || []).filter(S => S.solid)) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2;
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.siding(w / 3, h / 3)); b.position.set(sx, y0 + h / 2, sz); root.add(b); box(w + 0.3, 0.12, d + 0.3, M.roof, sx, y0 + h + 0.06, sz);
@@ -266,7 +291,15 @@ export function buildCampBuilding(cfg, renderer) {
       if (st.y0 > 0.3) beam(0.15, Y0 + 1.5, 0.15, M.post, ax + ox, (Y0 - 1.5) / 2, az + oz); } }
   // ---- roof: one plane per profile segment, full length + overhang; gable trim at both ends; eave trim; ridge cap
   const oh = 0.5; const xMin = Math.min(...PARTS.map(q => q.x0)), xMax = Math.max(...PARTS.map(q => q.x1));
-  for (const q of PARTS) { const P = q.profile, a = q.x0 - (q.x0 <= xMin + 1e-6 ? oh : 0), b = q.x1 + (q.x1 >= xMax - 1e-6 ? oh : 0), cxp = (a + b) / 2;
+  if (cfg.hip) { /* T183: see profAt above. Two long slopes, two end slopes, fascia boards on all four edges and the boarded soffit the photo shows under them. */
+    const a = -L / 2, b = L / 2, z0 = PROF[0][0], z1 = PROF[PROF.length - 1][0], e = HIPE, r = HIPR, zr = PROF.reduce((u, v) => v[1] > u[1] ? v : u)[0], ra = a + cfg.hip, rb = b - cfg.hip;
+    const slope = (pts, along, up) => { const g = new THREE.BufferGeometry(), ix = pts.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]; g.setAttribute('position', new THREE.Float32BufferAttribute(ix.flatMap(i => pts[i]), 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(ix.flatMap(i => [along(pts[i]) / L, up(pts[i]) / cfg.wid * 2]), 2)); g.computeVertexNormals(); root.add(new THREE.Mesh(g, M.roof)); };
+    slope([[a, e, z0], [b, e, z0], [rb, r, zr], [ra, r, zr]], p => p[0], p => p[2] - z0); slope([[a, e, z1], [b, e, z1], [rb, r, zr], [ra, r, zr]], p => p[0], p => z1 - p[2]);
+    slope([[a, e, z0], [a, e, z1], [ra, r, zr]], p => p[2], p => p[0] - a); slope([[b, e, z0], [b, e, z1], [rb, r, zr]], p => p[2], p => b - p[0]);
+    for (const z of [z0, z1]) beam(L + 0.06, 0.2, 0.06, M.trim, 0, e - 0.09, z); for (const x of [a, b]) beam(0.06, 0.2, z1 - z0, M.trim, x, e - 0.09, (z0 + z1) / 2);
+    const so = mat({ color: PALETTE.wood.weathered }), W = EXT; for (const [w, d, x, z] of [[L, W.z0 - z0, 0, (W.z0 + z0) / 2], [L, z1 - W.z1, 0, (W.z1 + z1) / 2], [W.x0 - a, W.z1 - W.z0, (W.x0 + a) / 2, (W.z0 + W.z1) / 2], [b - W.x1, W.z1 - W.z0, (W.x1 + b) / 2, (W.z0 + W.z1) / 2]]) box(w, 0.02, d, so, x, e - 0.17, z); }
+  else for (const q of PARTS) { const P = q.profile, a = q.x0 - (q.x0 <= xMin + 1e-6 ? oh : 0), b = q.x1 + (q.x1 >= xMax - 1e-6 ? oh : 0), cxp = (a + b) / 2;
     for (let i = 1; i < P.length; i++) { const [z0, h0] = P[i - 1], [z1, h1] = P[i];
       quad([[a, h0, z0], [b, h0, z0], [b, h1, z1], [a, h1, z1]], M.roof);
       for (const x of [a, b]) { if (x === b && q.rakeMaxZ != null && z0 >= q.rakeMaxZ - 1e-6) continue;   /* T115h (photo p00617): the east rake board stops where the flat end roof takes over */
@@ -327,10 +360,12 @@ export function buildCampBuilding(cfg, renderer) {
       if (!P.level && !cfg.stilts && !P.stilts && !P.noDeck) quad(horiz ? [[x0, -1.5, a[1]], [x1, -1.5, a[1]], [x1, F - 0.15, a[1]], [x0, F - 0.15, a[1]]] : [[a[0], -1.5, z0], [a[0], -1.5, z1], [a[0], F - 0.15, z1], [a[0], F - 0.15, z0]], M.skirt);
       /* Henry (Dec 12, T105): "I cannot enter cabins". With an even number of post bays a porch post stood in the middle of the stair opening
          (junior cabins' centred stairs, senior front stairs) and blocked the way up. A post that would fall in a stair opening moves to its nearer side. */
-      const sgap = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]);
+      /* T183: P.openings [{edge, at, width}] = a gap in the railing where a free-standing stairway (cfg.stairways) arrives, without adding a porch stair */
+      const EXITS = [...(P.stairs || []), ...(P.openings || [])];
+      const sgap = EXITS.filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]);
       const offGap = t => { for (const [g0, g1] of sgap) if (t > g0 - 0.12 && t < g1 + 0.12) return t - g0 < g1 - t ? g0 - 0.12 : g1 + 0.12; return t; };
       const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor || P.open ? M.rail : M.post, px, (pb + pt) / 2, pz); }   /* Henry (Dec 23, T171): rail posts white (also the ~1 m posts of a small landing without a rail between them); posts that carry a roof stay brown unless railColor */
-      const gaps = (P.stairs || []).filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]).sort((p, q) => p[0] - q[0]);
+      const gaps = EXITS.filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]).sort((p, q) => p[0] - q[0]);
       if (P.rail) { let s0 = t0; for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue;
         const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; asPlain(box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, M.rail, mx, F + 0.95, mz));
         const on = t => { const [ax, az] = at(t); return (cfg.porches || []).some(Q => Q !== P && (Q.level || 0) === (P.level || 0) && Q.rail && ax > Q.x0 - 0.01 && ax < Q.x1 + 0.01 && az > Q.z0 - 0.01 && az < Q.z1 + 0.01); };
