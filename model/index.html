@@ -719,6 +719,9 @@ try {
                     is darker, rougher soil with grass growing in from the edges and between the lines (ground/grass_worn.jpg, from s15) and ruts along the track
                     (photo 6b5bb1e9fe, 2017: a worn dirt line through grass) */
                  rut:{file:'dirt_road.jpg', m:3.5, fade:0.6, macro:0.16, fx:{tint:[132,108,82], grain:1.7, lay:'ground/grass_worn.jpg', layM:3.3, layAmt:0.6, layFit:0.0, track:0, damp:0.8, dust:0.1, rut:0.3}},
+                 /* Henry (Dec 12, T111: "photo realistic to the overall fields and roads"; T111g, Dec 23): foot paths worn bare in the lawn ('worn' in paths.json):
+                    dry pale soil with grass growing in from a soft uneven edge, colour from the sunlit archery path in 360 s25. Same shader as 'dirt', other numbers. */
+                 worn:{file:'dirt_road.jpg', m:3.5, fade:0.45, jit:0.35, macro:0.14, fx:{tint:[176,152,122], grain:1.4, lay:'ground/grass_worn.jpg', layM:3.3, layAmt:0.55, layFit:0.0, track:0, damp:0.3, dust:0.35, rut:0}},
                  sand:{file:'ground/sand_beach.jpg', m:2.9, fade:1.2, macro:0.14}, grass:{file:'ground/grass_field.jpg', m:3.3, fade:2.5, macro:0.14},
                  lawn:{file:'ground/grass_lawn.jpg', m:3.3, fade:2.5, macro:0.12},
                  /* Henry (Dec 12, T111e): the fields were "flat olive" (T111 sweep R5); the real drone 360s (s04 over the Middle Field, s05 golf, s13,
@@ -795,12 +798,13 @@ try {
                concrete:groundMat('concrete',{polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4}),   // Henry (Dec 12, T115j)
                dirt:groundMat('dirt',{polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}),
                rut:groundMat('rut',{polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}),
+               worn:groundMat('worn',{polygonOffset:true, polygonOffsetFactor:-2.5, polygonOffsetUnits:-2.5}),   // T111g: under the roads it runs into
                sand:groundMat('sand',{polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}),
                grass:groundMat('grass',{opacity:0.85, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}),
                lawn:groundMat('lawn',{opacity:0.85, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}),
                field:groundMat('field',{opacity:0.85, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}) };   // Henry (Dec 12, T111e)
-  const ORDER={grass:-5, lawn:-5, field:-5, sand:-4, dirt:-3, rut:-3, paved:-2, concrete:-2};   // T115j: concrete like paved
-  /* Henry (Nov 25, stop 4): grass peeked through road edges; finer drape (< terrain grid 1.5 m) keeps the road on top */ const tess=[1.2, 12]; const byType={grass:[],lawn:[],field:[],sand:[],paved:[],dirt:[],rut:[],concrete:[]};
+  const ORDER={grass:-5, lawn:-5, field:-5, sand:-4, worn:-3.5, dirt:-3, rut:-3, paved:-2, concrete:-2};   // T115j: concrete like paved
+  /* Henry (Nov 25, stop 4): grass peeked through road edges; finer drape (< terrain grid 1.5 m) keeps the road on top */ const tess=[1.2, 12]; const byType={grass:[],lawn:[],field:[],sand:[],paved:[],dirt:[],rut:[],worn:[],concrete:[]};
   /* Henry (Dec 11, T061/T063): the quad track is "bumpy from being used a lot". Shapes with `bump` (paths.json: 'ATV track', 'Dirtbike loop') are
      tessellated finer (0.5 m) and their surface is lifted/lowered by up to +-bump m (value noise, 4.2 / 1.8 / 0.8 m waves), fading to flat over the
      outer ~1.2 m so the tyre walls and the neighbouring road stay seated. Only the drawn surface moves; the walker follows the terrain, so walk height does not bounce. */

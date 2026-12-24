@@ -44,11 +44,12 @@ import * as K_outdoortrapeze from './outdoortrapeze.js';   // Henry (Dec 12, T10
 import * as K_curb from './curb.js';   // Henry (Dec 12, T111i): curbs at the Infirmary lot
 import * as K_noticeboard from './noticeboard.js';   // T115f (photo p00617, Oct 2026): roofed notice boards on the flagpole quad
 import * as K_walk from './walk.js';   // T115f (photo p00617): the paved walk along the Senior Dining Hall front
+import * as K_steppingstones from './steppingstones.js';   // T111g (Ghost IMG_8256): the flagstones in the lawn to Cabin 10
 import * as K_flowerbed from './flowerbed.js';   // T115j (360 s31): the round flower beds by the Infirmary door
 import * as K_boats from './assets/boats.js';   // T096a (Henry Dec 11, T094): kayaks, canoes, pedal boats, jet skis at their docks
 import * as K_solids from './solids.js';   // T067: plain boxes at a fixed floor height (stand-in for furniture inside a building)
 import { gltf as K_gltf, gltfWrap } from './gltf.js';   /* Henry (Dec 15, T099 phase 2): Blender-built objects (.glb from assets/<name>/), the procedural object as stand-in */
-const K = { ...K_steps, ...K_benches, ...K_flagpole, ...K_bandshell, ...K_tetherball, ...K_courts, ...K_sandcourt, ...K_bungee, ...K_pavilion, ...K_gaga, ...K_closet, ...K_entrance, ...K_gateway, ...K_arena, ...K_lamellaroof, ...K_signboard, ...K_fence, ...K_tenniscourts, ...K_pool, ...K_archery, ...K_ballfield, ...K_dirttrack, ...K_riflery, ...K_dock, ...K_iceberg, ...K_buoyline, ...K_watertramp, ...K_tent, ...K_skilift, ...K_chimney, ...K_ropeswing, ...K_waterslide, ...K_ropescourse, ...K_soccergoal, ...K_footbridge, ...K_woodstairs, ...K_culvert, ...K_boathouse, ...K_lifeguard, ...K_props, ...K_outdoortrapeze, ...K_curb, ...K_noticeboard, ...K_walk, ...K_flowerbed, ...K_boats };
+const K = { ...K_steps, ...K_benches, ...K_flagpole, ...K_bandshell, ...K_tetherball, ...K_courts, ...K_sandcourt, ...K_bungee, ...K_pavilion, ...K_gaga, ...K_closet, ...K_entrance, ...K_gateway, ...K_arena, ...K_lamellaroof, ...K_signboard, ...K_fence, ...K_tenniscourts, ...K_pool, ...K_archery, ...K_ballfield, ...K_dirttrack, ...K_riflery, ...K_dock, ...K_iceberg, ...K_buoyline, ...K_watertramp, ...K_tent, ...K_skilift, ...K_chimney, ...K_ropeswing, ...K_waterslide, ...K_ropescourse, ...K_soccergoal, ...K_footbridge, ...K_woodstairs, ...K_culvert, ...K_boathouse, ...K_lifeguard, ...K_props, ...K_outdoortrapeze, ...K_curb, ...K_noticeboard, ...K_walk, ...K_steppingstones, ...K_flowerbed, ...K_boats };
 
 export function buildExtra(e) {
   if (e.gltf && e.type !== 'gltf') return gltfWrap(e, buildExtra);   /* Henry (Dec 15, T110b4): a Blender .glb over this entry's own procedural object (stand-in) */
@@ -98,6 +99,7 @@ export function buildExtra(e) {
   if (e.type === 'curb') { const r = K.curb(e, g); if (r !== undefined) return r; }
   if (e.type === 'noticeboard') { const r = K.noticeboard(e, g); if (r !== undefined) return r; }
   if (e.type === 'walk') { const r = K.walk(e, g); if (r !== undefined) return r; }
+  if (e.type === 'steppingstones') { const r = K.steppingstones(e, g); if (r !== undefined) return r; }
   if (e.type === 'flowerbed') { const r = K.flowerbed(e, g); if (r !== undefined) return r; }
   if (e.type === 'boats') { const r = K.boats(e, g); if (r !== undefined) return r; }
   if (e.type === 'solids') return K_solids.solids(e, g);   // T067

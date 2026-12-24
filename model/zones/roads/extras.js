@@ -15,6 +15,18 @@ export const EXTRAS = [
       [[16.5, -8.87], [-20.01, -1.18]],                                        // behind the Infirmary: (1476.5,1541.13) -> (1439.99,1548.82)
       [[18.07, 9.6], [18.07, 4.47], [21.21, 4.18], [21.66, 5.75], [22.5, 6.85], [24.35, 7.65]],   // island at the junction: (1478.07,1559.6) ... (1484.35,1557.65)
     ] },
+  /* Henry (Dec 12, T111: "photo realistic to the overall fields and roads"; T111g, Dec 23): flat stepping stones in the grass from the A-frame yard to
+     Cabin 10's porch steps. Ghost IMG_8256 (Oct 2026) laid flat on the 2019 LiDAR ground (camera from the cabin's west wall + GPS) gives the first 12
+     stones (x 1512.9-1523.3); NAIP 2019 / 2021 / 2022 show the same thin pale line, within 0.5 m, on to the porch. Between x 1524 and 1548 grass
+     hides most stones in the photo (three are seen): their spacing and sizes there are a guess. Ends at the 'Cabin 10 walk' (cabins zone). */
+  { type: 'steppingstones', name: 'Stepping stones to Cabin 10', map: [1530, 1547.5], angleDeg: 0,
+    stones: [[-17.14, -0.76, 0.76, 0.46], [-16.55, -0.87, 0.60, 0.50], [-15.86, -0.84, 0.70, 0.45], [-15.23, -0.75, 0.65, 0.44], [-14.60, -0.79, 0.55, 0.36],
+             [-13.50, -0.68, 1.10, 0.62], [-12.68, -1.20, 0.36, 0.42], [-12.25, -0.57, 0.78, 0.62], [-10.89, -0.57, 0.98, 0.75], [-9.40, -0.41, 1.15, 0.72],
+             [-7.87, -0.49, 0.65, 0.55], [-6.68, -0.75, 0.65, 0.55], [-5.60, -0.51, 0.80, 0.52], [-4.62, -0.38, 0.98, 0.54], [-3.52, -0.55, 0.75, 0.48], [-2.48,
+             -0.32, 0.63, 0.58], [-1.59, -0.33, 0.89, 0.45], [-0.71, -0.43, 0.94, 0.60], [0.29, -0.14, 0.67, 0.43], [1.39, -0.14, 0.69, 0.61], [2.41, 0.01, 0.95,
+             0.44], [3.29, 0.31, 0.87, 0.59], [4.18, 0.23, 0.63, 0.46], [5.21, 0.50, 0.77, 0.56], [6.31, 0.74, 0.98, 0.50], [7.30, 0.74, 0.78, 0.52], [8.17, 1.12,
+             0.63, 0.54], [9.08, 1.21, 0.86, 0.48], [10.13, 1.15, 0.96, 0.58], [11.22, 1.40, 0.69, 0.45], [12.19, 1.25, 0.67, 0.60], [13.05, 1.31, 0.94, 0.43],
+             [13.98, 1.48, 0.90, 0.61], [15.05, 1.30, 0.64, 0.44], [16.13, 1.49, 0.75, 0.59], [17.07, 1.54, 0.98, 0.46]] },
   /* Henry (Dec 23): "Make sure you also start adding the fences on the sides of the road where appropriate" and
      Henry (Dec 23): "Make sure the fences are parallel to the road and don't intersect with it" (LOCKED, notes/camp-wide.md).
      T178: split-rail fences where pictures show them, two rails, posts ~3 m apart, ~1.1 m high. The lines follow the road edge in paths.json at the
