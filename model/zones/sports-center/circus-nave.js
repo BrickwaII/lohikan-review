@@ -6,7 +6,8 @@ import { CIRCUS_DOORS, CIRCUS_POST } from './data.js';
 import { PALETTE } from '../../core/materials.js';
 
 export function buildCircusNave(k) {
-  const { S, mat, starWall, clere, woodBoards, osb, tex, daylit, quad, inn, cx0, cx1, L, CX, H, NH, POSTS, BANDS } = k;
+  /* Henry (Dec 23, T155): everything built here goes into `room`, the stand-in of the Blender room (./circus-detail.js); only the aisle rafters and rope cleats stay in the interior group */
+  const { S, mat, starWall, clere, woodBoards, osb, tex, daylit, quad, inn: hall, room: inn, cx0, cx1, L, CX, H, NH, POSTS, BANDS } = k;
     // nave walls: lower star panels (some bays open to the aisle), upper star band, clerestory window band
     const NB = { '-1': 13, '1': 10 };   /* v8: posts measured in the circus 360: north wall ~2.6 m apart (13 bays), south ~3.4 m (10 bays) */
     const openBays = { '-1': [0, 8, 9, 10, 11, 12], '1': [0] }, openH = { '1': { 0: 2.7 } }, BR = { '1': [[4, 1], [6, -1]], '-1': [[2, -1], [6, 1], [8, -1]] };   /* v8 north: from the post at ~31 m east to the NE corner the lower bays are open (5 bays), blue diagonals in bays 2, 6 and 8 */   /* north: west bay + the east half open to the NE corner; south: only the west bay, a low opening; single blue diagonals where the 360 shows them */   /* Henry (07 Circus pins): south: west bay open, next one closed, backstage + shed bays closed with double doors; north: west bay and the NE corner bay open, middle bays star panels */
@@ -39,12 +40,12 @@ export function buildCircusNave(k) {
           const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv, pp = g.attributes.position; for (let j = 0; j < uv.count; j++) uv.setXY(j, (pp.getX(j) - xa) / 5, pp.getY(j) / 5);
           const m = new THREE.Mesh(g, mat({ map: tex(starWall, 1, 1) })); m.position.z = s * NH; inn.add(m); }
         else if (y0 !== null) inn.add(quad([xa, y0, s * NH], [xa + bay, y0, s * NH], [xa + bay, BANDS.starTop, s * NH], [xa, BANDS.starTop, s * NH], mat({ map: tex(starWall, 1, 1) }), [5, 5]));   /* Henry (Dec 11, T084): stars up to ~6.1 m (s07), was S.aisleTop 5.5 */
-        else { inn.add(quad([xa, S.aisleTop - 0.05, s * NH], [xa + bay, S.aisleTop - 0.05, s * NH], [xa + bay, BANDS.starTop, s * NH], [xa, BANDS.starTop, s * NH], mat({ color: 0x1f3f8c }), [5, 5]));   /* Henry (Dec 11, T084): open bays: blue boards down to the aisle roof and a bright blue header at ~6 m (s07 north wall) */
+        else { inn.add(quad([xa, S.aisleTop - 0.05, s * NH], [xa + bay, S.aisleTop - 0.05, s * NH], [xa + bay, BANDS.starTop, s * NH], [xa, BANDS.starTop, s * NH], mat({ color: 0x265286 }), [5, 5]));   /* Henry (Dec 11, T084): open bays: blue boards down to the aisle roof and a bright blue header at ~6 m (s07 north wall) */
           const hd = new THREE.Mesh(new THREE.BoxGeometry(bay, 0.22, 0.14), mat({ color: 0x2d56b8 })); hd.position.set(xa + bay / 2, BANDS.starTop - 0.11, s * (NH - 0.1)); inn.add(hd); }
         for (const [bi, dir] of BR[s] || []) if (bi === i) { const len = Math.hypot(bay, BR_TOP); const b = new THREE.Mesh(new THREE.BoxGeometry(len, 0.22, 0.14), mat({ color: 0x2d56b8 })); b.position.set(xa + bay / 2, BR_TOP / 2, s * (NH - 0.18)); b.rotation.z = dir * Math.atan2(BR_TOP, bay); inn.add(b); }
       }
       /* Henry (Dec 11, T084): bands at the heights measured in s07 (circus-frame.js BANDS): blue 6.1-8.1, windows 8.1-9.3, stars 9.3-11 (were 5.5-8, 8-10, 10-11) */
-      inn.add(quad([cx0, BANDS.starTop, s * (NH - 0.02)], [cx1, BANDS.starTop, s * (NH - 0.02)], [cx1, BANDS.win[0], s * (NH - 0.02)], [cx0, BANDS.win[0], s * (NH - 0.02)], mat({ color: 0x1f3f8c }), [5, 5]));   /* plain blue boards below the windows */
+      inn.add(quad([cx0, BANDS.starTop, s * (NH - 0.02)], [cx1, BANDS.starTop, s * (NH - 0.02)], [cx1, BANDS.win[0], s * (NH - 0.02)], [cx0, BANDS.win[0], s * (NH - 0.02)], mat({ color: 0x265286 }), [5, 5]));   /* plain blue boards below the windows */
       inn.add(quad([cx0, BANDS.win[1], s * (NH - 0.02)], [cx1, BANDS.win[1], s * (NH - 0.02)], [cx1, S.clereTop, s * (NH - 0.02)], [cx0, S.clereTop, s * (NH - 0.02)], mat({ map: tex(starWall, 1, 1) }), [5, 5]));   /* star band above the windows */   /* Henry: a band of wall between the windows and the rafters; no stars up there */
       inn.add(quad([cx0, BANDS.win[0], s * (NH - 0.03)], [cx1, BANDS.win[0], s * (NH - 0.03)], [cx1, BANDS.win[1], s * (NH - 0.03)], [cx0, BANDS.win[1], s * (NH - 0.03)],
         daylit(mat({ map: tex(clere, nb, 1), transparent: true, depthWrite: false, side: s > 0 ? THREE.BackSide : THREE.FrontSide })), [L, BANDS.win[1] - BANDS.win[0]]));   /* Henry (Dec 15, T117d): panes glow like s07's daylight (kit.js daylit); drawn on the inside face only, so the glow doesn't show from outside */
@@ -68,13 +69,13 @@ export function buildCircusNave(k) {
         { const wp = new THREE.Mesh(new THREE.BoxGeometry(POST_W, S.clereTop - BANDS.paintTop, POST_D), mat({ color: 0xa7773f, roughness: 0.8 })); wp.position.set(PX[i], (S.clereTop + BANDS.paintTop) / 2, POST_Z); inn.add(wp); }
         const rx = PX[i], inDance = s < 0 && rx > CX - 8.6 && rx < CX + 2.6;   /* rafters hidden above the dance-studio ceiling */
         const raf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, H - NH), mat({ color: 0x7f5326 })); raf.visible = !inDance;
-        raf.position.set(PX[i], (S.aisleTop + S.aisleEave) / 2 - 0.25, s * (NH + (H - NH) / 2)); raf.rotation.x = s * Math.atan2(S.aisleTop - S.aisleEave, H - NH); inn.add(raf);
+        raf.position.set(PX[i], (S.aisleTop + S.aisleEave) / 2 - 0.25, s * (NH + (H - NH) / 2)); raf.rotation.x = s * Math.atan2(S.aisleTop - S.aisleEave, H - NH); hall.add(raf);
       }
       /* Henry (Dec 11, T084): rope cleats with coiled rope tails on the south-wall posts (s07: posts 3, 5, 9, 10, 11 at x ~19.0, 24.2, 34.4, 37.0, 39.4, ~1.7 m up;
          the stowed lyra/silk lines tie off here in the default setup). OPEN: cleats on the north wall posts (hidden behind the net in s07). */
       if (s > 0) for (const pi of [3, 5, 9, 10, 11]) { const zf = s * (NH - CIRCUS_POST.face);   /* T117a: post face */
-        const cl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.05), mat({ color: 0x4a4038, metalness: 0.3 })); cl.position.set(PX[pi], 1.75, zf - s * 0.03); inn.add(cl);
-        const coil = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 6, 16), mat({ color: 0xd9cfb4, roughness: 0.9 })); coil.position.set(PX[pi], 1.52, zf - s * 0.06); inn.add(coil); }
+        const cl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.05), mat({ color: 0x4a4038, metalness: 0.3 })); cl.position.set(PX[pi], 1.75, zf - s * 0.03); hall.add(cl);
+        const coil = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 6, 16), mat({ color: 0xd9cfb4, roughness: 0.9 })); coil.position.set(PX[pi], 1.52, zf - s * 0.06); hall.add(coil); }
       const beam = new THREE.Mesh(new THREE.BoxGeometry(L, 0.5, 0.5), mat({ color: 0x8e5f30 })); beam.position.set(CX, S.clereTop, s * (NH - 0.25)); inn.add(beam);
     }
     /* Henry Nov 16: no vault — triangular trusses (horizontal bottom chord at the clerestory top, angled top chords to the ridge, webs) under the gable roof */

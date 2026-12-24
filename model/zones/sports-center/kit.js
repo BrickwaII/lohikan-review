@@ -29,10 +29,13 @@ export function makeKit(renderer, opts = {}) {
   /* Henry (Dec 11, T084): star size and density from the circus 360 s07 (south wall, ~200 px/m crop): stars ~0.12-0.25 m tip to tip, about 5-6 % of the wall
      (was 110 stars of 0.08-0.18 m = ~2 %, so the model's walls read as sparse dots). One tile = 5 m. Own random sequence; the shared one is advanced exactly
      as before so the textures made after this one (floor, wood boards) don't change. */
-  const starWall = T(512, 512, (g, w, h) => { g.fillStyle = '#1c3a86'; g.fillRect(0, 0, w, h);
+  /* Henry (Dec 23, T155): stars counted again on the flattened star walls of s07: three stencil sizes (tips ~0.25, 0.15 and 0.06 m) on a darker navy. The list is the same
+     as assets/circus-nave (spec.json stars.low), so the door leaves line up with the Blender walls. The shared random sequence is advanced exactly as before. */
+  const starWall = T(512, 512, (g, w, h) => { g.fillStyle = '#184a86'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 330; i++) rnd();
-    let ss = 2026; const r2 = () => (ss = (ss * 16807) % 2147483647) / 2147483647;
-    g.fillStyle = '#f4f1e6'; const NG = 12; for (let i = 0; i < NG * NG; i++) { const x = ((i % NG) + 0.1 + 0.8 * r2()) * w / NG, y = (Math.floor(i / NG) + 0.1 + 0.8 * r2()) * h / NG, r = 6 + r2() * 6;   /* evenly scattered like the stencilled wall (jittered grid) */ for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (Math.abs(x + dx - w / 2) < w / 2 + r && Math.abs(y + dy - h / 2) < h / 2 + r) star(g, x + dx, y + dy, r); } }, 1, 1);
+    let ss = 2026; const r2 = () => (ss = (ss * 16807) % 2147483647) / 2147483647, NG = 15, SZ = [[0.14, 0.115, 0.14], [0.68, 0.066, 0.092], [1, 0.028, 0.04]];
+    g.fillStyle = '#faf6e4'; for (let i = 0; i < NG * NG; i++) { const x = ((i % NG) + 0.1 + 0.8 * r2()) * w / NG, y = (Math.floor(i / NG) + 0.1 + 0.8 * r2()) * h / NG, q = r2(), z = SZ.find(e => q <= e[0]), r = (z[1] + (z[2] - z[1]) * r2()) / 5 * w, t = (r2() - 0.5) * 0.9;
+      for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (Math.abs(x + dx - w / 2) < w / 2 + r && Math.abs(y + dy - h / 2) < h / 2 + r) { g.save(); g.translate(x + dx, y + dy); g.rotate(t); star(g, 0, 0, r); g.restore(); } } }, 1, 1);
   const clere = T(256, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(236,240,242,0.42)'; for (const [y0, y1] of [[0, h * 0.46], [h * 0.54, h]]) g.fillRect(0, y0, w, y1 - y0);
     g.fillStyle = '#e9eef2'; for (let x = 0; x <= w; x += w / 6) g.fillRect(x - 3, 0, 6, h); g.fillRect(0, 0, w, 5); g.fillRect(0, h - 5, w, 5); g.fillStyle = '#1f3f8c'; g.fillRect(0, h * 0.46, w, h * 0.08); }, 1, 1);   /* Henry: two rows of see-through windows */
   /* Henry (Dec 15, T117d: "as realistic as possible"): circus 360 s07 (clean, T117): the window panes read bright, near-white daylight (mean ~156 grey,

@@ -5,7 +5,7 @@ import { SIDING_TILE } from '../../core/materials.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildCircusShell(k) {
-  const { S, root, mat, T, siding, greyRoof, starWall, clere, clereExt, woodBoards, tex, daylit, quad, ext, inn, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, POSTS } = k;
+  const { S, root, mat, T, siding, greyRoof, starWall, clere, clereExt, woodBoards, tex, daylit, quad, ext, inn, room, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, POSTS } = k;
     for (const s of [-1, 1]) {
       // exterior: aisle lean-to roof, clerestory wall with windows, nave gable roof
       ext.add(quad([cx0, S.aisleEave, s * H], [cx1, S.aisleEave, s * H], [cx1, S.aisleTop, s * NH], [cx0, S.aisleTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
@@ -43,21 +43,21 @@ export function buildCircusShell(k) {
       for (const [y0, y1] of WIN_ROWS) { const w = new THREE.Path(); w.moveTo(-NH + 0.4, y0); w.lineTo(NH - 0.4, y0); w.lineTo(NH - 0.4, y1); w.lineTo(-NH + 0.4, y1); w.lineTo(-NH + 0.4, y0); sh.holes.push(w); }
       const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 4, p.getY(i) / 4);
       const wOut = new THREE.Mesh(g, mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE), side: THREE.FrontSide })); wOut.rotation.y = Math.PI / 2; wOut.position.x = cx1 + 0.02; ext.add(wOut);
-      const wIn = new THREE.Mesh(g.clone(), mat({ map: tex(starWall, 0.8, 0.8), side: THREE.BackSide }));   /* Henry (Dec 11, T084): same star size as the long walls (5 m texture tile; was 0.12 = 33 m tile, giant sparse stars unlike s07) */ wIn.rotation.y = Math.PI / 2; wIn.position.x = cx1 - 0.02; inn.add(wIn);
+      const wIn = new THREE.Mesh(g.clone(), mat({ map: tex(starWall, 0.8, 0.8), side: THREE.BackSide }));   /* Henry (Dec 11, T084): same star size as the long walls (5 m texture tile; was 0.12 = 33 m tile, giant sparse stars unlike s07) */ wIn.rotation.y = Math.PI / 2; wIn.position.x = cx1 - 0.02; room.add(wIn);   /* T155: `room` = replaced by the Blender room (./circus-detail.js) */
       for (const [za, zb, y] of [[-NH, -mz, hh], [mz, NH - 0.3, hh], [-mz, mz, hm]]) { const lt = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, zb - za), mat({ color: 0x2e241a })); lt.position.set(cx1, y, (za + zb) / 2); ext.add(lt); }
       /* Henry (v9 auto): "the columns are in the wrong places still (we need more of them)": s07 shows 8 full-height posts between the yellow nave corner posts (10 bays), symmetric about the middle:
          z = +-2.25 yellow (the taller middle bay between them), +-4.25 red, +-7.05 yellow, +-9.9 red (corner posts are the long walls' end posts); two short posts stay at the open north aisle end */
       /* Henry (Dec 5 2026): east-wall posts at the positions measured in the circus 360 (data.js CIRCUS_POSTS.east) */
-      for (const [zz, col] of POSTS.east.z.map((z, i) => [z, POSTS.east.colors[i] === 'R' ? 0xd8262b : 0xf2d21f])) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, BANDS.paintTop, 0.4), mat({ color: col, roughness: 0.6 })); p.position.set(cx1 - 0.25, BANDS.paintTop / 2, zz); inn.add(p);
-        const wp = new THREE.Mesh(new THREE.BoxGeometry(0.4, S.clereTop - BANDS.paintTop, 0.4), mat({ color: 0xa7773f, roughness: 0.8 })); wp.position.set(cx1 - 0.25, (S.clereTop + BANDS.paintTop) / 2, zz); inn.add(wp); }   /* Henry (Dec 11, T084): paint stops at the high window sill, bare wood above (s07 east wall) */
+      for (const [zz, col] of POSTS.east.z.map((z, i) => [z, POSTS.east.colors[i] === 'R' ? 0xd8262b : 0xf2d21f])) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, BANDS.paintTop, 0.4), mat({ color: col, roughness: 0.6 })); p.position.set(cx1 - 0.25, BANDS.paintTop / 2, zz); room.add(p);
+        const wp = new THREE.Mesh(new THREE.BoxGeometry(0.4, S.clereTop - BANDS.paintTop, 0.4), mat({ color: 0xa7773f, roughness: 0.8 })); wp.position.set(cx1 - 0.25, (S.clereTop + BANDS.paintTop) / 2, zz); room.add(wp); }   /* Henry (Dec 11, T084): paint stops at the high window sill, bare wood above (s07 east wall) */
       for (const zz of [-H + 0.3, -15.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, S.aisleEave, 0.3), mat({ color: 0x3a2c1e })); p.position.set(cx1 - 0.2, S.aisleEave / 2, zz); inn.add(p); }
       /* Henry (v9 auto): plain blue boards between the two window rows on the east wall (s07), not stars */
-      { const bb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, WIN_ROWS[1][0] - WIN_ROWS[0][1]), mat({ color: 0x1f3f8c })); bb.rotation.y = -Math.PI / 2; bb.position.set(cx1 - 0.045, (WIN_ROWS[0][1] + WIN_ROWS[1][0]) / 2, 0); inn.add(bb); }
+      { const bb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, WIN_ROWS[1][0] - WIN_ROWS[0][1]), mat({ color: 0x265286 })); bb.rotation.y = -Math.PI / 2; bb.position.set(cx1 - 0.045, (WIN_ROWS[0][1] + WIN_ROWS[1][0]) / 2, 0); room.add(bb); }
     }
     /* Henry: both end walls have the two rows of clerestory windows and a plain band below the rafters; the star pattern does not continue into the gable */
     /* Henry: both end walls have the two rows of windows (real openings, glass you can see through) and a plain band below the rafters */
     for (const [xw, dir, rows] of [[cx1 - 0.06, -1, WIN_ROWS], [cx0 + 0.12, 1, WIN_ROWS.slice(1)]]) for (const [y0, y1] of rows) {
-      const wb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, y1 - y0), daylit(mat({ map: tex(clere, 7, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }))); wb.rotation.y = dir * Math.PI / 2; wb.position.set(xw, (y0 + y1) / 2, 0); inn.add(wb); }   /* Henry (Dec 15, T117d): end-wall panes glow like s07's daylight (kit.js daylit) */
+      const wb = new THREE.Mesh(new THREE.PlaneGeometry(2 * NH - 0.8, y1 - y0), daylit(mat({ map: tex(clere, 7, 1), transparent: true, depthWrite: false, side: THREE.DoubleSide }))); wb.rotation.y = dir * Math.PI / 2; wb.position.set(xw, (y0 + y1) / 2, 0); room.add(wb); }   /* Henry (Dec 15, T117d): end-wall panes glow like s07's daylight (kit.js daylit) */
     /* Henry (Dec 23, T173): no gaps: the east wall's panes sit 8 cm behind the outside face, so at a slant you looked in past their edges: wood strips close the window sides */
     for (const [y0, y1] of WIN_ROWS) { const e = NH - 0.4, wm = mat({ color: 0x7f5326 });
       for (const y of [y0, y1]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 2 * e), wm); r.rotation.x = -Math.PI / 2; r.position.set(cx1 - 0.02, y, 0); ext.add(r); }
@@ -83,7 +83,8 @@ export function buildCircusShell(k) {
       const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, p.getY(i) / 3);
       const wIn = new THREE.Mesh(g, mat({ map: tex(starWall, 0.6, 0.6) }));   /* Henry (Dec 11, T084): same star size as the long walls (5 m tile; was 0.35 = 8.6 m) */ wIn.rotation.y = Math.PI / 2; wIn.position.x = cx0 + 0.04; inn.add(wIn);
       const wOut = new THREE.Mesh(g.clone(), mat({ map: tex(woodBoards, 1, 1) })); wOut.rotation.y = Math.PI / 2; wOut.position.x = cx0 - 0.04; root.add(wOut);
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, BAND_TOP - OPEN_TOP, 2 * NH - 0.6), mat({ color: 0x1f3f8c })); band.position.set(cx0 + 0.08, (OPEN_TOP + BAND_TOP) / 2, 0); inn.add(band);
+      /* Henry (Dec 23, T155): "more realistic": the circus blue bands are 0x265286 now (was 0x1f3f8c, too purple beside the 360 s07), the same as the Blender room */
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, BAND_TOP - OPEN_TOP, 2 * NH - 0.6), mat({ color: 0x265286 })); band.position.set(cx0 + 0.08, (OPEN_TOP + BAND_TOP) / 2, 0); inn.add(band);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 2 * NH), mat({ color: 0x7f5326 })); head.position.set(cx0, OPEN_TOP, 0); root.add(head);
       /* Henry (Dec 5 2026): 5 bays at the measured post positions (data.js CIRCUS_POSTS.west), NW corner post yellow, SW red; posts run up to the windows like the photo */
       const WZ = POSTS.west.at.map(a => -NH + 0.3 + a * (2 * NH - 0.6)), nOpen = WZ.length - 1;

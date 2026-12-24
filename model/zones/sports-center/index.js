@@ -14,6 +14,7 @@ import { buildCircusShell } from './circus-shell.js';
 import { buildCircusAisles } from './circus-aisles.js';
 import { buildCircusNave } from './circus-nave.js';
 import { buildCircusEquipment } from './circus-equipment.js';
+import { hangCircusNave } from './circus-detail.js';
 import { buildDanceStudio } from './dance-studio.js';
 export { SC, ASSUMPTIONS };
 
@@ -34,6 +35,7 @@ export function buildSportsCenter(renderer, opts = {}) {
   Object.assign(circus, buildCircusAisles(circus));
   Object.assign(circus, buildCircusNave(circus));
   Object.assign(circus, buildCircusEquipment(circus));
+  hangCircusNave(circus);   /* Henry (Dec 23, T155): the Blender room over its plain stand-in */
   const n2 = inn.children.length;   // T042j: circus parts end here
   Object.assign(circus, buildDanceStudio(circus));
   /* Henry (Dec 5): quality first (T042j distance culling). The insides of the hall (court, canteen, gymnastics, hall ceilings) and of the dance

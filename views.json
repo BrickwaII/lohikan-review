@@ -1387,8 +1387,8 @@
    ],
    "candidates": [],
    "xy": [
-    1458,
-    1872
+    1497,
+    1974
    ]
   },
   "paintball": {
@@ -11060,6 +11060,14 @@
      "after": "img/changes/manual-2026-12-23_495_after.jpg",
      "notes": [],
      "task": "T172"
+    },
+    {
+     "place": "Main road, lake road, bungee road, Sr Girls Hill",
+     "title": "Road edges moved 3 to 8 ft to where the 2019 laser scan shows them: the main road from the entrance up to the Lower Office, the lake road, the road by the bungee and the Sr Girls Hill road, which also gets its missing short east branch. The car tracks at the A-frame now start at the real drive opening.",
+     "before": "img/changes/manual-2026-12-23_498_before.jpg",
+     "after": "img/changes/manual-2026-12-23_499_after.jpg",
+     "notes": [],
+     "task": "T180"
     }
    ]
   },
@@ -11120,6 +11128,14 @@
      "after": "img/changes/manual-2026-12-23_477_after.jpg",
      "notes": [],
      "task": "T158"
+    },
+    {
+     "place": "Circus building inside",
+     "title": "The room is now built in Blender from your 360 (you asked to use Blender for realism): star walls with three sizes of stars, sawn wood posts, window frames with the right number of panes, roof trusses with their plates, and joints in the floor. Two blue corner braces on the far wall were missing and are in. Posts, sizes and openings did not move. The exact place of each star is not copied, and the wall toward the hall is unchanged.",
+     "before": "img/changes/manual-2026-12-23c_500_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_501_after.jpg",
+     "notes": [],
+     "task": "T155"
     }
    ]
   }

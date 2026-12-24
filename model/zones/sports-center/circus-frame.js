@@ -25,5 +25,6 @@ export function buildCircusFrame(k) {
     east: CIRCUS_POSTS.east, west: CIRCUS_POSTS.west };
   const NORTH_OPEN_X = POSTS[-1][8];   /* Henry (Dec 5): the north wall's lower bays are open from post 8 (~29.4 m) to the NE corner */   /* lines up with the v8 13-bay north wall: post 8 (~30.9 m), where the open nave bays start */   /* Henry (v9 auto): "the area at the north end of the building should be totally open, no wall": the north aisle outer wall is open (posts only) from the dance studio's east end to the NE corner (grass seen through the open bays in s07) */
   const R = (NH * NH + S.vaultRise * S.vaultRise) / (2 * S.vaultRise), HALF = Math.asin(NH / R);
-  return { cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, R, HALF, POSTS };
+  const room = new THREE.Group(); room.name = 'circus-room';   /* Henry (Dec 23, T155): the parts of the room that the Blender file replaces (./circus-detail.js) */
+  return { room, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, R, HALF, POSTS };
 }

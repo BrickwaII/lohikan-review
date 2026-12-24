@@ -43,6 +43,10 @@ export const CIRCUS_POSTS = {
    LOD0 within 40 m (the whole nave), LOD1 to 90 m, LOD2 beyond; nothing is fetched until the camera is within ~150 m. */
 export const CIRCUS_RIG_GLTF = { asset: 'circus-rig', ox: 27.0, lods: [0, 40, 90], far: 150, part: { trapeze: 'part_trapeze', downrights: 'part_downrights' } };
 
+/* Henry (Dec 23, T155): "prioritize the use of blender to update the models to be more realistic": the circus room itself (star walls, posts, windows, roof timber, floor) is
+   a Blender asset too (assets/circus-nave), hung in ./circus-detail.js over the plain parts. Root in the middle of the room: LOD0 inside, LOD1 to 90 m, LOD2 beyond. */
+export const CIRCUS_NAVE_GLTF = { asset: 'circus-nave', ox: 27.0, lods: [0, 32, 90], far: 150 };
+
 /* Henry (Dec 11, T084): doors in the circus nave walls, measured in the circus 360 s07 (calibrated pose) and the 2014 show video (T086, data/circus/setups.json).
    x = door centre along the wall (m, local frame), width/height of the doorway, bay = the south-wall bay (between posts bay and bay+1, from the SW corner).
    Each leaf: hinge = the jamb it hangs on ('west'/'east'), swing = 'in' (into the south aisle room behind the wall, away from the nave) or 'out'; T083 animates them.

@@ -842,7 +842,8 @@ try {
          so dirt within ~1 m of a paved shape stays solid under it; the paved edge itself is unchanged. */
       if (T==='dirt' || T==='rut') for (const O of SAMES){ if (O.T!=='paved' || mx<O.bb[0]-1 || mx>O.bb[2]+1 || my<O.bb[1]-1 || my>O.bb[3]+1) continue;
         const dO=ringDist(O.rings,mx,my); edge[i]=Math.max(edge[i], inRings(O.rings,mx,my) ? 1+dO : 1-dO); } }   // shapes that only touch along a shared edge count too (inside or within ~1 m: opaque)
-    geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); geo.setAttribute('aEdge', new THREE.BufferAttribute(edge,1)); geo.setAttribute('aBump', new THREE.BufferAttribute(bmp,1)); geo.setAttribute('aMow', new THREE.BufferAttribute(mow,2)); geo.deleteAttribute('normal'); geo.computeVertexNormals(); byType[T].push(geo.index?geo.toNonIndexed():geo); }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); geo.setAttribute('aEdge', new THREE.BufferAttribute(edge,1)); geo.setAttribute('aBump', new THREE.BufferAttribute(bmp,1)); geo.setAttribute('aMow', new THREE.BufferAttribute(mow,2)); geo.deleteAttribute('normal'); if (T==='paved') geo=BGU.mergeVertices(geo, 1e-3);   /* T180: shared corners on the pavement: thin triangles each had their own shading, seen as dark streaks */
+      geo.computeVertexNormals(); byType[T].push(geo.index?geo.toNonIndexed():geo); }
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
   for (const [t,gs] of Object.entries(byType)) if (gs.length){ const m=new THREE.Mesh(mergeGeometries(gs), MATS[t]); m.receiveShadow=true; m.renderOrder=ORDER[t]; m.name='paths_'+t; scene.add(m); }
 } catch(e){ console.warn('paths failed', e); }
@@ -1084,7 +1085,7 @@ const AREAS = [
   ['equestrian','Equestrian','fly',[2010,1880]],
   ['middlefield','The Middle Field','fly',[1938,1778]],
   ['skilift','Old ski lift','walk',[1330,1830],[1327.5,1841]],
-  ['ropes','Rocks & ropes','fly',[1458,1872]],
+  ['ropes','Rocks & ropes','fly',[1497,1974]],   /* T162: the course's measured place (was 1458,1872) */
   ['dirtbikes','Dirtbike loop','fly',[1559.5,1442.5]],
   ['riflery','Riflery (via the shortcut)','walk',[1468,1690],[1446,1700]],
 ];
