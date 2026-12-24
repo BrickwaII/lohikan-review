@@ -431,22 +431,38 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
    - mown lawn (lawn class): short dense blades 4-9 cm within ~7 m (the turf you see at your feet); rough grass (field class): 0.25-0.6 m
      in taller and shorter patches within ~16 m. Phones (touch): sparser grids and smaller radii (tools/perf.py Pixel 7 profile).
    Two instanced meshes = 2 draw calls (3 since T111h: woods undergrowth); ~40-90k triangles near the walker, nothing above ~12 m. */
+/* Henry (Dec 6, T046 / Dec 12, T111a "photo realistic to the overall fields"; T049, Dec 23): up close the rough grass still read as bunches of straight,
+   one-coloured spikes with bare ground between. The unmown strip in the real 360 s20 is one even, thick stand in many greens with some straw. Now, for
+   about the same number of triangles: within ~6 m thinner blades that bend over (narrow foot, widest in the middle, drooping tip), spread evenly
+   instead of in bunches; further out light tufts of fewer blades (NEAR0..NEAR1: tufts change over one by one, no line). Every blade has its own
+   brightness and green / straw tone, dark at the foot, light at the tip, and the outer edge thins out over 8 m instead of 5. No long grass under
+   the camp's own trees (str G; T043 "Under trees is usually grass"; the brushy strip at the real woods stays) and no blades through the stepping
+   stones (T111g) or through floors that lie on the ground. The mown lawn's short blades are as they were. */
 (()=>{ const LO=isTouch;
   const KIND=[ { R:LO?6:7,   FADE:3, SP:LO?0.32:0.26, NB:LO?12:14, h:[0.05,0.1],   hw:[0.004,0.006], r0:0.12, lean:[0.0,0.25], cls:0 },    // mown lawn
-               { R:LO?13:16, FADE:5, SP:LO?0.5:0.42,  NB:LO?12:16, h:[0.25,0.6],  hw:[0.008,0.013], r0:0.16, lean:[0.05,0.3], cls:1 },   // rough grass
+               { R:LO?13:16, FADE:8, SP:LO?0.5:0.42,  NB:LO?8:10, h:[0.25,0.6],  hw:[0.006,0.011], r0:0.27, lean:[0.05,0.4], cls:1, part:-1, seed:11 },   // rough grass, further out (T049)
                /* Henry (Dec 12, T111h): the real woods floor (360s s15 / s16) has low broad-leaved plants and ferns in patches, not bare soil */
-               { R:LO?12:18, FADE:6, SP:LO?0.75:0.5,  NB:LO?10:14, h:[0.1,0.34], hw:[0.018,0.036], r0:0.24, lean:[0.3,0.8], cls:2, leaf:true } ]; // woods undergrowth
+               { R:LO?12:18, FADE:6, SP:LO?0.75:0.5,  NB:LO?10:14, h:[0.1,0.34], hw:[0.018,0.036], r0:0.24, lean:[0.3,0.8], cls:2, leaf:true, seed:LO?785811194:1002508670 /* same plants as before */ }, // woods undergrowth
+               { R:LO?5.5:7.5, FADE:0, SP:LO?0.5:0.42, NB:LO?19:22, h:[0.25,0.6], hw:[0.0045,0.0075], r0:0.3, lean:[0.05,0.5], cls:1, part:1, bend:true, seed:12 } ], NEAR0=LO?3:4.5, NEAR1=LO?5.5:7.5;   // rough grass at your feet (T049)
   const MEAN=[new THREE.Color().setRGB(0.1325,0.2227,0.0383,THREE.LinearSRGBColorSpace), new THREE.Color().setRGB(0.1707,0.2050,0.0450,THREE.LinearSRGBColorSpace),
     new THREE.Color().setRGB(0.0800,0.1420,0.0290,THREE.LinearSRGBColorSpace)];   // linear means of ground/grass_lawn.jpg, grass_rough.jpg
   const HUE=[0.6,0.65,0.95];   // = GT.hue of the terrain shader (share of the photo's own colour kept near the camera)
   let sd=3; const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const tuft=K=>{ const pos=[], col=[], nor=[];   // one tuft of unit height: K.NB tapered single-triangle blades; colour = shade factor (root dark -> tip light)
+  const tuft=K=>{ if (K.seed) sd=K.seed; const pos=[], col=[], nor=[];   // one tuft of unit height: K.NB tapered single-triangle blades; colour = shade factor (root dark -> tip light)
     for (let b=0;b<K.NB;b++){ const a=rr()*Math.PI*2, r0=Math.sqrt(rr())*K.r0, hh=0.6+rr()*0.4, lean=K.lean[0]+rr()*(K.lean[1]-K.lean[0]), w=K.hw[0]+rr()*(K.hw[1]-K.hw[0]), ta=a+(rr()-0.5)*0.8;
       const bx=Math.cos(a)*r0, bz=Math.sin(a)*r0, px=-Math.sin(ta)*w, pz=Math.cos(ta)*w, tx=bx+Math.cos(a)*lean*hh, tz=bz+Math.sin(a)*lean*hh;
       if (K.leaf){   // Henry (Dec 12, T111h): one leaf = narrow foot, widest at ~60 % of its length, pointed tip drooping a little (2 triangles)
         const mx=bx+(tx-bx)*0.55, mz=bz+(tz-bz)*0.55, my=hh*0.72, v=0.62+rr()*0.2, tp=1.05+rr()*0.3, yl=(rr()-0.4)*0.25, nx=Math.cos(a)*0.4, nz=Math.sin(a)*0.4, nl=Math.hypot(nx,1,nz);
         pos.push(bx,0,bz, mx-px,my,mz-pz, mx+px,my,mz+pz, mx-px,my,mz-pz, tx,hh*0.86,tz, mx+px,my,mz+pz);
         for (let k=0;k<6;k++) nor.push(nx/nl,1/nl,nz/nl); for (const c of [v,tp,tp,tp,tp*1.06,tp]) col.push(c*(1+yl),c,c*(1-yl)); continue; }
+      if (K.part){   // T049: rough grass, every blade its own brightness and tone (about one in six straw-coloured)
+        const br=0.8+rr()*0.42, straw=rr()<0.17 ? 0.3+rr()*0.4 : (rr()-0.55)*0.24, c=(v,k)=>col.push(v*br*(1+straw*k), v*br*(1+(straw>0.24 ? 0.12*k : 0)), v*br*(1-straw*0.5*k));
+        const nx=Math.cos(a)*0.3, nz=Math.sin(a)*0.3, nl=Math.hypot(nx,1,nz);
+        if (K.bend){ const mx=bx+(tx-bx)*0.32, mz=bz+(tz-bz)*0.32, my=hh*0.6, ty=hh*(1-0.45*rr()*lean/K.lean[1]);
+          pos.push(bx,0,bz, mx-px,my,mz-pz, mx+px,my,mz+pz, mx-px,my,mz-pz, tx,ty,tz, mx+px,my,mz+pz); for (let k=0;k<6;k++) nor.push(nx/nl,1/nl,nz/nl);
+          c(0.42,0.4); c(0.95,0.8); c(0.95,0.8); c(0.95,0.8); c(1.22,1.2); c(0.95,0.8); }
+        else { pos.push(bx-px,0,bz-pz, bx+px,0,bz+pz, tx,hh,tz); for (let k=0;k<3;k++) nor.push(nx/nl,1/nl,nz/nl); c(0.68,0.5); c(0.68,0.5); c(1.12,1.2); }
+        continue; }
       pos.push(bx-px,0,bz-pz, bx+px,0,bz+pz, tx,hh,tz);
       const fx=Math.cos(ta), fz=Math.sin(ta), nl=Math.hypot(fx*0.35,1,fz*0.35); for (let k=0;k<3;k++) nor.push(fx*0.35/nl, 1/nl, fz*0.35/nl);   // mostly up: lit like the ground
       const tip=1.08+rr()*0.14, dry=K.cls ? rr()*0.12 : 0;   // rough tips a little drier (more red, less blue)
@@ -455,7 +471,7 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
   const meshes=KIND.map(K=>{ const mat=new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide});
     if (LIGHT_V2) lambertTint(mat.color);   // T100: same brightness as the Lambert terrain under the lowered hemisphere light
     mat.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','')); };   // both faces lit as the front
-    mat.customProgramCacheKey=()=>'grassBladesT111a';
+    mat.customProgramCacheKey=()=>'grassBladesT049';
     const MAXN=Math.ceil(Math.PI*K.R*K.R/(K.SP*K.SP)*1.05), m=new THREE.InstancedMesh(tuft(K),mat,MAXN); m.count=0; m.frustumCulled=false; m.receiveShadow=true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXN*3),3); m.userData.K=K; m.userData.MAXN=MAXN; scene.add(m); return m; });
   // class shares on a 1 m grid over the core: lawn = mask R, rough = mask G (x str R = photo strength), roads/paths/parking (paths.json, not grass) cut out;
@@ -467,13 +483,14 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
     x.fillStyle='#000'; x.fillRect(0,0,GW,GH); x.fillStyle=x.strokeStyle='#fff'; x.lineWidth=2.5; x.lineJoin='round';
     for (const p of P){ if (p.t==='grass') continue; x.beginPath(); for (const ring of [p.o, ...(p.h||[])]){ ring.forEach(([mx,my],k)=>x[k?'lineTo':'moveTo'](mx-CE0, CN1-my)); x.closePath(); } x.fill('evenodd'); x.stroke(); }   // holes (e.g. the dirt-bike loop's infield) stay grass
     if (LAKE){ x.lineWidth=1.2; x.beginPath(); LAKE.o.forEach(([mx,my],k)=>x[k?'lineTo':'moveTo'](mx-CE0, CN1-my)); x.closePath(); x.fill(); x.stroke(); }   // T111h: the ground classes run a little under the water now, the blades must not
+    x.fillStyle='#fff'; for (const b of BUILDINGS) if (b.map && b.len>2 && b.wid>2){ x.save(); x.translate(b.map[0]-CE0, CN1-b.map[1]); x.rotate(-(b.angleDeg||0)*Math.PI/180); x.fillRect(0.5-b.len/2, 0.5-b.wid/2, b.len-1, b.wid-1); x.restore(); }   // T049: no blades through floors that lie on the ground
     const rd=x.getImageData(0,0,GW,GH).data; const sh=[new Uint8Array(GW*GH), new Uint8Array(GW*GH), new Uint8Array(GW*GH)]; brushG=new Uint8Array(GW*GH);
     /* Henry (Dec 12, T111h): woods share within ~3 m -> the rough grass there is the brushy strip along the woods edge (s04, s15): taller, with undergrowth */
     { const fo=new Float32Array(GW*GH), B=3; for (let i=0;i<GW*GH;i++) fo[i]=Math.max(0,255-md[i*4]-md[i*4+1]-md[i*4+2])*sdat[i*4]/255;
       const t=new Float32Array(GW*GH); for (let j=0;j<GH;j++) for (let i=0;i<GW;i++){ let v=0; for (let q=Math.max(0,i-B);q<=Math.min(GW-1,i+B);q++) v=Math.max(v,fo[j*GW+q]); t[j*GW+i]=v; }
       for (let j=0;j<GH;j++) for (let i=0;i<GW;i++){ if (rd[(j*GW+i)*4]>40) continue; let v=0; for (let q=Math.max(0,j-B);q<=Math.min(GH-1,j+B);q++) v=Math.max(v,t[q*GW+i]); const k=j*GW+i; brushG[k]=v; sh[2][k]=Math.min(255,Math.round(fo[k]+0.55*v*md[k*4+1]/255)); } }
     for (let i=0;i<GW*GH;i++){ if (rd[i*4]>40) continue; const st=sdat[i*4]/255, L=md[i*4]*st, F=md[i*4+1]*st, B=md[i*4+2];
-      sh[0][i]=Math.round(Math.max(0, L-(F+B)*0.5)); sh[1][i]=Math.round(Math.max(0, F-(L+B)*0.5)); }   // lawn minus rough/worn, rough minus lawn/worn
+      sh[0][i]=Math.round(Math.max(0, L-(F+B)*0.5)); sh[1][i]=Math.round(Math.max(0, F-(L+B)*0.5)*(1-Math.min(1,sdat[i*4+1]/128)*(1-Math.min(1,brushG[i]/90)))); }   /* T049: x (1 - under camp trees, away from the woods edge) */   // lawn minus rough/worn, rough minus lawn/worn
     share=sh; }).catch(e=>console.warn('grass blades off', e));
   let aerImg=null; const readAerial=()=>{ const A=(groundClean.on.value && groundClean.core.value && groundClean.core.value.image) || (coreMat.map && coreMat.map.image);   /* Henry (Dec 12, T111c): blades take the de-shadowed map's colour too */ if (!A || A===aerImg || !A.width) return; aerImg=A;   // the drape on screen (changes with the year buttons)
     const dv=A.width>1500?8:4; AW=Math.round(A.width/dv); AH=Math.round(A.height/dv); const ca=document.createElement('canvas'); ca.width=AW; ca.height=AH; const xa=ca.getContext('2d',{willReadFrequently:true});
@@ -493,17 +510,21 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
     return (hash(X,Y,9)*(1-sx)+hash(X+1,Y,9)*sx)*(1-sy)+(hash(X,Y+1,9)*(1-sx)+hash(X+1,Y+1,9)*sx)*sy; };
   const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), T=new THREE.Vector3(), UP=new THREE.Vector3(0,1,0), C=new THREE.Color();
   const sstep=t=>{ t=Math.min(1,Math.max(0,t)); return t*t*(3-2*t); };
+  const STONES=[]; for (const e of EXTRAS) if (e.type==='tetherball') STONES.push([e.map[0], e.map[1], e.padR||3]); else if (e.type==='steppingstones'){ const c=Math.cos((e.angleDeg||0)*Math.PI/180), s=Math.sin((e.angleDeg||0)*Math.PI/180); for (const [dx,dy,w,l] of e.stones) STONES.push([e.map[0]+dx*c-dy*s, e.map[1]+dx*s+dy*c, Math.max(w,l)/2+0.16]); }
   let lx=1e9, lz=1e9;
   const update=()=>{ readAerial(); if (!share || !aer) return; const cp=camera.position, [cx,cy]=worldToMap(cp);
     if (cp.y+Z_BASE-groundZ(cx,cy) > 12){ for (const m of meshes) m.count=0; lx=1e9; return; }
     if (Math.hypot(cx-lx, cy-lz) < 1.0) return; lx=cx; lz=cy;
+    const near=STONES.filter(q=>Math.hypot(cx-q[0],cy-q[1])<KIND[0].R+q[2]);
     for (const m of meshes){ const K=m.userData.K, L=K.cls, SP=K.SP, R=K.R; let n=0;
       const i0=Math.floor((cx-R)/SP), i1=Math.ceil((cx+R)/SP), j0=Math.floor((cy-R)/SP), j1=Math.ceil((cy+R)/SP), salt=L*7919;
       for (let i=i0;i<=i1;i++) for (let j=j0;j<=j1;j++){ const mx=(i+hash(i+salt,j,1))*SP, my=(j+hash(i+salt,j,2))*SP, d=Math.hypot(mx-cx,my-cy); if (d>R) continue;
+        if (K.part && (d<NEAR0 || (d<NEAR1 && d < NEAR0+(NEAR1-NEAR0)*hash(i+salt,j,10))) !== (K.part>0)) continue;   // T049: bent blades near, light tufts further out
+        if (L===0 && near.length && near.some(q=>Math.hypot(mx-q[0],my-q[1])<q[2])) continue;   // T049: not through the stepping stones and tetherball pads
         const w=shareAt(L,mx,my), e=0.15+0.35*hash(i+salt,j,8); if (w<e) continue;   // ragged edge towards the other class / paths
         const br=L ? brushG[Math.floor(CN1-my)*GW+Math.floor(mx-CE0)]/255 : 0;   // T111h: 1 = at / in the woods
         if (L===2 && vn(mx/4.2+90,my/4.2)*0.75+0.25*hash(i+salt,j,9) < 0.5) continue;   // undergrowth in patches, litter between
-        const f=sstep((R-d)/K.FADE); if (hash(i+salt,j,7) > f*1.4) continue;          // soft edge: fewer and ...
+        const f=K.FADE ? sstep((R-d)/K.FADE) : 1; if (hash(i+salt,j,7) > f*1.4) continue;          // soft edge: fewer and ...
         const k=Math.min(1,(w-e)/0.3)*f, hs=(K.h[0]+(K.h[1]-K.h[0])*(L ? 0.35*hash(i+salt,j,3)+0.65*vn(mx/6,my/6) : hash(i+salt,j,3)))*(0.15+0.85*k)*(L===1 ? 1+0.75*br : 1);   // ... lower tufts towards the radius
         if (hs<0.02 || n>=m.userData.MAXN) continue;
         T.copy(mapToWorld(mx,my,groundZ(mx,my))); T.y-=0.01; Q.setFromAxisAngle(UP, hash(i+salt,j,4)*6.283); const sw=0.85+0.3*hash(i+salt,j,5); S.set(sw, hs, sw);   // constant real size (no widening with distance)
