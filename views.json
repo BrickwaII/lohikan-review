@@ -11176,6 +11176,14 @@
      "after": "img/changes/manual-2026-12-23c_511_after.jpg",
      "notes": [],
      "task": "T096b"
+    },
+    {
+     "place": "Sports Center and circus, walking",
+     "title": "In walk mode the walls, posts and furniture now stop you, and you go in through the real doorways. Twelve doors open when you come near: gymnastics (3), canteen, canteen room, women's and men's bathrooms, dance studio (2), weight room, backstage and circus shed. The places and swing of the gym-to-court, canteen room, bathroom and weight room doors are partly guesses: please correct them. The pictures look nearly the same; the difference is in walking.",
+     "before": "img/changes/manual-2026-12-23c_512_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_513_after.jpg",
+     "notes": [],
+     "task": "T091"
     }
    ]
   }

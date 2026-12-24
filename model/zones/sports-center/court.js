@@ -47,6 +47,7 @@ export function buildIndoorCourt(k) {
         f.position.set(fx, TB - 0.75, fz); f.rotation.y = Math.PI / 2 + (k % 2 ? 1 : -1) * 0.12; inn.add(f);
         const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.6, 4), mat({ color: 0x3a2a1a })); rod.rotation.x = Math.PI / 2; rod.position.set(fx, TB - 0.2, fz); inn.add(rod); } }
     // low brown rink boards (dasher boards) along the hall walls below the murals (2003/2010 rink photos, IG 2358606171873347822)
-    { const dash = mat({ color: 0x5a3a24, roughness: 0.8 }); const db = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.15, 11.6 - GZ), dash); db.position.set(x0 + 0.24, 0.58, (11.6 + GZ) / 2); inn.add(db); }
+    { const dash = mat({ color: 0x5a3a24, roughness: 0.8 }); /* Henry (Dec 11, T091): the boards ran straight across the open barn doorway; Ghost IMG_8308 (Oct 2026) shows it open down to the floor with boards on both sides */
+      for (const [za, zb] of [[GZ, -1.5], [1.5, 11.6]]) { const db = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.15, zb - za), dash); db.position.set(x0 + 0.24, 0.58, (za + zb) / 2); inn.add(db); } }
   return { courtTex, courtL, courtW, ccx, ccz };
 }

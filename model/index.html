@@ -664,6 +664,8 @@ for (const e of EXTRAS){ await breathe('42 %'); const g=buildExtra(e); g.positio
 /* Henry (Dec 11, T083): doors open and close with a short animation (model/core/doors.js): every door leaf in the scene (kit buildings, circus). */
 if (WARM) for (const r of staticRoots){ WARM.prime(r); await breathe('45 %'); }
 const DOORS = makeDoors(); DOORS.add(scene); window.__doors = DOORS;
+/* Henry (Dec 11, T091): "instead of just drifting through walls": the Sports Center + circus and the furniture of the Upper Office bring their own simple boxes for the walker (never drawn; userData.walkSolids). */
+for (const g of staticRoots) if (g.userData.walkSolids) colliders.push(...g.userData.walkSolids());
 
 // ---------- lake surface (flat water at the LiDAR lake level, outline from the 1 m DTM) ----------
 try { const LK = LAKE || await fetch('lake.json').then(r=>r.json());   // T111h: already read for the lake bed

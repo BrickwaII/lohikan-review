@@ -3,13 +3,14 @@
 import * as THREE from 'three';
 import { SIDING_TILE } from '../../core/materials.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { wallWithDoors, doorHole, holePath } from './doors.js';
 
 export function buildCircusShell(k) {
   const { S, root, mat, T, siding, greyRoof, starWall, clere, clereExt, woodBoards, tex, daylit, quad, ext, inn, room, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, WIN_ROWS, BANDS, POSTS } = k;
     for (const s of [-1, 1]) {
       // exterior: aisle lean-to roof, clerestory wall with windows, nave gable roof
       ext.add(quad([cx0, S.aisleEave, s * H], [cx1, S.aisleEave, s * H], [cx1, S.aisleTop, s * NH], [cx0, S.aisleTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
-      { const xw = s > 0 ? SOUTH_OPEN_X : cx0, xe = s > 0 ? cx1 : NORTH_OPEN_X;   /* Henry (v9 auto): north aisle wall open (posts only) from NORTH_OPEN_X to the NE corner (was cx1 - 4.9) */ ext.add(quad([xw, 0, s * H], [xe, 0, s * H], [xe, S.aisleEave, s * H], [xw, S.aisleEave, s * H], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]));
+      { const xw = s > 0 ? SOUTH_OPEN_X : cx0, xe = s > 0 ? cx1 : NORTH_OPEN_X;   /* Henry (v9 auto): north aisle wall open (posts only) from NORTH_OPEN_X to the NE corner (was cx1 - 4.9) */ ext.add(wallWithDoors([xw, s * H], [xe, s * H], S.aisleEave, s > 0 ? ['weight-room'] : [], mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) }), [4, 4]));
         if (s < 0) for (let kk = 0; kk <= 5; kk++) { const px = NORTH_OPEN_X + kk * (cx1 - 0.2 - NORTH_OPEN_X) / 5; const pp = new THREE.Mesh(new THREE.BoxGeometry(0.25, S.aisleEave, 0.25), mat({ color: 0x3a2c1e })); pp.position.set(px, S.aisleEave / 2, s * H); ext.add(pp); }   /* Henry: the north-east corner panels are open */   /* Henry (v9 auto): posts every ~2.9 m along the open stretch (was 3 posts in the last 4.9 m) */
         if (s < 0) { const hd = new THREE.Mesh(new THREE.BoxGeometry(cx1 - NORTH_OPEN_X, 0.3, 0.3), mat({ color: 0x3a2c1e })); hd.position.set((NORTH_OPEN_X + cx1) / 2, S.aisleEave - 0.15, s * H); ext.add(hd); } }
       ext.add(quad([cx0, S.ridge, 0], [cx1, S.ridge, 0], [cx1, S.clereTop, s * NH], [cx0, S.clereTop, s * NH], mat({ map: tex(greyRoof, 1, 1) }), [4, 4]));
@@ -24,7 +25,7 @@ export function buildCircusShell(k) {
       if (s < 0) for (const dx of [-11]) { const d = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 0.15), mat({ color: 0x3a2c1e })); d.position.set(CX + dx, 1.3, s * (H + 0.08)); ext.add(d); }
       else { // Henry: south wall closed except an entrance near the Sports Center and doors into the weight-lifting area toward the east end
         /* Henry Nov 16: the south aisle wall is open from the Sports Center to the backstage (posts only) */ for (let x = cx0 + 0.2; x < SOUTH_OPEN_X; x += 3.2) { const pp = new THREE.Mesh(new THREE.BoxGeometry(0.25, S.aisleEave, 0.25), mat({ color: 0x3a2c1e })); pp.position.set(x, S.aisleEave / 2, H - 0.12); ext.add(pp); }
-        for (const dz of [-0.62, 0.62]) { const d = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.12), mat({ color: 0x5a4430 })); d.position.set(cx1 - 6 + dz, 1.1, H + 0.09); ext.add(d); }
+        /* Henry (Dec 11, T091): the two weight room door panels are leaves on hinges now: data.js SC_DOORS weight-room */
         const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.4), mat({ map: T(256, 44, (g, w, h) => { g.fillStyle = '#f1efe8'; g.fillRect(0, 0, w, h); g.fillStyle = '#222'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText('WEIGHT ROOM', w / 2, 32); }) })); sign.position.set(cx1 - 6, 2.5, H + 0.16); ext.add(sign); }
     }
     // end walls: stepped profile (aisle eave → aisle top → clerestory → gable ridge)
@@ -80,8 +81,9 @@ export function buildCircusShell(k) {
       const sh = endProfile();
       const hole = new THREE.Path(); hole.moveTo(-NH + 0.3, 0.01); hole.lineTo(NH - 0.3, 0.01); hole.lineTo(NH - 0.3, OPEN_TOP); hole.lineTo(-NH + 0.3, OPEN_TOP); hole.lineTo(-NH + 0.3, 0.01); sh.holes.push(hole);
       { const [y0, y1] = WIN_ROWS[1]; const w = new THREE.Path(); w.moveTo(-NH + 0.4, y0); w.lineTo(NH - 0.4, y0); w.lineTo(NH - 0.4, y1); w.lineTo(-NH + 0.4, y1); w.lineTo(-NH + 0.4, y0); sh.holes.push(w); }   /* v8: the high window row goes right through */
+      sh.holes.push(holePath(doorHole('gym-circus', -1)));
       const g = new THREE.ShapeGeometry(sh); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, p.getY(i) / 3);
-      const wIn = new THREE.Mesh(g, mat({ map: tex(starWall, 0.6, 0.6) }));   /* Henry (Dec 11, T084): same star size as the long walls (5 m tile; was 0.35 = 8.6 m) */ wIn.rotation.y = Math.PI / 2; wIn.position.x = cx0 + 0.04; inn.add(wIn);
+      const wIn = new THREE.Mesh(g, mat({ map: tex(starWall, 0.6, 0.6) }));   /* Henry (Dec 11, T091): with the gymnastics doorway in the north aisle (the hole pushed above) */   /* Henry (Dec 11, T084): same star size as the long walls (5 m tile; was 0.35 = 8.6 m) */ wIn.rotation.y = Math.PI / 2; wIn.position.x = cx0 + 0.04; inn.add(wIn);
       const wOut = new THREE.Mesh(g.clone(), mat({ map: tex(woodBoards, 1, 1) })); wOut.rotation.y = Math.PI / 2; wOut.position.x = cx0 - 0.04; root.add(wOut);
       /* Henry (Dec 23, T155): "more realistic": the circus blue bands are 0x265286 now (was 0x1f3f8c, too purple beside the 360 s07), the same as the Blender room */
       const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, BAND_TOP - OPEN_TOP, 2 * NH - 0.6), mat({ color: 0x265286 })); band.position.set(cx0 + 0.08, (OPEN_TOP + BAND_TOP) / 2, 0); inn.add(band);
@@ -109,7 +111,7 @@ export function buildCircusShell(k) {
           const gm = new THREE.ExtrudeGeometry(g, { depth: 0.04, bevelEnabled: false }), uv = gm.attributes.uv, p = gm.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 4, p.getY(i) / 4);
           const w = new THREE.Mesh(gm, mat({ map: tex(siding, 4 / SIDING_TILE, 4 / SIDING_TILE) })); w.rotation.y = -Math.PI / 2; w.position.set(cx0 + 0.02, -0.004, 0); ext.add(w); } }   // 4 cm thick across the line where both roofs end, so no 2 cm slit is left beside it
       // the aisles beside the nave stay closed at the shared wall (boards both sides)
-      for (const s2 of [-1, 1]) inn.add(quad([cx0 + 0.05, 0, s2 * NH], [cx0 + 0.05, 0, s2 * (H - 0.1)], [cx0 + 0.05, S.aisleEave, s2 * (H - 0.1)], [cx0 + 0.05, S.aisleTop, s2 * NH], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
+      for (const s2 of [-1, 1]) inn.add(wallWithDoors([cx0 + 0.05, s2 * NH], [cx0 + 0.05, s2 * (H - 0.1)], [S.aisleTop, S.aisleEave], s2 < 0 ? ['gym-circus'] : [], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
     }
   return { endProfile };
 }

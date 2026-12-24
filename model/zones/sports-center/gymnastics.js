@@ -2,6 +2,7 @@
 // Part of the Sports Center + Circus zone; called in order by ./index.js. Read ./NOTES.md before changing.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { wallWithDoors, doorHole, holePath } from './doors.js';
 
 export function buildGymnastics(k) {
   const { mat, T, tex, holedWall, glassMat, quad, inn, H, ceilY, GZ, gx0, gx1, fl } = k;
@@ -16,8 +17,10 @@ export function buildGymnastics(k) {
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = c * cw, y = r * rh; g.fillStyle = pal[(rr() * pal.length) | 0]; g.fillRect(x + 1, y + 1, cw - 2, rh - 2);
             g.fillStyle = pal[(rr() * pal.length) | 0]; if (rr() < 0.5) { g.beginPath(); g.arc(x + cw / 2, y + rh * 0.55, rh * 0.25, 0, 7); g.fill(); } else g.fillRect(x + cw * 0.15, y + rh * 0.35, cw * 0.7, rh * 0.4);
             if (rr() < 0.6) { g.fillStyle = rr() < 0.5 ? '#111' : '#fff'; g.font = `bold ${Math.round(rh * 0.16)}px sans-serif`; g.textAlign = 'center'; g.fillText(words[(rr() * words.length) | 0], x + cw / 2, y + rh * 0.24); } } });
-        const mm = new THREE.Mesh(new THREE.PlaneGeometry(mw, rows * ph2), mat({ map: muralWall, emissive: 0x222222, emissiveIntensity: 0.3 })); mm.position.set((gx0 + gx1) / 2, 1.2 + rows * ph2 / 2, GZ + 0.09); inn.add(mm); }
-      for (const side of [1, -1]) inn.add(quad([gx0, 0, GZ + side * 0.05], [gx1, 0, GZ + side * 0.05], [gx1, ph, GZ + side * 0.05], [gx0, ph, GZ + side * 0.05], mat({ map: tex(partTex, 1, 1) }), [4, ph]));
+        /* Henry (Dec 11, T091): the murals leave the doorway free (they covered the upper half of the door) */
+        const mm = wallWithDoors([gx0, GZ + 0.09], [gx1, GZ + 0.09], 1.2 + rows * ph2, ['gym-court'], mat({ map: muralWall, emissive: 0x222222, emissiveIntensity: 0.3 }), [1, 1], 1.2);
+        { const u = mm.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / mw, (u.getY(i) - 1.2) / (rows * ph2)); } inn.add(mm); }
+      for (const side of [1, -1]) inn.add(wallWithDoors([gx0, GZ + side * 0.05], [gx1, GZ + side * 0.05], ph, ['gym-court'], mat({ map: tex(partTex, 1, 1) }), [4, ph]));   /* Henry (Dec 11, T091): with the doorway */
       // east end wall of the room with a door
       const eh = ceilY(-H + 0.5);
       const mint = mat({ color: 0xa9d8c0, roughness: 0.9 }), zm = (-H + 0.1 + GZ) / 2;   /* v8 (Henry): both end walls smooth mint, door in the middle with a window either side */
@@ -25,7 +28,7 @@ export function buildGymnastics(k) {
       for (const xe of [gx1, gx0]) { const ew = holedWall(-H + 0.1, GZ, 0, ph, 0, endHoles.map(([a, b, c, d]) => [a, b, c, d]), mint); ew.position.z = 0; ew.rotation.y = -Math.PI / 2; ew.position.x = xe; inn.add(ew);
         for (const dz of [-2.0, 2.0]) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), glassMat()); gl.rotation.y = Math.PI / 2; gl.position.set(xe, 1.5, zm + dz); inn.add(gl);
           for (const [hh, ww, dy, dzz] of [[0.08, 1.3, 0.54, 0], [0.08, 1.3, -0.54, 0], [1.1, 0.08, 0, 0.62], [1.1, 0.08, 0, -0.62]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.14, hh, ww), mat({ color: 0xf2f0ea })); f.position.set(xe, 1.5 + dy, zm + dz + dzz); inn.add(f); } } }
-      const door = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.2), mat({ color: 0xf2f0ea })); door.position.set(gx1 - 3, 1.1, GZ + 0.08); inn.add(door);   /* door through the partition into the hall */
+      /* door through the partition into the hall: Henry (Dec 11, T091): a leaf on hinges now, data.js SC_DOORS 'gym-court' */
       fl(gx0, gx1, -H + 0.2, GZ, mat({ color: 0xc9a77c }), 0.025);
       fl(gx0 + 1, gx1 - 1, -H + 1, GZ - 0.6, mat({ color: 0x2f62c8 }), 0.06);
       { const TX = -22.5, TZ = GZ - 0.35 - 1.3, TL = 17;   /* Henry (v6): tumble track right against the tall partition, ending ~4 m east of the 360 camera */
@@ -33,9 +36,7 @@ export function buildGymnastics(k) {
         const red = mat({ color: 0xc8262a }); for (const dz of [-1.12, 1.12]) { const e = new THREE.Mesh(new THREE.BoxGeometry(TL + 0.7, 0.62, 0.36), red); e.position.set(TX, 0.31, TZ + dz); inn.add(e); }
         for (const dx of [-(TL / 2 + 0.2), TL / 2 + 0.2]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.62, 2.6), red); e.position.set(TX + dx, 0.31, TZ); inn.add(e); } }
       /* Henry (v6): the doors at both ends of the gym room (white), plus the partition door seen from the gym side */
-      for (const [x, z, ry] of [[gx1 - 0.06, zm, -Math.PI / 2], [gx0 + 0.06, zm, Math.PI / 2]]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.1), mat({ color: 0xf2f0ea, side: THREE.DoubleSide })); d.rotation.y = ry; d.position.set(x, 1.05, z); inn.add(d);
-        const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 2.2), mat({ color: 0x8a6440, side: THREE.DoubleSide })); fr.rotation.y = ry; fr.position.set(x + (ry < 0 ? 0.01 : -0.01), 1.1, z); inn.add(fr); }
-      { const d2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.2), mat({ color: 0xf2f0ea })); d2.rotation.y = Math.PI; d2.position.set(gx1 - 3, 1.1, GZ - 0.08); inn.add(d2); }
+      /* Henry (Dec 11, T091): all three are leaves on hinges with a doorway through the wall now: data.js SC_DOORS gym-west, gym-circus, gym-court */
       /* Henry (Dec 10, form Q6): "Keep all the equipment, most of the equipment was pretty permanent, specially the tumble track" (T070).
          The fixed equipment, read from the gymnastics 360 s34 (people removed): a red landing block at the tumble track's end near the camera,
          a wooden rings frame (post up to the ceiling, beam out to the partition, two rings on straps), parallel bars, a steel uneven-bars frame,

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { CIRCUS_DOORS } from './data.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { wallWithDoors, doorHole, holePath } from './doors.js';
 
 export function buildCircusAisles(k) {
   const { S, mat, floorTex, woodBoards, starWall, tex, quad, inn, room, cx0, cx1, L, CX, H, NH, SOUTH_OPEN_X, NORTH_OPEN_X, POSTS } = k;
@@ -13,7 +14,7 @@ export function buildCircusAisles(k) {
     // aisle ceilings (underside of the lean-to roofs) in warm wood
     for (const s of [-1, 1]) inn.add(quad([cx0, S.aisleEave - 0.05, s * (H - 0.05)], [cx1, S.aisleEave - 0.05, s * (H - 0.05)], [cx1, S.aisleTop - 0.05, s * NH], [cx0, S.aisleTop - 0.05, s * NH], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
     // aisle outer walls inside: wood with bright door openings
-    for (const s of [-1, 1]) inn.add(quad([s > 0 ? SOUTH_OPEN_X : cx0, 0, s * (H - 0.06)], [s > 0 ? cx1 : NORTH_OPEN_X, 0, s * (H - 0.06)], [s > 0 ? cx1 : NORTH_OPEN_X, S.aisleEave, s * (H - 0.06)], [s > 0 ? SOUTH_OPEN_X : cx0, S.aisleEave, s * (H - 0.06)], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));
+    for (const s of [-1, 1]) inn.add(wallWithDoors([s > 0 ? SOUTH_OPEN_X : cx0, s * (H - 0.06)], [s > 0 ? cx1 : NORTH_OPEN_X, s * (H - 0.06)], S.aisleEave, s > 0 ? ['weight-room'] : [], mat({ map: tex(woodBoards, 1, 1) }), [3, 3]));   /* Henry (Dec 11, T091): with the weight room doorway */
     /* Henry (v9 auto): north aisle wall open from NORTH_OPEN_X to the NE corner ("totally open, no wall"), so the door at CX + 3 is gone */
     for (const dx of [-11]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.6), mat({ color: 0x8a9a78, emissive: 0x3a4a2a, emissiveIntensity: 0.3 })); d.position.set(CX + dx, 1.3, -(H - 0.1)); inn.add(d); }
     { const d = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.7), mat({ color: 0x8a9a78, emissive: 0x3a4a2a, emissiveIntensity: 0.3 })); d.rotation.y = Math.PI; d.position.set(cx0 + 3.2, 1.35, H - 0.1); inn.add(d); }
@@ -25,7 +26,7 @@ export function buildCircusAisles(k) {
       for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 0.35), mat({ color: 0x1e1e1e })); b.position.set(wx0 + 2 + k * 3, 0.45, (z0 + z1) / 2); inn.add(b);
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.0, 6), mat({ color: 0xaaaaaa, metalness: 0.8 })); bar.rotation.x = Math.PI / 2; bar.position.set(wx0 + 2 + k * 3, 1.05, (z0 + z1) / 2); inn.add(bar);
         for (const sg of [-1, 1]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 16), mat({ color: 0x111111 })); pl.rotation.x = Math.PI / 2; pl.position.set(wx0 + 2 + k * 3, 1.05, (z0 + z1) / 2 + sg * 0.85); inn.add(pl); } }
-      const rack = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.0, 0.5), mat({ color: 0x333333, metalness: 0.5 })); rack.position.set(wx1 - 1.6, 0.5, z1 - 0.4); inn.add(rack); }
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.0, 0.5), mat({ color: 0x333333, metalness: 0.5 })); rack.position.set(wx0 + 1.6, 0.5, z1 - 0.4); inn.add(rack); }   /* Henry (Dec 11, T091): the rack (a guess) stood right behind the doors, which open now: moved to the west end of the same wall (was wx1 - 1.6) */
 
     /* Henry 1:10 PM markup: circus backstage room west of the weight room and a storage closet/shed east of it, both in the south aisle */
     { const z0 = NH + 0.3, z1 = H - 0.3, wall = mat({ color: 0x3a2c22 }), wall2 = mat({ color: 0xe9e4d4 });
@@ -46,9 +47,16 @@ export function buildCircusAisles(k) {
       const bf = new THREE.Mesh(new THREE.PlaneGeometry(bx1 - bx0, z1 - z0), mat({ color: 0x3b2f26 })); bf.rotation.x = -Math.PI / 2; bf.position.set((bx0 + bx1) / 2, 0.025, (z0 + z1) / 2); inn.add(bf);
       for (let k = 0; k < 4; k++) { const rk = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.9, 0.5), mat({ color: 0x2a2a2a })); rk.position.set(bx0 + 1.5 + k * 2.3, 0.95, z1 - 0.35); inn.add(rk); }
       const sx0 = cx1 - 4.6, sx1 = cx1 - 0.3;   /* storage closet / shed */
-      inn.add(quad([sx0, 0, z0], [sx1, 0, z0], [sx1, S.aisleTop - 0.1, z0], [sx0, S.aisleTop - 0.1, z0], wall2, [3, 3]));
+      /* Henry (Dec 23, T091): the shed door opens (data.js opens: true): same doorway through the shed's wall, the 0.3 m gap lined (as at the backstage door) */
+      const sdr = CIRCUS_DOORS.find(d => d.id === 'shed' && d.opens);
+      if (!sdr) inn.add(quad([sx0, 0, z0], [sx1, 0, z0], [sx1, S.aisleTop - 0.1, z0], [sx0, S.aisleTop - 0.1, z0], wall2, [3, 3]));
+      else { const d0 = sdr.x - sdr.width / 2, d1 = sdr.x + sdr.width / 2, h = sdr.height, top = S.aisleTop - 0.1, lin = mat({ color: 0x2a2018 });
+        for (const [a, b, y] of [[sx0, d0, 0], [d1, sx1, 0], [d0, d1, h]]) inn.add(quad([a, y, z0], [b, y, z0], [b, top, z0], [a, top, z0], wall2, [3, 3]));
+        for (const x of [d0, d1]) inn.add(quad([x, 0, NH], [x, 0, z0], [x, h, z0], [x, h, NH], lin)); inn.add(quad([d0, h, NH], [d1, h, NH], [d1, h, z0], [d0, h, z0], lin)); }
       inn.add(quad([sx0, 0, z0], [sx0, 0, z1], [sx0, S.aisleEave, z1], [sx0, S.aisleEave, z0], wall2, [3, 3]));
-      const sd = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.2), mat({ color: 0x6a5038 })); sd.position.set((sx0 + sx1) / 2, 1.1, z0 - 0.04); inn.add(sd); }
+      /* Henry (Dec 23, T091): "no gaps": the east wall of the south aisle is drawn from outside only, so through the open shed door you looked straight out: boards on its inside */
+      { const xe = cx1 - 0.04; inn.add(quad([xe, 0, z0], [xe, 0, H - 0.06], [xe, S.aisleEave - 0.05, H - 0.06], [xe, S.aisleTop - 0.1, z0], wall2, [3, 3])); }
+      if (!sdr) { const sd = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.2), mat({ color: 0x6a5038 })); sd.position.set((sx0 + sx1) / 2, 1.1, z0 - 0.04); inn.add(sd); } }
     /* Henry (07 Circus pins): double doors in the nave's south wall into the backstage and into the circus shed; a door from the north aisle into gymnastics */
     /* Henry: the doors are star-painted and blend into the wall: draw only their outlines + a centre seam */
     /* (was: outlines at x 28.7 and 42.3, 1.8 x 2.45 m, two knobs at 1.1 m) */
@@ -67,7 +75,7 @@ export function buildCircusAisles(k) {
           leaf.userData = { hinge: lf.hinge, swing: lf.swing, width: lw, height: h, axis: 'y', openAngle: (lf.hinge === 'west' ? -1 : 1) * s * (lf.swing === 'in' ? 1 : -1) * Math.PI / 2, fixedDoor: !d.opens };   /* Henry (Dec 11, T083): fixedDoor = core/doors.js leaves it shut */
           const front = quad([a, 0, 0], [b, 0, 0], [b, h, 0], [a, h, 0], starM, [5, 5]); const uv = front.geometry.attributes.uv;
           for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) + (la - bayX0) / 5);
-          leaf.add(front);
+          front.userData.doorLeaf = true; leaf.add(front);   /* Henry (Dec 11, T091): the shut door stops the walker */
           leaf.add(quad([a, 0, s * 0.035], [b, 0, s * 0.035], [b, h, s * 0.035], [a, h, s * 0.035], back));
           const free = lf.hinge === 'west' ? b : a, hingeE = lf.hinge === 'west' ? a : b;
           for (const [w2, h2, x, y] of [[lw, 0.03, (a + b) / 2, h - 0.015], [0.03, h, hingeE, h / 2], [0.015, h, free, h / 2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, 0.02), ln); m.position.set(x, y, -s * 0.005); leaf.add(m); }
@@ -75,6 +83,7 @@ export function buildCircusAisles(k) {
           door.add(leaf);
         });
       } }
-    { const gd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.1, 1.0), mat({ color: 0xf1efe8 })); gd.position.set(cx0 + 0.1, 1.05, -16.5); inn.add(gd); }
+    /* Henry (07 Circus pins: a door from the north aisle into gymnastics; Dec 11, T091): it opens now and is the same door as the one in the middle of the gym's end wall
+       (LOCKED), so the panel moved from z -16.5 to -15.45: data.js SC_DOORS gym-circus */
   return { fl };
 }

@@ -2,6 +2,7 @@
 // Part of the Sports Center + Circus zone; called in order by ./index.js. Read ./NOTES.md before changing.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { wallWithDoors, doorHole, holePath } from './doors.js';
 
 export function buildCanteen(k) {
   const { S, mat, T, woodBoards, tex, quad, inn, H, roofU } = k;
@@ -12,7 +13,7 @@ export function buildCanteen(k) {
       ceil.material.map.wrapS = ceil.material.map.wrapT = THREE.RepeatWrapping; ceil.material.map.repeat.set((cx1 - cx0) / 2.4, (cz1 - cz0) / 2.4); ceil.rotation.x = Math.PI / 2; ceil.position.set((cx0 + cx1) / 2, ch, (cz0 + cz1) / 2); inn.add(ceil);
       for (let x = cx0 + 3; x < cx1 - 1; x += 3.5) { const fx = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.2), mat({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.9 })); fx.position.set(x, ch - 0.03, (cz0 + cz1) / 2); inn.add(fx); }
       inn.add(quad([cx0, 0, cz1 - 0.02], [cx1, 0, cz1 - 0.02], [cx1, ch, cz1 - 0.02], [cx0, ch, cz1 - 0.02], cream, [1, 1]));                          // cream inner face of the outer wall
-      for (const xe of [cx0, cx1]) inn.add(quad([xe, 0, cz0], [xe, 0, cz1], [xe, ch, cz1], [xe, ch, cz0], cream, [1, 1]));
+      for (const xe of [cx0, cx1]) inn.add(wallWithDoors([xe, cz0], [xe, cz1], ch, xe === cx0 ? ['canteen-west'] : [], cream));   /* Henry (Dec 11, T091): doorway behind his south door */
       // Henry 9:08 AM: the wall between the court and the canteen is only ~4 ft (1.2 m) high, so the canteen is in plain view from the court; two walk-through gaps
       const SX0 = -15.0, SX1 = 0.3, SZ = 15.2, MZ = (cz0 + cz1) / 2;   /* Henry 1:18 PM: the candy canteen room is the room against the south wall next to the bathrooms (nothing at the west end) */ const SXOLD = cx0 - 1;   /* candy-canteen room at the WEST end, against the south wall, half the canteen depth (length ~9 m is an estimate) */
       { const dw = [[-24, 1.8], [-4, 1.8]], wallTop = roofU(cz0) - 0.05, armWood = mat({ map: tex(woodBoards, 1, 1) }), KW = 1.2;
@@ -30,9 +31,9 @@ export function buildCanteen(k) {
       /* Henry 1:10 PM markup: a row of rooms against the south wall at the east end — an unnamed room, then the women's and the men's bathrooms on the corner */
       const RZ = 15.2, RX0 = -15.0, RX1 = cx1, rooms = [[0.3, 7.0, 'WOMEN'], [7.0, RX1, 'MEN']];
       { const rw = mat({ color: 0xe8e2c8, emissive: 0x6b675a, emissiveIntensity: 0.5 });
-        inn.add(quad([0.3, 0, RZ], [RX1, 0, RZ], [RX1, ch, RZ], [0.3, ch, RZ], rw, [1, 1])); inn.add(quad([RX0, 0, RZ], [RX0, 0, cz1], [RX0, ch, cz1], [RX0, ch, RZ], rw, [1, 1]));
+        inn.add(wallWithDoors([0.3, RZ], [RX1, RZ], ch, ['women', 'men'], rw)); inn.add(quad([RX0, 0, RZ], [RX0, 0, cz1], [RX0, ch, cz1], [RX0, ch, RZ], rw, [1, 1]));
         for (const [a2, b2, lbl] of rooms) { if (a2 > 0.3) inn.add(quad([a2, 0, RZ], [a2, 0, cz1], [a2, ch, cz1], [a2, ch, RZ], rw, [1, 1]));
-          const dx = (a2 + b2) / 2; const dr = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.05), mat({ color: 0x8a6a4a })); dr.rotation.y = Math.PI; dr.position.set(dx, 1.03, RZ - 0.03); inn.add(dr);
+          const dx = (a2 + b2) / 2;   /* Henry (Dec 11, T091): the doors open now: data.js SC_DOORS women, men */
           if (lbl) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.3), mat({ map: T(96, 32, (g2, w, h) => { g2.fillStyle = '#f4f2ec'; g2.fillRect(0, 0, w, h); g2.fillStyle = '#222'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText(lbl, w / 2, 23); }) })); sg.rotation.y = Math.PI; sg.position.set(dx, 2.3, RZ - 0.04); inn.add(sg); } } }
       /* the candy canteen room: walls to the drop ceiling, 4 service windows in its north wall where kids line up, a door on its east side, shelves of candy and drinks inside */
       { const rw = mat({ color: 0xe8e2c8, emissive: 0x6b675a, emissiveIntensity: 0.5 }), dark = mat({ color: 0x2a2018 });
@@ -40,10 +41,10 @@ export function buildCanteen(k) {
         let xa = SX0; for (const wx of wins) { inn.add(quad([xa, 0, SZ], [wx - ww / 2, 0, SZ], [wx - ww / 2, ch, SZ], [xa, ch, SZ], rw, [1, 1])); inn.add(quad([wx - ww / 2, 0, SZ], [wx + ww / 2, 0, SZ], [wx + ww / 2, sill, SZ], [wx - ww / 2, sill, SZ], rw, [1, 1]));
           inn.add(quad([wx - ww / 2, sill + wh, SZ], [wx + ww / 2, sill + wh, SZ], [wx + ww / 2, ch, SZ], [wx - ww / 2, ch, SZ], rw, [1, 1]));
           const ledge = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.2, 0.05, 0.4), wood); ledge.position.set(wx, sill, SZ); inn.add(ledge); xa = wx + ww / 2; }
-        inn.add(quad([xa, 0, SZ], [SX1, 0, SZ], [SX1, ch, SZ], [xa, ch, SZ], rw, [1, 1]));
+        inn.add(wallWithDoors([xa, SZ], [SX1, SZ], ch, ['canteen-room'], rw));
         inn.add(quad([SX1, 0, SZ], [SX1, 0, cz1], [SX1, ch, cz1], [SX1, ch, SZ], rw, [1, 1]));
-        const door = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.05), mat({ color: 0x8a6a4a })); door.rotation.y = Math.PI; door.position.set(SX1 - 1.0, 1.03, SZ - 0.03); inn.add(door);
-        const ctr = new THREE.Mesh(new THREE.BoxGeometry(SX1 - SX0 - 0.6, 0.95, 0.6), wood); ctr.position.set((SX0 + SX1) / 2, 0.47, SZ + 0.45); inn.add(ctr);
+        /* Henry (Dec 11, T091): the door opens now (data.js SC_DOORS canteen-room), so the counter inside stops 0.7 m short of it (it ran on behind the door) */
+        const CTR1 = SX1 - 2.1, ctr = new THREE.Mesh(new THREE.BoxGeometry(CTR1 - SX0 - 0.3, 0.95, 0.6), wood); ctr.position.set((SX0 + 0.3 + CTR1) / 2, 0.47, SZ + 0.45); inn.add(ctr);
         const candy = ['#e8434a', '#f2c12e', '#3fb36b', '#4d8fd6', '#f07c2a', '#9b59b6'];
         for (let sh = 0; sh < 3; sh++) for (let k = 0; k < 10; k++) { const bx = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.28, 0.3), mat({ color: new THREE.Color(candy[(k + sh) % candy.length]) })); bx.position.set(SX0 + 0.8 + k * 0.82, 0.9 + sh * 0.5, cz1 - 0.3); inn.add(bx); }
         const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.9, 0.7), mat({ color: 0xdfe3e6 })); fridge.position.set(SX1 - 0.6, 0.95, cz1 - 0.5); inn.add(fridge);

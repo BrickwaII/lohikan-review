@@ -16,6 +16,8 @@ import { buildCircusNave } from './circus-nave.js';
 import { buildCircusEquipment } from './circus-equipment.js';
 import { hangCircusNave } from './circus-detail.js';
 import { buildDanceStudio } from './dance-studio.js';
+import { hangDoors } from './doors.js';
+import { walkSolids } from './walk-solids.js';
 export { SC, ASSUMPTIONS };
 
 export function buildSportsCenter(renderer, opts = {}) {
@@ -29,6 +31,7 @@ export function buildSportsCenter(renderer, opts = {}) {
   Object.assign(hall, buildIndoorCourt(hall));
   Object.assign(hall, buildCanteen(hall));
   Object.assign(hall, buildGymnastics(hall));
+  hangDoors(hall, 'outside', kit.ext); hangDoors(hall, 'hall', inn);   /* Henry (Dec 11, T091): every door on hinges */
   const n1 = inn.children.length;   // T042j: hall parts end here
   Object.assign(circus, buildCircusFrame(circus));
   Object.assign(circus, buildCircusShell(circus));
@@ -38,10 +41,12 @@ export function buildSportsCenter(renderer, opts = {}) {
   hangCircusNave(circus);   /* Henry (Dec 23, T155): the Blender room over its plain stand-in */
   const n2 = inn.children.length;   // T042j: circus parts end here
   Object.assign(circus, buildDanceStudio(circus));
+  hangDoors(circus, 'dance', inn);
   /* Henry (Dec 5): quality first (T042j distance culling). The insides of the hall (court, canteen, gymnastics, hall ceilings) and of the dance
      studio are tagged userData.cullIn: the viewer skips drawing them when the camera is > ~45 m from the Sports Center, where its walls hide them.
      The circus inside is never tagged: its north aisle wall and east end are open, so the rig shows from far away. */
   const tag = o => o.traverse(q => { if (q.isMesh) q.userData.cullIn = true; });
   for (let i = n0; i < n1; i++) tag(inn.children[i]); for (let i = n2; i < inn.children.length; i++) tag(inn.children[i]);
+  const things = [...inn.children]; root.userData.walkSolids = () => walkSolids(root, { ...circus, furniture: things });   /* Henry (Dec 11, T091): what stops the walker (never drawn) */
   return root;
 }

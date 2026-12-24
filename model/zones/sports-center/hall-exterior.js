@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SIDING_TILE } from '../../core/materials.js';
 import { redBench } from '../../kinds/benches.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { wallWithDoors, doorHole, holePath } from './doors.js';
 
 export function buildHallExterior(k) {
   const { S, mat, T, siding, greenRoof, tex, holedWall, glassMat, quad, ext } = k;
@@ -21,6 +22,7 @@ export function buildHallExterior(k) {
     const sh = new THREE.Shape(); sh.moveTo(-H, 0); sh.lineTo(H, 0); sh.lineTo(H, S.westEave); sh.lineTo(0, S.westRidge); sh.lineTo(-H, S.westEave); sh.lineTo(-H, 0);
     { const hl = new THREE.Path(); hl.moveTo(-1.5, 0); hl.lineTo(-1.5, 3.7); hl.lineTo(1.5, 3.7); hl.lineTo(1.5, 0); hl.lineTo(-1.5, 0); sh.holes.push(hl); }   // open doorway into the hall (IMG_8261)
     for (const dz of [GZM - 2.0, GZM + 2.0]) { const h = new THREE.Path(); h.moveTo(dz - 0.45, 1.15); h.lineTo(dz + 0.45, 1.15); h.lineTo(dz + 0.45, 2.05); h.lineTo(dz - 0.45, 2.05); h.lineTo(dz - 0.45, 1.15); sh.holes.push(h); }   /* v8: gym windows open right through */
+    for (const id of ['gym-west', 'canteen-west']) sh.holes.push(holePath(doorHole(id)));   /* Henry (Dec 11, T091): doorways behind the two small doors */
     const gw = new THREE.Mesh(new THREE.ShapeGeometry(sh), mat({ map: tex(siding, 1 / SIDING_TILE, 1 / SIDING_TILE) })); gw.rotation.y = -Math.PI / 2; gw.position.x = x0; ext.add(gw);
     const doorM = mat({ color: 0x5a4430 }), xM = mat({ color: 0xf1efe8 });
     // two white-X sliding barn doors, slid open to either side of the doorway (Ghost photo IMG_8261)
@@ -32,8 +34,8 @@ export function buildHallExterior(k) {
     { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 8.2), mat({ color: 0x2a2018 })); rail.position.set(x0 - 0.1, 3.98, 0); ext.add(rail);
       const lin = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 3.0), mat({ color: 0x3b2c1e })); lin.position.set(x0 - 0.05, 3.85, 0); ext.add(lin); }
     // small doors and windows on the west end: north door (gymnastics side) and Henry's south door into the canteen
-    { const wd = mat({ color: 0x9a7a55 }), tr = mat({ color: 0xf1efe8 }), gl = mat({ color: 0x23303a, roughness: 0.3 });
-      for (const dz of [GZM, 16.4]) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.1, 0.95), wd); d.position.set(x0 - 0.06, 1.05, dz); ext.add(d);
+    { const tr = mat({ color: 0xf1efe8 }), gl = mat({ color: 0x23303a, roughness: 0.3 });
+      for (const dz of [GZM, 16.4]) {   /* Henry (Dec 11, T091): the door panels are leaves on hinges now (data.js SC_DOORS, ./doors.js) */
         for (const [fy, fz, fhh, fww] of [[2.15, 0, 0.1, 1.15], [1.05, -0.52, 2.2, 0.1], [1.05, 0.52, 2.2, 0.1]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.08, fhh, fww), tr); f.position.set(x0 - 0.1, fy, dz + fz); ext.add(f); } }
       for (const dz of [GZM - 2.0, GZM + 2.0, 14.3, 18.6]) { const w = new THREE.Mesh(dz < 0 ? new THREE.PlaneGeometry(0.9, 0.9) : new THREE.BoxGeometry(0.08, 0.9, 0.9), dz < 0 ? glassMat() : gl); if (dz < 0) w.rotation.y = Math.PI / 2; w.position.set(x0 - 0.05, 1.6, dz); ext.add(w);
         const fr = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.05, 1.05), tr); fr.position.set(x0 - 0.03, 1.6, dz); ext.add(fr); }

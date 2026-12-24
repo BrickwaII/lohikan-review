@@ -60,8 +60,35 @@ export const CIRCUS_DOORS = [
     leaves: [{ hinge: 'west', swing: 'in' }, { hinge: 'east', swing: 'in' }] },
   /* Henry (Dec 11, T084): shed door in the bay x 39.4-42.0 (was x 42.3): s07 shows a star-painted double door from x ~39.75 to ~41.55 (seam ~40.6), top ~2.25 m,
      latch at the seam ~1.25 m. OPEN: hinge sides and swing direction not visible (guess: like the backstage door, outer jambs, swinging in). */
-  { id: 'shed', wall: 'south', bay: 11, x: 40.65, width: 1.8, height: 2.25, latchY: 1.25,
+  /* Henry (Dec 23, T091): "this is another set of double doors which opens up to the circus shed": it opens now (opens: true): doorway through the star wall (web wall and
+     the Blender room, assets/circus-nave spec.json doorways) and the shed's own wall. */
+  { id: 'shed', wall: 'south', bay: 11, x: 40.65, width: 1.8, height: 2.25, latchY: 1.25, opens: true,
     leaves: [{ hinge: 'west', swing: 'in' }, { hinge: 'east', swing: 'in' }] },
+];
+
+/* Henry (Dec 11, T091): "a realistic journey through the camp, instead of just drifting through walls": every other door of the building, as leaves on hinges (./doors.js).
+   x, z = middle of the doorway on the leaf's front face; front = the side the front face looks to; w, h = doorway (the size of the flat panel it replaces);
+   hinge = the jamb it hangs on; swing 'in' = away from the front side, 'out' = toward it; deep = thickness of the wall the doorway goes through.
+   part = the group that draws it: outside, hall (inside, drawn near the building only), dance. Evidence per door; hinge and swing are OPEN unless a photo is named. */
+export const SC_DOORS = [
+  // Ghost IMG_8261 (Oct 2026): door under the GYMNASTICS CENTER sign, handle on the right = hinge on the north jamb. 360 s34: seen from inside, a window on each side
+  { id: 'gym-west', part: 'outside', x: -44.11, z: -15.45, front: '-x', w: 0.95, h: 2.1, deep: 0.46, hinge: 'north', swing: 'in', color: 0x9a7a55, back: 0xf2f0ea, jamb: 0x8a6440, trimBack: 0x8a6440 },
+  // Henry's south door into the canteen. IMG_8261: handle on the left = hinge south; IMG_8314 (Oct 2026): a push bar inside, so it opens outward
+  { id: 'canteen-west', part: 'outside', x: -44.11, z: 16.4, front: '-x', w: 0.95, h: 2.1, deep: 0.38, hinge: 'south', swing: 'out', color: 0x9a7a55, jamb: 0x6e5236, trimBack: 0x6e5236 },
+  // Henry's floor plan of Nov 16: a door in the gym's south wall. Place along the wall and hinge: guess
+  { id: 'gym-court', part: 'hall', x: 6.7, z: -10.39, front: '+z', w: 1.2, h: 2.2, deep: 0.19, hinge: 'west', swing: 'in', color: 0xf2f0ea, jamb: 0x8a6440, trimFront: 0x8a6440, trimBack: 0x8a6440 },
+  // Henry: "from here you should see a door to gymnastics" (the open NW bay of the circus). LOCKED: in the middle of the gym's end wall. 360 s34: standing open with no leaf
+  // to be seen in the gym, so it swings out into the aisle
+  { id: 'gym-circus', part: 'hall', x: 10.13, z: -15.45, front: '+x', w: 1.0, h: 2.1, deep: 0.47, hinge: 'north', swing: 'out', color: 0xf1efe8, back: 0xf2f0ea, jamb: 0x8a6440, trimBack: 0x8a6440 },
+  // Henry's floor plan of Nov 16: the canteen room and the women's and men's bathrooms on the corner. Places along the wall and hinges: guess
+  { id: 'canteen-room', part: 'hall', x: -0.7, z: 15.16, front: '-z', w: 0.9, h: 2.05, deep: 0.08, hinge: 'east', swing: 'in', color: 0x8a6a4a, jamb: 0x6e5236, trimFront: 0x6e5236, trimBack: 0x6e5236 },
+  { id: 'women', part: 'hall', x: 3.65, z: 15.16, front: '-z', w: 0.9, h: 2.05, deep: 0.08, hinge: 'east', swing: 'in', color: 0x8a6a4a, jamb: 0x6e5236, trimFront: 0x6e5236, trimBack: 0x6e5236 },
+  { id: 'men', part: 'hall', x: 8.35, z: 15.16, front: '-z', w: 0.9, h: 2.05, deep: 0.08, hinge: 'east', swing: 'in', color: 0x8a6a4a, jamb: 0x6e5236, trimFront: 0x6e5236, trimBack: 0x6e5236 },
+  // Henry 01:05: doors on the east and west walls, about in the middle. 360 s19: white doors in wood trim, handle north, hinges on the south jamb seen from inside = swinging in
+  { id: 'dance-west', part: 'dance', x: 18.46, z: -15.8, front: '-x', w: 0.9, h: 2.05, deep: 0.08, hinge: 'south', swing: 'in', color: 0xf6f4ee, jamb: 0xc08a4c, trimFront: 0xc08a4c, trimBack: 0xc08a4c },
+  { id: 'dance-east', part: 'dance', x: 29.54, z: -15.8, front: '+x', w: 0.9, h: 2.05, deep: 0.08, hinge: 'south', swing: 'in', color: 0xf6f4ee, jamb: 0xc08a4c, trimFront: 0xc08a4c, trimBack: 0xc08a4c },
+  // Henry: doors into the weight-lifting area toward the east end of the south wall. Two leaves; hinge and swing: guess
+  { id: 'weight-room', part: 'outside', x: 38, z: 20.65, front: '+z', w: 2.44, h: 2.2, deep: 0.22, leaves: 2, hinge: 'outer', swing: 'in', color: 0x5a4430, jamb: 0x3a2c1e },
 ];
 
 export const ASSUMPTIONS = [
