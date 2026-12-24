@@ -41,6 +41,10 @@ function entranceParts(e, g, parts) {
        sign in plain shapes (two tapered stone pillars, brick top and lantern on the left one, caps, beam, green board, hedge), sizes from
        assets/welcome-sign/spec.json. It is the stand-in of the Blender asset welcome-sign (extras.js), same frame: front +x, viewer's right -z. */
     if (parts.includes('stonesign')) stoneSign(g, M);
+    /* Henry (Dec 23, T182): "it would probably be good to prioritize the use of blender to update the models to be more realistic." The real booth and the lake
+       road's "Welcome to LOHIKAN" sign, measured in the Oct 2026 photos; plain stand-ins of assets/lake-entrance (same sizes, spec.json there), front +x. */
+    if (parts.includes('lakebooth')) lakeBooth(g, M);
+    if (parts.includes('lakesign')) lakeSign(g, M);
     if (parts.includes('booth')) { // guard booth (origin = booth centre)
       const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.4, 2.0), M(0xf1eee6)); body.position.y = 1.2; g.add(body);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 2.4), M(0x3b3b3b)); roof.position.y = 2.5; g.add(roof);
@@ -64,4 +68,22 @@ function stoneSign(g, M) {
     for (const z of [1.32, 0, -1.19]) add(box(0.02, 0.12, 0.02), white, -0.012, 2.05, z);
     add(box(0.4, 1.22, 3.4), stone, 0, 0.1, 0); add(box(0.7, 1.42, 3.8), hedge, 0.6, 0.16, 0.1035);   // a little inside the Blender shapes, so any footing settle.js adds under them stays hidden
     add(new THREE.CylinderGeometry(0.05, 0.07, 0.26, 8), white, 0, 3.33, 2.1715); add(box(0.216, 0.44, 0.216), white, 0, 3.665, 2.1715); add(new THREE.CylinderGeometry(0.05, 0.22, 0.16, 4, 1, false, Math.PI / 4), white, 0, 3.96, 2.1715);
+}
+
+function lakeBooth(g, M) {   // small square shelter: concrete slab, four posts, dark board walls to 1.4 m on three sides, low hipped roof with a short ridge
+    const brown = M(0x3e3432), add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; }, box = (a, b, c) => new THREE.BoxGeometry(a, b, c);
+    add(box(1.6, 0.6, 1.54), M(0xa8a096), 0, -0.14, 0);
+    for (const x of [-0.6, 0.6]) for (const z of [-0.57, 0.57]) add(box(0.16, 2.2, 0.16), brown, x, 1.23, z);
+    for (const x of [-0.65, 0.65]) add(box(0.05, 1.24, 1.0), brown, x, 0.78, 0); add(box(1.05, 1.24, 0.05), brown, 0, 0.78, 0.62);   // the open side is -z (toward the walk; a guess)
+    add(box(2.0, 0.13, 1.94), M(0xe2e2dc), 0, 2.375, 0);
+    const P = [[1, 2.44, -0.97], [1, 2.44, 0.97], [-1, 2.44, 0.97], [-1, 2.44, -0.97], [0, 2.78, -0.28], [0, 2.78, 0.28]], F = [[1, 0, 4], [1, 4, 5], [2, 1, 5], [3, 2, 5], [3, 5, 4], [0, 3, 4]];
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(F.flatMap(f => f.flatMap(i => P[i])), 3)); geo.computeVertexNormals(); add(geo, M(0x969690), 0, 0, 0);
+}
+function lakeSign(g, M) {   // two round posts, a dark two-sided board in a white frame, a shingled gable roof
+    const dark = M(0x302f34), white = M(0xe2e2dc), wood = M(0x423c3c), add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; }, box = (a, b, c) => new THREE.BoxGeometry(a, b, c);
+    for (const z of [-1.2, 1.2]) add(new THREE.CylinderGeometry(0.117, 0.12, 2.4, 8), wood, 0, 0.8, z);
+    add(box(0.42, 2.15, 3.18), dark, 0, 3.03, 0);
+    for (const x of [-0.22, 0.22]) { add(box(0.03, 0.1, 3.22), white, x, 2.0, 0); for (const z of [-1.56, 1.56]) add(box(0.03, 2.15, 0.1), white, x, 3.025, z);
+      add(box(0.02, 0.5, 2.6), white, x, 2.38, 0).scale.set(1, 0.9, 1); add(box(0.02, 0.16, 1.9), white, x, 3.42, 0); }   // the words as plain bars: only seen until the Blender file has loaded, or from far away
+    const sh = new THREE.Shape([[-0.82, 4.12], [0.82, 4.12], [0, 4.85]].map(p => new THREE.Vector2(...p))), geo = new THREE.ExtrudeGeometry(sh, { depth: 3.58, bevelEnabled: false }); add(geo, M(0x74685e), 0, 0, -1.79);
 }

@@ -4,7 +4,8 @@
    same list, same frame) and come in through the entry's `gltf:`; this file draws the light stand-in that shows at once, that every Node
    check uses, and that stays if the .glb cannot load.
      list: [[kind, dx, dy, heading, colour], ...]  dx east / dy north in metres from the entry's map point; heading = the way the bow points,
-     degrees counter-clockwise from east; kind = kayak | board | siton | guard | canoe | pedal | jetski.
+     degrees counter-clockwise from east; kind = kayak | board | siton | guard | canoe | pedal | jetski | sunfish | catamaran (T096b).
+     Optional after the colour: metres over the lake (a boat pulled up on the beach) and bow-up angle in degrees.
    The entry's map point must lie on the lake (LiDAR water level 410.43); the drawn water is 0.05 m higher (lake.json 410.48).
    A whole fleet is one merged mesh with vertex colours = one draw call, so phones stay fast. Boats float: use settle: false. */
 import * as THREE from 'three';
@@ -36,13 +37,17 @@ const KIND = {   // sizes measured on the 2025 drone frame and from the photos (
     for (const y of [-0.4, 0.4]) { block(o, -0.55, -0.3, 0.3, 0.4, 0.92, WHITE, y); block(o, -0.3, 0.14, 0.29, 0.4, 0.5, WHITE, y); } block(o, 0.62, 1.06, 0.6, 0.4, 0.58, WHITE); },
   jetski(o, c) { body(o, [[-1.6, 0.56, -0.2, 0.26, 0.38], [0, 0.58, -0.22, 0.26, 0.4], [0.9, 0.42, -0.05, 0.34, 0.46], [1.6, 0.03, 0.3, 0.44, 0.5]], c === '#2b2f55' ? c : WHITE, c === '#c3202a' ? '#161618' : WHITE);
     body(o, [[0.18, 0.36, 0.36, 0.6, 0.9], [0.8, 0.3, 0.38, 0.55, 0.8], [1.42, 0.08, 0.42, 0.46, 0.5]], c); block(o, -1.18, 0.3, 0.22, 0.38, 0.76, DARK); block(o, 0.27, 0.36, 0.37, 0.95, 1.02, DARK); },
+  sunfish(o, c) { body(o, [[-2.1, 0.42, -0.02, 0.2, 0.26], [-0.6, 0.62, -0.08, 0.2, 0.28], [0.7, 0.55, -0.07, 0.22, 0.3], [1.6, 0.28, 0, 0.26, 0.32], [2.1, 0.02, 0.18, 0.3, 0.34]], WHITE);   // mast up, sail rolled on its two spars
+    block(o, 1.02, 1.08, 0.03, 0.3, 3.3, GREY); block(o, -2.4, 1.5, 0.09, 0.33, 0.48, c); },
+  catamaran(o) { for (const y of [-1.06, 1.06]) { const n = o.length; body(o, [[-2.5, 0.1, 0, 0.3, 0.42], [-0.5, 0.15, -0.12, 0.25, 0.45], [1.4, 0.13, -0.05, 0.3, 0.52], [2.5, 0.02, 0.4, 0.55, 0.66]], WHITE); for (let i = n; i < o.length; i++) o[i] = [...o[i].slice(0, 3).map(p => [p[0], p[1] + y, p[2]]), o[i][3]]; }
+    block(o, -1.4, 0.55, 1.0, 0.6, 0.63, DARK); for (const x of [-1.4, 0.55]) block(o, x - 0.04, x + 0.04, 1.1, 0.58, 0.67, GREY); },
 };
 
 export function boats(e, g) {
   const P = [], C = [], col = new THREE.Color();
-  for (const [kind, dx, dy, deg, colour] of e.list) {
+  for (const [kind, dx, dy, deg, colour, lift = 0, up = 0] of e.list) { const cu = Math.cos(up * Math.PI / 180), su = Math.sin(up * Math.PI / 180);
     const T = []; KIND[kind](T, colour); const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
-    for (const [a, b, d, k] of T) { col.set(k); for (const [x, y, z] of [a, b, d]) { P.push(dx + x * c - y * s, WATER + z, -(dy + x * s + y * c)); C.push(col.r, col.g, col.b); } }   // map north = local -z
+    for (const [a, b, d, k] of T) { col.set(k); for (const [x0, y, z0] of [a, b, d]) { const x = x0 * cu - z0 * su, z = z0 * cu + x0 * su + lift; P.push(dx + x * c - y * s, WATER + z, -(dy + x * s + y * c)); C.push(col.r, col.g, col.b); } }   // map north = local -z
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })); m.name = 'boats'; m.userData.offGround = true;   // afloat: never a ground part (settle.js, terrain_check.py)

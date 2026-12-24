@@ -12,7 +12,13 @@ export const EXTRAS = [
   { type: 'iceberg', name: 'Inflatable iceberg', map: [1188.0, 1219.0], angleDeg: 20, w: 6, d: 6 },   /* 02 Waterfront Aerial 360: white inflatable climbing iceberg in the swim area near the water trampoline; spot estimated */
   { type: 'buoyline', name: 'Swim area buoy line', map: [1215.0, 1243.0], angleDeg: 0, pts: [[-13.3, 1.2], [-30, -2], [-44, -14], [-35, -27], [-14, -21], [3.0, -13.5]], w: 50, d: 40 },   /* rope of floats enclosing the trampoline + iceberg area off the dock (360) */
   { type: 'watertramp', name: 'Water trampoline', map: [1177.1, 1230.6], angleDeg: 0, r: 3.0, w: 7, d: 7 },   /* 39 Water Trampoline 360: round floating trampoline, black mat, padded rim in alternating red/blue segments with a yellow top band (~20 ft) */
-  { type: 'ropeswing', name: 'Rope swing', map: [1228.0, 1191.0], angleDeg: 113.5, h: 8, span: 5, w: 6, d: 3 },   /* Henry 10:16 AM Nov 17: by the waterslide, ~20-30 ft to its right seen from the lake; H-frame from the 02 Waterfront Aerial 360 */
+  { type: 'ropeswing', name: 'Rope swing', map: [1218.85, 1185.65], angleDeg: 139.5, frame: { feet: [[0.0, -0.11, 2.7], [0.0, -0.11, -2.7]], tops: [[2.51, 8.54, 1.94], [2.64, 8.54, -1.14]], deck: [-0.12, -2.6, 0.78, 2.6, -0.06, 0.24], table: [-1.35, -0.2, -0.15, 2.35, 0.1, 1.24] },
+    w: 6, d: 7, gltf: { asset: 'rope-swing', lods: [0, 25, 80], eager: false, far: 260 } },   /* Henry 10:16 AM Nov 17: by the waterslide, ~20-30 ft to its right seen from the lake; H-frame from the 02 Waterfront Aerial 360 */
+    /* T096b (Dec 23): moved about 10 m from (1228, 1191), which was placed by eye. The 2019 LiDAR has the frame itself: two legs leaning out over the
+       lake to a bar 8.7 m up. Together with Ghost IMG_8306 (Oct 2026) and the 2013 360 '02 Waterfront Aerial' (both cameras solved) that gives the feet
+       at the shore's edge at (1220.6, 1187.7) and (1217.1, 1183.6) and the middle of the bar at (1217.2, 1187.6), within ~1 m; NAIP 2015, 2019 and 2022 show it there too.
+       The 2025 drone video and Ghost IMG_8306 (Oct 2026) show it still stands, with a plank deck at the waterline and a launch
+       table. It is still to the right of the waterslide seen from the lake, as Henry said, but about 100 ft away, not 20-30 (question in tasks/T096b). */
   { type: 'dock', name: 'Jet ski dock', map: [1181.0, 1141.0], angleDeg: 0, segs: [[[0.0, 4.5], [-2.2, -0.5]], [[-2.6, -2.0], [-4.6, -7.0]]], wid: 2.0, deck: 0.25, color: 'paint.white', float: true, w: 12, d: 14 },   /* Henry 11:00 AM Nov 17: two white floating sections just off the shore SW of the swim beach (Water Trampoline 360 + bright patch in NAIP 2015) */
     /* T032: now drawn white and floating as Henry described (the dock kind used to make every dock brown on posts); same look as the swim docks in photos 3768af08f7 / bc0fd7a8c8 (2018). */
   { type: 'waterslide', name: 'Waterslide', map: [1248.0, 1186.0], angleDeg: 90, len: 15.0, drop: 4.1, top: 2.2, w: 12, d: 6 },   /* 40 Waterslide 360 + Henry 12:55 PM: ~30 ft blue/yellow chute running down toward the lake (north) from two green steel columns between boulders */
@@ -45,6 +51,12 @@ export const EXTRAS = [
   { type: 'boats', name: 'Canoes at the canoe dock', map: [1199.0, 1173.0], angleDeg: 0, settle: false, gltf: { asset: 'boats-canoes', lods: [0, 30, 90] }, w: 14, d: 10, list: [
     ['canoe', 5.08, 2.03, -141, '#a4a8a8'], ['canoe', 4.20, 2.30, -131, '#a4a8a8'], ['canoe', 3.50, 3.12, -127, '#a4a8a8'], ['canoe', 2.64, 3.50, -120, '#a4a8a8'], ['canoe', 1.40, 3.69, -98, '#a4a8a8'], ['canoe', 0.28, 3.70, -89, '#a4a8a8'],
     ['canoe', -2.65, 3.07, -28, '#a4a8a8'], ['canoe', -2.92, 1.22, -30, '#a4a8a8'], ['canoe', -3.01, -1.18, -13, '#a4a8a8']] },
+  /* T096b (Dec 23; Henry Dec 11, T094/T096: "start creating assets of the larger features that are commonly in those locations"): the camp's sailing boats where pictures
+     show them left between lessons. Sunfish with a red sail on its mooring off the rope swing and one with a blue sail pulled up on the little beach beside it: 360 '02
+     Waterfront Aerial' (2013, camera solved from the dock and the booth); a Sunfish still sails in photo 464229dbfb (2025), but where they lie now is a question for Henry. Catamaran on its anchor with the mast down: 2025 drone video, about (1178, 1247); it swings round
+     its anchor, so spot and heading are approximate. 6th number = metres over the lake, 7th = bow up in degrees (the beach boat). */
+  { type: 'boats', name: 'Sailboats and catamaran', map: [1188.0, 1215.0], angleDeg: 0, settle: false, gltf: { asset: 'boats-sail', lods: [0, 30, 90], eager: false, far: 320 }, w: 50, d: 80, list: [
+    ['sunfish', 8.75, -26.85, -152, '#b8322a'], ['sunfish', 22.45, -40.45, 97, '#2f4fa8', 0.5, -4], ['catamaran', -10.0, 32.0, -129, '#e8e8e4']] },
   /* T096a: jet skis at the jet ski dock: the 2025 drone video shows one dark ski at the nearer float and three light ones at the farther float; NAIP 2015 shows
      skis on both sides of the farther one. Colours: white with a yellow hood (photo 2fcdb52bf7, 2019), white/black with a red hood (2014 waterfront video, 70 s). */
   { type: 'boats', name: 'Jet skis at the jet ski dock', map: [1178.0, 1140.0], angleDeg: 0, settle: false, gltf: { asset: 'boats-jetskis', lods: [0, 25, 80] }, w: 10, d: 12, list: [
