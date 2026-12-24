@@ -11,9 +11,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeFurniture } from './furniture.js';
 import { registerParts } from './parts.js';
 
+/* Henry (Dec 24, T200): every cabin drew its own deck boards, lattice and trim, dot for dot the same (30 MB on the graphics chip): equal pictures are one picture now */
+const PICTURES = new Map();
+function samePicture(c, src) {
+  let d; try { d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; } catch (e) { return src; } if (!d || d.length !== c.width * c.height * 4) return src;
+  let a = 0, b = 5381; const u = new Uint32Array(d.buffer, d.byteOffset, d.length >> 2); for (let i = 0; i < u.length; i++) { a = Math.imul(a ^ u[i], 0x01000193) ^ (a >>> 13); b = Math.imul(b, 33) ^ u[i] ^ (b >>> 7); }
+  const k = [c.width, c.height, a, b].join(); if (!PICTURES.has(k)) PICTURES.set(k, src); else c.width = c.height = 0; return PICTURES.get(k);
+}
 export function canvasTex(renderer, w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const t = new THREE.CanvasTexture(c); t.source = samePicture(c, t.source); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (renderer) t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
 }
 
@@ -668,7 +675,7 @@ export function buildCampBuilding(cfg, renderer) {
   root.userData = { cfg };
   root.updateMatrixWorld(true); for (const q of REC) if (q.of) { q.m = q.of.matrixWorld.clone(); delete q.of; }   // T152: timbers turned after they were made
   for (const S of FLIGHTS) REC.push(...flightParts(S, 0));
-  const out = mergeByMaterial(root);
+  const out = mergeByMaterial(root); root.clear();   /* Henry (Dec 24, T200): the loose parts (45,000 in the whole camp, ~200 MB) stayed in memory for as long as the page was open, held by the functions below */
   /* Henry (Dec 12, T105): "some stairs do not go all the way to the ground when they should". Porch stairs were built down to the building's
      origin (its lowest LiDAR ground); where the terrain at the stair foot is lower (a downhill stair, or the viewer's terrain under the LiDAR
      value) the flight hung in the air and its first step was too high to climb. The viewer now calls userData.underframe(gl) once the building

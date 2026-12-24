@@ -73,7 +73,8 @@
     <button id="wallsBtn" type="button" class="on" title="Walls and closed doors stop you (solid), or walk through them">Walls: solid</button>
     <button id="treesBtn" type="button" class="on">Trees</button>
     <button id="shadowBtn" type="button" class="on" title="Sun shadows near you (buildings and objects on the ground)">Shadows</button>
-    <button id="qualityBtn" type="button" title="Auto: full detail, the picture gets a little softer only if this device cannot keep up. High: never reduces anything. Low: for slow phones">Quality: Auto</button>
+    <button id="detailBtn" type="button" title="Light: loads less, for phones. Full: every detail. The camp is loaded again at the same place.">Detail</button>
+    <button id="qualityBtn" type="button" title="Auto: full detail, the picture gets a little softer only if this device cannot keep up. High: never reduces anything. Low: for slow phones, also loads less">Quality: Auto</button>
     <button id="pinsBtn" type="button" class="on">360° spots</button>
     <button id="namesBtn" type="button" class="on">Names</button>
     <button id="realBtn" type="button" title="Paint the real 2013 360 photos onto the rooms that have them">📷 Real photos</button>
@@ -120,9 +121,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 let sparkLib=null; const loadSpark=()=>sparkLib||(sparkLib=import('@sparkjsdev/spark').then(m=>{ scene.add(new m.SparkRenderer({ renderer })); return m; }));
 import { buildSportsCenter, SC } from './sportscenter.js';
 import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors, batchStatic, HIDDEN_LAYER, distanceCull } from './campbuildings.js';
+import { photosPending } from './core/materials.js';
 import { groundTiles, surfaceTiles } from './core/groundtiles.js';   /* Henry (Dec 5): quality first; T164: terrain in tiles, fewer triangles only where it cannot be seen */
-import { gltfUpdate } from './kinds/gltf.js';   /* Henry (Dec 15, T099 phase 2): Blender-built .glb objects load lazily by distance (kinds/gltf.js); ?gltf=0 = procedural only */
+import { gltfUpdate, GLTF } from './kinds/gltf.js';   /* Henry (Dec 15, T099 phase 2): Blender-built .glb objects load lazily by distance (kinds/gltf.js); ?gltf=0 = procedural only */
 import { warmup } from './core/warmup.js';   /* Henry (Dec 5): quality first; T181: an early picture, and shaders and shapes go to the graphics chip in small pieces: no long freeze */
+import { SLIM, LIGHT, LIGHT_MAX, PHOTO_MAX, setDetail, lowChanges, weld, shareShapes, shrink, packNormals, packUV, watch, compact, dropIndex, releasePictures, reopenAfterLoss } from './core/slim.js';   /* Henry (Dec 24, T200): phones closed the page (too much memory): the same shapes stored once */
+import { groundGrid, groundNormals } from './core/gridgeo.js';   /* Henry (Dec 5): quality first; T181 (c), T200: the same terrain numbers without a million small objects on the way */
 import { outlineIndex, tessellate, firstOf } from './core/pathgeo.js';   /* Henry (Dec 5): quality first; T181: the same road shapes, worked out ~10x faster */
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -135,6 +139,7 @@ const YEARS = ['2010','2015','2019'];
 const PINS = [["s02", "Waterfront Aerial", 1212.1, 1250.6], ["s03", "Lower Sports Aerial", 1881.6, 1601.9], ["s04", "Equestrian Aerial", 1982.1, 1855.6], ["s05", "Golf", 1511.9, 1403.7], ["s06", "Paintball Aerial", 1337.5, 1116.0], ["s07", "Circus", 1791.6, 1609.9], ["s08", "ATVs and Quads", 1761.0, 1705.5], ["s11", "Equestrian Barn - Indoor Ring", 2022.1, 1935.6], ["s12", "Art Center", 1393.0, 1578.8], ["s13", "Dining Hall", 1352.0, 1549.8], ["s14", "Basketball", 1684.2, 1566.2], ["s17", "Amphitheater / Lower Office", 1459.0, 1491.8], ["s18", "Rec Hall", 1491.0, 1645.0], ["s19", "Dance Studio", 1784.8, 1620.4], ["s21", "Rock Band - Music", 1474.1, 1650.7], ["s22", "Pool Program", 1612.1, 1615.6], ["s23", "Tennis", 1617.1, 1681.6], ["s24", "Laser Tag", 1314.7, 1528.7], ["s25", "Archery", 1494.7, 1723.0], ["s27", "Baseball & Softball", 1702.1, 1765.6], ["s29", "Bungee Trampoline", 1643.1, 1565.7], ["s30", "Pottery", 1418.6, 1582.6], ["s31", "The Flagpole Quad", 1395.0, 1528.7], ["s32", "Cooking", 1514.9, 1701.6], ["s34", "Gymnastics", 1744.4, 1621.7], ["s36", "Mountain Boarding", 1422.4, 1461.5], ["s37", "Skate Park", 1455.2, 1581.7], ["s39", "Water Trampoline", 1177.1, 1230.6], ["s40", "Waterslide", 1250.0, 1183.3]];
 const PLACES = [["Ski Patrol", 1275.0, 1325.5], ["Cabin 12", 1537.4, 1724.1], ["Cabin 13", 1555.9, 1736.9], ["Cabin 14", 1575.0, 1749.6], ["Cabin 15", 1598.1, 1755.5], ["Media Arts", 1615.4, 1753.6], ["Staff Lounge", 1619.4, 1751.0], ["Upper Office", 1621.6, 1760.4], ["Condo", 1636.5, 1753.0], ["Cooler", 1640.8, 1746.6], ["Cabin 19", 1525.6, 1809.4], ["Cabin 18", 1551.4, 1787.4], ["Cabin 17", 1528.1, 1776.3], ["Cabin 16", 1506.9, 1761.9], ["Cabin 20", 1699.6, 1643.5], ["Cabin 21", 1703.9, 1664.4], ["Cabin 22", 1810.8, 1676.0], ["Cabin 23", 1857.4, 1679.0], ["Cabin 24", 1886.6, 1672.5], ["Cabin 10", 1563.4, 1554.1], ["Cabin 11", 1588.0, 1553.6], ["Cabin 1", 1307.9, 1566.8], ["Staff Parking Lot", 1286.0, 1609.7], ["Senior Dining Hall", 1393.9, 1548.6], ["Cabin 4", 1423.6, 1543.0], ["Infirmary", 1453.3, 1535.5], ["Lower Office", 1436.1, 1495.8], ["Cabin 3", 1399.1, 1494.6], ["Cabin 2", 1369.4, 1502.9], ["Cabin 6", 1533.4, 1494.6], ["Cabin 9", 1579.3, 1509.0], ["Cabin 7", 1523.1, 1527.1], ["Cabin 8", 1543.6, 1519.6], ["Volley Ball", 1690.6, 1600.6], ["Upper Field", 1790.0, 1834.0], ["Outdoor Trapeze", 1570.4, 1615.5], ["Sports Center", 1747.8, 1608.3], ["Canteen", 1758.8, 1593.6], ["The Middle Field", 1938.0, 1778.0], ["Laundry / EP Closet", 1300.9, 1583.9], ["Maintenance Sheds", 1333.5, 1610.0], ["Old Ski Lift (Mount Tone slopes)", 1327.5, 1841.0], ["Riflery", 1456.0, 1697.0], ["The Shortcut", 1412.0, 1632.0], ["Dirtbikes", 1559.5, 1442.5], ["Lacrosse (Upper Field)", 1790.0, 1820.0], ["Soccer (Lower Field)", 1865.0, 1609.0]];
 const isTouch = matchMedia('(pointer:coarse)').matches;
+/* Henry (Dec 24, T200): SLIM = less memory on phones, the same picture (core/slim.js) */
 const decode = b64 => { const s = atob(b64); const u = new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return new Uint16Array(u.buffer); };
 
 // ---------- data ----------
@@ -208,7 +213,7 @@ const QPARAM = (new URLSearchParams(location.search).get('quality') || '').toLow
 const QMODES = ['auto', 'high', 'low'];
 let QUALITY = QPARAM === 'full' ? 'high' : QMODES.includes(QPARAM) ? QPARAM : (()=>{ try { const v = localStorage.getItem('lohi_quality'); return QMODES.includes(v) ? v : 'auto'; } catch(e){ return 'auto'; } })();
 const PR_MAX = { auto: Math.min(devicePixelRatio, isTouch?1.5:2), high: Math.min(devicePixelRatio, 2), low: Math.min(devicePixelRatio, 1) };
-renderer.setPixelRatio(PR_MAX[QUALITY]);
+renderer.setPixelRatio(PR_MAX[QUALITY]); if (LIGHT) renderer.capabilities.maxTextureSize = Math.min(renderer.capabilities.maxTextureSize, LIGHT_MAX);   // T200: three.js brings larger pictures down to this size
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
@@ -264,19 +269,19 @@ if (LIGHT_V2){
    the same. Scripts (navigator.webdriver) build and draw everything at once as before, so review and regress pictures never catch it half way;
    ?warm=1 gives a script the visitor's way, ?warm=0 the old way. Scripts can wait for window.__ready. */
 const WARMQ = new URLSearchParams(location.search).get('warm'), loadingEl = document.getElementById('loading');
-const WARM = window.__warm = (WARMQ === '1' || (WARMQ !== '0' && !navigator.webdriver)) ? warmup(renderer, scene, camera, { sun, preview: true, pointLights: 6 /* the Sports Center hall's lamps, built later: same shaders */, say: t => { loadingEl.textContent = 'Loading Camp Lohikan… ' + t; } }) : null;
+const WARM = window.__warm = (WARMQ === '1' || (WARMQ !== '0' && !navigator.webdriver)) ? warmup(renderer, scene, camera, { sun, preview: true, pointLights: 6 /* the Sports Center hall's lamps, built later: same shaders */, rested: () => { for (const g of thinGround.splice(0)) dropIndex(g); }, say: t => { loadingEl.textContent = 'Loading Camp Lohikan… ' + t; } }) : null;
 const breathe = WARM ? t => WARM.breathe(t) : () => null;   // between two steps of the build
 const tl = new THREE.TextureLoader();
-const loadTex = url => new Promise((res,rej)=>tl.load(url, async t=>{ if (WARM) try{ await t.image.decode(); }catch(e){}   /* T181: unpacked in the background */ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)}, undefined, rej));
+const loadTex = url => new Promise((res,rej)=>tl.load(url, async t=>{ if (WARM) try{ await t.image.decode(); }catch(e){}   /* T181: unpacked in the background */ if (LIGHT && t.image.width > 3000) t.image = shrink(t.image, 1024);   /* T200: the far aerial, light setting */ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)}, undefined, rej));
 const early = WARM ? [loadTex('aerial_2015.jpg'), loadTex('core_2015.jpg')] : null; early?.forEach(p => p.catch(() => {}));   // T181: for the first picture
 
 // ---------- outer terrain (3.2 km) ----------
-const og = new THREE.PlaneGeometry(W, H, ON-1, ON-1); og.rotateX(-Math.PI/2);
+const og = groundGrid(W, H, ON, ON);
 { const p = og.attributes.position;
   for (let i=0;i<p.count;i++){ const mx=p.getX(i)+W/2, my=H/2-p.getZ(i); let y = outerH[i]-Z_BASE;
     if (mx>CE0+6 && mx<CE1-6 && my>CN0+6 && my<CN1-6) y -= 4;   // sink under the detailed core patch
     p.setY(i,y); }
-  og.computeVertexNormals(); }
+  groundNormals(og); }
 /* Henry (Dec 5): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown to the viewer."
    T042c: the outer terrain's middle is sunk 4 m under the detailed core terrain and can never be seen; its triangles are no longer drawn. A triangle
    is dropped only when all three corners are sunk AND at least 0.5 m below the core surface at that corner (normals were worked out on the full
@@ -293,7 +298,7 @@ skirt.rotateX(-Math.PI/2); skirt.position.y = -140; scene.add(skirt);
 
 await breathe('10 %');
 // ---------- core terrain (1.5 m) ----------
-const cg = new THREE.PlaneGeometry(CE1-CE0, CN1-CN0, CNX-1, CNY-1); cg.rotateX(-Math.PI/2);
+const cg = groundGrid(CE1-CE0, CN1-CN0, CNX, CNY);
 /* Henry (Dec 12, T111h): "errors and awkardnesses ... very distracting" (T111 sweep R8: ragged, smeared ring round the lake). The LiDAR ground
    under the lake is only 5 cm below the water and the shore flats a few cm above it, so the waterline zigzagged from cell to cell. The DRAWN ground
    (only the mesh; groundZ, objects, docks and the beach sand keep the LiDAR heights) now dips like a real lake bed from the lake outline
@@ -311,7 +316,8 @@ let LAKE = null; try { LAKE = await fetch('lake.json').then(r=>r.json()); } catc
     const isDry=(x,y)=>dry.some(o=>inP(o,x,y) || o.some((a,i)=>{ const b=o[(i+1)%o.length], ux=b[0]-a[0], uy=b[1]-a[1], t=Math.min(1,Math.max(0,((x-a[0])*ux+(y-a[1])*uy)/(ux*ux+uy*uy||1e-9))); return Math.hypot(x-a[0]-t*ux,y-a[1]-t*uy)<2.5; }));
     for (const [k,d] of D){ const kx=CE0+(k%CNX)*CR, ky=CN1-Math.floor(k/CNX)*CR; if (!inP(o,kx,ky) || isDry(kx,ky)) continue;
       const bed=LAKE.z-0.04-(d<2.5 ? 0.12*d : 0.3*(1-(d-2.5)/(RD-2.5))); if (bed<coreH[k]) p.setY(k, bed-Z_BASE); } }
-  await breathe('15 %'); cg.computeVertexNormals(); }
+  await breathe('15 %'); groundNormals(cg);
+  if (SLIM) for (const g of [og, cg]){ g.setAttribute('normal', packNormals(g.attributes.normal)); g.setAttribute('uv', packUV(g.attributes.uv)); for (const a of Object.values(g.attributes)) watch(a); } }   // T200
 const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg, coreMat);
 /* ground detail (Nov 17): a tiling grass/soil detail texture overlaid on the blurry aerial, strongest near the camera */
 /* Henry (Dec 5, T040c): "If possible improving the textures of floors/ground/road/grass everywhere would be fantastic":
@@ -344,7 +350,7 @@ const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg,
    photo and the grass blades take their tint from it. The year buttons load the matching year's clean map (if one is missing: the old look).
    Core only: the 12 m outer land-cover mask calls most of the far woods 'field', so the 3.2 km outer terrain keeps its plain drape. */
 const groundClean={ core:{value:null}, on:{value:0} };
-{ const GT={ files:['grass_lawn','grass_rough','grass_worn','forest_floor'], tile:3.3, near:40, far:240, hue:[0.6,0.65,0.7,0.92], mac:[0,0.4,0,0] }, S=1024;   /* Henry (Dec 11, T078): mown lawn keeps more of its own even green (0.4 -> 0.6), like the real lawns in s31 / s17 */   /* hue = how much of the photo's own colour is kept near the camera, per class (under trees the aerial shows the canopy, not the floor) */
+{ const GT={ files:['grass_lawn','grass_rough','grass_worn','forest_floor'], tile:3.3, near:40, far:240, hue:[0.6,0.65,0.7,0.92], mac:[0,0.4,0,0] }, S=Math.min(1024, PHOTO_MAX);   /* Henry (Dec 11, T078): mown lawn keeps more of its own even green (0.4 -> 0.6), like the real lawns in s31 / s17 */   /* hue = how much of the photo's own colour is kept near the camera, per class (under trees the aerial shows the canopy, not the floor) */
   const noise=(()=>{ const N=256, G=8, d=new Uint8Array(N*N*4); let sd=9; const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;   // same kind of noise as the paths block (T040b)
     const grid=n=>Array.from({length:n*n},rr), f=t=>t*t*(3-2*t);
     const val=(gr,n,x,y)=>{ const gx=x*n/N, gy=y*n/N, x0=Math.floor(gx), y0=Math.floor(gy), tx=f(gx-x0), ty=f(gy-y0), g=(i,j)=>gr[((j%n+n)%n)*n+((i%n+n)%n)];
@@ -357,11 +363,11 @@ const groundClean={ core:{value:null}, on:{value:0} };
   arr.magFilter=THREE.LinearFilter; arr.minFilter=THREE.LinearMipmapLinearFilter; arr.generateMipmaps=true; arr.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const ready={value:0}, means={value:GT.files.map(()=>new THREE.Vector3(0.2,0.2,0.2))};
   Promise.all(GT.files.map(f=>new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src='core/textures/ground/'+f+'.jpg'; }))).then(ims=>{
-    const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d',{willReadFrequently:true}), data=new Uint8Array(S*S*4*ims.length);
+    const c=document.createElement('canvas'); c.width=c.height=S; let g=c.getContext('2d',{willReadFrequently:true}), data=new Uint8Array(S*S*4*ims.length);
     const lin=v=>{ v/=255; return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4); };
     ims.forEach((im,i)=>{ g.drawImage(im,0,0,S,S); const px=g.getImageData(0,0,S,S).data; data.set(px,i*S*S*4); const m=[0,0,0]; let n=0;
       for (let p=0;p<px.length;p+=4*61){ for (let k=0;k<3;k++) m[k]+=lin(px[p+k]); n++; } means.value[i].set(m[0]/n,m[1]/n,m[2]/n); });
-    arr.image.data=data; arr.needsUpdate=true; arr.onUpdate=()=>{ arr.image.data=null; };   // free the CPU copy once it is on the GPU
+    arr.image.data=data; arr.needsUpdate=true; arr.onUpdate=()=>{ arr.image.data=null; }; data=g=null;   // free the CPU copy once it is on the GPU (T200: `data` itself kept it alive, 16 MB)
     ready.value=1; }).catch(e=>console.warn('ground photos failed', e));
   const maskTex=f=>{ const t=tl.load('core/textures/ground/'+f); t.colorSpace=THREE.NoColorSpace; return t; };
   const addGround=(m,mask,str,clean,con,cbias)=>{ m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{gClean:clean, gCleanOn:con, gCleanBias:{value:cbias}, gMask:{value:mask}, gStr:{value:str}, gNoise:{value:noise}, gArr:{value:arr}, gMeans:means, gReady:ready,
@@ -541,6 +547,7 @@ if (early) [outerTex['2015'], coreTex['2015']] = early;   // Promise.all in setY
 async function setYear(y){
   const oy = y==='2019'?'2019':y; // outer layers exist for 2010/2015/2019/2022
   [outerTex[oy], coreTex[y]] = await Promise.all([outerTex[oy]||loadTex(`aerial_${oy}.jpg`), coreTex[y]||loadTex(`core_${y}.jpg`)]);
+  if (LIGHT) for (const S of [outerTex, coreTex, cleanTex]) for (const k of Object.keys(S)) if (k!==y && k!==oy){ S[k].dispose?.(); delete S[k]; }   // T200: a phone keeps one year's photos
   outerMat.map = outerTex[oy]; outerMat.needsUpdate = true; coreMat.map = coreTex[y]; coreMat.needsUpdate = true;
   /* Henry (Dec 12, T111c): the matching year's de-shadowed ground map (tools/textures/ground_clean.py); missing -> the plain drape as before */
   try { cleanTex[y] = cleanTex[y] || await loadTex(`core/textures/ground/clean_core_${y}.jpg`); groundClean.core.value=cleanTex[y]; groundClean.on.value=1; }
@@ -552,12 +559,13 @@ async function setYear(y){
 }
 for (const y of YEARS){ const b=document.createElement('button'); b.type='button'; b.textContent=y; b.dataset.y=y; b.onclick=()=>setYear(y); document.getElementById('years').appendChild(b); }
 
+const thinGround = [];   // T200: only for the first picture
 /* T181: the first picture: the ground with every 4th (core) / 2nd (outer) grid line, from where the overview starts */
 if (WARM) setYear('2015').then(()=>{ if (LIGHT_V2 && !groundTinted){ groundTinted = true; lambertTint(coreMat.color); lambertTint(outerMat.color); }
   const thin = (m, nx, ny, k) => { const g = new THREE.BufferGeometry(); for (const a of Object.keys(m.geometry.attributes)) g.setAttribute(a, m.geometry.attributes[a]);   // shared with the real ground, not copied
     const xs=[], ys=[], I=[]; for (let i=0;i<nx-1;i+=k) xs.push(i); xs.push(nx-1); for (let j=0;j<ny-1;j+=k) ys.push(j*nx); ys.push((ny-1)*nx);
     for (let j=0;j<ys.length-1;j++) for (let i=0;i<xs.length-1;i++){ const a=ys[j]+xs[i], b=ys[j+1]+xs[i], c=ys[j+1]+xs[i+1], d=ys[j]+xs[i+1]; I.push(a,b,d,b,c,d); }
-    g.setIndex(I); const o = new THREE.Mesh(g, m.material); o.position.copy(m.position); return o; };
+    g.setIndex(I); thinGround.push(g); const o = new THREE.Mesh(g, m.material); o.position.copy(m.position); return o; };
   const cam = camera.clone(), t = mapToWorld(1640,1560,groundZ(1640,1560)); cam.position.set(t.x-260, t.y+330, t.z+480); cam.lookAt(t);
   return WARM.preview([thin(core, CNX, CNY, 4), thin(outer, ON, ON, 2), skirt], cam); }).then(() => { loadingEl.style.background = 'none'; loadingEl.style.textShadow = '0 1px 4px #000, 0 0 12px #000'; }).catch(e => { WARM.noPreview(); console.warn('first picture', e); });
 // ---------- photo-real drone scenes (Gaussian splats, pre-placed in camp coordinates) ----------
@@ -679,6 +687,7 @@ for (const b of BUILDINGS){
   await breathe(20+Math.round(20*nBuilt++/BUILDINGS.length)+' %');
   const g=buildCampBuilding(b, renderer); g.position.copy(mapToWorld(b.map[0], b.map[1], b.groundZ)); g.rotation.y=THREE.MathUtils.degToRad(b.angleDeg);
   runUnderframe(g, (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE);   /* Henry (Dec 12, T105): porch stairs reach the terrain (core/building.js underframe) */
+  if (SLIM) compact(g);   // T200
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; if (!o.userData.noCollide) colliders.push(o); } }); scene.add(g); staticRoots.push(g); }   /* T083: a building's merged copy of its closed door leaves draws them but never blocks; the leaves themselves do */
 /* Henry (Dec 10, physics): things must not hang in the air: after placing each object, its downhill posts, legs and slab edges get a footing
    down to the terrain (model/core/settle.js, T059). */
@@ -718,7 +727,7 @@ try {
     for (let y=0;y<S;y++) for (let x=0;x<S;x++) for (let c=0;c<3;c++){ const [a,b,e]=oct[c]; d[(y*S+x)*4+c]=Math.round(255*Math.min(1,Math.max(0,(val(a,N,x,y)*0.6+val(b,2*N,x,y)*0.28+val(e,4*N,x,y)*0.12-0.5)*1.6+0.5))); }
     for (let i=3;i<d.length;i+=4) d[i]=255;
     const t=new THREE.DataTexture(d,S,S,THREE.RGBAFormat); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true; t.needsUpdate=true; return t; })();
-  const photoTex=(file,onMean)=>{ const t=new THREE.TextureLoader().load('core/textures/'+file, tx=>{ try{ const c=document.createElement('canvas'); c.width=c.height=16; const g=c.getContext('2d'); g.drawImage(tx.image,0,0,16,16);
+  const photoTex=(file,onMean)=>{ const t=new THREE.TextureLoader().load('core/textures/'+file, tx=>{ if (tx.image.width>PHOTO_MAX) tx.image=shrink(tx.image, PHOTO_MAX);   /* T200: light setting */ try{ const c=document.createElement('canvas'); c.width=c.height=16; const g=c.getContext('2d'); g.drawImage(tx.image,0,0,16,16);
         const px=g.getImageData(0,0,16,16).data, m=[0,0,0], lin=v=>{ v/=255; return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4); };
         for (let i=0;i<px.length;i+=4) for (let k=0;k<3;k++) m[k]+=lin(px[i+k])/256; onMean(m); }catch(e){} });
     t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return t; };
@@ -881,7 +890,7 @@ try {
     geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); geo.setAttribute('aEdge', new THREE.BufferAttribute(edge,1)); geo.setAttribute('aBump', new THREE.BufferAttribute(bmp,1)); geo.setAttribute('aMow', new THREE.BufferAttribute(mow,2)); geo.deleteAttribute('normal'); if (T==='paved') geo=BGU.mergeVertices(geo, 1e-3);   /* T180: shared corners on the pavement: thin triangles each had their own shading, seen as dark streaks */
       geo.computeVertexNormals(); byType[T].push(geo.index?geo.toNonIndexed():geo); }
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
-  for (const [t,gs] of Object.entries(byType)) if (gs.length){ const m=new THREE.Mesh(mergeGeometries(gs), MATS[t]); m.receiveShadow=true; m.renderOrder=ORDER[t]; m.name='paths_'+t; scene.add(m); WARM?.prime(m, true); WARM?.send(m); await breathe('68 %'); }
+  for (const [t,gs] of Object.entries(byType)) if (gs.length){ const all=mergeGeometries(gs); gs.length=0; const m=new THREE.Mesh(SLIM ? weld(all) : all, MATS[t]); if (SLIM) for (const a of Object.values(m.geometry.attributes)) watch(a);   /* T200: gs emptied: the separate shapes are not needed any more */ m.receiveShadow=true; m.renderOrder=ORDER[t]; m.name='paths_'+t; scene.add(m); WARM?.prime(m, true); WARM?.send(m); await breathe('68 %'); }
 } catch(e){ console.warn('paths failed', e); }
 // ---------- trees ----------
 const treeGroup = new THREE.Group(); scene.add(treeGroup);
@@ -1266,7 +1275,8 @@ window.__light = { LIGHT_V2, LV2, hemi, sun, envReady, update: updateSunShadow, 
    drawn beyond 150 m. Worked out from the camera position alone, so the same camera always gives the same picture. ?cull=0 turns it off. */
 const CULL_ON = new URLSearchParams(location.search).get('cull') !== '0';
 await breathe('72 %');
-window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots, { ...(CULL_ON ? { skipKeys: ['cullIn'] } : {}), nearRoots: new Map([[window.__sc, 55]]) });   /* Henry (Dec 5): quality first; T164: the Sports Center (2,400 parts) is drawn merged from 55 m instead of 100 m, so it no longer costs ~900 draw calls at the ATV shed */
+if (SLIM) window.__shared = shareShapes(staticRoots);   // T200
+window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots, { ...(CULL_ON ? { skipKeys: ['cullIn'] } : {}), nearRoots: new Map([[window.__sc, 55]]), slim: SLIM });   /* Henry (Dec 5): quality first; T164: the Sports Center (2,400 parts) is drawn merged from 55 m instead of 100 m, so it no longer costs ~900 draw calls at the ATV shed */
 if (WARM && window.__batch) { WARM.prime(window.__batch.group, true); WARM.send(window.__batch.group); }
 await breathe('76 %');
 window.__cull = CULL_ON ? distanceCull(staticRoots, { batch: window.__batch }) : null;
@@ -1280,14 +1290,14 @@ window.__ground = new URLSearchParams(location.search).get('ground') === '0' ? n
   const grid = (geo, nx, ny, x0, z0, dx, dz) => { const pin = new Uint8Array(nx*ny), ys = geo.attributes.position.array;
     const rect = (ax, az, bx, bz) => { const c0=Math.max(0,Math.floor((ax-x0)/dx)), c1=Math.min(nx-1,Math.ceil((bx-x0)/dx)), r0=Math.max(0,Math.floor((az-z0)/dz)), r1=Math.min(ny-1,Math.ceil((bz-z0)/dz));
       for (let r=r0;r<=r1;r++) for (let c=c0;c<=c1;c++) pin[r*nx+c]=1; };
-    for (const o of scene.children) if (o.name.startsWith('paths_')){ const q=o.geometry.attributes.position.array; const e=dx+1.3; for (let i=0;i<q.length;i+=9) rect(q[i]-e, q[i+2]-e, q[i]+e, q[i+2]+e); }   // one corner per triangle: their sides are <= 1.2 m
+    for (const o of scene.children) if (o.name.startsWith('paths_')){ const q=o.geometry.attributes.position.array; const e=dx+1.3; for (let i=0;i<q.length;i+=o.geometry.index?3:9) rect(q[i]-e, q[i+2]-e, q[i]+e, q[i+2]+e); }   // one corner per triangle: their sides are <= 1.2 m
     for (const b of boxes) if (!b.isEmpty()) rect(b.min.x-2, b.min.z-2, b.max.x+2, b.max.z+2);
     if (LAKE) for (let i=0;i<pin.length;i++) if (Math.abs(ys[3*i+1]+Z_BASE-LAKE.z) < 0.6) pin[i]=1;
     return { pin, rect }; };
   const c = grid(cg, CNX, CNY, core.position.x-(CE1-CE0)/2, core.position.z-(CN1-CN0)/2, CR, CR), o = grid(og, ON, ON, -W/2, -H/2, W/(ON-1), H/(ON-1));
   await breathe('80 %');
-  const a = groundTiles(scene, core, CNX, CNY, { tol:[0.06,0.12,0.25,0.5,1], pin:c.pin, sun:SUN_DIR }); await breathe('84 %'); const b = groundTiles(scene, outer, ON, ON, { tol:[0.06,0.12,0.25,0.5,1,2], pin:o.pin, hidden:og.userData.hid, sun:SUN_DIR });
-  await breathe('88 %'); const p = surfaceTiles(scene, scene.children.filter(o => o.name.startsWith('paths_')));   // roads, lawns and fields: cells, so what is behind the camera is skipped
+  const a = groundTiles(scene, core, CNX, CNY, { tol:[0.06,0.12,0.25,0.5,1], pin:c.pin, sun:SUN_DIR, slim: SLIM && ((x, z) => groundZ(x+W/2, H/2-z) - Z_BASE) }); await breathe('84 %'); const b = groundTiles(scene, outer, ON, ON, { tol:[0.06,0.12,0.25,0.5,1,2], pin:o.pin, hidden:og.userData.hid, sun:SUN_DIR, slim: SLIM && (() => 0), ray: false });
+  await breathe('88 %'); const p = surfaceTiles(scene, scene.children.filter(o => o.name.startsWith('paths_')), 128, SLIM);   // roads, lawns and fields: cells, so what is behind the camera is skipped
   return { core:a, outer:b, paths:p, update(cam, h){ a.update(cam, h); b.update(cam, h); p.update(cam); }, on(){ a.on(); b.on(); }, off(){ a.off(); b.off(); } }; })();
 if (envReady) await envReady;
 await setYear('2015');
@@ -1296,6 +1306,11 @@ if (WARM){ scene.updateMatrixWorld(); camera.updateMatrixWorld(); scene.onBefore
   await WARM.compile(main);
   await WARM.drained(q => { loadingEl.textContent = 'Loading Camp Lohikan… ' + Math.round(90+9*q) + ' %'; }); WARM.rest(); }
 document.getElementById('loading').remove(); window.__ready = true;   // T181: the camp is built and can be moved in (?warm=1: window.__warm.finished resolves when every part has been drawn)
+/* Henry (Dec 24, T200): "The model viewer keeps crashing when I try to move around it on" a phone: pictures the graphics chip has are dropped from the
+   page's own memory (the grass still reads the clean ground photo). A phone that takes the chip away in the background: the page opens again at the same place. */
+if (SLIM){ const sweep = window.__sweep = () => photosPending() ? 0 : releasePictures(scene, renderer, [groundClean.core.value]);
+  (WARM ? WARM.finished : Promise.resolve()).then(() => { sweep(); setInterval(sweep, 4000); });
+  const v = reopenAfterLoss(renderer.domElement, currentView); if (v) showView(v); }
 const clock = new THREE.Clock(); let circusTick = 0;
 /* Henry (Dec 5): quality first (T042f): the Auto watchdog, see the note at the renderer. Only the pixel ratio changes, never what is drawn. */
 const qw = { ms: [], t: 0, hold: 3, fast: 0, pr: renderer.getPixelRatio(), on: QUALITY === 'auto' && (!navigator.webdriver || QPARAM === 'auto') };
@@ -1317,9 +1332,12 @@ function setQuality(q){ QUALITY = q; try { localStorage.setItem('lohi_quality', 
   qw.pr = PR_MAX[q]; renderer.setPixelRatio(qw.pr); qw.on = q === 'auto' && (!navigator.webdriver || QPARAM === 'auto'); qw.ms.length = 0; qw.t = 0; qw.hold = 1; qw.fast = 0;
   if (q === 'low' && sun.castShadow) document.getElementById('shadowBtn').click();
   qualityLabel(); }
-qualityBtn.onclick = () => setQuality(QMODES[(QMODES.indexOf(QUALITY)+1) % QMODES.length]);
+/* Henry (Dec 24, T200): one model, two settings: Light (phones start here) loads less, Full loads everything (core/slim.js) */
+{ const b = document.getElementById('detailBtn'); b.textContent = 'Detail: ' + (LIGHT ? 'Light' : 'Full'); b.classList.toggle('on', !LIGHT); window.__detail = { get mode(){ return LIGHT ? 'light' : 'full'; }, set: d => { if (d !== window.__detail.mode) setDetail(d, currentView()); } }; b.onclick = () => window.__detail.set(LIGHT ? 'full' : 'light'); }
+function pickQuality(q){ setQuality(q); if (lowChanges(q)) setDetail(null, currentView()); }   // Low really loads less: the camp is loaded again, same place
+qualityBtn.onclick = () => pickQuality(QMODES[(QMODES.indexOf(QUALITY)+1) % QMODES.length]);
 if (QUALITY === 'low' && sun.castShadow) document.getElementById('shadowBtn').click();
-qualityLabel(); window.__quality = { get mode(){ return QUALITY; }, set: setQuality, watch: qw, max: PR_MAX, feed: qualityWatch };   // feed(dt): tests drive the watchdog with chosen frame times
+qualityLabel(); window.__quality = { get mode(){ return QUALITY; }, set: setQuality, watch: qw, max: PR_MAX, feed: qualityWatch, pick: pickQuality };   // feed(dt): tests drive the watchdog with chosen frame times
 renderer.setAnimationLoop(()=>{
   updateSplatFade();
   const rawDt = clock.getDelta(), dt = Math.min(0.1, rawDt); qualityWatch(rawDt);
@@ -1332,10 +1350,12 @@ renderer.setAnimationLoop(()=>{
 /* Henry (Dec 2 2026): 'Real photos' paints the real 360s (people removed) onto the spots that work well: Rec Hall, dance studio,
    gymnastics, indoor riding ring, staff building, circus. Assets: realism/ (built by tools/realism/build_site.py). */
 { let rh = null, busy = false; const rb = document.getElementById('realBtn');
+  /* Henry (Dec 24, T200): "Lower res is fine, accuracy shouldn't be lost entirely": the 360s keep 2048 dots in the light setting (1536 smeared them), and painted details stay loaded */
+  const painting = on => { GLTF.hold = on; if (LIGHT) renderer.capabilities.maxTextureSize = on ? 2048 : LIGHT_MAX; };
   rb.onclick = async () => {
     if (busy) return;
-    if (rh) { rh.restore(); rh = null; window.__batch?.on(); window.__cull?.on(); window.__ground?.on(); rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
-    busy = true; rb.textContent = '📷 Loading…';
+    if (rh) { rh.restore(); rh = null; painting(false); window.__batch?.on(); window.__cull?.on(); window.__ground?.on(); rb.classList.remove('on'); rb.textContent = '📷 Real photos'; return; }
+    busy = true; rb.textContent = '📷 Loading…'; painting(true);
     try {
       window.__ground?.off(); window.__batch?.off();   // T042b: Real photos paints the original meshes one by one
       window.__cull?.off();   // T042j: and every mesh is drawn while it paints
@@ -1349,7 +1369,7 @@ renderer.setAnimationLoop(()=>{
       rh = await m.projectPanos(THREE, window.__scene, window.__renderer, list,
         { onProgress: (k, n) => { rb.textContent = `📷 Loading ${Math.round(100 * k / n)}%`; } });
       rb.classList.add('on'); rb.textContent = '📷 Real photos';
-    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; if (!rh) { window.__batch?.on(); window.__cull?.on(); window.__ground?.on(); } }
+    } catch (e) { console.error('real photos', e); rb.textContent = '📷 Real photos (failed to load)'; if (!rh) { painting(false); window.__batch?.on(); window.__cull?.on(); window.__ground?.on(); } }
     busy = false;
   };
 }
@@ -1367,7 +1387,7 @@ renderer.setAnimationLoop(()=>{
 /* Henry (Dec 11, T083): doors open now, so walls are solid by default ("a realistic journey through the camp, instead of just drifting through walls");
    the Walls button still switches walking through walls back on. */
 { const peg = document.getElementById('pegman'), wb = document.getElementById('walkBtn'), help = document.getElementById('help');
-  let dropping = false, dragId = null, downAt = null; const rc = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let dropping = false, dragId = null, downAt = null; const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(); if (SLIM) rc.layers.enable(HIDDEN_LAYER);   /* T200: the merged far copies are not in the page's memory */
   window.__wallsSolid = true;
   const wallsBtn = document.getElementById('wallsBtn');
   wallsBtn.onclick = () => { window.__wallsSolid = !window.__wallsSolid; wallsBtn.textContent = window.__wallsSolid ? 'Walls: solid' : 'Walls: walk through'; wallsBtn.classList.toggle('on', window.__wallsSolid); };
@@ -1403,7 +1423,7 @@ uiNew?.then(m => m?.init({ THREE, camera, orbit, mode: () => mode, areas: AREAS,
    coordinates with the view it was drawn in. The whole feature is model/core/markup.js (same file for both viewer pages); if it fails to
    load, the viewer works as before without the Draw button. */
 import('./core/markup.js').then(m => { m.initMarkup({ scene, camera, renderer, orbit, mapToWorld, worldToMap, groundZ, isWalking: () => mode === 'walk', toOverview: startFly,
-  nearestPlace: (x, y) => nearestPlace(x, y),
+  nearestPlace: (x, y) => nearestPlace(x, y), hiddenLayer: SLIM ? HIDDEN_LAYER : 0,
   api: API, me, getDoc: () => Object.assign({entries:{},areas:{},gfb:{}}, localMine(), serverMine||{}), onSaved: doc => { serverMine = doc; } }); window.__markup?.setShared(lastPull?.reviews, (lastPull?.admin||{}).tri); }).catch(e => console.warn('draw mode off', e));
 </script>
 </body>

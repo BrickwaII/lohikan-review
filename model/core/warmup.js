@@ -122,7 +122,7 @@ export function warmup(renderer, scene, camera, opts = {}) {
     /** the page is ready: everything in view that was not sent yet comes in portions from now on, largest first */
     rest() { expect = false; const had = shapes.length; api.prime(scene); api.send(scene, true); const list = shapes.splice(had), R = new Map(), v = new THREE.Vector3();
       for (const o of list) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); R.set(o, (o.isInstancedMesh ? 1e6 : 0) + (g.boundingSphere?.radius || 0) * v.setFromMatrixScale(o.matrixWorld).x); o.layers = new Waiting(o.layers, camera); }
-      list.sort((a, b) => R.get(b) - R.get(a)); shapes.push(...list); pre = null; api.compile().catch(e => console.warn('shaders', e)); },
+      list.sort((a, b) => R.get(b) - R.get(a)); shapes.push(...list); pre = null; opts.rested?.(); api.compile().catch(e => console.warn('shaders', e)); },
     /** tie every material to its shader (nearly all exist by now), in short steps */
     async compile(roots = [scene]) {
       const todo = new Map(); for (const root of roots) root.traverse(o => { if (drawable(o)) for (const m of matsOf(o)) if (!compiled.has(m)) { const k = m.uuid + variant(o); if (!todo.has(k)) { asking.add(m); todo.set(k, [m, o]); } } });
@@ -133,7 +133,7 @@ export function warmup(renderer, scene, camera, opts = {}) {
     render() {
       if (done) return renderer.render(scene, camera);
       if (!stats.ready) stats.ready = Math.round(performance.now());
-      if (performance.now() - stats.ready > FILL_MS) { for (const o of shapes.splice(0)) arrive(o); scene.traverse(arrive); queue.length = pictures.length = 0; done = true; pre = null; if (sun) { sun.shadow.autoUpdate = true; renderer.shadowMap.needsUpdate = true; } stats.done = Math.round(performance.now()); stats.gaveUp = true; resolve(stats); return renderer.render(scene, camera); }
+      if (performance.now() - stats.ready > FILL_MS) { for (const o of shapes.splice(0)) arrive(o); scene.traverse(arrive); queue.length = pictures.length = 0; done = true; pre = null; if (opts.sun) { opts.sun.shadow.autoUpdate = true; renderer.shadowMap.needsUpdate = true; } /* T200: `sun` is only made further down: this line stopped with an error on slow devices */ stats.done = Math.round(performance.now()); stats.gaveUp = true; resolve(stats); return renderer.render(scene, camera); }
       const now = urgent && idle(); if (!now) pump(); urgent = false;   // what arrived late (the Blender trees) goes before the small parts
       const free = now || idle() && !queue.length && !shapes.length && !pictures.length, sun = opts.sun, sh = renderer.shadowMap, t0 = performance.now();
       if (free && !now && used) { const c = lastMs + mainMs; base = Math.min(base, c); per = c - base < PORTION_MS * 0.5 ? Math.min(16, per * 2) : c - base > PORTION_MS * 1.5 ? Math.max(1, per >> 1) : per; used = 0; }   // base = what a frame costs without anything new

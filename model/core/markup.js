@@ -174,7 +174,7 @@ export function initMarkup(o) {
     if (cur.type === 'line') for (const p of cur.pts) gCur.add(dot(p, color, 0.02)); }
 
   /* --- screen point -> map point --- */
-  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
+  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3(); if (o.hiddenLayer) rc.layers.enable(o.hiddenLayer);   // T200: on phones a far building's merged copy is only on the graphics chip: the ray tests its original parts
   let solids = null;      // meshes a ray can land on (collected once per stroke): everything you can see except trees and the terrain
   function collectSolids() { const out = []; const walk = x => { if (!x.visible || x === root) return;
       if (x.isMesh && !x.isInstancedMesh && !x.isLine2 && x.geometry && x.geometry.attributes && x.geometry.attributes.position) {

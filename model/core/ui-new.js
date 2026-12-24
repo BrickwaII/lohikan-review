@@ -180,7 +180,7 @@ export function init(H) {
   const speedNow = () => $('speedBtn').textContent.replace('Speed: ', '');
   const walking = () => [...seg('Walking speed', H.speeds.map(s => [s, s[0].toUpperCase() + s.slice(1)]), speedNow, v => { for (let i = 0; i < H.speeds.length && speedNow() !== v; i++) press('speedBtn'); }),
     ...seg('Walls', [[true, 'Solid'], [false, 'Walk through']], () => window.__wallsSolid, v => { if (window.__wallsSolid !== v) press('wallsBtn'); })];
-  const quality = () => seg('Picture quality', [['auto', 'Auto'], ['high', 'High'], ['low', 'Low']], () => window.__quality.mode, v => window.__quality.set(v));
+  const quality = () => seg('Picture quality', [['auto', 'Auto'], ['high', 'High'], ['low', 'Low']], () => window.__quality.mode, v => window.__quality.pick(v)).concat(seg('Detail', [['light', 'Light'], ['full', 'Full']], () => window.__detail.mode, v => window.__detail.set(v)));   /* Henry (Dec 24, T200): light / full */
   const noteKids = () => { const g = two('', btn('Leave a note here', 'b', () => { close(); press('noteBtn'); }), has('listBtn') ? btn('All notes', 'b', () => { close(); press('listBtn'); }) : null,
       has('drawBtn') ? btn('Draw on the map', 'b', () => { close(); setActs(false); press('drawBtn'); }) : null), n = old('Notes on map', 'notesBtn'); g.append(n); return [g]; };
   const back = document.querySelector('#ui a[href]')?.getAttribute('href');

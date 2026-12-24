@@ -14,6 +14,7 @@
    level 0. off() draws level 0 everywhere (Real photos, ?ground=0 for a comparison). The levels depend only on the camera position, its field of
    view and the picture height, so the same camera always gives the same picture. */
 import * as THREE from 'three';
+import { giveAway, dropIndex } from './slim.js';
 
 const T = 128, N = T + 1, PIN_M = 0.04, NEVER = 1e9, MIN_PX = 0.5, REF_H = 1080;
 let TRI = null;   // per triangle that can still be split, smallest last: its corners a, b and right-angle corner c, and as grid numbers: a, b, c, the middle m of a-b, the middles l, r of its short sides (-1 = its halves are the smallest)
@@ -34,8 +35,8 @@ function triangles() {
 /* mesh: a THREE.Mesh on a PlaneGeometry grid of nx x ny vertices. opts: tol = metres per level; pin, hidden = Uint8Array per vertex (hidden:
    a triangle with three hidden corners is never drawn); sun = direction to the sun. The mesh itself is taken out of the scene. */
 export function groundTiles(scene, mesh, nx, ny, opts) {
-  const g = mesh.geometry, P = g.attributes.position.array, NR = g.attributes.normal.array, { tol, pin, hidden, sun } = opts, tri = triangles();
-  const light = new Float32Array(nx * ny); for (let i = 0; i < light.length; i++) light[i] = Math.max(0, NR[3 * i] * sun.x + NR[3 * i + 1] * sun.y + NR[3 * i + 2] * sun.z);
+  const g = mesh.geometry, P = g.attributes.position.array, NR = g.attributes.normal.array, { tol, pin, hidden, sun, slim } = opts, tri = triangles(), ns = g.attributes.normal.itemSize, nk = g.attributes.normal.normalized ? 1 / 127 : 1;   // T200: phones store directions in 4 bytes (core/slim.js)
+  const light = new Float32Array(nx * ny); for (let i = 0; i < light.length; i++) light[i] = Math.max(0, (NR[ns * i] * sun.x + NR[ns * i + 1] * sun.y + NR[ns * i + 2] * sun.z) * nk);
   // sunlight error -> metres, so one number per vertex decides: 1.5% light counts like 6 cm, 7% like 1 m
   const lightErr = new Float32Array(2050); for (let i = 0; i < 2050; i++) lightErr[i] = 0.06 * Math.pow(i / 1024 / 0.015, 1.83);   // a table: this runs a million times at load
   const group = new THREE.Group(); group.name = 'ground ' + (mesh.name || ''); group.position.copy(mesh.position); group.updateMatrixWorld(true);
@@ -76,12 +77,18 @@ export function groundTiles(scene, mesh, nx, ny, opts) {
     const i0 = 3 * o0, i1 = 3 * (o0 + h * nx + w), box = new THREE.Box3(new THREE.Vector3(P[i0], y0, P[i0 + 2]), new THREE.Vector3(P[i1], y1, P[i1 + 2]));
     geo.boundingBox = box; geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     const o = new THREE.Mesh(geo, mesh.material); o.name = 'ground tile'; o.receiveShadow = mesh.receiveShadow; o.castShadow = false; o.matrixAutoUpdate = false; o.userData.noPanoPaint = true; group.add(o);
-    const made = [], index = k => made[k] || (made[k] = new THREE.BufferAttribute(k ? coarse(o0, w, h, E, tol[k - 1]) : level0(o0, w, h), 1));
+    const made = [], fresh = k => new THREE.BufferAttribute(k ? coarse(o0, w, h, E, tol[k - 1]) : level0(o0, w, h), 1), index = slim ? fresh : k => made[k] || (made[k] = fresh(k));   // T200: a phone keeps only the level it shows
     const tile = { o, geo, index, level: -1, box: box.clone().translate(group.position) }; tiles.push(tile);
-    o.raycast = function (rc, hits) { if (!rc.ray.intersectsBox(tile.box)) return; const was = geo.index; geo.index = index(0); THREE.Mesh.prototype.raycast.call(this, rc, hits); geo.index = was; };
+    if (slim) o.raycast = () => {}; else o.raycast = function (rc, hits) { if (!rc.ray.intersectsBox(tile.box)) return; const was = geo.index; geo.index = index(0); THREE.Mesh.prototype.raycast.call(this, rc, hits); geo.index = was; };
   }
-  scene.add(group); group.updateMatrixWorld(true); mesh.removeFromParent();
-  const set = (t, k) => { if (t.level === k) return; t.level = k; t.geo.setIndex(t.index(k)); };
+  scene.add(group); group.updateMatrixWorld(true); mesh.removeFromParent(); g.setIndex(null);   /* Henry (Dec 24, T200): the whole mesh's own list of triangles (20 MB each) is not drawn any more */
+  const set = (t, k) => { if (t.level === k) return; t.level = k; if (slim) dropIndex(t.geo); t.geo.setIndex(t.index(k)); if (slim) giveAway(t.geo.index); };
+  /* T200: on phones the page keeps no copy of the ground's corners: a ray (dropping the walker) walks down to the terrain heights instead. slim(x, z) = height there */
+  if (slim) { for (const k of Object.keys(g.attributes)) giveAway(g.attributes[k]);
+    const v = new THREE.Vector3(); if (opts.ray !== false) group.raycast = (rc, hits) => { const over = t => { rc.ray.at(t, v); return v.y - slim(v.x, v.z); }; let t0 = 0, f0 = over(0); if (f0 < 0) return;
+      for (let i = 0; i < 4000; i++) { const t1 = t0 + Math.max(0.5, Math.min(60, f0 * 0.5)); if (t1 > 7000) return; const f1 = over(t1);
+        if (f1 < 0) { let a = t0, b = t1; for (let q = 0; q < 24; q++) { const m = (a + b) / 2; if (over(m) < 0) b = m; else a = m; } if (b >= rc.near && b <= rc.far) hits.push({ distance: b, point: rc.ray.at(b, new THREE.Vector3()), object: tiles[0].o }); return; }
+        t0 = t1; f0 = f1; } }; }
   for (const t of tiles) t.geo.setIndex(new THREE.BufferAttribute(new Uint32Array(0), 1));   // until the first update()
   const last = new THREE.Vector4(NaN); let on = true;
   return { group, tiles, tol,
@@ -96,17 +103,19 @@ export function groundTiles(scene, mesh, nx, ny, opts) {
    cells of `size` metres, same vertices and same order of triangles inside a cell, so the parts behind the camera are skipped. Shapes of one surface
    that overlap have the same photo at the same place, so it does not matter which cell is drawn first. Surfaces that share a drawing
    order (lawn and field; dirt and ruts; paved and concrete) were sorted by the distance of the whole mesh's centre: update() keeps exactly that. */
-export function surfaceTiles(scene, meshes, size = 128) {
+export function surfaceTiles(scene, meshes, size = 128, slim = false) {
   const types = [];
   for (const m of meshes) {
-    const g = m.geometry, P = g.attributes.position.array, nt = P.length / 9, cells = new Map(); if (g.index) continue;
-    for (let t = 0; t < nt; t++) { const k = Math.floor((P[9 * t] + P[9 * t + 3] + P[9 * t + 6]) / 3 / size) + ',' + Math.floor((P[9 * t + 2] + P[9 * t + 5] + P[9 * t + 8]) / 3 / size); let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(t); }
+    const g = m.geometry, P0 = g.attributes.position.array, X = g.index?.array, nt = (X ? X.length : P0.length / 3) / 3, cells = new Map();   // T200: with shared corners (phones, core/slim.js) the index says which corner
+    const P = X ? { x: (t, k) => P0[3 * X[3 * t + k]], z: (t, k) => P0[3 * X[3 * t + k] + 2] } : { x: (t, k) => P0[9 * t + 3 * k], z: (t, k) => P0[9 * t + 3 * k + 2] };
+    for (let t = 0; t < nt; t++) { const k = Math.floor((P.x(t, 0) + P.x(t, 1) + P.x(t, 2)) / 3 / size) + ',' + Math.floor((P.z(t, 0) + P.z(t, 1) + P.z(t, 2)) / 3 / size); let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(t); }
     if (!g.boundingSphere) g.computeBoundingSphere(); const tiles = [];
     for (const list of cells.values()) { const q = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) q.setAttribute(k, g.attributes[k]);   // shared, not copied
-      const I = new Uint32Array(list.length * 3), box = new THREE.Box3(), v = new THREE.Vector3(); let j = 0; for (const t of list) for (let i = 3 * t; i < 3 * t + 3; i++) { I[j++] = i; box.expandByPoint(v.set(P[3 * i], P[3 * i + 1], P[3 * i + 2])); }
+      const I = new Uint32Array(list.length * 3), box = new THREE.Box3(), v = new THREE.Vector3(); let j = 0; for (const t of list) for (let i = 3 * t; i < 3 * t + 3; i++) { const c = X ? X[i] : i; I[j++] = c; box.expandByPoint(v.set(P0[3 * c], P0[3 * c + 1], P0[3 * c + 2])); }
       q.setIndex(new THREE.BufferAttribute(I, 1)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       const o = new THREE.Mesh(q, m.material); o.name = m.name; o.receiveShadow = m.receiveShadow; o.renderOrder = m.renderOrder; o.userData.noPanoPaint = true; scene.add(o);   // Real photos skipped the ground by its size (> 120 m); a tile is smaller, so say it
-      tiles.push(o); }
+      if (slim) { o.raycast = () => {}; giveAway(q.index); } tiles.push(o); }
+    if (slim) { for (const k of Object.keys(g.attributes)) giveAway(g.attributes[k]); dropIndex(g); }   // T200
     types.push({ tiles, order: m.renderOrder, id: m.id, center: g.boundingSphere.center.clone().applyMatrix4(m.matrixWorld), depth: 0 }); m.removeFromParent(); }
   const f = new THREE.Vector3();
   return { types, update(camera) { camera.getWorldDirection(f); for (const t of types) t.depth = t.center.dot(f);

@@ -19,6 +19,7 @@
    - rows of equal parts (InstancedMesh: fence posts, benches, lamps) are written out one by one.
    Something larger than 40 m (a fence round a field) gets a cell of its own, so it does not make its neighbours count as near. */
 import * as THREE from 'three';
+import { giveAway, packNormals } from './slim.js';
 
 export const HIDDEN_LAYER = 31;
 const CELL = 64;
@@ -167,6 +168,7 @@ export function batchStatic(scene, roots, opts = {}) {
     merged.computeBoundingSphere(); merged.computeBoundingBox();
     const mesh = new THREE.Mesh(merged, mat); mesh.position.set(ox, 0, oz); mesh.castShadow = e.cast; mesh.receiveShadow = e.receive;
     mesh.name = 'batch ' + e.cx + ',' + e.cz; mesh.userData.batch = e.meshes.length; mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+    if (opts.slim) { const A = merged.attributes; if (A.normal) merged.setAttribute('normal', packNormals(A.normal)); for (const k of Object.keys(A)) giveAway(A[k]); giveAway(merged.index); mesh.raycast = () => {}; }   /* Henry (Dec 24, T200): phones: only the graphics chip keeps the merged copies; rays test the original parts */
     group.add(mesh);
     const ck = e.big + e.cx + ',' + e.cz; let c = cells.get(ck); if (!c) { c = { box: new THREE.Box3(), merged: [], originals: [], near: null, live: e.live ? [] : null, m: e.m }; cells.set(ck, c); }
     c.merged.push(mesh); c.box.union(merged.boundingBox.clone().translate(mesh.position));

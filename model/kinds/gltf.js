@@ -20,6 +20,7 @@
    - The viewer calls gltfUpdate(camera, renderer) from scene.onBeforeRender (also covers render/regress/perf scripts) and gets
      window.__gltf = { roots, stats, idle() } for the tools. Roots are tagged userData.noMerge so batch.js / cull.js leave them alone. */
 import * as THREE from 'three';
+import { SLIM } from '../core/slim.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/';   // same three as the viewer's importmap (render tools serve it locally)
 const inBrowser = typeof window !== 'undefined' && typeof document !== 'undefined' && !!window.WebGLRenderingContext;
@@ -27,6 +28,7 @@ const query = inBrowser ? new URLSearchParams(location.search) : null;
 export const GLTF = {
   base: (() => { try { return new URL('../assets/', import.meta.url).href; } catch (e) { return './assets/'; } })(),
   enabled: inBrowser && query.get('gltf') !== '0',
+  hold: false,   // T200: true while Real photos is on: the photo is painted on what is loaded, so nothing is let go
   roots: [], stats: { requested: 0, loaded: 0, failed: 0, levels: 0, pending: 0 },
 };
 let renderer = null, loaderP = null, ktx2 = null, lastT = -1e9, gotRenderer;
@@ -58,6 +60,15 @@ function load(url) {
   return cache.get(url);
 }
 
+/* Henry (Dec 24, T200): "The model viewer keeps crashing when I try to move around it on" a phone: every detail that was ever near stayed in memory. On
+   phones a finer level is let go again once the camera is more than twice as far as it was needed (LEAVE); the coarsest level always stays, and
+   walking back loads the finer one again (from the browser's own store, no new download). */
+const users = new Map(), LEAVE = 2;
+function drop(url) {
+  const k = (users.get(url) || 1) - 1; users.set(url, k); if (k > 0) return;
+  const p = cache.get(url); cache.delete(url); users.delete(url);
+  p?.then(s => s.traverse(m => { if (!m.isMesh) return; m.geometry.dispose(); for (const mt of [].concat(m.material)) for (const t of Object.values(mt)) if (t && t.isTexture) t.dispose(); })).catch(() => {});
+}
 function instance(src, o, name) {
   const g = src.clone(true);
   g.traverse(m => {
@@ -93,8 +104,9 @@ export function gltfAsset(name, standIn, o = {}) {
   root.add(standIn); root.userData.gltf = name; root.userData.noMerge = true; root.userData.gltfState = 'stand-in';
   for (const k of ['feet', 'underframe']) if (standIn.userData[k] !== undefined) root.userData[k] = standIn.userData[k];
   if (!GLTF.enabled || o.gltf === false) return root;
-  const dist = o.lods || [0, 12, 35], n = dist.length, reach = o.reach ?? 25;
-  const files = o.files || dist.map((_, i) => `${name}_lod${i}.opt.glb`);
+  const dist = o.lods || [0, 12, 35], files = o.files || dist.map((_, i) => `${name}_lod${i}.opt.glb`); const reach = o.reach ?? 25;
+/* Henry (Dec 24, T200): "Lower res is fine, accuracy shouldn't be lost entirely": the light setting has the same shapes as full (without the finest level the bleachers lost legs and braces) */
+  const n = dist.length;
   const base = o.base || GLTF.base, url = i => base + name + '/' + files[i];
   const lod = new THREE.LOD(); lod.name = name + ' LODs';
   const got = new Array(n).fill(false), asked = new Array(n).fill(false);
@@ -102,27 +114,31 @@ export function gltfAsset(name, standIn, o = {}) {
   /* Henry (Dec 15, T110b4): o.keep = regexp of stand-in mesh names that stay visible next to the glTF (the amphitheater stage keeps its
      procedural posts, pier blocks and wing skirts, which are sized to the viewer terrain when the object is settled, and its mural/signs). */
   const keep = o.keep ? new RegExp(o.keep) : null;
+  const have = new Array(n);
   const add = (i, src) => {
+    if (SLIM && !asked[i]) { drop(url(i)); return; }   // T200: the camera left again while it was loading
     const inst = instance(src, o, name);
     if (keep) inst.traverse(m => { if (m.isMesh) m.userData.offGround = true; });   // T110b4: the kept stand-in parts (posts, piers) meet the ground; the glTF only dresses the settled shape (terrain_check)
     if (o.frame === 'world') { root.updateMatrixWorld(true); inst.applyMatrix4(new THREE.Matrix4().copy(root.matrixWorld).invert()); }
-    lod.addLevel(inst, dist[i], o.hysteresis ?? 0.1); got[i] = true; GLTF.stats.levels++;
+    lod.addLevel(inst, dist[i], o.hysteresis ?? 0.1); got[i] = true; have[i] = inst; GLTF.stats.levels++;
     if (!lod.parent) { root.add(lod); root.userData.gltfState = 'gltf';
       if (keep) standIn.traverse(m => { if (m.isMesh && !keep.test(m.name)) m.visible = false; }); else standIn.visible = false; }
     standIn.traverse(m => { if (!keep || !keep.test(m.name)) m.castShadow = false; });   // hidden anyway; kept for raycasts (walk collisions) and as the fallback
     if (renderer) renderer.shadowMap.needsUpdate = true;
   };
   const want = i => {
-    if (asked[i]) return; asked[i] = true;
+    if (asked[i]) return; asked[i] = true; if (SLIM) users.set(url(i), (users.get(url(i)) || 0) + 1);
     load(url(i)).then(s => add(i, s)).catch(() => { if (!lod.parent) { root.userData.gltfState = 'failed'; asked.fill(true); } });   // the first file failed: stand-in for good, no more requests
   };
+  const leave = i => { asked[i] = false; if (!got[i]) return; got[i] = false; GLTF.stats.levels--;
+    const at = lod.levels.findIndex(l => l.object === have[i]); if (at >= 0) lod.levels.splice(at, 1); lod.remove(have[i]); have[i] = null; lod.levels.forEach((l, k) => { l.object.visible = k === lod.levels.length - 1; });   /* THREE.LOD does not look at a single level */ drop(url(i)); if (renderer) renderer.shadowMap.needsUpdate = true; };
   const entry = {
     root, name,
     update(cam) {   // fetch the levels the camera is within reach of (cheap: returns at once once everything is asked for)
-      if (asked.every(Boolean)) return;
+      if (!SLIM && asked.every(Boolean)) return;
       root.getWorldPosition(p); const d = p.distanceTo(cam.position);
       if (!asked[n - 1] && d < (o.far ?? 400)) want(n - 1);
-      for (let i = n - 2; i >= 0; i--) if (d < dist[i + 1] + reach) want(i);
+      for (let i = n - 2; i >= 0; i--) if (d < dist[i + 1] + reach) want(i); else if (SLIM && !GLTF.hold && asked[i] && got[n - 1] && root.userData.gltfState !== 'failed' && d > LEAVE * (dist[i + 1] + reach)) leave(i);
     },
   };
   if (o.eager !== false) want(n - 1);

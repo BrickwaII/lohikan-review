@@ -3,6 +3,7 @@
 // shed and hut takes its outside walls from here. Change a colour here and the whole camp follows.
 // Use the names (PALETTE.wood.post, sidingMaterial('darkbrown'), ...) instead of raw hex colours in zone code.
 import * as THREE from 'three';
+import { shrink, PHOTO_MAX } from './slim.js';
 
 export const PALETTE = {
   // outside wall boards: [board colour, gap/batten colour]. 'darkbrown' is the camp standard.
@@ -75,14 +76,16 @@ export function blockTexture() { return once('block', () => { const rnd = rng(23
  *  (kept outside userData: Texture.clone() JSON-copies userData, and a list of textures there blows up). */
 const ROOF_PHOTO = { grey: 'textures/roof_shingle.jpg' };
 const CLONES = new Map();
+/* Henry (Dec 24, T200): photos still on their way; core/slim.js must not give a picture away before its photo is drawn into it */
+let onTheWay = 0; export const photosPending = () => onTheWay;
+function photo(src, then) { const im = new Image(); onTheWay++; im.onload = () => { onTheWay--; then(shrink(im, PHOTO_MAX)); }; im.onerror = () => { onTheWay--; }; im.src = new URL(src, import.meta.url).href; return im; }
 export function trackClone(tex, c) { if (CLONES.has(tex)) CLONES.get(tex).push(c); return c; }
 export function roofTexture(style = 'grey') {
   const t = roofTextureBase(style);
   if (ROOF_PHOTO[style] && !CLONES.has(t) && typeof Image !== 'undefined') {
     CLONES.set(t, []);
-    const img = new Image(); img.onload = () => { const c = t.image; c.width = c.height = 512; c.getContext('2d').drawImage(img, 0, 0, 512, 512);
-      t.needsUpdate = true; for (const k of CLONES.get(t)) k.needsUpdate = true; };
-    img.src = new URL(ROOF_PHOTO[style], import.meta.url).href;
+    photo(ROOF_PHOTO[style], img => { const c = t.image; c.width = c.height = 512; c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+      t.needsUpdate = true; for (const k of CLONES.get(t)) k.needsUpdate = true; });
   }
   return t;
 }
@@ -125,7 +128,7 @@ const FLOOR_MATS = new Map();
 export function floorTexture(name) {
   const F = FLOOR_TEX[name]; if (!F) return null;
   return once(`floor:${name}`, () => { const t = canvasTex(4, 4, (g, w, h) => { g.fillStyle = F.color; g.fillRect(0, 0, w, h); });
-    if (typeof Image !== 'undefined') { const img = new Image(); img.onload = () => { t.image = img; t.needsUpdate = true; }; img.src = new URL(F.src, import.meta.url).href; }
+    if (typeof Image !== 'undefined') photo(F.src, img => { t.image = img; t.needsUpdate = true; });
     return t; });
 }
 /** Material for a photo floor; glow = emissive share (building interiors use 0.35 so rooms read as lit). */
@@ -165,8 +168,9 @@ export const GROUND_TEX = {
 const GIMG = new Map();
 function groundImage(name, cb) {
   let e = GIMG.get(name);
+  if (e && e.img && !(e.img.naturalWidth || e.img.width)) e = null;   /* T200: the graphics chip has it and the page gave its copy away: read it again (the 2010 tennis surface is painted when its button is pressed) */
   if (!e) { e = { img: null, cbs: [] }; GIMG.set(name, e);
-    if (typeof Image !== 'undefined') { const im = new Image(); im.onload = () => { e.img = im; const c = e.cbs; e.cbs = []; for (const f of c) f(); }; im.src = new URL(GROUND_TEX[name].src, import.meta.url).href; } }
+    if (typeof Image !== 'undefined') photo(GROUND_TEX[name].src, im => { e.img = im; const c = e.cbs; e.cbs = []; for (const f of c) f(); }); }
   if (e.img) cb(); else e.cbs.push(cb);
 }
 export function groundTexture(name) {
@@ -185,7 +189,7 @@ export function scaleUV(geom, su, sv, ou = 0, ov = 0) { const uv = geom.attribut
 /** A court painted on a canvas: draw(g, w, h, paint) where paint(name, pxPerMetre) is a photo-grain fill (or the plain colour before load). */
 export function paintedTexture(key, w, h, names, draw) {
   return once(`paint:${key}`, () => {
-    const paint = g => (name, ppm) => { const e = GIMG.get(name); if (!e || !e.img) return GROUND_TEX[name].color;
+    const paint = g => (name, ppm) => { const e = GIMG.get(name); if (!e || !e.img || !(e.img.naturalWidth || e.img.width)) return GROUND_TEX[name].color;
       const p = g.createPattern(e.img, 'repeat'), s = ppm * GROUND_TEX[name].tile / e.img.width; p.setTransform(new DOMMatrix([s, 0, 0, s, 0, 0])); return p; };
     const t = canvasTex(w, h, (g) => draw(g, w, h, paint(g))); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 16;
     let left = names.length;
