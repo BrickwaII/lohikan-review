@@ -157,6 +157,8 @@ export function buildCampBuilding(cfg, renderer) {
         if (!cfg.stilts) quad([[xa, -1.5, z], [xb, -1.5, z], [xb, F, z], [xa, F, z]], cfg.skirt === 'siding' ? M.siding((xb - xa) / 3, (F + 1.5) / 3) : M.skirt); else quad([[xa, F - 0.25, z], [xb, F - 0.25, z], [xb, F, z], [xa, F, z]], M.post);
         if (!((cfg.windows || {}).sides || ['+z', '-z']).includes(out > 0 ? '+z' : '-z')) return;
         for (const x of winXs(xa, xb, (cfg.windows || { spacing: 3 }).spacing)) { if ((cfg.doors || []).some(d => Math.abs(d.along - x) < d.w / 2 + 0.9 && Math.sign(d.side) === out)) continue;
+          /* T185 (Henry Dec 11, T083: "a realistic journey through the camp"): no generic window across a doorway of winList either (its glass hung in the open doorway of building b054 and stopped the walker) */
+          if (cutsOn(out > 0 ? '+z' : '-z', z, x - WW / 2, x + WW / 2).some(c => c.y0 < F + ((cfg.windows || {}).sill ?? 1) + ((cfg.windows || {}).h ?? 1.2))) continue;
           const wc = cfg.windows || { h: 1.2, sill: 1 }; const w = new THREE.Mesh(new THREE.PlaneGeometry(WW, wc.h), M.win); w.position.set(x, F + wc.sill + wc.h / 2, z + out * 0.04); root.add(w); OPEN_IN.push({ x, y: F + wc.sill + wc.h / 2, z, w: WW, h: wc.h, nx: 0, nz: out }); reveal(x, F + wc.sill, WW, wc.h, z, out);
           asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill, z + out * 0.06)); asPlain(box(WW + 0.2, 0.09, 0.06, M.winFrame, x, F + wc.sill + wc.h, z + out * 0.06));
           winParts(pm4(x, F + wc.sill + wc.h / 2, z, 0, out > 0 ? 0 : Math.PI), WW, wc.h);
@@ -518,7 +520,9 @@ export function buildCampBuilding(cfg, renderer) {
       for (const x of [x0 + e, x1 - e]) { const sh = new THREE.Shape(); sh.moveTo(z0 + e, F); sh.lineTo(z1 - e, F); sh.lineTo(z1 - e, roofY(z1 - e) - 0.05);
         for (const [pz] of [...PROF].reverse()) if (pz > z0 && pz < z1) sh.lineTo(pz, roofY(pz) - 0.05); sh.lineTo(z0 + e, roofY(z0 + e) - 0.05); sh.lineTo(z0 + e, F);
         for (const o of OPEN_IN) if ((o.leaf || o.see) && o.nx === (x < (x0 + x1) / 2 ? -1 : 1) && Math.abs(o.x - (x < (x0 + x1) / 2 ? x0 : x1)) < 0.3 && o.z - o.w / 2 > z0 + e + 0.02 && o.z + o.w / 2 < z1 - e - 0.02) {   /* Henry (Dec 11, T083a): doorway */
-          const hl = new THREE.Path(), ya = Math.max(F + 0.01, o.y - o.h / 2), yb = o.y + o.h / 2; hl.moveTo(o.z - o.w / 2, ya); hl.lineTo(o.z - o.w / 2, yb); hl.lineTo(o.z + o.w / 2, yb); hl.lineTo(o.z + o.w / 2, ya); hl.lineTo(o.z - o.w / 2, ya); sh.holes.push(hl); }
+          const hl = new THREE.Path(), ya = Math.max(F + 0.01, o.y - o.h / 2),
+            /* T185 (Henry Dec 11, T083a: doorways go through the inner finish too): a doorway high in a gable (Rec Hall balcony door) reached above the roof line; a hole that leaves the shape is not cut, so the finish closed the doorway */
+            yb = Math.min(o.y + o.h / 2, roofY(o.z - o.w / 2) - 0.08, roofY(o.z + o.w / 2) - 0.08); hl.moveTo(o.z - o.w / 2, ya); hl.lineTo(o.z - o.w / 2, yb); hl.lineTo(o.z + o.w / 2, yb); hl.lineTo(o.z + o.w / 2, ya); hl.lineTo(o.z - o.w / 2, ya); sh.holes.push(hl); }
         const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), cmat(I.wallEnd || I.wallLower || '#e8e2d0')); m.rotation.y = -Math.PI / 2; m.position.x = x; root.add(m); } }
     if (I.wallLower || I.wallUpper) { const glassIn = mat({ color: 0xcfe2ee, transparent: true, opacity: 0.18, depthWrite: false }), trimIn = mat({ color: new THREE.Color(named(I.trim || '#b07a3c')) });
       for (const o of OPEN_IN) { const d = 0.11, px = o.x - o.nx * d, pz = o.z - o.nz * d, ry = o.nx ? -o.nx * Math.PI / 2 : (o.nz > 0 ? Math.PI : 0);

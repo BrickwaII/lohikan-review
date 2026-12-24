@@ -89,6 +89,9 @@ export const BUILDINGS = [
       blocks: [ { x0: 5.3, x1: 10.3, z0: -3.4, z1: 4.35, y0: 0, y1: 0.88, color: '#b98b55' },          // stage (wood front)
                 { x0: 5.35, x1: 10.3, z0: -3.35, z1: 4.3, y0: 0.88, y1: 0.91, color: '#161616' },     // black stage deck
                 { x0: 7.4, x1: 19.0, z0: -11.1, z1: 11.1, y0: 4.2, y1: 4.4, color: '#2a2a2a' },      // black box theater floor (above stage + back area)
+                /* T185 (Dec 23; Henry Dec 11: "a realistic journey through the camp, instead of just drifting through walls"): the floor ended 0.1 m short of the balcony door's
+                   landing, so you fell through the gap in the doorway: a threshold closes it. */
+                { x0: 19.0, x1: 19.12, z0: -0.5, z1: 0.5, y0: 4.2, y1: 4.4, color: '#2a2a2a' },
                 /* Henry (Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"; T153): the 360 s18 looks into a deep black stage, not at a flat curtain.
                    The flat black block that filled the opening is gone: the inside of the stage is lined black (south side, a masking flat on the north side, OPEN)
                    and two thin navy legs stand at the opening's edges. assets/rec-hall-gear (zones/rec-hall/extras.js) dresses them with draped cloth. */

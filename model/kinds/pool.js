@@ -53,7 +53,7 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
       for (let k = 1; k <= 5; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.9), wht); st.position.set(0.95 - k * 0.04, k * 0.34, 0); g2.add(st); }
       /* Henry (Dec 10, physics check): the chair's steps hung in the air; two ladder rails from the ground to the seat now carry them. */
       for (const z of [-0.45, 0.45]) { const rl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.95, 0.06), wht); rl.position.set(0.95 - 0.12, 0.97, z); rl.rotation.z = 0.04 / 0.34 * 0.5; g2.add(rl); } }
-    for (const [bx, bz, ry] of [[-W / 2 + 1.5, -3, Math.PI / 2], [-W / 2 + 1.5, 3, Math.PI / 2], [W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2]]) {   /* the two south-deck benches that were here faced away from the pool: replaced by the 4 below (T006) */ 
+    for (const [bx, bz, ry] of [[W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2]]) {   /* T185: the two west-end ones that were in this list moved to the measured places below */   /* the two south-deck benches that were here faced away from the pool: replaced by the 4 below (T006) */ 
       /* Photos 60b343ca6d, 50e0957f51, afe2069a23 (2015-2016) + the s22 360 (T026): every red pool bench is the same type, red slats with pale concrete
          end pedestals and a slatted backrest. Same place and facing as before (back on local -z); whether these end benches stay is question pool-end-benches. */
       /* T156b (Henry Dec 23: "prioritize the use of blender to update the models to be more realistic"): the Blender bench (kinds/benches.js redBench, 360 s22);
@@ -65,6 +65,13 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
        (bearing + dip, camera 1.6 m): all ~2 m south of the camera, at about 7.7 m west, 0.9 m west, 5.3 m east and 12.1 m east of it along the pool.
        Each bench's back-rest is on its +z (south) side, so the sitter faces -z (north), toward the pool. */
     for (const bx of [-8.4, -1.6, 4.5, 11.4]) P0.add(redBench(bx, DECK, D / 2 - 0.75, 0));   // T156b (Henry Dec 23): the Blender bench; s22 shows these four from close up
+    /* Henry (T006, Nov 28: "there should be 4 of them", about the south end, which stays as it is) judged the benches by the real 360, so the other two sides follow it too
+       (T185, Dec 23): 360 s22 shows three in front of the tent at the west end (bearings 278.7, 296.6, 308.4 from the camera) and, on the north deck, one left of the slide (336.3) and a
+       row of three in front of the pool house's west part (22.1, 28.2, 34.0), all on the outer edge of the deck with their backs to the lawn. NAIP 2019 shows the
+       same red strips at the west end and the north deck (the row then stood ~3 m further west). Placed from the bearings on the deck's edge, about +-0.7 m.
+       The west end had two at bz -3 / 3. The benches on the east end are not in s22: still question pool-end-benches, not touched. */
+    for (const bz of [6.85, 1.2, -3.4]) P0.add(redBench(-W / 2 + 0.75, DECK, bz, -Math.PI / 2));   // west end, facing east to the water
+    for (const bx of [-9.9, 4.9, 7.1, 9.3]) P0.add(redBench(bx, DECK, -D / 2 + 0.75, Math.PI));   // north deck, facing south to the water
     /* Henry (Dec 10 area review, T056): the real 360 s22 shows a low galvanized chain-link fence (posts about every 3 m, a top rail, no middle rail)
        whose top rail stays below the camera's eye level: about 4 ft (1.22 m). The model's fence was a 1.8 m translucent grey sheet that rose
        above eye height. Same place as before (deck edge; the real south fence stands further out on the lawn, question pool-south-fence, not moved).

@@ -145,6 +145,10 @@ export const BUILDINGS = [
     /* T183 (Dec 23): turned and shortened after the 2019 LiDAR roof (103 of 106 points within 0.12 m): ridge along 78.2 deg (about square to the Dining Hall, was
        90), roof 5.8 x 7.6 m (was 7.6 x 7.6), eaves 2.85 m, ridge 4.5 m. Ghost 'Photo Oct 03 2026, 9 55 46 AM' (camera solved on this roof) gives the same walls. */
     len: 4.8, wid: 7.6, floor: 0.15, eave: 2.85, ridge: 4.5,
+    /* T185 (Dec 23; Henry Dec 11: "a realistic journey through the camp, instead of just drifting through walls"): the viewer lifted this floor 0.6 m to the uphill ground, so the
+       door sill hung 0.6-0.7 m over the grass and you could not step in. Real 360 s24 shows the door about one board above the grass, no step. The ground under the shed is
+       cut to the floor instead (terrainCut, as the Dining Hall, T090). */
+    terrainCut: { flat: 1.0, bank: 1.0, below: 0.08 },
     roof: 'grey', siding: 'darkbrown', trim: 'white', eaveScallop: true,
     /* T154 (360 s24, a clear view of the south gable; s13): the shed has the same horizontal wavy-edge boards as the Dining Hall, down to the grass, and scallops
        along the gable; it was drawn with upright boards on a lattice skirt. */

@@ -24,4 +24,12 @@ export const EXTRAS = [
      angleDeg 270 turns the door (local +z) due west toward the gazebo and the back (local -z) due east, so the back is exactly parallel to that fence;
      map x 1654.53 + d/2 0.45 puts the back face at x 1654.98 (2 cm off the wire so the faces don't flicker). y 1557.2 sits it just north of the gazebo's
      east corner, ~0.5 m off the gazebo deck and clear of its roof edge, matching the real 29 Bungee 360 (closet against the fence, beside the gazebo). */
+  /* Henry (Dec 23, T156/T156b): "it would probably be good to prioritize the use of blender to update the models to be more realistic": red camp benches the October 2026 photos show here and the
+     model did not have (T185), the Blender bench of kinds/benches.js. [dx, dy, bearing the sitter looks toward].
+     Ghost IMG_8258 (camera solved on the gazebo roof and the bungee mast of the 2019 LiDAR): one on the bungee lawn north-east of the mast, looking south-south-west at the
+     bungee, back to the road; about +-1.5 m. */
+  { type: 'benches', name: 'Red bench by the bungee', map: [1647.5, 1574.0], angleDeg: 0, list: [[0, 0, 205]] },
+  /* Ghost IMG_8261 (camera solved on the Sports Center's west gable, the shed roof in the 2019 LiDAR and the court's corners): one north of the sand court, left of the little shed,
+     and one on its south side by the net post, both looking onto the sand; about +-0.7 m north, +-1 m south (kept between the road's edge and the sand). */
+  { type: 'benches', name: 'Red benches at the sand court', map: [1691.1, 1599.5], angleDeg: 0, list: [[2.0, 8.2, 180], [-2.0, -8.7, 0]] },
 ];
