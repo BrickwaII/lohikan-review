@@ -122,6 +122,7 @@ import { buildSportsCenter, SC } from './sportscenter.js';
 import { BUILDINGS, buildCampBuilding, EXTRAS, buildExtra, settleToTerrain, runUnderframe, makeDoors, batchStatic, HIDDEN_LAYER, distanceCull } from './campbuildings.js';
 import { groundTiles, surfaceTiles } from './core/groundtiles.js';   /* Henry (Dec 5): quality first; T164: terrain in tiles, fewer triangles only where it cannot be seen */
 import { gltfUpdate } from './kinds/gltf.js';   /* Henry (Dec 15, T099 phase 2): Blender-built .glb objects load lazily by distance (kinds/gltf.js); ?gltf=0 = procedural only */
+import { warmup } from './core/warmup.js';   /* Henry (Dec 5): quality first; T181: an early picture, and shaders and shapes go to the graphics chip in small pieces: no long freeze */
 import { outlineIndex, tessellate, firstOf } from './core/pathgeo.js';   /* Henry (Dec 5): quality first; T181: the same road shapes, worked out ~10x faster */
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -130,7 +131,7 @@ const TOUR = 'https://claude.ai/artifact/2pSJXirafT5JpSVPqKU59v';
 const TILE_L = 473409.90326720476, TILE_B = 4631704.397881644, W = 3224, H = 3212, Z_BASE = 440;
 const YEARS = ['2010','2015','2019'];
 const PINS = [["s02", "Waterfront Aerial", 1212.1, 1250.6], ["s03", "Lower Sports Aerial", 1881.6, 1601.9], ["s04", "Equestrian Aerial", 1982.1, 1855.6], ["s05", "Golf", 1511.9, 1403.7], ["s06", "Paintball Aerial", 1337.5, 1116.0], ["s07", "Circus", 1791.6, 1609.9], ["s08", "ATVs and Quads", 1761.0, 1705.5], ["s11", "Equestrian Barn - Indoor Ring", 2022.1, 1935.6], ["s12", "Art Center", 1393.0, 1578.8], ["s13", "Dining Hall", 1352.0, 1549.8], ["s14", "Basketball", 1684.2, 1566.2], ["s17", "Amphitheater / Lower Office", 1459.0, 1491.8], ["s18", "Rec Hall", 1491.0, 1645.0], ["s19", "Dance Studio", 1784.8, 1620.4], ["s21", "Rock Band - Music", 1474.1, 1650.7], ["s22", "Pool Program", 1612.1, 1615.6], ["s23", "Tennis", 1617.1, 1681.6], ["s24", "Laser Tag", 1314.7, 1528.7], ["s25", "Archery", 1494.7, 1723.0], ["s27", "Baseball & Softball", 1702.1, 1765.6], ["s29", "Bungee Trampoline", 1643.1, 1565.7], ["s30", "Pottery", 1418.6, 1582.6], ["s31", "The Flagpole Quad", 1395.0, 1528.7], ["s32", "Cooking", 1514.9, 1701.6], ["s34", "Gymnastics", 1744.4, 1621.7], ["s36", "Mountain Boarding", 1422.4, 1461.5], ["s37", "Skate Park", 1455.2, 1581.7], ["s39", "Water Trampoline", 1177.1, 1230.6], ["s40", "Waterslide", 1250.0, 1183.3]];
-const PLACES = [["Ski Patrol", 1275.0, 1325.5], ["Cabin 12", 1537.4, 1724.1], ["Cabin 13", 1555.9, 1736.9], ["Cabin 14", 1575.0, 1749.6], ["Cabin 15", 1598.1, 1755.5], ["Media Arts", 1615.4, 1753.6], ["Staff Lounge", 1621.0, 1752.8], ["Upper Office", 1621.4, 1762.0], ["Condo", 1636.5, 1753.0], ["Cooler", 1640.8, 1746.6], ["Cabin 19", 1525.6, 1809.4], ["Cabin 18", 1551.4, 1787.4], ["Cabin 17", 1528.1, 1776.3], ["Cabin 16", 1506.9, 1761.9], ["Cabin 20", 1699.6, 1643.5], ["Cabin 21", 1703.9, 1664.4], ["Cabin 22", 1810.8, 1676.0], ["Cabin 23", 1857.4, 1679.0], ["Cabin 24", 1886.6, 1672.5], ["Cabin 10", 1563.4, 1554.1], ["Cabin 11", 1588.0, 1553.6], ["Cabin 1", 1307.9, 1566.8], ["Staff Parking Lot", 1286.0, 1609.7], ["Senior Dining Hall", 1393.9, 1548.6], ["Cabin 4", 1423.6, 1543.0], ["Infirmary", 1453.3, 1535.5], ["Lower Office", 1436.1, 1495.8], ["Cabin 3", 1399.1, 1494.6], ["Cabin 2", 1369.4, 1502.9], ["Cabin 6", 1533.4, 1494.6], ["Cabin 9", 1579.3, 1509.0], ["Cabin 7", 1523.1, 1527.1], ["Cabin 8", 1543.6, 1519.6], ["Volley Ball", 1690.6, 1600.6], ["Upper Field", 1790.0, 1834.0], ["Outdoor Trapeze", 1570.4, 1615.5], ["Sports Center", 1747.8, 1608.3], ["Canteen", 1758.8, 1593.6], ["The Middle Field", 1938.0, 1778.0], ["Laundry / EP Closet", 1300.9, 1583.9], ["Maintenance Sheds", 1333.5, 1610.0], ["Old Ski Lift (Mount Tone slopes)", 1327.5, 1841.0], ["Riflery", 1456.0, 1697.0], ["The Shortcut", 1412.0, 1632.0], ["Dirtbikes", 1559.5, 1442.5], ["Lacrosse (Upper Field)", 1790.0, 1820.0], ["Soccer (Lower Field)", 1865.0, 1609.0]];
+const PLACES = [["Ski Patrol", 1275.0, 1325.5], ["Cabin 12", 1537.4, 1724.1], ["Cabin 13", 1555.9, 1736.9], ["Cabin 14", 1575.0, 1749.6], ["Cabin 15", 1598.1, 1755.5], ["Media Arts", 1615.4, 1753.6], ["Staff Lounge", 1619.4, 1751.0], ["Upper Office", 1621.6, 1760.4], ["Condo", 1636.5, 1753.0], ["Cooler", 1640.8, 1746.6], ["Cabin 19", 1525.6, 1809.4], ["Cabin 18", 1551.4, 1787.4], ["Cabin 17", 1528.1, 1776.3], ["Cabin 16", 1506.9, 1761.9], ["Cabin 20", 1699.6, 1643.5], ["Cabin 21", 1703.9, 1664.4], ["Cabin 22", 1810.8, 1676.0], ["Cabin 23", 1857.4, 1679.0], ["Cabin 24", 1886.6, 1672.5], ["Cabin 10", 1563.4, 1554.1], ["Cabin 11", 1588.0, 1553.6], ["Cabin 1", 1307.9, 1566.8], ["Staff Parking Lot", 1286.0, 1609.7], ["Senior Dining Hall", 1393.9, 1548.6], ["Cabin 4", 1423.6, 1543.0], ["Infirmary", 1453.3, 1535.5], ["Lower Office", 1436.1, 1495.8], ["Cabin 3", 1399.1, 1494.6], ["Cabin 2", 1369.4, 1502.9], ["Cabin 6", 1533.4, 1494.6], ["Cabin 9", 1579.3, 1509.0], ["Cabin 7", 1523.1, 1527.1], ["Cabin 8", 1543.6, 1519.6], ["Volley Ball", 1690.6, 1600.6], ["Upper Field", 1790.0, 1834.0], ["Outdoor Trapeze", 1570.4, 1615.5], ["Sports Center", 1747.8, 1608.3], ["Canteen", 1758.8, 1593.6], ["The Middle Field", 1938.0, 1778.0], ["Laundry / EP Closet", 1300.9, 1583.9], ["Maintenance Sheds", 1333.5, 1610.0], ["Old Ski Lift (Mount Tone slopes)", 1327.5, 1841.0], ["Riflery", 1456.0, 1697.0], ["The Shortcut", 1412.0, 1632.0], ["Dirtbikes", 1559.5, 1442.5], ["Lacrosse (Upper Field)", 1790.0, 1820.0], ["Soccer (Lower Field)", 1865.0, 1609.0]];
 const isTouch = matchMedia('(pointer:coarse)').matches;
 const decode = b64 => { const s = atob(b64); const u = new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return new Uint16Array(u.buffer); };
 
@@ -256,8 +257,16 @@ if (LIGHT_V2){
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = isTouch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   sun.castShadow = !isTouch || LV2.phoneShadows; sun.shadow.mapSize.set(LV2.map, LV2.map); sun.shadow.bias = -0.0003; scene.add(sun.target);
 }
+/* Henry (Dec 5): quality first; T181 (Dec 23): the page was blank for 8-20 s and then froze for 7-13 s. Visitors now see the ground after a few seconds
+   with a progress line, while the camp is built in short steps and the graphics chip prepares its shaders alongside (core/warmup.js). The finished picture is
+   the same. Scripts (navigator.webdriver) build and draw everything at once as before, so review and regress pictures never catch it half way;
+   ?warm=1 gives a script the visitor's way, ?warm=0 the old way. Scripts can wait for window.__ready. */
+const WARMQ = new URLSearchParams(location.search).get('warm'), loadingEl = document.getElementById('loading');
+const WARM = window.__warm = (WARMQ === '1' || (WARMQ !== '0' && !navigator.webdriver)) ? warmup(renderer, scene, camera, { sun, preview: true, pointLights: 6 /* the Sports Center hall's lamps, built later: same shaders */, say: t => { loadingEl.textContent = 'Loading Camp Lohikan… ' + t; } }) : null;
+const breathe = WARM ? t => WARM.breathe(t) : () => null;   // between two steps of the build
 const tl = new THREE.TextureLoader();
-const loadTex = url => new Promise((res,rej)=>tl.load(url, t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)}, undefined, rej));
+const loadTex = url => new Promise((res,rej)=>tl.load(url, async t=>{ if (WARM) try{ await t.image.decode(); }catch(e){}   /* T181: unpacked in the background */ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)}, undefined, rej));
+const early = WARM ? [loadTex('aerial_2015.jpg'), loadTex('core_2015.jpg')] : null; early?.forEach(p => p.catch(() => {}));   // T181: for the first picture
 
 // ---------- outer terrain (3.2 km) ----------
 const og = new THREE.PlaneGeometry(W, H, ON-1, ON-1); og.rotateX(-Math.PI/2);
@@ -280,6 +289,7 @@ const outerMat = new THREE.MeshLambertMaterial(); const outer = new THREE.Mesh(o
 const skirt = new THREE.Mesh(new THREE.PlaneGeometry(30000,30000), new THREE.MeshBasicMaterial({color:0x4e6b3a}));
 skirt.rotateX(-Math.PI/2); skirt.position.y = -140; scene.add(skirt);
 
+await breathe('10 %');
 // ---------- core terrain (1.5 m) ----------
 const cg = new THREE.PlaneGeometry(CE1-CE0, CN1-CN0, CNX-1, CNY-1); cg.rotateX(-Math.PI/2);
 /* Henry (Dec 12, T111h): "errors and awkardnesses ... very distracting" (T111 sweep R8: ragged, smeared ring round the lake). The LiDAR ground
@@ -299,7 +309,7 @@ let LAKE = null; try { LAKE = await fetch('lake.json').then(r=>r.json()); } catc
     const isDry=(x,y)=>dry.some(o=>inP(o,x,y) || o.some((a,i)=>{ const b=o[(i+1)%o.length], ux=b[0]-a[0], uy=b[1]-a[1], t=Math.min(1,Math.max(0,((x-a[0])*ux+(y-a[1])*uy)/(ux*ux+uy*uy||1e-9))); return Math.hypot(x-a[0]-t*ux,y-a[1]-t*uy)<2.5; }));
     for (const [k,d] of D){ const kx=CE0+(k%CNX)*CR, ky=CN1-Math.floor(k/CNX)*CR; if (!inP(o,kx,ky) || isDry(kx,ky)) continue;
       const bed=LAKE.z-0.04-(d<2.5 ? 0.12*d : 0.3*(1-(d-2.5)/(RD-2.5))); if (bed<coreH[k]) p.setY(k, bed-Z_BASE); } }
-  cg.computeVertexNormals(); }
+  await breathe('15 %'); cg.computeVertexNormals(); }
 const coreMat = new THREE.MeshLambertMaterial(); const core = new THREE.Mesh(cg, coreMat);
 /* ground detail (Nov 17): a tiling grass/soil detail texture overlaid on the blurry aerial, strongest near the camera */
 /* Henry (Dec 5, T040c): "If possible improving the textures of floors/ground/road/grass everywhere would be fantastic":
@@ -503,7 +513,8 @@ core.position.set((CE0+CE1)/2 - W/2, 0, -((CN0+CN1)/2 - H/2)); scene.add(core);
   for (const m of meshes) m.onBeforeRender=update;   // whichever mesh is drawn first updates both (the second call sees the camera has not moved)
   window.__grassBlades=meshes[1]; window.__grassBladesAll=meshes; })();
 
-const outerTex = {}, coreTex = {}, cleanTex = {};
+const outerTex = {}, coreTex = {}, cleanTex = {}; let groundTinted = false;
+if (early) [outerTex['2015'], coreTex['2015']] = early;   // Promise.all in setYear waits for them
 async function setYear(y){
   const oy = y==='2019'?'2019':y; // outer layers exist for 2010/2015/2019/2022
   [outerTex[oy], coreTex[y]] = await Promise.all([outerTex[oy]||loadTex(`aerial_${oy}.jpg`), coreTex[y]||loadTex(`core_${y}.jpg`)]);
@@ -518,6 +529,14 @@ async function setYear(y){
 }
 for (const y of YEARS){ const b=document.createElement('button'); b.type='button'; b.textContent=y; b.dataset.y=y; b.onclick=()=>setYear(y); document.getElementById('years').appendChild(b); }
 
+/* T181: the first picture: the ground with every 4th (core) / 2nd (outer) grid line, from where the overview starts */
+if (WARM) setYear('2015').then(()=>{ if (LIGHT_V2 && !groundTinted){ groundTinted = true; lambertTint(coreMat.color); lambertTint(outerMat.color); }
+  const thin = (m, nx, ny, k) => { const g = new THREE.BufferGeometry(); for (const a of Object.keys(m.geometry.attributes)) g.setAttribute(a, m.geometry.attributes[a]);   // shared with the real ground, not copied
+    const xs=[], ys=[], I=[]; for (let i=0;i<nx-1;i+=k) xs.push(i); xs.push(nx-1); for (let j=0;j<ny-1;j+=k) ys.push(j*nx); ys.push((ny-1)*nx);
+    for (let j=0;j<ys.length-1;j++) for (let i=0;i<xs.length-1;i++){ const a=ys[j]+xs[i], b=ys[j+1]+xs[i], c=ys[j+1]+xs[i+1], d=ys[j]+xs[i+1]; I.push(a,b,d,b,c,d); }
+    g.setIndex(I); const o = new THREE.Mesh(g, m.material); o.position.copy(m.position); return o; };
+  const cam = camera.clone(), t = mapToWorld(1640,1560,groundZ(1640,1560)); cam.position.set(t.x-260, t.y+330, t.z+480); cam.lookAt(t);
+  return WARM.preview([thin(core, CNX, CNY, 4), thin(outer, ON, ON, 2), skirt], cam); }).then(() => { loadingEl.style.background = 'none'; loadingEl.style.textShadow = '0 1px 4px #000, 0 0 12px #000'; }).catch(e => { WARM.noPreview(); console.warn('first picture', e); });
 // ---------- photo-real drone scenes (Gaussian splats, pre-placed in camp coordinates) ----------
 const SPLATS = []; // photo scans not published yet
 const splatGroup = new THREE.Group(); splatGroup.position.y = 0.35; scene.add(splatGroup);
@@ -619,6 +638,9 @@ try {
 const staticRoots = [];   /* Henry (Dec 5): quality first; the Sports Center, kit buildings and outdoor objects are batched after the build (T042b, model/core/batch.js) */
 { const mx=SC.E0-TILE_L, my=SC.N0-TILE_B; const sc=buildSportsCenter(renderer); sc.position.copy(mapToWorld(mx,my,groundZ(mx,my)+0.4)); scene.add(sc);
   sc.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; } }); window.__sc=sc; staticRoots.push(sc); }
+if (WARM && envReady) await envReady;   // T181: the shaders depend on the sky light
+if (WARM){ WARM.lightsChanged(); WARM.prime(window.__sc); }
+await breathe('20 %');
 for (const b of BUILDINGS){
   // floors must clear the highest ground under the building (terrain would poke through otherwise)
   /* Henry (Dec 13, T090): not for terrainCut buildings: their terrain was cut down to the floor above */
@@ -629,15 +651,18 @@ for (const b of BUILDINGS){
 // buildings in the same levelGroup (e.g. a cabin pair) share one floor level
 { const grp={}; for (const b of BUILDINGS) if (b.levelGroup) grp[b.levelGroup]=Math.max(grp[b.levelGroup]??-1e9, b.groundZ+b.floor);
   for (const b of BUILDINGS) if (b.levelGroup) b.floor=grp[b.levelGroup]-b.groundZ; }
+let nBuilt = 0;
 for (const b of BUILDINGS){
+  await breathe(20+Math.round(20*nBuilt++/BUILDINGS.length)+' %');
   const g=buildCampBuilding(b, renderer); g.position.copy(mapToWorld(b.map[0], b.map[1], b.groundZ)); g.rotation.y=THREE.MathUtils.degToRad(b.angleDeg);
   runUnderframe(g, (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE);   /* Henry (Dec 12, T105): porch stairs reach the terrain (core/building.js underframe) */
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; if (!o.userData.noCollide) colliders.push(o); } }); scene.add(g); staticRoots.push(g); }   /* T083: a building's merged copy of its closed door leaves draws them but never blocks; the leaves themselves do */
 /* Henry (Dec 10, physics): things must not hang in the air: after placing each object, its downhill posts, legs and slab edges get a footing
    down to the terrain (model/core/settle.js, T059). */
 const groundY = (x, z) => groundZ(x+W/2, H/2-z) - Z_BASE;   // terrain height in world y at world x, z
-for (const e of EXTRAS){ const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; g.userData.kind=e.type; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); staticRoots.push(g); }
+for (const e of EXTRAS){ await breathe('42 %'); const g=buildExtra(e); g.position.copy(mapToWorld(e.map[0], e.map[1], groundZ(e.map[0], e.map[1]))); g.rotation.y=THREE.MathUtils.degToRad(e.angleDeg||0); g.name=e.name; g.userData.kind=e.type; settleToTerrain(g, groundY, e); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); staticRoots.push(g); }
 /* Henry (Dec 11, T083): doors open and close with a short animation (model/core/doors.js): every door leaf in the scene (kit buildings, circus). */
+if (WARM) for (const r of staticRoots){ WARM.prime(r); await breathe('45 %'); }
 const DOORS = makeDoors(); DOORS.add(scene); window.__doors = DOORS;
 
 // ---------- lake surface (flat water at the LiDAR lake level, outline from the 1 m DTM) ----------
@@ -761,7 +786,7 @@ try {
             gE=(vEdge-gJit*gJ)/gFade+dot(gA.rgb-gMean,vec3(0.6)); }   // Henry (Dec 12, T111b): crisp edge, irregular on a 0.3-1 m scale
           diffuseColor.a*=smoothstep(0.0,1.0,gE);
           #endif`); };
-    mat.customProgramCacheKey=()=>'groundT040b_'+t+(FX?'_fxT062':'')+(MW?'_mowT111e':'')+'_T111b'; return mat; };
+    mat.customProgramCacheKey=()=>'groundT040b_'+(FX?'_fxT062':'')+(MW?'_mowT111e':'')+'_T111b'; return mat; };   // T181: t left out: the shader text only depends on FX and MW, so the 8 surfaces share 3 shaders (their numbers are uniforms)
   const TSCALE=Object.fromEntries(Object.entries(GROUND).map(([k,G])=>[k,G.m]));
   /* Henry (Dec 5, T040b): soft edges need blending, so paths are drawn in order: grass/lawn, then sand, dirt, paved on top; polygon offsets kept. Roads and sand still write depth (else the lake surface drew over the beach) */
   const MATS={ paved:groundMat('paved',{polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4}),
@@ -795,7 +820,7 @@ try {
     for (const [x,y] of P.o){ x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y); } return {P,T,ix:outlineIndex([P.o,...P.h]),bb:[x0,y0,x1,y1]}; });
   /* Henry (Dec 5): quality first; T181 (Dec 23, "the page is blank for 22 s"): the distance to an outline and the inside test came from every outline
      edge of every neighbouring shape for every vertex (~9 s of the load); outlineIndex (core/pathgeo.js) only looks at the edges near the vertex. Same numbers, bit for bit. */
-  for (const P of PATHS){ const sh=new THREE.Shape(P.o.map(([x,y])=>new THREE.Vector2(x-W/2, y-H/2)));
+  let nPath = 0; for (const P of PATHS){ await breathe(47+Math.round(20*nPath++/PATHS.length)+' %'); const sh=new THREE.Shape(P.o.map(([x,y])=>new THREE.Vector2(x-W/2, y-H/2)));
     for (const h of P.h) sh.holes.push(new THREE.Path(h.map(([x,y])=>new THREE.Vector2(x-W/2, y-H/2))));
     let geo=new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(tessellate(new THREE.ShapeGeometry(sh).toNonIndexed().attributes.position.array, ...(P.bump?tessB:tess)), 3));   // T181: same triangles as TessellateModifier, in the same order
     /* Henry (Dec 5, T040b): grass shapes named "... lawn" (Zeiger Plaza, Flagpole Quad) get the mowed-lawn photo, the fields the field grass */
@@ -827,7 +852,7 @@ try {
     geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); geo.setAttribute('aEdge', new THREE.BufferAttribute(edge,1)); geo.setAttribute('aBump', new THREE.BufferAttribute(bmp,1)); geo.setAttribute('aMow', new THREE.BufferAttribute(mow,2)); geo.deleteAttribute('normal'); if (T==='paved') geo=BGU.mergeVertices(geo, 1e-3);   /* T180: shared corners on the pavement: thin triangles each had their own shading, seen as dark streaks */
       geo.computeVertexNormals(); byType[T].push(geo.index?geo.toNonIndexed():geo); }
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
-  for (const [t,gs] of Object.entries(byType)) if (gs.length){ const m=new THREE.Mesh(mergeGeometries(gs), MATS[t]); m.receiveShadow=true; m.renderOrder=ORDER[t]; m.name='paths_'+t; scene.add(m); }
+  for (const [t,gs] of Object.entries(byType)) if (gs.length){ const m=new THREE.Mesh(mergeGeometries(gs), MATS[t]); m.receiveShadow=true; m.renderOrder=ORDER[t]; m.name='paths_'+t; scene.add(m); WARM?.prime(m, true); WARM?.send(m); await breathe('68 %'); }
 } catch(e){ console.warn('paths failed', e); }
 // ---------- trees ----------
 const treeGroup = new THREE.Group(); scene.add(treeGroup);
@@ -887,7 +912,7 @@ try {
   const bMesh = [window.__sc, ...hideables].filter(Boolean).map(o => { const b = new THREE.Box3().setFromObject(o), [x0,y0] = worldToMap(b.min), [x1,y1] = worldToMap(b.max); return [Math.min(x0,x1), Math.min(y0,y1), Math.max(x0,x1), Math.max(y0,y1)]; });
   const bList = [...BUILDINGS.map(b => [b.map, b.angleDeg||0, b.len, b.wid]), ...EXTRAS.filter(e => ['tent','bandshell','pavilion','closet','entrance','lamellaroof','arena','riflery','boathouse','skilift'].includes(e.type)).map(e => [e.map, e.angleDeg||0, e.w||e.len||10, e.d||e.wid||10])];
   const builtNear = (mx, my, r) => bMesh.some(b => mx > b[0]-r && mx < b[2]+r && my > b[1]-r && my < b[3]+r) || bList.some(([m, a, w, d]) => { const c = Math.cos(a*Math.PI/180), s = Math.sin(a*Math.PI/180), dx = mx-m[0], dy = my-m[1]; return Math.abs(dx*c+dy*s) < (w||10)/2+r && Math.abs(dx*s-dy*c) < (d||10)/2+r; });
-  import('./core/trees.js').then(m => m.realTrees(window.__treeInst, { mapToWorld, hash: treeHash, lambert: LIGHT_V2 ? lambertTint : null, phone: isTouch, sun: LIGHT_V2 ? new THREE.Vector3(-700,900,-400) : null, redrawShadows: () => { renderer.shadowMap.needsUpdate = true; }, built: builtNear })).then(r => { if (r) applySplatHiding(); }).catch(e => console.warn('trees: keeping the simple trees', e && e.message || e));
+  import('./core/trees.js').then(m => m.realTrees(window.__treeInst, { mapToWorld, hash: treeHash, lambert: LIGHT_V2 ? lambertTint : null, phone: isTouch, sun: LIGHT_V2 ? new THREE.Vector3(-700,900,-400) : null, redrawShadows: () => { renderer.shadowMap.needsUpdate = true; }, built: builtNear })).then(r => { if (r) applySplatHiding(); if (r && WARM) WARM.first(treeGroup); }).catch(e => console.warn('trees: keeping the simple trees', e && e.message || e));
 } catch(e){ console.warn('no trees', e); }
 
 // ---------- 360 pins ----------
@@ -1166,7 +1191,7 @@ pullNotes(); setInterval(pullNotes, 120000);
 if (location.hash.startsWith('#area=')) goArea(decodeURIComponent(location.hash.slice(6).split(';')[0]));   // T087: ';circus=<mode>' may follow
 /* Henry (Dec 11, T100): sun shadows near the camera. Who casts and who receives (see the T100 note at the lights): */
 if (LIGHT_V2){
-  lambertTint(coreMat.color); lambertTint(outerMat.color);
+  if (!groundTinted){ groundTinted = true; lambertTint(coreMat.color); lambertTint(outerMat.color); }   // T181: already done when the first picture was shown early
   const GROUNDY = new Set(['courts','sandcourt','tenniscourts','pool','ballfield','dirttrack','gaga','dock','steps','footbridge','skateramps','benches','archery','riflery']);
   const solid = m => m && !m.transparent && m.colorWrite!==false && m.visible!==false && !m.alphaMap && !(m.alphaTest>0) && !m.isShaderMaterial;
   scene.traverse(o=>{ if (!o.isMesh || o.isInstancedMesh) return;
@@ -1211,14 +1236,17 @@ window.__light = { LIGHT_V2, LV2, hemi, sun, envReady, update: updateSunShadow, 
    them; inner wall finish, floors and ceilings always stay, and the open-sided circus is never culled), and small outdoor details (< 0.6 m) not
    drawn beyond 150 m. Worked out from the camera position alone, so the same camera always gives the same picture. ?cull=0 turns it off. */
 const CULL_ON = new URLSearchParams(location.search).get('cull') !== '0';
+await breathe('72 %');
 window.__batch = new URLSearchParams(location.search).get('batch') === '0' ? null : batchStatic(scene, staticRoots, { ...(CULL_ON ? { skipKeys: ['cullIn'] } : {}), nearRoots: new Map([[window.__sc, 55]]) });   /* Henry (Dec 5): quality first; T164: the Sports Center (2,400 parts) is drawn merged from 55 m instead of 100 m, so it no longer costs ~900 draw calls at the ATV shed */
+if (WARM && window.__batch) { WARM.prime(window.__batch.group, true); WARM.send(window.__batch.group); }
+await breathe('76 %');
 window.__cull = CULL_ON ? distanceCull(staticRoots, { batch: window.__batch }) : null;
 /* Henry (Dec 5): "Speed shouldn't be the top priority, quality should be, but maybe we can make improvements by how the model is shown to the viewer."
    T164: the two terrain meshes (3.6 M triangles in every view) are drawn as tiles (model/core/groundtiles.js): tiles behind the camera are skipped, and
    far tiles use fewer triangles, only where the difference stays under half a pixel. Near the camera: the same triangles as before. groundZ,
    walking and every object keep reading the height arrays. `pin` = ground with something on it (roads, lawns, courts, buildings, objects) and the
    lake shore (T111h dip): there the far levels stay within 4 cm. ?ground=0 = the two whole meshes, for a comparison. */
-window.__ground = new URLSearchParams(location.search).get('ground') === '0' ? null : (()=>{
+window.__ground = new URLSearchParams(location.search).get('ground') === '0' ? null : await (async()=>{
   const boxes = staticRoots.map(o => new THREE.Box3().setFromObject(o));
   const grid = (geo, nx, ny, x0, z0, dx, dz) => { const pin = new Uint8Array(nx*ny), ys = geo.attributes.position.array;
     const rect = (ax, az, bx, bz) => { const c0=Math.max(0,Math.floor((ax-x0)/dx)), c1=Math.min(nx-1,Math.ceil((bx-x0)/dx)), r0=Math.max(0,Math.floor((az-z0)/dz)), r1=Math.min(ny-1,Math.ceil((bz-z0)/dz));
@@ -1228,12 +1256,17 @@ window.__ground = new URLSearchParams(location.search).get('ground') === '0' ? n
     if (LAKE) for (let i=0;i<pin.length;i++) if (Math.abs(ys[3*i+1]+Z_BASE-LAKE.z) < 0.6) pin[i]=1;
     return { pin, rect }; };
   const c = grid(cg, CNX, CNY, core.position.x-(CE1-CE0)/2, core.position.z-(CN1-CN0)/2, CR, CR), o = grid(og, ON, ON, -W/2, -H/2, W/(ON-1), H/(ON-1));
-  const a = groundTiles(scene, core, CNX, CNY, { tol:[0.06,0.12,0.25,0.5,1], pin:c.pin, sun:SUN_DIR }), b = groundTiles(scene, outer, ON, ON, { tol:[0.06,0.12,0.25,0.5,1,2], pin:o.pin, hidden:og.userData.hid, sun:SUN_DIR });
-  const p = surfaceTiles(scene, scene.children.filter(o => o.name.startsWith('paths_')));   // roads, lawns and fields: cells, so what is behind the camera is skipped
+  await breathe('80 %');
+  const a = groundTiles(scene, core, CNX, CNY, { tol:[0.06,0.12,0.25,0.5,1], pin:c.pin, sun:SUN_DIR }); await breathe('84 %'); const b = groundTiles(scene, outer, ON, ON, { tol:[0.06,0.12,0.25,0.5,1,2], pin:o.pin, hidden:og.userData.hid, sun:SUN_DIR });
+  await breathe('88 %'); const p = surfaceTiles(scene, scene.children.filter(o => o.name.startsWith('paths_')));   // roads, lawns and fields: cells, so what is behind the camera is skipped
   return { core:a, outer:b, paths:p, update(cam, h){ a.update(cam, h); b.update(cam, h); p.update(cam); }, on(){ a.on(); b.on(); }, off(){ a.off(); b.off(); } }; })();
 if (envReady) await envReady;
 await setYear('2015');
-document.getElementById('loading').remove();
+if (WARM){ scene.updateMatrixWorld(); camera.updateMatrixWorld(); scene.onBeforeRender(renderer, scene, camera);   // merged / hidden parts and ground levels as for the first picture
+  const main = scene.children.filter(g => g.name.startsWith('ground ') || g.name.startsWith('paths_') || g.name === 'staticBatch'); for (const g of main){ WARM.prime(g, true); WARM.send(g, true); }
+  await WARM.compile(main);
+  await WARM.drained(q => { loadingEl.textContent = 'Loading Camp Lohikan… ' + Math.round(90+9*q) + ' %'; }); WARM.rest(); }
+document.getElementById('loading').remove(); window.__ready = true;   // T181: the camp is built and can be moved in (?warm=1: window.__warm.finished resolves when every part has been drawn)
 const clock = new THREE.Clock(); let circusTick = 0;
 /* Henry (Dec 5): quality first (T042f): the Auto watchdog, see the note at the renderer. Only the pixel ratio changes, never what is drawn. */
 const qw = { ms: [], t: 0, hold: 3, fast: 0, pr: renderer.getPixelRatio(), on: QUALITY === 'auto' && (!navigator.webdriver || QPARAM === 'auto') };
@@ -1263,7 +1296,7 @@ renderer.setAnimationLoop(()=>{
   const rawDt = clock.getDelta(), dt = Math.min(0.1, rawDt); qualityWatch(rawDt);
   if (window.__fixedCam) {} else if (mode==='walk') walkStep(dt); else { flyStep(dt); orbit.update(); }
   DOORS.update(dt, mode==='walk' && !window.__fixedCam ? walker : null);   /* T083: doors near the walker open, and close after they have gone by */
-  renderer.render(scene, camera); labels.render(scene, camera);
+  if (WARM && !WARM.done) WARM.render(); else renderer.render(scene, camera); labels.render(scene, camera);
   if ((circusTick=(circusTick+1)%15)===0) circusShow();   // T087: picker on/off ~4x a second
 });
 
