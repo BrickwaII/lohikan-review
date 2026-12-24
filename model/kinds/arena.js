@@ -38,7 +38,7 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
         const ew = new THREE.Mesh(new THREE.ShapeGeometry(sh), rafterWall); ew.rotation.y = -Math.PI / 2; ew.position.x = x1 - 0.25; g.add(ew); }
       /* T134a (Dec 17; Henry Dec 17: "porches that are elevated too high"; 360 s11 2013: the aisle is level with the ring): e.endDoor.aisleY (m over the ring's
          centre ground) puts the aisle floor seen through the door on the stall barn's floor when that floor is no longer lifted by the viewer. */
-      if (e.endDoor.aisle) { const LA = e.endDoor.aisle, HA = dh + 0.6, Y0 = e.endDoor.aisleY ?? 0.16, xa = x1 - 0.24, xb = x1 + LA - 0.15, AX = (xa + xb) / 2;   // the barn aisle seen through the door
+      if (e.endDoor.aisle) { const LA = e.endDoor.aisle, HA = Math.max(dh + 0.6, ((e.endDoor.farDoor || {}).h || 0) + 0.3) /* T158: the SW door is 4.5 m high (photos), so the aisle's top clears it */, Y0 = e.endDoor.aisleY ?? 0.16, xa = x1 - 0.24, xb = x1 + LA - 0.15, AX = (xa + xb) / 2;   // the barn aisle seen through the door
         const am = (c, ei) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, emissive: c, emissiveIntensity: ei, side: THREE.DoubleSide });
         const add = m => { m.renderOrder = -2; g.add(m); return m; };
         add(new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.05, dw), am(0x7a6250, 0.15))).position.set(AX, Y0, dz);   // aisle floor (Y0: kept just above the barn's floor so nothing peeks under its walls from outside)
@@ -46,7 +46,20 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
            e.endDoor.aisleFloorTex lays the ring's own dirt (360 s11 photo floor) over the aisle floor */
         if (e.endDoor.aisleFloorTex) add(floorPlane(e.endDoor.aisleFloorTex, xa, xb, dz - dw / 2, dz + dw / 2, Y0 + 0.03, { roughness: 0.9 }));
         add(new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.05, dw), am(0x4a3624, 0.2))).position.set(AX, HA, dz);    // loft floor over the aisle
-        for (const sz of [-1, 1]) { const sw = add(new THREE.Mesh(new THREE.PlaneGeometry(xb - xa, HA - Y0), am(0x8a5a2e, 0.3))); sw.position.set(AX, (HA + Y0) / 2, dz + sz * dw / 2);   // stall fronts
+        /* T158 (Dec 23; photos 1297045581 2015, 8436e471b9 2019, 360 s11 2013): beside the way in stand low stalls of grey horizontal boards with a pipe rail
+           over them; above that the barn is open: posts with knee braces and trees behind, not solid orange walls. Drawn on the same two aisle walls. */
+        const stallTex = (() => { const c = document.createElement('canvas'), H = HA - Y0, W = xb - xa, u = 58; c.width = 1024; c.height = 288; const g2 = c.getContext('2d'), px = v => v / W * 1024, py = v => 288 - v * u, R = i => { const q = Math.sin(i * 12.9898) * 43758.5453; return q - Math.floor(q); };
+          g2.fillStyle = '#dbe6ea'; g2.fillRect(0, 0, 1024, 288);
+          for (let i = 0; i < 420; i++) { const y = 0.9 + R(i) * 3.0, s = 9 + R(i + 500) * 20; g2.fillStyle = ['#4f6f37', '#5f8242', '#3c5a2e', '#79984f'][i % 4]; g2.beginPath(); g2.arc(R(i + 900) * 1024, py(y), s, 0, 7); g2.fill(); }   // trees
+          g2.fillStyle = '#33271d'; g2.fillRect(0, 0, 1024, Math.max(0, py(H - 0.55)));   // dark under the roof
+          g2.fillStyle = '#6f6253'; g2.fillRect(0, py(1.35), 1024, 288);   // stall boards
+          for (let y = 0; y < 1.35; y += 0.19) { g2.fillStyle = `rgba(${R(y * 9) > 0.5 ? '255,240,215' : '0,0,0'},${0.05 + R(y * 31) * 0.1})`; g2.fillRect(0, py(y + 0.19), 1024, 0.19 * u); g2.fillStyle = '#2a2119'; g2.fillRect(0, py(y), 1024, 2); }
+          g2.fillStyle = '#4a4d4f'; for (const y of [1.62, 1.95]) g2.fillRect(0, py(y), 1024, 4);   // pipe rails
+          for (let x = 1.2, k = 0; x < W; x += 2.4, k++) { g2.strokeStyle = g2.fillStyle = '#6a543f'; g2.fillRect(px(x) - 6, 0, 12, 288); g2.lineWidth = 7; for (const d of [-1, 1]) { g2.beginPath(); g2.moveTo(px(x), py(2.7)); g2.lineTo(px(x + d * 1.0), py(H - 0.3)); g2.stroke(); }
+            if (k % 2) { g2.strokeStyle = '#b4b8bb'; g2.lineWidth = 3; g2.fillStyle = '#241c16'; g2.fillRect(px(x + 0.25), py(1.35), px(1.5), 1.35 * u); for (let y = 0.2; y < 1.4; y += 0.22) { g2.beginPath(); g2.moveTo(px(x + 0.25), py(y)); g2.lineTo(px(x + 1.75), py(y)); g2.stroke(); } } }   // a tube gate in every other stall
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+        const stallM = new THREE.MeshStandardMaterial({ map: stallTex, roughness: 0.9, emissive: 0xffffff, emissiveMap: stallTex, emissiveIntensity: 0.4, side: THREE.DoubleSide });
+        for (const sz of [-1, 1]) { const sw = add(new THREE.Mesh(new THREE.PlaneGeometry(xb - xa, HA - Y0), stallM)); sw.position.set(AX, (HA + Y0) / 2, dz + sz * dw / 2);   // stall fronts
           for (let x = xa + 1.5; x < xb - 0.5; x += 3.0) add(new THREE.Mesh(new THREE.BoxGeometry(0.18, HA - Y0, 0.12), am(0x4a3624, 0.2))).position.set(x, (HA + Y0) / 2, dz + sz * (dw / 2 - 0.06)); }   // stall posts every ~3 m
         const FD = e.endDoor.farDoor;
         if (!FD) { const day = add(new THREE.Mesh(new THREE.PlaneGeometry(dw, dh - Y0), am(0xe6eef2, 0.9))); day.rotation.y = Math.PI / 2; day.position.set(xb, (dh + Y0) / 2, dz); }   // daylight through the open far-end door (guess, see NOTES OPEN)
@@ -61,11 +74,11 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
           const fw = FD.w || dw, fh = FD.h || dh, xw = x1 + LA, xe = xw - 0.06 /* loft stops short of the wall (no z-fight); floor + bay sides run just past it (no gaps at the door edge) */, BAY = fw > dw ? 1.2 : 0, xs = xb - BAY, one = (c, ei) => { const m = am(c, ei); m.side = THREE.FrontSide; return m; };
           if (BAY) { add(new THREE.Mesh(new THREE.BoxGeometry(xw + 0.03 - xs, 0.05, fw), am(0x7a6250, 0.15))).position.set((xs + xw + 0.03) / 2, Y0, dz);   // entry bay just inside the wider outer door
             add(new THREE.Mesh(new THREE.BoxGeometry(xe - xs, 0.05, fw), am(0x4a3624, 0.2))).position.set((xs + xe) / 2, HA, dz);
-            for (const sz of [-1, 1]) { const bs = add(new THREE.Mesh(new THREE.PlaneGeometry(xe - xs, HA - Y0), am(0x8a5a2e, 0.3))); bs.position.set((xs + xe) / 2, (HA + Y0) / 2, dz + sz * fw / 2);
-              const rv = add(new THREE.Mesh(new THREE.PlaneGeometry(xw + 0.03 - xe, fh - Y0), am(0x8a5a2e, 0.3))); rv.position.set((xe + xw + 0.03) / 2, (fh + Y0) / 2, dz + sz * fw / 2);   // door reveal   // bay side walls
-              const cn = add(new THREE.Mesh(new THREE.PlaneGeometry((fw - dw) / 2, HA - Y0), am(0x8a5a2e, 0.3))); cn.rotation.y = Math.PI / 2; cn.position.set(xs, (HA + Y0) / 2, dz + sz * (dw + fw) / 4); } }   // stall-front ends facing the door
+            for (const sz of [-1, 1]) { const bs = add(new THREE.Mesh(new THREE.PlaneGeometry(xe - xs, HA - Y0), am(0x6f6253, 0.25 /* T158: weathered grey boards, was orange */))); bs.position.set((xs + xe) / 2, (HA + Y0) / 2, dz + sz * fw / 2);
+              const rv = add(new THREE.Mesh(new THREE.PlaneGeometry(xw + 0.03 - xe, fh - Y0), am(0x6f6253, 0.25 /* T158: weathered grey boards, was orange */))); rv.position.set((xe + xw + 0.03) / 2, (fh + Y0) / 2, dz + sz * fw / 2);   // door reveal   // bay side walls
+              const cn = add(new THREE.Mesh(new THREE.PlaneGeometry((fw - dw) / 2, HA - Y0), am(0x6f6253, 0.25 /* T158: weathered grey boards, was orange */))); cn.rotation.y = Math.PI / 2; cn.position.set(xs, (HA + Y0) / 2, dz + sz * (dw + fw) / 4); } }   // stall-front ends facing the door
           { const day = add(new THREE.Mesh(new THREE.PlaneGeometry(fw, fh - Y0), one(0xe6eef2, 0.9))); day.rotation.y = -Math.PI / 2; day.position.set(xb, (fh + Y0) / 2, dz); }   // ring side only: daylight through the open SW door
-          { const lin = add(new THREE.Mesh(new THREE.PlaneGeometry(fw, HA - fh), am(0x8a5a2e, 0.3))); lin.rotation.y = Math.PI / 2; lin.position.set(xb, (fh + HA) / 2, dz); }   // wall above the SW door, inside
+          { const lin = add(new THREE.Mesh(new THREE.PlaneGeometry(fw, HA - fh), am(0x6f6253, 0.25))); lin.rotation.y = Math.PI / 2; lin.position.set(xb, (fh + HA) / 2, dz); }   // wall above the SW door, inside
           { const rc = document.createElement('canvas'); rc.width = 256; rc.height = 256; const r2 = rc.getContext('2d');   // outside only: the ring seen down the aisle: daylight, trees, braced posts, pipe gate
             r2.fillStyle = '#dfe9ee'; r2.fillRect(0, 0, 256, 256); r2.fillStyle = '#7f9a6a'; r2.fillRect(0, 120, 256, 90); r2.fillStyle = '#8a7064'; r2.fillRect(0, 210, 256, 46);
             r2.strokeStyle = '#5e4632'; r2.lineWidth = 14; for (const px of [40, 216]) { r2.beginPath(); r2.moveTo(px, 256); r2.lineTo(px, 0); r2.stroke(); }
@@ -74,7 +87,7 @@ export function arena(e, g) {   // open-sided riding ring (11 Equestrian Barn 36
             const rt = new THREE.CanvasTexture(rc); rt.colorSpace = THREE.SRGBColorSpace;
             const rm = new THREE.MeshStandardMaterial({ map: rt, roughness: 0.9, emissive: 0xffffff, emissiveMap: rt, emissiveIntensity: 0.6 });
             const ring = add(new THREE.Mesh(new THREE.PlaneGeometry(dw, dh - Y0), rm)); ring.rotation.y = Math.PI / 2; ring.position.set(xa + 0.03, (dh + Y0) / 2, dz);
-            const top = add(new THREE.Mesh(new THREE.PlaneGeometry(dw, HA - dh), one(0x8a5a2e, 0.3))); top.rotation.y = Math.PI / 2; top.position.set(xa + 0.03, (dh + HA) / 2, dz); }
+            const top = add(new THREE.Mesh(new THREE.PlaneGeometry(dw, HA - dh), one(0x3b2f25, 0.2 /* T158: dark under the roof, was orange */))); top.rotation.y = Math.PI / 2; top.position.set(xa + 0.03, (dh + HA) / 2, dz); }
           const op = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh - Y0), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }));   // outside depth punch
           op.rotation.y = Math.PI / 2; op.position.set(xw + 0.04, (fh + Y0) / 2, dz); op.renderOrder = -1; g.add(op);
           for (const sz of [-1, 1]) { const jb = new THREE.Mesh(new THREE.BoxGeometry(0.12, fh - Y0 + 0.12, 0.14), M(0x3a2a20)); jb.position.set(xw + 0.06, (fh + Y0 + 0.12) / 2, dz + sz * (fw / 2 + 0.07)); g.add(jb); }   // plain board door casing (no white trim on the door in the photos)

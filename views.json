@@ -11092,6 +11092,36 @@
      "task": "T179"
     }
    ]
+  },
+  {
+   "version": "manual-2026-12-23c",
+   "date": "Dec 23, 2026",
+   "items": [
+    {
+     "place": "Pool and Sports Center benches",
+     "title": "The 12 benches round the pool and the 3 by the Sports Center barn doors are now the detailed red camp bench built in Blender, with worn red boards on concrete ends, as in the pool 360 and the October 2026 photo. Same places and same number as before. The four brown ones on the Sports Center side of the pool are red now, because every pool bench in the photos is red.",
+     "before": "img/changes/manual-2026-12-23c_496_before.jpg",
+     "after": "img/changes/manual-2026-12-23c_497_after.jpg",
+     "notes": [],
+     "task": "T156b"
+    },
+    {
+     "place": "Horse barn (Equestrian Center)",
+     "title": "The front of the horse barn is now built in Blender from your photos and the 2013 aerial 360: cut-out EQUESTRIAN CENTER letters with the horse head in a frame, white roof edge boards, two metal gates standing open, four red benches, peg racks, the DANGER board and lesson cards. The big door is taller (4.5 m, was 3.3 m) and the sign is higher, both measured again. Through the door you now see stalls and trees instead of plain orange walls. Guesses: that the gates stand open, and that the benches and racks (2013-2021 photos) are still there.",
+     "before": "img/changes/manual-2026-12-23_474_before.jpg",
+     "after": "img/changes/manual-2026-12-23_475_after.jpg",
+     "notes": [],
+     "task": "T158"
+    },
+    {
+     "place": "Boathouse",
+     "title": "The boathouse front, lake deck, land porch and ramp are now built board by board in Blender from your October 2026 photos: ribs on the roll-up door, the PICK UP LIFEJACKET HERE and FIND A BUDDY signs, planks, stained concrete, and white railings (you asked for all railings white). Nothing moved; the deck height is still an open question for you.",
+     "before": "img/changes/manual-2026-12-23_476_before.jpg",
+     "after": "img/changes/manual-2026-12-23_477_after.jpg",
+     "notes": [],
+     "task": "T158"
+    }
+   ]
   }
  ],
  "minimap": {

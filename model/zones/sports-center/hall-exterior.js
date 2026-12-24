@@ -2,6 +2,7 @@
 // Part of the Sports Center + Circus zone; called in order by ./index.js. Read ./NOTES.md before changing.
 import * as THREE from 'three';
 import { SIDING_TILE } from '../../core/materials.js';
+import { redBench } from '../../kinds/benches.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export function buildHallExterior(k) {
@@ -39,9 +40,10 @@ export function buildHallExterior(k) {
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.25), mat({ color: 0xf1efe8 })); pl.rotation.y = -Math.PI / 2; pl.position.set(x0 - 0.12, 2.5, GZM); ext.add(pl); }
     // concrete walk along the west end, with red benches on the south half
     { const walk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 2 * H + 0.6), mat({ color: 0xb8b5ae, roughness: 0.95 })); walk.position.set(x0 - 1.3, -0.22, 0); ext.add(walk);
-      const red = mat({ color: 0x9c2f2a });
-      for (const bz of [6.5, 9.4, 12.3]) { const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 1.9), red); seat.position.set(x0 - 0.7, 0.45, bz); ext.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 1.9), red); back.position.set(x0 - 0.45, 0.72, bz); ext.add(back);
-        for (const lz of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.08), mat({ color: 0x6b4a30 })); lg.position.set(x0 - 0.7, 0.22, bz + lz); ext.add(lg); } } }
+      /* T156b (Henry Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"): Ghost IMG_8261
+         (Oct 2026) shows three red benches on concrete ends here, right of the barn doors, backs to the wall: the Blender bench (kinds/benches.js).
+         Same places, facing and 1.9 m length; the legs were brown wood. y = the walk's top */
+      for (const bz of [6.5, 9.4, 12.3]) ext.add(redBench(x0 - 0.7, 0.03, bz, Math.PI / 2, 1.9)); }
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), mat({ map: T(512, 80, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#f1efe8'; g.font = 'bold 58px Futura, Arial'; g.textAlign = 'center'; g.fillText('SPORTS CENTER', w / 2, 62); }), transparent: true, alphaTest: 0.4 }));
     sign.rotation.y = -Math.PI / 2; sign.position.set(x0 - 0.15, 6.4, 0); ext.add(sign);
     // square windows along the south wall

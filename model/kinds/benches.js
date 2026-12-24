@@ -14,6 +14,21 @@ export function benches(e) {   // park benches (red slats, pale legs) at map off
       g0.add(b); furnitureItem(b, 'bench_red'); }
     return g0; }
 
+/* T156b (Henry Dec 23: "it would probably be good to prioritize the use of blender to update the models to be more realistic"): one red camp bench
+   for kinds that place their own (kinds/pool.js, sports-center/hall-exterior.js). 360 s22 (pool) and IMG_8261 (Oct 2026, Sports Center west walk)
+   show the same bench: red boards on cast concrete ends. Same frame as above: runs along x, back on local +z, the sitter faces -z; y = the floor it
+   stands on, len = length over the boards. The plain slats and ends are the stand-in far away and for collisions (shape from T026, pool.js). */
+let RED = null, ENDS = null;
+export function redBench(x, y, z, rotY, len = 1.8) {
+    RED ||= new THREE.MeshStandardMaterial({ color: PALETTE.paint.red, roughness: 0.85 }); ENDS ||= new THREE.MeshStandardMaterial({ color: 0xb9b1a1, roughness: 0.9 });   // T156: bare concrete, was cream 0xe8e2d4 on the pool benches
+    const b = new THREE.Group(), box = (M, w, h, d, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M); m.position.set(px, py, pz); b.add(m); };
+    b.name = 'red bench'; b.position.set(x, y, z); b.rotation.y = rotY; b.userData.ground = true;   // its own base for core/settle.js
+    for (const sz of [-0.13, 0, 0.13]) box(RED, len, 0.05, 0.11, 0, 0.45, sz);   // seat slats
+    for (const by of [0.62, 0.76, 0.9]) box(RED, len, 0.1, 0.04, 0, by, 0.24 + (by - 0.62) * 0.15);   // back slats
+    for (const ex of [-(len / 2 - 0.08), len / 2 - 0.08]) { box(ENDS, 0.12, 0.42, 0.5, ex, 0.21, 0.02); box(ENDS, 0.12, 0.55, 0.1, ex, 0.7, 0.27); }
+    furnitureItem(b, 'bench_red', [len / 1.8, 1, 1]);
+    return b; }
+
 /* Photo 83df5276d3 (2015), T032: the benches on the waterfront lawn are plain grey weathered wood: two thick seat planks, a two-plank
    back on tall posts and square post legs, about 2.4 m long. Same e.list format as above. */
 export function benches_plank(e) {

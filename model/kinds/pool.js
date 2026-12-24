@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { PALETTE, groundMaterial, scaleUV, paintedTexture } from '../core/materials.js';
 import { chainLink } from '../core/chainlink.js';
+import { redBench } from './benches.js';
+
+const DECK = 0.05;   // top of the concrete deck in the pool's own frame (box 0.6 thick centred on -0.25)
 
 export function pool(e, g) {   // outdoor pool: deck, recessed water with brick coping, lane rope, slide, lifeguard chair, benches, chain-link fence
     const P0 = new THREE.Group(); P0.position.y = e.lift || 0; g.add(P0); const W = e.w, D = e.d, [PW, PD] = e.water, PX = e.waterX || 0, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
@@ -50,26 +53,18 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
       for (let k = 1; k <= 5; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.9), wht); st.position.set(0.95 - k * 0.04, k * 0.34, 0); g2.add(st); }
       /* Henry (Dec 10, physics check): the chair's steps hung in the air; two ladder rails from the ground to the seat now carry them. */
       for (const z of [-0.45, 0.45]) { const rl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.95, 0.06), wht); rl.position.set(0.95 - 0.12, 0.97, z); rl.rotation.z = 0.04 / 0.34 * 0.5; g2.add(rl); } }
-    for (const [bx, bz, ry] of [[-W / 2 + 1.5, -3, Math.PI / 2], [-W / 2 + 1.5, 3, Math.PI / 2], [W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2]]) {   /* the two south-deck benches that were here faced away from the pool: replaced by the 4 below (T006) */ const bn = new THREE.Group(); bn.position.set(bx, 0, bz); bn.rotation.y = ry;
+    for (const [bx, bz, ry] of [[-W / 2 + 1.5, -3, Math.PI / 2], [-W / 2 + 1.5, 3, Math.PI / 2], [W / 2 - 1.5, -3, Math.PI / 2], [W / 2 - 1.5, 3, Math.PI / 2]]) {   /* the two south-deck benches that were here faced away from the pool: replaced by the 4 below (T006) */ 
       /* Photos 60b343ca6d, 50e0957f51, afe2069a23 (2015-2016) + the s22 360 (T026): every red pool bench is the same type, red slats with pale concrete
          end pedestals and a slatted backrest. Same place and facing as before (back on local -z); whether these end benches stay is question pool-end-benches. */
-      const rs = M(PALETTE.paint.red), ce = M(0xe8e2d4);
-      for (const sz of [-0.13, 0.0, 0.13]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 0.11), rs); sl.position.set(0, 0.45, sz); bn.add(sl); }
-      for (const by of [0.62, 0.76, 0.9]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.04), rs); sl.position.set(0, by, -0.24 - (by - 0.62) * 0.15); bn.add(sl); }
-      for (const ex of [-0.82, 0.82]) { const en = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.5), ce); en.position.set(ex, 0.21, -0.02); bn.add(en);
-        const up = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.1), ce); up.position.set(ex, 0.7, -0.27); bn.add(up); }
-      P0.add(bn); }
+      /* T156b (Henry Dec 23: "prioritize the use of blender to update the models to be more realistic"): the Blender bench (kinds/benches.js redBench, 360 s22);
+         same places and facing. It has its back on local +z, hence + PI; it stands on the deck's top (0.05), its legs were 5 cm inside the concrete */
+      P0.add(redBench(bx, DECK, bz, ry + Math.PI)); }
     /* Henry (T006, Nov 28): "the benches on the south end of the pool model are facing the wrong way and there should be 4 of them" / "the benches still face away from the pool".
        The south end is the deck on the 360 camera's side (s22 stands on the south deck; the pool house is north). The real 360 shows 4 red-slat benches with pale
        concrete ends in a row along the outer (south) edge of that deck, backs to the lawn, seats facing north across the deck to the water. Measured from the 360
        (bearing + dip, camera 1.6 m): all ~2 m south of the camera, at about 7.7 m west, 0.9 m west, 5.3 m east and 12.1 m east of it along the pool.
        Each bench's back-rest is on its +z (south) side, so the sitter faces -z (north), toward the pool. */
-    { const rs = M(PALETTE.paint.red), ce = M(0xe8e2d4);
-      for (const bx of [-8.4, -1.6, 4.5, 11.4]) { const bn = new THREE.Group(); bn.position.set(bx, 0, D / 2 - 0.75); P0.add(bn);
-        for (const sz of [-0.13, 0.0, 0.13]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 0.11), rs); sl.position.set(0, 0.45, sz); bn.add(sl); }
-        for (const by of [0.62, 0.76, 0.9]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.04), rs); sl.position.set(0, by, 0.24 + (by - 0.62) * 0.15); bn.add(sl); }
-        for (const ex of [-0.82, 0.82]) { const en = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.5), ce); en.position.set(ex, 0.21, 0.02); bn.add(en);
-          const up = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.1), ce); up.position.set(ex, 0.7, 0.27); bn.add(up); } } }
+    for (const bx of [-8.4, -1.6, 4.5, 11.4]) P0.add(redBench(bx, DECK, D / 2 - 0.75, 0));   // T156b (Henry Dec 23): the Blender bench; s22 shows these four from close up
     /* Henry (Dec 10 area review, T056): the real 360 s22 shows a low galvanized chain-link fence (posts about every 3 m, a top rail, no middle rail)
        whose top rail stays below the camera's eye level: about 4 ft (1.22 m). The model's fence was a 1.8 m translucent grey sheet that rose
        above eye height. Same place as before (deck edge; the real south fence stands further out on the lawn, question pool-south-fence, not moved).
@@ -81,8 +76,8 @@ export function pool(e, g) {   // outdoor pool: deck, recessed water with brick 
     const northRuns = FG ? [[-W / 2, FN, FG[0], FN], [FG[1], FN, W / 2, FN]] : [[-W / 2, FN, W / 2, FN]];
     chainLink(P0, [...northRuns, [-W / 2, D / 2, W / 2, D / 2], [-W / 2, FN, -W / 2, D / 2], [W / 2, FN, W / 2, D / 2]], { h: 1.22, y0: 0.05, base: -0.55, style: 'galvanized' });
       /* v8 (Henry, pool 360): the 4 benches stand on the far (east) end deck past the end of the pool, in a row, facing back along the lanes toward the pool */
-    for (const bz of [-7.2, -2.4, 2.4, 7.2]) { const bw = M(PALETTE.wood.bench), bx = PX + PW / 2 + 3.4;
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 2.4), bw); seat.position.set(bx, 0.45, bz); P0.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.45, 2.4), bw); back.position.set(bx + 0.22, 0.72, bz); back.rotation.z = 0.12; P0.add(back);
-      for (const lz of [-1.05, 1.05]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.06), bw); leg.position.set(bx, 0.22, bz + lz); P0.add(leg); } }
+    /* T156b (Henry Dec 23): these four were plain brown planks; no photo shows a brown bench here, every pool bench in 360 s22 and 60b343ca6d / 50e0957f51 /
+       afe2069a23 is the red one on concrete ends, so they get it too. Place, facing (back on the east side) and 2.4 m length unchanged; whether they
+       stood here at all is still question pool-end-benches (s22 shows none on this deck). */
+    for (const bz of [-7.2, -2.4, 2.4, 7.2]) P0.add(redBench(PX + PW / 2 + 3.4, DECK, bz, Math.PI / 2, 2.4));
   }
