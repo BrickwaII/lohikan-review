@@ -26,7 +26,7 @@ export const EXTRAS = [
              -0.32, 0.63, 0.58], [-1.59, -0.33, 0.89, 0.45], [-0.71, -0.43, 0.94, 0.60], [0.29, -0.14, 0.67, 0.43], [1.39, -0.14, 0.69, 0.61], [2.41, 0.01, 0.95,
              0.44], [3.29, 0.31, 0.87, 0.59], [4.18, 0.23, 0.63, 0.46], [5.21, 0.50, 0.77, 0.56], [6.31, 0.74, 0.98, 0.50], [7.30, 0.74, 0.78, 0.52], [8.17, 1.12,
              0.63, 0.54], [9.08, 1.21, 0.86, 0.48], [10.13, 1.15, 0.96, 0.58], [11.22, 1.40, 0.69, 0.45], [12.19, 1.25, 0.67, 0.60], [13.05, 1.31, 0.94, 0.43],
-             [13.98, 1.48, 0.90, 0.61], [15.05, 1.30, 0.64, 0.44], [16.13, 1.49, 0.75, 0.59], [17.07, 1.54, 0.98, 0.46]] },
+             [13.98, 1.55, 0.90, 0.61], [15.05, 1.65, 0.64, 0.44], [16.0, 1.95, 0.75, 0.59]] },   /* T184 (Dec 23): Cabin 10 and its walk were measured again (walk end now x 1546.5, y 1549.6): the last, guessed stones lead to it; the one that would lie under the walk is gone. Was [13.98, 1.48], [15.05, 1.30], [16.13, 1.49], [17.07, 1.54] */
   /* Henry (Dec 23): "Make sure you also start adding the fences on the sides of the road where appropriate" and
      Henry (Dec 23): "Make sure the fences are parallel to the road and don't intersect with it" (LOCKED, notes/camp-wide.md).
      T178: split-rail fences where pictures show them, two rails, posts ~3 m apart, ~1.1 m high. The lines follow the road edge in paths.json at the

@@ -31,7 +31,8 @@ export const EXTRAS = [
      index.*.html) hides that block; it sits on this walk entry only because it is the nearest cabin extra, the walk itself is unchanged. */
   /* T130a (Ghost 'Photo Oct 02 2026, 5 47 21 PM', catalog 7ff6f7d4d0): cabin 10's porch stair (west end) comes down onto a concrete walk. Only its
      first ~3 m is seen (it runs on toward the camera, west); where it goes after that is a guess left out. */
-  { type: 'walk', name: 'Cabin 10 walk', map: [1551.4, 1548.67], w: 1.8, lines: [[[0, 0], [-3.0, 0]]] },
+  /* T184 (Dec 23): the cabin itself was measured again (turned -6.5 deg, 3 m longer to the west), so its stair foot and this walk moved with it. Was map [1551.4, 1548.67]. */
+  { type: 'walk', name: 'Cabin 10 walk', map: [1549.5, 1549.6], w: 1.8, lines: [[[0, 0], [-3.0, 0]]] },
   /* Henry (Dec 23, T163): "I'd like to see some work done on cabin 1 with the two teatherball courts and gaga pit in front of it" and "The tether ball
      courts are in front of the porch, in a row parallel to the cabin, the gag pit is off to the side closer to the dinning hall on the way around the
      corner to the tent and dining hall stairs".

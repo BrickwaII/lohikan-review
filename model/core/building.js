@@ -242,18 +242,36 @@ export function buildCampBuilding(cfg, renderer) {
   /* T183 (Ghost 'Photo Oct 03 2026, 1 31 08 / 11 / 16 PM', the building behind the "Welcome to Lohikan" sign): the lower storey is grey split-face concrete block,
      3 cm proud of the boards above it (the 2019 LiDAR even hit the ledge). cfg.lowerWall = { top: height over the building's ground }: a block skin round the four
      outer walls, down into the ground, with a hole for every door and window of cfg.winList / cfg.doors (one-room bodies only). */
-  if (cfg.lowerWall) { const top = cfg.lowerWall.top, E3 = 0.03, bm = mat({ map: rep(blockTexture(), 1, 1), roughness: 0.95 }), hol = [...(cfg.winList || []).map(o => { const w = o.w || 1.0, h = o.h || (o.kind === 'door' ? 2.1 : 1.4), y = F + (o.y ?? (o.kind === 'door' ? 0 : 0.9)); return [o.wall, o.at - w / 2, o.at + w / 2, y, y + h]; }),
+  /* T184 (Ghost IMG_8256 + 'Photo Oct 02 2026, 5 49 19 PM', cabins 10 and 11): below a straight seam 0.25 m under the floor the walls are smooth painted dark brown
+     panels down to the ground, on all sides. lowerWall.panel: true = that instead of the concrete block. */
+  if (cfg.lowerWall) { const PANEL = !!cfg.lowerWall.panel, top = cfg.lowerWall.top, E3 = 0.03, bm = PANEL ? mat({ color: PALETTE.siding.darkbrown[0], roughness: 0.8 }) : mat({ map: rep(blockTexture(), 1, 1), roughness: 0.95 }), hol = [...(cfg.winList || []).map(o => { const w = o.w || 1.0, h = o.h || (o.kind === 'door' ? 2.1 : 1.4), y = F + (o.y ?? (o.kind === 'door' ? 0 : 0.9)); return [o.wall, o.at - w / 2, o.at + w / 2, y, y + h]; }),
       ...(cfg.doors || []).map(d => [d.side > 0 ? '+z' : '-z', d.along - d.w / 2, d.along + d.w / 2, F, F + 2.1])];
     for (const [n, c, a0, a1, ry3] of [['+z', EXT.z1, EXT.x0, EXT.x1, 0], ['-z', EXT.z0, EXT.x0, EXT.x1, 0], ['+x', EXT.x1, EXT.z0, EXT.z1, 1], ['-x', EXT.x0, EXT.z0, EXT.z1, 1]]) { const sg = n[0] === '+' ? 1 : -1, sh = new THREE.Shape();
       sh.moveTo(a0 - E3, -1.5); sh.lineTo(a1 + E3, -1.5); sh.lineTo(a1 + E3, top); sh.lineTo(a0 - E3, top); sh.lineTo(a0 - E3, -1.5);
       for (const [w, h0, h1, y0, y1] of hol) { if (w !== n || y0 > top - 0.05) continue; const q = new THREE.Path(), yt = Math.min(y1, top - 0.02); q.moveTo(h0, y0); q.lineTo(h0, yt); q.lineTo(h1, yt); q.lineTo(h1, y0); q.lineTo(h0, y0); sh.holes.push(q); }
       const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i) / 1.625, pp.getY(i) / 1.625);
       const m = new THREE.Mesh(g, bm); if (ry3) { m.rotation.y = -Math.PI / 2; m.position.x = c + sg * E3; } else m.position.z = c + sg * E3; root.add(m);
-      const lm = mat({ color: PALETTE.block.face }); if (ry3) box(E3, 0.02, a1 - a0 + 2 * E3, lm, c + sg * E3 / 2, top - 0.01, (a0 + a1) / 2); else box(a1 - a0, 0.02, E3, lm, (a0 + a1) / 2, top - 0.01, c + sg * E3 / 2); } }
+      const lm = PANEL ? bm : mat({ color: PALETTE.block.face }); if (ry3) box(E3, 0.02, a1 - a0 + 2 * E3, lm, c + sg * E3 / 2, top - 0.01, (a0 + a1) / 2); else box(a1 - a0, 0.02, E3, lm, (a0 + a1) / 2, top - 0.01, c + sg * E3 / 2); } }
   /* T183 (same photos; Ghost IMG_8315/8316, Oct 2026, the Infirmary): white upright boards on the outside corners. cfg.cornerBoards = { y0, w, corners: ['+x-z', ...] } */
   if (cfg.cornerBoards) { const { y0 = F, w = 0.14, corners = ['+x+z', '+x-z', '-x+z', '-x-z'] } = cfg.cornerBoards, t = 0.03;
     for (const c of corners) { const sx = c[0] === '+' ? 1 : -1, sz = c[2] === '+' ? 1 : -1, x = sx > 0 ? EXT.x1 : EXT.x0, z = sz > 0 ? EXT.z1 : EXT.z0, y1 = roofYx(x - sx * 0.02, z) - 0.02, h = y1 - y0;
       box(w + t, h, t, M.winFrame, x + sx * (t - (w + t) / 2), (y0 + y1) / 2, z + sz * t / 2); box(t, h, w, M.winFrame, x + sx * t / 2, (y0 + y1) / 2, z - sz * w / 2); } }
+  /* T184 (Ghost IMG_8256, Oct 2026): the "10" plate and the "SUN MOUNTAIN" board on cabin 10's west end. cfg.signs = [{ wall, at, y (centre over the floor), w, h, text,
+     bg, fg, octagon }]: a thin board on an outer wall with painted letters. */
+  for (const o of cfg.signs || []) { const tex = T(256, Math.max(32, Math.round(256 * o.h / o.w)), (g, w, h) => { g.fillStyle = o.bg || '#ece9e1'; g.fillRect(0, 0, w, h); g.fillStyle = o.fg || '#141210'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      let fs = h * 0.8; g.font = `bold ${fs}px sans-serif`; const tw = g.measureText(o.text).width; if (tw > w * 0.9) fs *= w * 0.9 / tw; g.font = `bold ${fs}px sans-serif`; g.fillText(o.text, w / 2, h * 0.53); });
+    const a = o.w / 2, b = o.h / 2, c = o.octagon ? Math.min(a, b) * 0.4 : 0, sh = new THREE.Shape(); sh.moveTo(-a + c, -b); for (const [x, y] of [[a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]]) sh.lineTo(x, y);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false }), uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) + a) / o.w, (pp.getY(i) + b) / o.h);
+    const m = new THREE.Mesh(g, mat({ map: tex })), out = o.wall[0] === '+' ? 1 : -1; if (o.wall[1] === 'x') { m.position.set((out > 0 ? EXT.x1 : EXT.x0) + out * 0.05, F + o.y, o.at); m.rotation.y = out * Math.PI / 2; } else { m.position.set(o.at, F + o.y, (out > 0 ? EXT.z1 : EXT.z0) + out * 0.05); if (out < 0) m.rotation.y = Math.PI; } root.add(m); }
+  /* T184 (Ghost 'Photo Oct 02 2026, 5 49 19 PM', cabin 10's back eave): the white ends of the rafters show under the eave. cfg.rafterTails = [{ side: '-z' | '+z', x0, x1, step }]:
+     short white timbers from the wall out to the eave, in the trim material (no extra draw call). */
+  for (const o of cfg.rafterTails || []) { const sg = o.side === '-z' ? -1 : 1, zw = sg < 0 ? EXT.z0 : EXT.z1, ze = sg < 0 ? zLo : zHi, n = Math.max(1, Math.round((o.x1 - o.x0) / (o.step || 0.6)));
+    for (let i = 0; i <= n; i++) { const x = o.x0 + (o.x1 - o.x0) * i / n, y0 = roofYx(x, zw), y1 = roofYx(x, ze - sg * 0.02), d = Math.abs(ze - zw) + 0.04, t = beam(0.06, 0.14, Math.hypot(d, y1 - y0), M.trim, x, (y0 + y1) / 2 - 0.09, (zw + ze) / 2); t.rotation.x = -sg * Math.atan2(y1 - y0, d); } }
+  /* T184 (Ghost IMG_8255, Oct 2026, the A-Frame): a white board with scallops hangs across the open front gable at the roof edge, in front of the set-back wall.
+     cfg.gableBand = { end: '-x' | '+x', y (height over the building's ground) }; it runs from roof slope to roof slope. */
+  if (cfg.gableBand) { const o = cfg.gableBand, sg = o.end === '+x' ? 1 : -1, x = sg * (L / 2 + 0.44); let za = 0, zb = 0; while (za > zLo && roofY(za) > o.y + 0.1) za -= 0.02; while (zb < zHi && roofY(zb) > o.y + 0.1) zb += 0.02;
+    beam(0.06, 0.14, zb - za, M.trim, x, o.y, (za + zb) / 2); const v = new THREE.Mesh(new THREE.PlaneGeometry(zb - za, 0.24), mat({ map: rep(scallopTex(), (zb - za) / 1.2, 1), transparent: true, alphaTest: 0.5 }));
+    v.position.set(x + sg * 0.035, o.y - 0.17, (za + zb) / 2); v.rotation.y = sg * Math.PI / 2; root.add(asPlain(v)); v.updateMatrix(); scallops(v.matrix.clone().multiply(pm4(0, 0.12, 0)), zb - za); }
   // ---- small sheds (e.g. outdoor bathrooms): {x0,x1,z0,z1,h,y0, doors:[{wall,at}]}
   for (const S of (cfg.sheds || []).filter(S => S.solid)) { const y0 = S.y0 ?? 0, h = S.h || 2.4, w = S.x1 - S.x0, d = S.z1 - S.z0, sx = (S.x0 + S.x1) / 2, sz = (S.z0 + S.z1) / 2;
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.siding(w / 3, h / 3)); b.position.set(sx, y0 + h / 2, sz); root.add(b); box(w + 0.3, 0.12, d + 0.3, M.roof, sx, y0 + h + 0.06, sz);
@@ -311,7 +329,8 @@ export function buildCampBuilding(cfg, renderer) {
        the porch deck in the viewer. They now stop at the porch roof's sides (the porch roof's span along the eave, 0.3 m overhang). */
     const eaveRuns = z => { const gaps = (cfg.porches || []).filter(Q => Q.roof && Q.roofType === 'gable' && Q.roofBack && (Q.roofDir || '+z')[1] === 'z' && ((Q.roofDir || '+z')[0] === '+') === (z > 0)).map(Q => [Q.x0 - 0.3, Q.x1 + 0.3]).sort((u, w) => u[0] - w[0]);
       const out = []; let s0 = a; for (const [g0, g1] of gaps) { if (g1 <= s0 || g0 >= b) continue; if (g0 > s0 + 0.05) out.push([s0, g0]); s0 = Math.max(s0, g1); } if (b > s0 + 0.05) out.push([s0, b]); return out; };
-    for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) beam(rb - ra, 0.28, 0.1, M.trim, (ra + rb) / 2, h - 0.1, z);
+    if (!q.noEave)   /* T184: a roof part that runs into another building's roof (the A-Frame's south wing) has no board along its edges */
+      for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) beam(rb - ra, 0.28, 0.1, M.trim, (ra + rb) / 2, h - 0.1, z);
     /* Photo p00617 (Oct 2026, T115f): the Senior Dining Hall's eaves carry a white scalloped trim board under the fascia all along the
        building. cfg.eaveScallop: a scalloped white strip (the porch valance pattern) hangs ~0.3 m under both eave edges of every roof part. */
     if (cfg.eaveScallop) for (const [z, h] of [P[0], P[P.length - 1]]) for (const [ra, rb] of eaveRuns(z)) { const v = new THREE.Mesh(new THREE.PlaneGeometry(rb - ra, 0.34), mat({ map: rep(scallopTex(), (rb - ra) / 1.2, 1), transparent: true, alphaTest: 0.5 }));
@@ -364,7 +383,7 @@ export function buildCampBuilding(cfg, renderer) {
       const EXITS = [...(P.stairs || []), ...(P.openings || [])];
       const sgap = EXITS.filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]);
       const offGap = t => { for (const [g0, g1] of sgap) if (t > g0 - 0.12 && t < g1 + 0.12) return t - g0 < g1 - t ? g0 - 0.12 : g1 + 0.12; return t; };
-      const n = Math.max(1, Math.round(len / (P.open ? 1.8 : 3.2))); for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor || P.open ? M.rail : M.post, px, (pb + pt) / 2, pz); }   /* Henry (Dec 23, T171): rail posts white (also the ~1 m posts of a small landing without a rail between them); posts that carry a roof stay brown unless railColor */
+      const n = Math.max(1, Math.round(len / (P.postStep || (P.open ? 1.8 : 3.2)))); if (!P.noPosts) for (let k = 0; k <= n; k++) { const [px, pz] = at(offGap(t0 + 0.15 + (len - 0.3) * k / n)); const pt = P.open ? F + 1.0 : ceilAt(px, pz), pb = P.noDeck ? -1.5 : F; beam(P.open ? 0.12 : 0.2, pt - pb, P.open ? 0.12 : 0.2, P.railColor || P.open ? M.rail : M.post, px, (pb + pt) / 2, pz); }   /* Henry (Dec 23, T171): rail posts white (also the ~1 m posts of a small landing without a rail between them); posts that carry a roof stay brown unless railColor */
       const gaps = EXITS.filter(s => s.edge === e).map(s => [s.at - s.width / 2, s.at + s.width / 2]).sort((p, q) => p[0] - q[0]);
       if (P.rail) { let s0 = t0; for (const g of [...gaps, [t1, t1]]) { const sa = s0, sb = g[0]; s0 = g[1]; if (sb - sa < 0.3) continue;
         const [mx, mz] = at((sa + sb) / 2); const L2 = sb - sa; asPlain(box(horiz ? L2 : 0.09, 0.09, horiz ? 0.09 : L2, M.rail, mx, F + 0.95, mz));
@@ -452,7 +471,13 @@ export function buildCampBuilding(cfg, renderer) {
           v.position.set((ax + bx) / 2 + ox, ym - 0.3, (az + bz) / 2 + oz); if (along) { t.rotation.z = al; v.rotation.z = al; } else { t.rotation.x = -al; v.rotation.set(0, -Math.PI / 2, al, 'YZX'); } root.add(asPlain(v)); v.updateMatrix(); scallops(v.matrix.clone().multiply(pm4(0, 0.17, 0)), ln); };
         const zc = zs.find(z => z > 0 && blendY(P, X1, z) < blendY(P, X1, 0) - 1e-6) ?? Z1 - 1;   // where the plaza eave slope takes over
         edge(X1, Z0, X1, zc, 0.06, 0); edge(X1, zc, X1, Z1, 0.06, 0); edge(xe, Z0, X1, Z0, 0, -0.06); edge(xe, Z1, X1, Z1, 0, 0.06); }
-      else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + RO, h1, z1 + ozb], [x1 + RO, h1, z0 - oza]], M.roof); beam(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + RO, h1 - 0.08, cz + (ozb - oza) / 2); }
+      else if (d === '+x') { quad([[x0, h0, z0 - oza], [x0, h0, z1 + ozb], [x1 + RO, h1, z1 + ozb], [x1 + RO, h1, z0 - oza]], M.roof);
+        /* T184 (Ghost IMG_8254, Oct 2026, the Lower Office's east porch): a white header on the posts with the white rafter ends sticking out over it, and only a thin
+           board on the roof edge. P.rafterTails = metres between them (opt-in, '+x' porch roofs; same trim material, no extra draw call); P.postStep = metres between posts. */
+        if (P.rafterTails) { const xh = x1 - 0.2, sl = (h0 - h1) / (x1 + RO - x0), yh = h0 - sl * (xh - x0), n = Math.max(1, Math.round((z1 - z0 - 0.3) / P.rafterTails)), ln = x1 + RO - xh + 0.1;
+          beam(0.1, 0.17, z1 - z0 - 0.1, M.trim, xh, yh - 0.17, cz); beam(0.03, 0.06, z1 - z0 + oza + ozb, M.trim, x1 + RO, h1 - 0.02, cz + (ozb - oza) / 2);
+          for (let i = 0; i <= n; i++) { const xm = (xh - 0.1 + x1 + RO) / 2, t = beam(ln, 0.1, 0.06, M.trim, xm, h0 - sl * (xm - x0) - 0.07, z0 + 0.15 + (z1 - z0 - 0.3) * i / n); t.rotation.z = -Math.atan(sl); } }
+        else beam(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x1 + RO, h1 - 0.08, cz + (ozb - oza) / 2); }
       else { quad([[x1, h0, z0 - oza], [x1, h0, z1 + ozb], [x0 - RO, h1, z1 + ozb], [x0 - RO, h1, z0 - oza]], M.roof); beam(0.1, 0.2, z1 - z0 + oza + ozb, M.trim, x0 - RO, h1 - 0.08, cz + (ozb - oza) / 2); } }
   }
   /* Henry (Dec 10 area review, T054): buildings without an `interior` block had no floor at all, so through a door, a window or an
@@ -647,7 +672,7 @@ export function buildCampBuilding(cfg, renderer) {
    - everything else: plain slab doors (IMG_8254 Lower Office, IMG_8274 Condo upstairs, p00617 Senior Dining Hall), white upper + lower sashes (IMG_8254, 360 s31).
    A door in a config may say style: 'lite' | 'flat'. */
 function partLook(cfg) {
-  const id = String(cfg.id || ''), n = /^cabin(\d+)$/.exec(id);
+  const id = String(cfg.id || ''), n = /^cabin(\d+)(?:_\w+)?$/.exec(id);   // T184: 'cabin10_w' = a wing of cabin 10
   if (n) return { door: 'flat', window: 'sash_slider', sash: +n[1] >= 16 ? PALETTE.trim.dark : undefined };
   return { door: id.startsWith('staff_infirmary') ? 'lite' : 'flat', window: 'sash_hung', sash: undefined };
 }
