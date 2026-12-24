@@ -11,7 +11,10 @@ export const EXTRAS = [
   { type: 'tetherball', name: 'Tetherball site by the pool (east)', map: [1617.2, 1593.6], padR: 1.5, padColor: 0xa89070, padSlope: [0, 0.052] },
   { type: 'tetherball', name: 'Tetherball site by the pool (middle)', map: [1611.7, 1593.8], padR: 1.5, padColor: 0xa89070, padSlope: [0, 0.06] },
   { type: 'tetherball', name: 'Tetherball site by the pool (west)', map: [1604.9, 1593.5], padR: 1.5, padColor: 0xa89070, padSlope: [-0.009, 0.061] },
-  { type: 'gateway', name: 'Sr Girls Hill sign', map: [1812.5, 1636.0], angleDeg: -18, text: 'SR GIRLS HILL', fence: [9, 7] },   /* Ghost IMG_8267 (heading 18 deg from 1805,1613): timber gateway sign + split-rail fence at the top of the bank; position estimated ~25 m along the heading */
+  { type: 'gateway', name: 'Sr Girls Hill sign', map: [1818.65, 1622.65], angleDeg: 0, text: 'SR GIRLS HILL', span: 6.1, h: 5.0, post: 0.27, board: [3.4, 0.75], fence: [0, 0] },   /* Ghost IMG_8267 (heading 18 deg from 1805,1613): timber gateway sign + split-rail fence at the top of the bank; position estimated ~25 m along the heading */
+    /* Henry (Dec 23, T178): "Make sure the fences are parallel to the road and don't intersect with it": the gateway's own fence stubs ran across the road, so they are gone
+       (the fences on both sides are roadside entries in zones/roads/extras.js). Moved from 1812.5,1636.0 (an estimate) to where the 2019 LiDAR shows the beam:
+       x 1815.1-1822.2 at y 1622.65, top 5.0 m over the road, posts ~6.1 m apart; board size from IMG_8269 and photo Oct 3 2026 4:38 PM. */
   { type: 'footbridge', name: 'Footbridge behind cabins 10 & 11', map: [1579.3, 1569.6], angleDeg: 52, len: 6.4, w: 1.5, dz0: 1.12, dz1: 1.35 },   /* Henry Nov 25: wooden bridge behind cabins 10 and 11 over the little stream/divot, on the way up the hill to the road and Sports Center. Spot = head of the gully in the 2019 LiDAR (bottom ~450.0 at x 1612); length and look are guesses, check on the road tour */
   /* Henry (Dec 19, T144): "the bridge is facing the wrong direction, and there should be a rough dirt patch for where people walkted up the hill from
      the bridge" + his drawing (1578,1568)-(1582,1573): it lay along the creek (angleDeg -3); now it crosses it on his line (52 deg, ~70 deg to the

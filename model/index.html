@@ -883,7 +883,11 @@ try {
   /* Henry (Dec 23, T151): "prioritize the use of blender to update the models to be more realistic". The trees above are now the stand-in: model/core/trees.js
      draws the Blender maples, oaks, spruces and pines over this same list (same spots, heights, crown radii and colour hash) once its files are loaded;
      ?trees=old keeps these. */
-  import('./core/trees.js').then(m => m.realTrees(window.__treeInst, { mapToWorld, hash: treeHash, lambert: LIGHT_V2 ? lambertTint : null, phone: isTouch })).then(r => { if (r) applySplatHiding(); }).catch(e => console.warn('trees: keeping the simple trees', e && e.message || e));
+  /* T160: is a building within r of a map spot? (crowns are only lowered away from buildings, T139) */
+  const bMesh = [window.__sc, ...hideables].filter(Boolean).map(o => { const b = new THREE.Box3().setFromObject(o), [x0,y0] = worldToMap(b.min), [x1,y1] = worldToMap(b.max); return [Math.min(x0,x1), Math.min(y0,y1), Math.max(x0,x1), Math.max(y0,y1)]; });
+  const bList = [...BUILDINGS.map(b => [b.map, b.angleDeg||0, b.len, b.wid]), ...EXTRAS.filter(e => ['tent','bandshell','pavilion','closet','entrance','lamellaroof','arena','riflery','boathouse','skilift'].includes(e.type)).map(e => [e.map, e.angleDeg||0, e.w||e.len||10, e.d||e.wid||10])];
+  const builtNear = (mx, my, r) => bMesh.some(b => mx > b[0]-r && mx < b[2]+r && my > b[1]-r && my < b[3]+r) || bList.some(([m, a, w, d]) => { const c = Math.cos(a*Math.PI/180), s = Math.sin(a*Math.PI/180), dx = mx-m[0], dy = my-m[1]; return Math.abs(dx*c+dy*s) < (w||10)/2+r && Math.abs(dx*s-dy*c) < (d||10)/2+r; });
+  import('./core/trees.js').then(m => m.realTrees(window.__treeInst, { mapToWorld, hash: treeHash, lambert: LIGHT_V2 ? lambertTint : null, phone: isTouch, sun: LIGHT_V2 ? new THREE.Vector3(-700,900,-400) : null, redrawShadows: () => { renderer.shadowMap.needsUpdate = true; }, built: builtNear })).then(r => { if (r) applySplatHiding(); }).catch(e => console.warn('trees: keeping the simple trees', e && e.message || e));
 } catch(e){ console.warn('no trees', e); }
 
 // ---------- 360 pins ----------
